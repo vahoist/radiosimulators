@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RadioSimulator.App/RadioSimulator.App.csproj" />
+    <Project Path="src/RadioSimulator.Engine/RadioSimulator.Engine.csproj" />
+    <Project Path="src/RadioSimulator.Ui/RadioSimulator.Ui.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RadioSimulator.Engine.Tests/RadioSimulator.Engine.Tests.csproj" />
+  </Folder>
+</Solution>
