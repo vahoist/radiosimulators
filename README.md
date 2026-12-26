@@ -14,6 +14,10 @@ dotnet run --project src/RadioSimulator.App
 
 Then open http://localhost:5007. To run the tests, use `dotnet test`.
 
+## Publishing
+
+Every push to `main` is tested and published to GitHub Pages at https://vhstdomain.pp.ua. The app also works offline after the first visit.
+
 ## Projects
 
 | Folder | What it holds |

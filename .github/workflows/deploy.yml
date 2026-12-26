@@ -1,0 +1,44 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet test --configuration Release
+      - id: pages
+        uses: actions/configure-pages@v6
+      # The path is empty on a custom domain and "/radiosimulators" on github.io.
+      # It is set before publishing because the offline cache stores a hash of index.html.
+      - name: Set the base path
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: sed -i "s|<base href=\"/\" />|<base href=\"$BASE_PATH/\" />|" src/RadioSimulator.App/wwwroot/index.html
+      - run: dotnet publish src/RadioSimulator.App --configuration Release --output publish
+      # GitHub Pages serves 404.html for unknown addresses, which lets the app handle its own routes.
+      - run: cp publish/wwwroot/index.html publish/wwwroot/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: publish/wwwroot
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,14 @@
+{
+  "name": "Radio Simulator",
+  "short_name": "Radio Sim",
+  "description": "A training tool for learning how two-way radios look and behave.",
+  "id": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f4e5f",
+  "icons": [
+    { "src": "icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

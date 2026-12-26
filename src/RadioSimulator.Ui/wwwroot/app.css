@@ -42,3 +42,12 @@ footer p {
     padding: 0.75rem 1.5rem;
     background: #fff3c4;
 }
+
+#update-notice {
+    position: fixed;
+    inset: auto 1rem 1rem auto;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    color: #fff;
+    background: #1f4e5f;
+}

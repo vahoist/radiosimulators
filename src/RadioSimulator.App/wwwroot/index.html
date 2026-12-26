@@ -6,7 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Radio Simulator</title>
     <base href="/" />
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#1f4e5f" />
+    <link rel="icon" type="image/png" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preload" id="webassembly" />
     <link rel="stylesheet" href="_content/RadioSimulator.Ui/app.css" />
     <script type="importmap"></script>
@@ -17,11 +20,17 @@
         <main>Loading…</main>
     </div>
 
+    <div id="update-notice" role="status" hidden>
+        A new version is ready.
+        <button type="button">Update now</button>
+    </div>
+
     <div id="blazor-error-ui">
         Something went wrong.
         <a href="." class="reload">Reload</a>
     </div>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <script src="update.js"></script>
 </body>
 
 </html>
