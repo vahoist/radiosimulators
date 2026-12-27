@@ -21,6 +21,7 @@ public static class HelpTexts
         var key = $"{set.Path}.{path}";
         // The TETRA form has its own text only where the setting means something else.
         return form == SettingsForm.Repeater ? $"repeater:{key}"
+            : form == SettingsForm.BaseStation ? $"baseStation:{key}"
             : form == SettingsForm.TetraRadio && Texts.ContainsKey($"tetra:{key}") ? $"tetra:{key}"
             : key;
     }

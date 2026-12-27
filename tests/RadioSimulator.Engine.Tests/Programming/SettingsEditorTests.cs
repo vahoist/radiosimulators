@@ -1,4 +1,5 @@
 using System.Text.Json;
+using RadioSimulator.Engine.BaseStations;
 using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Programming;
@@ -22,6 +23,7 @@ public class SettingsEditorTests
     {
         Assert.All(RadioModels.All, model => Assert.Empty(Codeplug.Read(SettingsForm.Of(model).EmptyJson, model).Problems));
         Assert.Empty(RepeaterCodeplug.Read(SettingsForm.Repeater.EmptyJson, RepeaterModel.Slr5500).Problems);
+        Assert.Empty(BaseStationCodeplug.Read(SettingsForm.BaseStation.EmptyJson).Problems);
     }
 
     /// <summary>The form says what a missing value means, and the reader decides it. They must agree.</summary>
@@ -55,6 +57,7 @@ public class SettingsEditorTests
             (SettingsForm.HyteraRadio, SampleConfigurations.Read("hytera-hp785.json"), text => ConfigurationReader.Read(text).Problems),
             (SettingsForm.TetraRadio, SampleConfigurations.Read("hytera-pt580h-plus.json"), text => ConfigurationReader.Read(text).Problems),
             (SettingsForm.Repeater, SettingsForm.Repeater.EmptyJson, text => RepeaterCodeplug.Read(text, RepeaterModel.Slr5500).Problems),
+            (SettingsForm.BaseStation, SettingsForm.BaseStation.EmptyJson, text => BaseStationCodeplug.Read(text).Problems),
         })
         {
             foreach (var set in form.Sets)

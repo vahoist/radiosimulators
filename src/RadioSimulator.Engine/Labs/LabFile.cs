@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using RadioSimulator.Engine.BaseStations;
 using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Radios;
@@ -8,7 +9,8 @@ using RadioSimulator.Engine.Repeaters;
 namespace RadioSimulator.Engine.Labs;
 
 /// <summary>A saved lab. The format is in docs/lab-format.md.</summary>
-public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<SavedRepeater> Repeaters)
+public sealed record LabFile(
+    IReadOnlyList<SavedRadio> Radios, IReadOnlyList<SavedRepeater> Repeaters, IReadOnlyList<SavedBaseStation> BaseStations)
 {
     public const string Extension = ".trbosim";
     public const int MaxNameLength = 24;
@@ -17,7 +19,9 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
     public static LabFile Of(Lab lab) => new(
         [.. lab.Radios.Select(SavedRadio.Of)],
         [.. lab.Repeaters.Select(repeater => new SavedRepeater(
-            repeater.Name, repeater.Repeater.Model, repeater.Position, repeater.Repeater.State != RepeaterState.Off, repeater.Codeplug))]);
+            repeater.Name, repeater.Repeater.Model, repeater.Position, repeater.Repeater.State != RepeaterState.Off, repeater.Codeplug))],
+        [.. lab.BaseStations.Select(station => new SavedBaseStation(
+            station.Name, station.Position, station.Station.State != BaseStationState.Off, station.Codeplug))]);
 
     /// <returns>The lab, or null when the text has problems.</returns>
     public static (LabFile? File, IReadOnlyList<ConfigurationProblem> Problems) Read(string json) =>
@@ -35,6 +39,14 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
             ["y"] = repeater.Position.Y,
             ["isOn"] = repeater.IsOn,
             ["configuration"] = ParseConfiguration(repeater.Codeplug.Json),
+        })]),
+        ["baseStations"] = new JsonArray([.. BaseStations.Select(station => new JsonObject
+        {
+            ["name"] = station.Name,
+            ["x"] = station.Position.X,
+            ["y"] = station.Position.Y,
+            ["isOn"] = station.IsOn,
+            ["configuration"] = ParseConfiguration(station.Codeplug.Json),
         })]),
     }.ToJsonString(new() { WriteIndented = true });
 
@@ -73,8 +85,14 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
         {
             file.Report("repeaters", ProblemKind.TooMany, Lab.MaxRepeaters);
         }
+        var baseStations = file.Objects("baseStations", ReadBaseStation);
+        if (baseStations.Count > Lab.MaxBaseStations)
+        {
+            file.Report("baseStations", ProblemKind.TooMany, Lab.MaxBaseStations);
+        }
         // After a problem the whole lab is dropped, so the missing radios don't matter.
-        return new([.. radios.OfType<SavedRadio>()], [.. repeaters.OfType<SavedRepeater>()]);
+        return new(
+            [.. radios.OfType<SavedRadio>()], [.. repeaters.OfType<SavedRepeater>()], [.. baseStations.OfType<SavedBaseStation>()]);
     }
 
     private static Position ReadPosition(FieldReader station) => new(
@@ -113,6 +131,20 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
         var (codeplug, problems) = RepeaterCodeplug.Read(json, model);
         ReportInside(repeater, problems);
         return codeplug is null ? null : new(name, model, position, isOn, codeplug);
+    }
+
+    private static SavedBaseStation? ReadBaseStation(FieldReader station)
+    {
+        var name = station.Text("name", MaxNameLength);
+        var position = ReadPosition(station);
+        var isOn = station.YesOrNo("isOn", true);
+        if (station.NestedJson("configuration") is not { } json)
+        {
+            return null;
+        }
+        var (codeplug, problems) = BaseStationCodeplug.Read(json);
+        ReportInside(station, problems);
+        return codeplug is null ? null : new(name, position, isOn, codeplug);
     }
 
     private static SavedRadio? ReadRadio(FieldReader radio)
@@ -169,3 +201,5 @@ public sealed record SavedRadio(
 }
 
 public sealed record SavedRepeater(string Name, RepeaterModel Model, Position Position, bool IsOn, RepeaterCodeplug Codeplug);
+
+public sealed record SavedBaseStation(string Name, Position Position, bool IsOn, BaseStationCodeplug Codeplug);

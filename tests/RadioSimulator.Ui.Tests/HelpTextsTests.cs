@@ -9,7 +9,7 @@ public class HelpTextsTests
     [Fact]
     public void Every_field_has_help_in_every_language_and_there_is_no_other_help()
     {
-        var fields = from form in new[] { SettingsForm.Radio, SettingsForm.HyteraRadio, SettingsForm.TetraRadio, SettingsForm.Repeater }
+        var fields = from form in new[] { SettingsForm.Radio, SettingsForm.HyteraRadio, SettingsForm.TetraRadio, SettingsForm.Repeater, SettingsForm.BaseStation }
                      from set in form.Sets
                      from field in set.Fields
                      select (form, set, field);

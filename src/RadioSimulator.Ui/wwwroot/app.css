@@ -943,6 +943,10 @@ header nav .active {
     margin: 0 0 1rem;
 }
 
+.tetra-slots {
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+}
+
 .slots div {
     padding: 0.5rem 0.75rem;
     border: 1px solid #cbd2d9;

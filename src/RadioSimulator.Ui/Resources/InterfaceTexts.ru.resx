@@ -718,7 +718,10 @@
     <value>Радиостанция не получает ответа от ретранслятора.</value>
   </data>
   <data name="BlockNoNetwork" xml:space="preserve">
-    <value>В TMO радиостанции нужна базовая станция, но ни одна не отвечает. Перейдите на DMO, чтобы говорить с другими радиостанциями напрямую.</value>
+    <value>В TMO радиостанции нужна базовая станция, но ни одна не отвечает. DMO работает без неё.</value>
+  </data>
+  <data name="BlockNetworkBusy" xml:space="preserve">
+    <value>Все три интервала базовой станции для вызовов заняты. Подождите, пока какой-нибудь вызов завершится.</value>
   </data>
   <data name="CallInLab" xml:space="preserve">
     <value>Для вызовов между радиостанциями откройте лабораторию.</value>
@@ -900,14 +903,35 @@
   <data name="WhyDifferentTetraMode" xml:space="preserve">
     <value>Вызов идёт через {0}, а эта радиостанция работает в {1}. Измените режим в меню одной из радиостанций.</value>
   </data>
+  <data name="TmoCallDetails" xml:space="preserve">
+    <value>TETRA TMO, через базовую станцию</value>
+  </data>
+  <data name="DmoCallDetails" xml:space="preserve">
+    <value>{0} МГц, TETRA DMO</value>
+  </data>
+  <data name="MissNotRegistered" xml:space="preserve">
+    <value>Радиостанция не в этой сети</value>
+  </data>
+  <data name="WhyNotRegistered" xml:space="preserve">
+    <value>Вызов идёт через сеть {0} (MCC-MNC), а эта радиостанция настроена на {1}. Коды должны совпадать, а базовая станция должна быть достаточно близко.</value>
+  </data>
+  <data name="WhyNoBaseStationInLab" xml:space="preserve">
+    <value>В лаборатории нет базовой станции TETRA. Добавьте её или используйте DMO.</value>
+  </data>
+  <data name="WhyBaseStationOff" xml:space="preserve">
+    <value>{0} выключена или ещё запускается. Включите её и подождите.</value>
+  </data>
+  <data name="WhyAnotherNetwork" xml:space="preserve">
+    <value>{0} относится к сети {1} (MCC-MNC), а радиостанция настроена на {2}. Сделайте коды одинаковыми.</value>
+  </data>
+  <data name="WhyBaseStationOutOfRange" xml:space="preserve">
+    <value>{0} слишком далеко. Передвиньте радиостанцию или базовую станцию на карте.</value>
+  </data>
+  <data name="BaseStationReadyNow" xml:space="preserve">
+    <value>{0} теперь отвечает. Отпустите PTT и нажмите снова.</value>
+  </data>
   <data name="DmrOrAnalogue" xml:space="preserve">
     <value>DMR или аналоговая</value>
-  </data>
-  <data name="TetraCallDetails" xml:space="preserve">
-    <value>{0} МГц, TETRA {1}</value>
-  </data>
-  <data name="TmoNeedsBaseStation" xml:space="preserve">
-    <value>В TMO вызовы идут через базовую станцию.</value>
   </data>
   <data name="WhyDifferentMode" xml:space="preserve">
     <value>Вызов {0}, а этот канал {1}.</value>
@@ -1028,6 +1052,51 @@
   </data>
   <data name="RemoveRepeater" xml:space="preserve">
     <value>Удалить этот ретранслятор</value>
+  </data>
+  <data name="AddBaseStation" xml:space="preserve">
+    <value>Добавить базовую станцию TETRA</value>
+  </data>
+  <data name="BaseStationNumber" xml:space="preserve">
+    <value>Базовая станция {0}</value>
+  </data>
+  <data name="RemoveBaseStation" xml:space="preserve">
+    <value>Удалить эту базовую станцию</value>
+  </data>
+  <data name="BaseStationReady" xml:space="preserve">
+    <value>Готова</value>
+  </data>
+  <data name="BaseStationReadyMeaning" xml:space="preserve">
+    <value>Радиостанции в TMO с такими же MCC и MNC могут её использовать</value>
+  </data>
+  <data name="BaseStationOffMeaning" xml:space="preserve">
+    <value>Радиостанции в TMO без сети, если не отвечает другая базовая станция</value>
+  </data>
+  <data name="BaseStationStartingUpMeaning" xml:space="preserve">
+    <value>Радиостанции смогут зарегистрироваться после запуска</value>
+  </data>
+  <data name="ControlSlot" xml:space="preserve">
+    <value>Управляет сетью</value>
+  </data>
+  <data name="SlotEmergencyCall" xml:space="preserve">
+    <value>Экстренный вызов от {0}</value>
+  </data>
+  <data name="RegisteredRadios" xml:space="preserve">
+    <value>Зарегистрированные радиостанции</value>
+  </data>
+  <data name="NoRegisteredRadios" xml:space="preserve">
+    <value>Нет. Переведите радиостанцию TETRA в TMO.</value>
+  </data>
+  <data name="BaseStationOurOwn" xml:space="preserve">
+    <value>Это обобщённая базовая станция нашей разработки, а не модель какого-то производителя.</value>
+  </data>
+  <data name="BaseStationSettings" xml:space="preserve">
+    <value>Настройки этой базовой станции</value>
+  </data>
+  <data name="NetworkCode" xml:space="preserve">
+    <value>Сеть (MCC-MNC)</value>
+  </data>
+  <data name="BaseStationHangTime" xml:space="preserve">
+    <value>Интервал хранится для ответа (мс)</value>
   </data>
   <data name="SwitchOn" xml:space="preserve">
     <value>Включить</value>

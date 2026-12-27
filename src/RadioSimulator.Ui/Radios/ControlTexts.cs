@@ -65,6 +65,7 @@ public static class ControlTexts
         TransmitBlock.ChannelBusy => texts["BlockChannelBusy"],
         TransmitBlock.SlotBusy => texts["BlockSlotBusy"],
         TransmitBlock.NoRepeater => texts["BlockNoRepeater"],
+        TransmitBlock.NetworkBusy => texts["BlockNetworkBusy"],
         TransmitBlock.NoNetwork => texts["BlockNoNetwork"],
         _ => throw new UnreachableException(),
     };

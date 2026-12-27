@@ -7,13 +7,14 @@ A lab file (`.trbosim`) is a JSON file with all radios of a lab. The browser kee
 | `formatVersion` | `1`, required |
 | `radios` | List, up to 8 |
 | `repeaters` | List, up to 2, optional |
+| `baseStations` | List of TETRA base stations, up to 2, optional |
 
 ## `radios`
 
 | Field | Value | Default |
 | --- | --- | --- |
 | `name` | Text, up to 24 characters | Required |
-| `model` | `DP4400e`, `DP4800e`, `R7 with keypad`, `R7 without keypad`, `HP785`, `PD505` | Required |
+| `model` | `DP4400e`, `DP4800e`, `R7 with keypad`, `R7 without keypad`, `HP785`, `PD505`, `PT580H Plus` | Required |
 | `x` | 0–20. Kilometres from the left side of the map | Required |
 | `y` | 0–12. Kilometres from the top of the map | Required |
 | `volume` | 0–10. 0 means that the radio is off, unless it has a power key | Required |
@@ -44,3 +45,23 @@ The names and allowed values follow the Motorola CPS 2.0 Online Help, MN006055A0
 | `channel.rxFrequencyMhz`, `channel.txFrequencyMhz` | In one band of the model. The radios have them the other way round |
 | `channel.colorCode` | 0–15 |
 | `channel.power` | `low`, `high`. The default is `high` |
+
+## `baseStations`
+
+A TETRA base station for radios in TMO. It is a general one of our own, not a model of any manufacturer. Two base stations with the same `mcc` and `mnc` are one network.
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `name`, `x`, `y` | Like a radio | Required |
+| `isOn` | `true`, `false` | `true` |
+| `configuration` | The settings of the base station, described below | Required |
+
+### `configuration` of a base station
+
+| Field | Value |
+| --- | --- |
+| `formatVersion` | `1` |
+| `general.alias` | Text, up to 16 characters |
+| `general.mcc`, `general.mnc` | 1–999 and 0–16383. The radios need the same codes |
+| `general.callHangTimeMs` | 0–7000, step 500. How long a slot is kept for the answer |
+| `carrier.rxFrequencyMhz`, `carrier.txFrequencyMhz` | 136–527. The radios find them themselves |

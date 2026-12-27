@@ -3,28 +3,22 @@
     <h2>@Texts["WhoWillHear"]</h2>
     @if (Lab.ExpectRepeater(Source, Channel) is { } check)
     {
-        <p>
-            @if (check.Miss is null)
-            {
-                <ResultBadge Reception="new(null, check.Quality)" />
-                <strong>@check.Repeater.Name</strong>
-            }
-            else
-            {
-                <span class="badge badge-none">@Texts["NotReceived"]</span>
-                <strong>@check.Repeater.Name</strong>
-                <br />
-                @Texts.Explain(check)
-            }
-        </p>
+        <p>@Way(check.Repeater.Name, check.Quality, Texts.Explain(check))</p>
     }
     else if (Channel.Tetra?.Mode == TetraMode.Tmo)
     {
-        <p>@Texts["TmoNeedsBaseStation"]</p>
+        if (Lab.ExpectBaseStation(Source, Codeplug.Configuration, Channel) is { } station)
+        {
+            <p>@Way(station.Station.Name, station.Quality, Texts.Explain(station))</p>
+        }
+        else
+        {
+            <p>@Texts.Explain((BaseStationCheck?)null)</p>
+        }
     }
     else if (NeedsRepeater)
     {
-        <p>@Texts.Explain(null)</p>
+        <p>@Texts.Explain((RepeaterCheck?)null)</p>
     }
     @if (Channel.RxOnly || Channel.Digital is { Contact: null })
     {
@@ -70,6 +64,12 @@
     private Channel Channel => Codeplug.Configuration.Zones[ZoneIndex].Channels[ChannelIndex];
 
     private bool NeedsRepeater => Channel.Digital is not null && Channel.RxFrequencyMhz != Channel.TxFrequencyMhz;
+
+    /// <summary>How well the call reaches the station that sends it on.</summary>
+    /// <param name="quality">Null when it doesn't.</param>
+    private RenderFragment Way(string name, Quality? quality, string problem) => quality is null
+        ? @<text><span class="badge badge-none">@Texts["NotReceived"]</span> <strong>@name</strong><br />@problem</text>
+        : @<text><ResultBadge Reception="new(null, quality)" /> <strong>@name</strong></text>;
 
     private IReadOnlyList<ExpectedReception> Results => Lab.Expect(Source, Codeplug, ZoneIndex, ChannelIndex);
 }
