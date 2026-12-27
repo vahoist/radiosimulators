@@ -1,3 +1,4 @@
+@implements IDisposable
 @* A button or key of the radio. It works while it is held, with a mouse, a finger or the keyboard. *@
 <button type="button" class="hold @Class" style="@Style" aria-label="@Label" title="@Label"
         @onpointerdown="Press" @onpointerup="Release" @onpointerleave="Release" @onpointercancel="Release"
@@ -7,6 +8,8 @@
 </button>
 
 @code {
+    private bool _isHeld;
+
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
 
@@ -40,8 +43,11 @@
         }
     }
 
+    public void Dispose() => Release();
+
     private void Hold()
     {
+        _isHeld = true;
         if (Key is { } key)
         {
             Radio.PressKey(key);
@@ -68,8 +74,14 @@
         }
     }
 
+    /// <summary>Only the finger that pressed the button can release it. A pointer that just passes by can't.</summary>
     private void Release()
     {
+        if (!_isHeld)
+        {
+            return;
+        }
+        _isHeld = false;
         if (Key is { } key)
         {
             Radio.ReleaseKey(key);

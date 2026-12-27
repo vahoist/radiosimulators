@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using RadioSimulator.Ui.Labs;
 using RadioSimulator.Ui.Localization;
 using RadioSimulator.Ui.Radios;
 
@@ -11,6 +12,7 @@ public static class ServiceCollectionExtensions
             .AddLocalization()
             .AddScoped<LanguagePreference>()
             .AddScoped<TonePlayer>()
+            .AddScoped<LabSession>()
             .AddScoped<AnnouncementPlayer>()
             .AddSingleton(TimeProvider.System);
 }

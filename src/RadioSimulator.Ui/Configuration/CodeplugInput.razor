@@ -1,0 +1,36 @@
+@* Lets the user choose a sample or a file, and passes it on when it suits the radio model. *@
+<p class="situations">
+    @foreach (var name in Codeplug.SamplesFor(Model))
+    {
+        <button type="button" @onclick="() => ReadAsync(new(name, SampleConfigurations.Read(name)))">@name</button>
+    }
+</p>
+<ConfigurationFileInput OnRead="ReadAsync" />
+@if (_problems.Count > 0)
+{
+    <div role="alert">
+        <p>@Texts["ConfigurationNotLoaded", _rejectedFileName]</p>
+        <ProblemList Problems="_problems" />
+    </div>
+}
+
+@code {
+    private string _rejectedFileName = "";
+    private IReadOnlyList<ConfigurationProblem> _problems = [];
+
+    [Parameter, EditorRequired]
+    public required RadioModel Model { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<(string FileName, Codeplug Codeplug)> OnRead { get; set; }
+
+    private async Task ReadAsync(ConfigurationFile file)
+    {
+        (var codeplug, _problems) = Codeplug.Read(file.Json, Model);
+        _rejectedFileName = file.Name;
+        if (codeplug is not null)
+        {
+            await OnRead.InvokeAsync((file.Name, codeplug));
+        }
+    }
+}

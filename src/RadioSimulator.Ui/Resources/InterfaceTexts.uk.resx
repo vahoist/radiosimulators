@@ -376,7 +376,7 @@
     <value>Спробуйте ситуацію</value>
   </data>
   <data name="SituationsIntro" xml:space="preserve">
-    <value>Інших радіостанцій у симуляторі ще немає, тому їх замінюють ці кнопки.</value>
+    <value>Ці кнопки замінюють інші радіостанції.</value>
   </data>
   <data name="GroupCall" xml:space="preserve">
     <value>Груповий виклик</value>
@@ -596,5 +596,236 @@
   </data>
   <data name="BlockNoRepeater" xml:space="preserve">
     <value>Радіостанція не отримує відповіді від ретранслятора.</value>
+  </data>
+  <data name="CallInLab" xml:space="preserve">
+    <value>Для викликів між радіостанціями відкрийте лабораторію.</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Головна</value>
+  </data>
+  <data name="Lab" xml:space="preserve">
+    <value>Лабораторія</value>
+  </data>
+  <data name="LabIntro" xml:space="preserve">
+    <value>Утримуйте PTT на одній радіостанції й дивіться, які інші чують виклик, наскільки добре та чому.</value>
+  </data>
+  <data name="RadioNumber" xml:space="preserve">
+    <value>Радіо {0}</value>
+  </data>
+  <data name="Radios" xml:space="preserve">
+    <value>Радіостанції</value>
+  </data>
+  <data name="AddRadio" xml:space="preserve">
+    <value>Додати радіостанцію</value>
+  </data>
+  <data name="RadioModel" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="LabIsFull" xml:space="preserve">
+    <value>У лабораторії може бути до {0} радіостанцій.</value>
+  </data>
+  <data name="LabIsEmpty" xml:space="preserve">
+    <value>У лабораторії немає радіостанцій. Додайте першу.</value>
+  </data>
+  <data name="KeepTalking" xml:space="preserve">
+    <value>Утримувати PTT</value>
+  </data>
+  <data name="RadioName" xml:space="preserve">
+    <value>Назва в лабораторії</value>
+  </data>
+  <data name="RemoveRadio" xml:space="preserve">
+    <value>Вилучити цю радіостанцію</value>
+  </data>
+  <data name="RemoveRadioQuestion" xml:space="preserve">
+    <value>Вилучити «{0}»? Її налаштування буде втрачено.</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Вилучити</value>
+  </data>
+  <data name="Keep" xml:space="preserve">
+    <value>Залишити</value>
+  </data>
+  <data name="Map" xml:space="preserve">
+    <value>Карта</value>
+  </data>
+  <data name="MapHint" xml:space="preserve">
+    <value>Перетягніть радіостанцію або виберіть її та натискайте клавіші зі стрілками. Одна клітинка – 1 км. Кола показують, як далеко чути «{0}» напряму.</value>
+  </data>
+  <data name="Kilometres" xml:space="preserve">
+    <value>{0} км</value>
+  </data>
+  <data name="QualityNote" xml:space="preserve">
+    <value>Відстані – це наше спрощення, а не дані Motorola.</value>
+  </data>
+  <data name="LastCall" xml:space="preserve">
+    <value>Останній виклик</value>
+  </data>
+  <data name="NoCallYet" xml:space="preserve">
+    <value>Викликів ще не було. Утримуйте PTT на радіостанції.</value>
+  </data>
+  <data name="CallNow" xml:space="preserve">
+    <value>Зараз</value>
+  </data>
+  <data name="GroupCallTo" xml:space="preserve">
+    <value>Груповий виклик: {0}</value>
+  </data>
+  <data name="PrivateCallTo" xml:space="preserve">
+    <value>Індивідуальний виклик: {0}</value>
+  </data>
+  <data name="AllCallTo" xml:space="preserve">
+    <value>Виклик усіх</value>
+  </data>
+  <data name="EmergencyAlarm" xml:space="preserve">
+    <value>Екстрений сигнал</value>
+  </data>
+  <data name="AnalogueCall" xml:space="preserve">
+    <value>Аналоговий виклик</value>
+  </data>
+  <data name="CallDetails" xml:space="preserve">
+    <value>{0} МГц, {1}</value>
+  </data>
+  <data name="HighPower" xml:space="preserve">
+    <value>висока потужність</value>
+  </data>
+  <data name="LowPower" xml:space="preserve">
+    <value>низька потужність</value>
+  </data>
+  <data name="Talking" xml:space="preserve">
+    <value>Передає</value>
+  </data>
+  <data name="QualityGood" xml:space="preserve">
+    <value>Добре</value>
+  </data>
+  <data name="QualityModerate" xml:space="preserve">
+    <value>Посередньо</value>
+  </data>
+  <data name="QualityBad" xml:space="preserve">
+    <value>Погано</value>
+  </data>
+  <data name="NotReceived" xml:space="preserve">
+    <value>Не чує</value>
+  </data>
+  <data name="DigitalMode" xml:space="preserve">
+    <value>цифровий</value>
+  </data>
+  <data name="AnalogueMode" xml:space="preserve">
+    <value>аналоговий</value>
+  </data>
+  <data name="NoTone" xml:space="preserve">
+    <value>без тону й коду</value>
+  </data>
+  <data name="Megahertz" xml:space="preserve">
+    <value>{0} МГц</value>
+  </data>
+  <data name="Kilohertz" xml:space="preserve">
+    <value>{0} кГц</value>
+  </data>
+  <data name="HearsGood" xml:space="preserve">
+    <value>Голос чітко чути</value>
+  </data>
+  <data name="HearsModerate" xml:space="preserve">
+    <value>Голос чути з шумом</value>
+  </data>
+  <data name="HearsBad" xml:space="preserve">
+    <value>Голос важко зрозуміти</value>
+  </data>
+  <data name="HearsScrambled" xml:space="preserve">
+    <value>Голос спотворено шифруванням</value>
+  </data>
+  <data name="WhyQuality" xml:space="preserve">
+    <value>Усі налаштування збігаються. Якість залежить від відстані та потужності.</value>
+  </data>
+  <data name="WhyScrambled" xml:space="preserve">
+    <value>Той, хто викликає, використовує конфіденційність, а в цієї радіостанції інший ключ. Установіть однаковий ключ на обох.</value>
+  </data>
+  <data name="MissRadioOff" xml:space="preserve">
+    <value>Радіостанцію вимкнено або заблоковано</value>
+  </data>
+  <data name="WhyRadioOff" xml:space="preserve">
+    <value>Увімкніть її регулятором гучності й дочекайтеся готовності.</value>
+  </data>
+  <data name="MissUnprogrammedChannel" xml:space="preserve">
+    <value>Канал не запрограмовано</value>
+  </data>
+  <data name="WhyUnprogrammedChannel" xml:space="preserve">
+    <value>Поверніть перемикач каналів на позицію з каналом.</value>
+  </data>
+  <data name="MissDifferentFrequency" xml:space="preserve">
+    <value>Інша частота</value>
+  </data>
+  <data name="WhyDifferentFrequency" xml:space="preserve">
+    <value>Виклик іде на {0}, а ця радіостанція слухає {1}. Виберіть той самий канал або змініть частоту RX.</value>
+  </data>
+  <data name="MissOutOfRange" xml:space="preserve">
+    <value>Занадто далеко</value>
+  </data>
+  <data name="WhyOutOfRange" xml:space="preserve">
+    <value>Зменште відстань або ввімкніть високу потужність.</value>
+  </data>
+  <data name="MissDifferentMode" xml:space="preserve">
+    <value>Одна радіостанція цифрова, а інша аналогова</value>
+  </data>
+  <data name="WhyDifferentMode" xml:space="preserve">
+    <value>Виклик {0}, а цей канал {1}.</value>
+  </data>
+  <data name="MissDifferentBandwidth" xml:space="preserve">
+    <value>Інша ширина каналу</value>
+  </data>
+  <data name="WhyDifferentBandwidth" xml:space="preserve">
+    <value>Виклик використовує {0}, а цей канал – {1}. Установіть однакову ширину.</value>
+  </data>
+  <data name="MissDifferentColorCode" xml:space="preserve">
+    <value>Інший Color Code</value>
+  </data>
+  <data name="WhyDifferentColorCode" xml:space="preserve">
+    <value>Виклик має Color Code {0}, а цей канал – {1}. Установіть однаковий Color Code.</value>
+  </data>
+  <data name="MissDifferentTimeSlot" xml:space="preserve">
+    <value>Інший часовий слот</value>
+  </data>
+  <data name="WhyDifferentTimeSlot" xml:space="preserve">
+    <value>Ретранслятор передає виклик у слоті {0}, а цей канал слухає слот {1}. Установіть однаковий слот.</value>
+  </data>
+  <data name="MissAnotherGroup" xml:space="preserve">
+    <value>Виклик для іншої групи</value>
+  </data>
+  <data name="WhyAnotherGroup" xml:space="preserve">
+    <value>Виклик для групи {0}. Зробіть цю групу контактом каналу або додайте її до списку груп RX цього каналу.</value>
+  </data>
+  <data name="MissAnotherRadio" xml:space="preserve">
+    <value>Індивідуальний виклик для іншої радіостанції</value>
+  </data>
+  <data name="WhyAnotherRadio" xml:space="preserve">
+    <value>Виклик для радіостанції з ID {0}, а ця має ID {1}.</value>
+  </data>
+  <data name="MissDifferentTone" xml:space="preserve">
+    <value>Інший тон або код</value>
+  </data>
+  <data name="WhyDifferentTone" xml:space="preserve">
+    <value>Виклик має {0}, а цей канал чекає на {1}. Установіть однаковий тон чи код або натисніть кнопку моніторингу.</value>
+  </data>
+  <data name="MissUnknownPrivacyKey" xml:space="preserve">
+    <value>Немає ключа конфіденційності</value>
+  </data>
+  <data name="WhyUnknownPrivacyKey" xml:space="preserve">
+    <value>Той, хто викликає, використовує Enhanced Privacy з ID ключа {0}. Додайте ключ із таким ID і значенням.</value>
+  </data>
+  <data name="MissTransmitting" xml:space="preserve">
+    <value>Радіостанція сама передає</value>
+  </data>
+  <data name="WhyTransmitting" xml:space="preserve">
+    <value>Радіостанція не може приймати під час передавання. Відпустіть її PTT.</value>
+  </data>
+  <data name="MissInAnotherCall" xml:space="preserve">
+    <value>Радіостанція в іншому виклику</value>
+  </data>
+  <data name="WhyInAnotherCall" xml:space="preserve">
+    <value>Вона відтворює виклик, що надійшов першим. Зачекайте, доки він завершиться.</value>
+  </data>
+  <data name="SelectedRadio" xml:space="preserve">
+    <value>Налаштування «{0}»</value>
+  </data>
+  <data name="LoadSettings" xml:space="preserve">
+    <value>Завантажте інші налаштування. Радіостанція перезапуститься.</value>
   </data>
 </root>

@@ -1,0 +1,178 @@
+@page "/lab"
+@implements IDisposable
+@inject LabSession Session
+
+<PageTitle>@Texts["Lab"]</PageTitle>
+
+<h1>@Texts["Lab"]</h1>
+<p>@Texts["LabIntro"]</p>
+
+<div class="toolbar">
+    @if (Lab.Radios.Count < Lab.MaxRadios)
+    {
+        <label>
+            @Texts["RadioModel"]
+            <select @bind="_newModel">
+                @foreach (var model in RadioModels.All)
+                {
+                    <option value="@model.Name">@model.Name</option>
+                }
+            </select>
+        </label>
+        <button type="button" @onclick="AddRadio">@Texts["AddRadio"]</button>
+    }
+    else
+    {
+        <p>@Texts["LabIsFull", Lab.MaxRadios]</p>
+    }
+</div>
+
+@if (Session.Selected is not { } selected)
+{
+    <p>@Texts["LabIsEmpty"]</p>
+    return;
+}
+
+<div class="radio-picker" role="group" aria-label="@Texts["Radios"]">
+    @foreach (var radio in Lab.Radios)
+    {
+        <button type="button" @key="radio" aria-pressed="@(radio == selected ? "true" : "false")" @onclick="() => Select(radio)">
+            @radio.Name
+        </button>
+    }
+</div>
+
+<div class="radio-cards">
+    @foreach (var radio in Lab.Radios)
+    {
+        <section @key="radio" class="radio-card @(radio == selected ? "radio-card-selected" : "")" aria-label="@radio.Name"
+                 @onpointerdown="() => Select(radio)" @onfocusin="() => Select(radio)">
+            <header>
+                <h2>@radio.Name</h2>
+                <span>@radio.Radio.Model.Name</span>
+            </header>
+            <RadioControls Radio="radio.Radio" />
+            <KeepTalking Radio="radio.Radio" />
+            <p class="result">
+                @if (Lab.LastCall is { IsActive: true } call && call.Caller == radio)
+                {
+                    <span class="badge badge-talking">@Texts["Talking"]</span>
+                    @Texts.Describe(call)
+                }
+                else if (radio.LastResult is { } result && result.Call == Lab.LastCall)
+                {
+                    <ResultBadge Reception="result.Reception" />
+                    @Texts.Reason(result.Reception)
+                }
+            </p>
+        </section>
+    }
+</div>
+<TalkShortcut @key="selected.Radio" Radio="selected.Radio" />
+
+<div class="lab-columns">
+    <section>
+        <h2>@Texts["LastCall"]</h2>
+        <LastCall Call="Lab.LastCall" />
+    </section>
+    <section>
+        <h2>@Texts["Map"]</h2>
+        <LabMap Lab="Lab" Selected="selected" OnSelect="Select" />
+    </section>
+</div>
+
+<h2>@Texts["SelectedRadio", selected.Name]</h2>
+<div class="lab-columns">
+    <div class="info-column">
+        <RadioPanel Radio="selected.Radio" />
+    </div>
+    <div class="info-column">
+        <section>
+            <p>
+                <label>
+                    @Texts["RadioName"]
+                    <input value="@selected.Name" maxlength="24" @onchange="change => Rename(selected, (string)change.Value!)" />
+                </label>
+            </p>
+            <BatterySelect Radio="selected.Radio" />
+            @if (_removing == selected)
+            {
+                <div role="alert">
+                    <p>@Texts["RemoveRadioQuestion", selected.Name]</p>
+                    <p class="situations">
+                        <button type="button" @onclick="() => Lab.Remove(selected)">@Texts["Remove"]</button>
+                        <button type="button" @onclick="() => _removing = null">@Texts["Keep"]</button>
+                    </p>
+                </div>
+            }
+            else
+            {
+                <p class="situations"><button type="button" @onclick="() => _removing = selected">@Texts["RemoveRadio"]</button></p>
+            }
+        </section>
+        <section>
+            <h3>@Texts["Settings"]</h3>
+            <p>@Texts["LoadSettings"]</p>
+            <CodeplugInput @key="selected" Model="selected.Radio.Model" OnRead="file => Program(selected, file.Codeplug)" />
+            <details>
+                <summary>@Texts["ProgrammedChannels"]</summary>
+                <ChannelTable Configuration="selected.Radio.Configuration" />
+            </details>
+        </section>
+    </div>
+</div>
+
+@code {
+    private static readonly string[] FirstModels = ["DP4400e", "DP4800e", "R7 with keypad"];
+
+    private string _newModel = RadioModels.All[0].Name;
+    private LabRadio? _removing;
+
+    private Lab Lab => Session.Lab;
+
+    protected override void OnInitialized()
+    {
+        if (Lab.Radios.Count == 0)
+        {
+            foreach (var name in FirstModels)
+            {
+                Add(name);
+            }
+        }
+        Lab.Changed += OnChanged;
+    }
+
+    public void Dispose() => Lab.Changed -= OnChanged;
+
+    private void AddRadio() => Select(Add(_newModel));
+
+    private LabRadio Add(string modelName) =>
+        Lab.AddNewRadio(Texts["RadioNumber"], RadioModels.All.Single(model => model.Name == modelName));
+
+    private void Select(LabRadio radio)
+    {
+        if (radio != Session.Selected)
+        {
+            _removing = null;
+            Session.Selected = radio;
+        }
+    }
+
+    private void Rename(LabRadio radio, string name)
+    {
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            Lab.Rename(radio, name.Trim());
+        }
+    }
+
+    private void Program(LabRadio radio, Codeplug codeplug)
+    {
+        var volume = radio.Radio.Volume;
+        Lab.Program(radio, codeplug);
+        radio.Radio.TurnVolumeKnob(volume);
+    }
+
+    // The radios' timers also raise this event, so it goes through InvokeAsync.
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+}

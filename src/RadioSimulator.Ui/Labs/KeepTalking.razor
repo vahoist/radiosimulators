@@ -1,0 +1,33 @@
+@* Holds PTT without a finger, so that the user can look at another radio, or let two radios talk at once. *@
+<button type="button" class="keep-talking" aria-pressed="@(_isOn ? "true" : "false")" @onclick="Toggle">@Texts["KeepTalking"]</button>
+
+@code {
+    private bool _isOn;
+    private Radio? _radio;
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        // New settings replace the radio, and nobody holds the button of the new one.
+        if (Radio != _radio)
+        {
+            _radio = Radio;
+            _isOn = false;
+        }
+    }
+
+    private void Toggle()
+    {
+        _isOn = !_isOn;
+        if (_isOn)
+        {
+            Radio.Press(ControlKind.Ptt);
+        }
+        else
+        {
+            Radio.Release(ControlKind.Ptt);
+        }
+    }
+}

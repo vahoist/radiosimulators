@@ -515,3 +515,243 @@ td {
     padding: 0.5rem 0.75rem;
     font: inherit;
 }
+
+header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+}
+
+header nav .active {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.hint {
+    color: #52606d;
+    font-size: 0.875rem;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.toolbar button,
+.toolbar select {
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+}
+
+.radio-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.radio-picker button,
+.keep-talking {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #1f4e5f;
+    border-radius: 0.375rem;
+    color: #1f4e5f;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.radio-picker button[aria-pressed="true"],
+.keep-talking[aria-pressed="true"] {
+    color: #fff;
+    background: #1f4e5f;
+}
+
+.radio-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.radio-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 2px solid #cbd2d9;
+    border-radius: 0.5rem;
+}
+
+.radio-card-selected {
+    border-color: #1f4e5f;
+}
+
+.radio-card header {
+    align-items: baseline;
+    padding: 0;
+    color: #52606d;
+}
+
+.radio-card h2 {
+    margin: 0;
+    color: #1f2933;
+    font-size: 1.125rem;
+}
+
+/* The controls of all cards stand in one line, although the drawings differ in height. */
+.radio-card .faceplate {
+    margin-top: auto;
+}
+
+.result {
+    min-height: 3rem;
+    margin: 0;
+}
+
+.badge {
+    display: inline-block;
+    margin-right: 0.25rem;
+    padding: 0 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.badge-talking {
+    color: #fff;
+    background: #1f4e5f;
+}
+
+.badge-good {
+    color: #0b4a24;
+    background: #cdeed9;
+}
+
+.badge-moderate {
+    color: #5c3d00;
+    background: #fde8b5;
+}
+
+.badge-bad {
+    color: #6b2a00;
+    background: #fbd3b8;
+}
+
+.badge-none {
+    color: #7a1510;
+    background: #f9d6d3;
+}
+
+.results {
+    padding: 0;
+    list-style: none;
+}
+
+.results li {
+    margin-bottom: 0.5rem;
+}
+
+.results summary {
+    cursor: pointer;
+}
+
+.results details p {
+    margin: 0.25rem 0 0.5rem 1.25rem;
+}
+
+.lab-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    gap: 1.5rem 3rem;
+}
+
+.lab-columns h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+}
+
+/* One square is one kilometre: the map is 20 km wide and 12 km high. */
+.map {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 20 / 12;
+    border: 1px solid #9aa5ad;
+    border-radius: 0.5rem;
+    background:
+        linear-gradient(#dde5ea 1px, transparent 1px) 0 0 / 5% calc(100% / 12),
+        linear-gradient(90deg, #dde5ea 1px, transparent 1px) 0 0 / 5% calc(100% / 12),
+        #f7f9fa;
+}
+
+.map svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.map circle {
+    stroke-width: 0.05;
+}
+
+.range-good {
+    fill: rgb(26 156 75 / 18%);
+    stroke: #1a9c4b;
+}
+
+.range-moderate {
+    fill: rgb(217 163 0 / 14%);
+    stroke: #a97f00;
+}
+
+.range-bad {
+    fill: rgb(209 98 31 / 12%);
+    stroke: #b8551b;
+    stroke-dasharray: 0.3 0.2;
+}
+
+.marker {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.125rem 0.375rem;
+    border: 1px solid #1f4e5f;
+    border-radius: 0.375rem;
+    color: #1f2933;
+    background: #fff;
+    font: 0.75rem/1.2 system-ui, sans-serif;
+    transform: translate(-50%, -50%);
+    touch-action: none;
+    cursor: grab;
+}
+
+.marker-selected {
+    z-index: 1;
+    color: #fff;
+    background: #1f4e5f;
+}
+
+/* A phone shows one radio at a time. */
+@media (max-width: 40rem) {
+    main {
+        padding: 1rem;
+    }
+
+    .radio-card:not(.radio-card-selected) {
+        display: none;
+    }
+
+    .radio-picker {
+        position: sticky;
+        z-index: 2;
+        top: 0;
+        padding: 0.5rem 0;
+        background: #fff;
+    }
+}

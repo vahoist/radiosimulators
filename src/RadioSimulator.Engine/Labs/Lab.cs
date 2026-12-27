@@ -11,6 +11,12 @@ public sealed class Lab(TimeProvider clock) : IDisposable
     /// <summary>How long an alarm sounds before the first radio that hears it confirms it. The time is ours.</summary>
     public static readonly TimeSpan AlarmTime = TimeSpan.FromSeconds(3);
 
+    /// <summary>More radios don't fit on the screen of a student.</summary>
+    public const int MaxRadios = 8;
+
+    /// <summary>The size of the map in kilometres.</summary>
+    public static readonly Position MapSize = new(20, 12);
+
     private readonly List<LabRadio> _radios = [];
 
     /// <summary>The transmissions of this moment, by their caller.</summary>
@@ -31,20 +37,40 @@ public sealed class Lab(TimeProvider clock) : IDisposable
 
     public QualityRules Rules { get; } = QualityRules.Default;
 
-    public LabRadio AddRadio(string name, Position position, RadioModel model, RadioConfiguration configuration)
+    public LabRadio AddRadio(string name, Position position, RadioModel model, Codeplug codeplug)
     {
-        var radio = new LabRadio(++_lastId, name, position, new Radio(model, configuration, clock));
+        var radio = new LabRadio(++_lastId, name, position, new Radio(model, codeplug.Configuration, clock), codeplug);
         _radios.Add(radio);
         Connect(radio);
         Update();
         return radio;
     }
 
+    /// <summary>Adds a radio with a sample configuration, its own radio ID and a free name and place. It is switched on.</summary>
+    public LabRadio AddNewRadio(string namePattern, RadioModel model)
+    {
+        var names = _radios.Select(radio => radio.Name).ToHashSet();
+        var ids = _radios.Select(radio => radio.Radio.Configuration.General.RadioId).ToHashSet();
+        var number = Enumerable.Range(1, int.MaxValue).First(number => !names.Contains(Name(number)) && !ids.Contains(number));
+        // The places go around the middle of the map, so that every radio hears the others well.
+        // Steps of three eighths of a circle keep the first ones apart.
+        var angle = 2 * Math.PI * (number - 1) * 3 / 8;
+        var position = new Position(
+            Math.Round(MapSize.X / 2 + Math.Sin(angle), 1), Math.Round(MapSize.Y / 2 - Math.Cos(angle), 1));
+
+        var radio = AddRadio(Name(number), position, model, Codeplug.ForNewRadio(model, number));
+        radio.Radio.TurnVolumeKnob(Radio.MaxVolume / 2);
+        return radio;
+
+        string Name(int number) => string.Format(System.Globalization.CultureInfo.InvariantCulture, namePattern, number);
+    }
+
     /// <summary>Writes new settings into a radio. It keeps its place, and it is off until somebody turns it on.</summary>
-    public void Replace(LabRadio radio, RadioModel model, RadioConfiguration configuration)
+    public void Program(LabRadio radio, Codeplug codeplug)
     {
         Disconnect(radio);
-        radio.Radio = new Radio(model, configuration, clock);
+        radio.Radio = new Radio(radio.Radio.Model, codeplug.Configuration, clock);
+        radio.Codeplug = codeplug;
         radio.LastResult = null;
         Connect(radio);
         Update();
@@ -68,9 +94,10 @@ public sealed class Lab(TimeProvider clock) : IDisposable
         Changed?.Invoke();
     }
 
+    /// <summary>Moves a radio. It can't leave the map.</summary>
     public void Move(LabRadio radio, Position position)
     {
-        radio.Position = position;
+        radio.Position = new(Math.Clamp(position.X, 0, MapSize.X), Math.Clamp(position.Y, 0, MapSize.Y));
         Update();
     }
 
