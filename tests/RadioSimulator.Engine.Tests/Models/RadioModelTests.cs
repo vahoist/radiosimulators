@@ -26,6 +26,17 @@ public class RadioModelTests
         Assert.True(model.Has(ControlKind.Side3));
     }
 
+    [Fact]
+    public void The_r7_with_keypad_follows_its_guide()
+    {
+        var model = RadioModels.All.Single(model => model.Name == "R7 with keypad");
+
+        Assert.Equal((240, 320), (model.Display!.WidthPixels, model.Display.HeightPixels));
+        Assert.Equal((1000, 250, 160), (model.Limits.Channels.Count, model.Limits.Zones.Count, model.Limits.ChannelsPerZone.Count));
+        Assert.Equal("3-Dot", model.Controls.Single(control => control.Kind == ControlKind.Side1).Label);
+        Assert.True(model.Has(Shortcut.IconNumbers) && model.Has(Shortcut.DirectChannelDial));
+    }
+
     [Theory]
     [InlineData("controls[0].source", null, "controls[0].source.manual", ProblemKind.Missing)]
     [InlineData("led[3].source", """{ "manual": "userGuide" }""", "led[3].source.section", ProblemKind.Missing)]
@@ -47,6 +58,7 @@ public class RadioModelTests
     [Theory]
     [InlineData("DP4400e", "student-1.json", "student-2.json")]
     [InlineData("DP4800e", "student-3.json")]
+    [InlineData("R7 with keypad", "student-3.json")]
     public void Every_model_has_samples_that_suit_it(string model, params string[] samples) =>
         Assert.Equal(samples, SampleConfigurations.Names.Where(name => ModelChecker.Check(
             Configuration(SampleConfigurations.Read(name)), RadioModels.All.Single(item => item.Name == model)).Count == 0));

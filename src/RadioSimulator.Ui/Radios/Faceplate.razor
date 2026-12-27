@@ -7,6 +7,9 @@
     case "DP4800e":
         <Dp4800eFaceplate Radio="Radio" />
         break;
+    case "R7 with keypad":
+        <R7Faceplate Radio="Radio" />
+        break;
     default:
         throw new NotSupportedException($"There is no drawing of the {Radio.Model.Name}.");
 }

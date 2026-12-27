@@ -223,7 +223,7 @@ public sealed partial class Radio
         switch (key)
         {
             case RadioKey.MenuOk:
-                SelectRow(Menu!.SelectedIndex);
+                SelectRow();
                 break;
             case RadioKey.Back:
                 // Keypad guide, p. 10: Back goes to the previous screen, and a long press to the home screen.
@@ -246,7 +246,11 @@ public sealed partial class Radio
                 break;
             case >= RadioKey.Digit1 and <= RadioKey.Digit9 when isIconMenu:
                 // R7 guide, chapter 9: each icon has its number.
-                SelectRow((int)key - 1);
+                if ((int)key <= Menu!.Rows.Count)
+                {
+                    _screens[0].SelectedIndex = (int)key - 1;
+                    SelectRow();
+                }
                 break;
             default:
                 if (_screens[^1].IsSearchable)
@@ -269,7 +273,7 @@ public sealed partial class Radio
         }
     }
 
-    private void SelectRow(int index) => Menu!.Rows.ElementAtOrDefault(index)?.Select?.Invoke();
+    private void SelectRow() => Menu!.Rows.ElementAtOrDefault(Menu!.SelectedIndex)?.Select?.Invoke();
 
     private void GoBack()
     {

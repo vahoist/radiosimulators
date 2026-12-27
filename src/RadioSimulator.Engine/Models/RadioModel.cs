@@ -42,7 +42,8 @@ public sealed record Source(string Manual, string Section);
 
 public sealed record Display(int WidthPixels, int HeightPixels, Source Source);
 
-public sealed record Control(ControlKind Kind, Source Source);
+/// <param name="Label">The name that the model's manual gives to this control, when it differs from the usual one.</param>
+public sealed record Control(ControlKind Kind, string? Label, Source Source);
 
 public enum ControlKind
 {

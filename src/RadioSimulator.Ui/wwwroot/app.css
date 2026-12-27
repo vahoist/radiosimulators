@@ -362,6 +362,98 @@ td {
     background: #0f6ba8;
 }
 
+.r7-screen {
+    background: #cfe2ee;
+    font-size: 8cqw;
+}
+
+.r7-screen .screen-rows li {
+    padding: 2cqw 4cqw;
+}
+
+.date-line,
+.button-names {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.5cqw 4cqw;
+    font-size: 6.5cqw;
+}
+
+.button-names {
+    color: #fff;
+    background: #17566f;
+}
+
+.button-names span {
+    overflow: hidden;
+    max-width: 48%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.control-widget {
+    display: flex;
+    flex: 1;
+    margin: 0 4cqw 4cqw;
+    border-left: 5cqw solid var(--lightbar);
+    background: #fff;
+}
+
+.lightbar-idle {
+    --lightbar: #8cc8ee;
+}
+
+.lightbar-receiving {
+    --lightbar: #f2c21a;
+}
+
+.lightbar-transmitting {
+    --lightbar: #d12c1f;
+}
+
+.lightbar-unprogrammed {
+    --lightbar: #9aa5ad;
+}
+
+.icon-menu {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 33cqw;
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    background: #17486b;
+    list-style: none;
+}
+
+.icon-menu li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-menu svg {
+    width: 16cqw;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+}
+
+.icon-menu small {
+    position: absolute;
+    top: 2cqw;
+    right: 3cqw;
+    font-size: 5.5cqw;
+}
+
+.icon-menu .marked {
+    border-radius: 3cqw;
+    color: #17486b;
+    background: #fff;
+}
+
 .keyboard-hint {
     color: #52606d;
 }

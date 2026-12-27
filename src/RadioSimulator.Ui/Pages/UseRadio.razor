@@ -106,10 +106,10 @@
                         <tbody>
                             @foreach (var (button, functions) in radio.Configuration.Buttons.Functions)
                             {
-                                if (_model.Has(Enum.Parse<ControlKind>(button.ToString())))
+                                if (_model.Controls.FirstOrDefault(control => control.Kind.ToString() == button.ToString()) is { } control)
                                 {
                                     <tr>
-                                        <th scope="row">@Texts.Name(button)</th>
+                                        <th scope="row">@Texts.Name(button)@(control.Label is { } label ? $" ({label})" : "")</th>
                                         <td>@Texts.Name(functions.ShortPress)</td>
                                         <td>@Texts.Name(functions.LongPress)</td>
                                     </tr>

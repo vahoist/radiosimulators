@@ -1,0 +1,80 @@
+@* The home screen of the R7 has a status bar, the date and time, the radio control widget with its lightbar, and the names
+   of P1 and P2 (R7 user guide, chapter 8, pp. 49–56). The main menu shows icons (chapter 9). The exact layout is ours. *@
+@implements IDisposable
+@inject TimeProvider Clock
+
+@if (Radio.State is not RadioState.Off)
+{
+    <div class="screen-content r7-screen" lang="@Radio.Language.Code()">
+        <StatusIcons Radio="Radio" />
+        @if (Radio.Menu is { } menu && Radio.Notice is null)
+        {
+            @if (menu.Title is null)
+            {
+                <div class="screen-title">@RadioTexts.Name(menu.Rows[menu.SelectedIndex].Label, Radio.Language)</div>
+                <ul class="icon-menu">
+                    @foreach (var (row, index) in menu.Rows.Select((row, index) => (row, index)))
+                    {
+                        <li class="@(index == menu.SelectedIndex ? "marked" : "")" aria-current="@(index == menu.SelectedIndex ? "true" : null)">
+                            <svg viewBox="0 0 24 24" role="img" aria-label="@RadioTexts.Name(row.Label, Radio.Language)"><path d="@Icon(row.Label)" /></svg>
+                            <small>@(index + 1)</small>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <ScreenMenu Radio="Radio" Menu="menu" VisibleRows="8" />
+            }
+        }
+        else
+        {
+            var now = Clock.GetLocalNow();
+            <div class="date-line">
+                <span>@now.ToString("dd'/'MM'/'yyyy", CultureInfo.InvariantCulture)</span>
+                <span>@now.ToString("h:mm tt", CultureInfo.InvariantCulture)</span>
+            </div>
+            <div class="control-widget lightbar-@Lightbar">
+                <ScreenMessage Text="@Radio.ScreenText()" />
+            </div>
+            <div class="button-names">
+                <span>@NameOf(ProgrammableButton.P1)</span>
+                <span>@NameOf(ProgrammableButton.P2)</span>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private ITimer? _minutes;
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    /// <summary>R7 user guide 8.2.1</summary>
+    private string Lightbar => Radio.State switch
+    {
+        RadioState.Transmitting or RadioState.SendingEmergency => "transmitting",
+        RadioState.Receiving => "receiving",
+        _ when Radio.Channel is null => "unprogrammed",
+        _ => "idle",
+    };
+
+    protected override void OnInitialized() =>
+        _minutes = Clock.CreateTimer(_ => InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10));
+
+    public void Dispose() => _minutes?.Dispose();
+
+    private string NameOf(ProgrammableButton button) =>
+        RadioTexts.ShortName(Radio.Configuration.Buttons.Functions[button].ShortPress, Radio.Language);
+
+    /// <summary>Our own pictures.</summary>
+    private static string Icon(object item) => item switch
+    {
+        MenuItem.Zone => "M4 4h16v16H4zM4 12h16M12 4v16",
+        MenuItem.Contacts => "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c0-9 16-9 16 0",
+        MenuItem.Scan => "M3 12h4l3-8 4 16 3-8h4",
+        MenuItem.Utilities => "M4 7h16M4 12h16M4 17h16M9 5v4M15 10v4M8 15v4",
+        _ => "",
+    };
+}
