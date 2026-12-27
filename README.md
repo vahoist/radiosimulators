@@ -14,6 +14,14 @@ dotnet run --project src/RadioSimulator.App
 
 Then open http://localhost:5007. To run the tests, use `dotnet test`.
 
+## Languages
+
+The interface is in Ukrainian, English and Russian. Every text is in `src/RadioSimulator.Ui/Resources`, with one `InterfaceTexts` file per language. English is the file without a language code.
+
+To add a language, add `InterfaceTexts.<code>.resx` and list the code in `InterfaceLanguages.cs`. A test fails if a text is missing in any language.
+
+These files are only for the interface. Texts that a radio shows or speaks follow the radio's own language setting, so they don't belong here.
+
 ## Publishing
 
 Every push to `main` is tested and published to GitHub Pages at https://vhstdomain.pp.ua. The app also works offline after the first visit.
@@ -26,6 +34,7 @@ Every push to `main` is tested and published to GitHub Pages at https://vhstdoma
 | `src/RadioSimulator.Ui` | Screens, as a Razor class library that other apps can reuse. |
 | `src/RadioSimulator.App` | The Blazor WebAssembly app that starts the screens in a browser. |
 | `tests/RadioSimulator.Engine.Tests` | Tests for the engine. |
+| `tests/RadioSimulator.Ui.Tests` | Tests for the screens. |
 
 ## License
 
