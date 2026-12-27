@@ -320,6 +320,57 @@ public class MenuTests
         Assert.Equal(RadioState.Locked, radio.State);
     }
 
+    [Fact, Trait(Section, "R7 guide, chapter 9")]
+    public void Number_keys_and_arrows_choose_an_icon()
+    {
+        var radio = StartedR7();
+        Type(radio, MenuOk, Digit2);
+        Assert.Equal(MenuItem.Contacts, radio.Menu!.Title);
+
+        Type(radio, Back, Down);
+        Assert.Equal(MenuItem.Contacts, Selected(radio));
+        Type(radio, Left, Left);
+        Assert.Equal(MenuItem.Utilities, Selected(radio));
+        Type(radio, Up);
+        Assert.Equal(MenuItem.Zone, Selected(radio));
+    }
+
+    [Fact, Trait(Section, "R7 guide 10.3.4")]
+    public void A_number_on_the_home_screen_selects_a_channel()
+    {
+        var radio = StartedR7();
+
+        Type(radio, Digit4, MenuOk);
+        Assert.Equal("Student 2", radio.Channel!.Name);
+        Type(radio, Digit9, MenuOk);
+        Assert.Equal("Student 2", radio.Channel!.Name);
+        Assert.Equal(RadioState.Idle, radio.State);
+        Assert.Equal("", radio.DialedNumber);
+    }
+
+    [Fact]
+    public void An_unfinished_channel_number_disappears()
+    {
+        var test = new TestRadio("R7 with keypad", "student-3.json");
+        var radio = test.Start();
+        Type(radio, Digit1, Digit2, Star);
+        Assert.Equal("1", radio.DialedNumber);
+
+        test.Clock.Advance(Radio.DialTime);
+
+        Assert.Equal("", radio.DialedNumber);
+    }
+
+    [Fact, Trait(Section, "R7 guide 11.11.1")]
+    public void A_wrong_password_lights_the_led_yellow()
+    {
+        var radio = new TestRadio("R7 with keypad", "student-3.json", ("general.password", "\"9870\"")).Start();
+
+        Type(radio, Digit1, Digit2, Digit3, Digit4);
+
+        Assert.Equal(LedState.WrongPassword, radio.Led!.State);
+    }
+
     [Fact, Trait(Section, "Keypad guide, p. 25")]
     public void The_display_tells_that_a_private_call_ended()
     {
@@ -377,6 +428,8 @@ public class MenuTests
 
     private static Radio Started(params (string Path, string? Value)[] changes) =>
         new TestRadio("DP4800e", "student-3.json", changes).Start();
+
+    private static Radio StartedR7() => new TestRadio("R7 with keypad", "student-3.json").Start();
 
     private static (TestRadio Test, Radio Radio) Test()
     {

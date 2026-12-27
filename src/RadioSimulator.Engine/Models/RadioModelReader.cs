@@ -24,7 +24,8 @@ public static class RadioModelReader
             ? file.Object("display", display => new Display(
                 display.WholeNumber("widthPixels", 1, 10000), display.WholeNumber("heightPixels", 1, 10000), ReadSource(display)))
             : null,
-        RequiredList(file, "controls", control => new Control(control.Choice<ControlKind>("kind"), ReadSource(control))),
+        RequiredList(file, "controls", control => new Control(
+            control.Choice<ControlKind>("kind"), control.OptionalText("label", AnyLength), ReadSource(control))),
         RequiredList(file, "functions", item => new SupportedFunction(
             item.Choice<ButtonFunction>("function"), ReadSource(item))),
         file.Object("limits", limits => new ChannelLimits(

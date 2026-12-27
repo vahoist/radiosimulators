@@ -5,7 +5,7 @@ using RadioSimulator.Engine.Radios;
 namespace RadioSimulator.Ui.Radios;
 
 /// <summary>Words of the display that no setting has.</summary>
-public enum ScreenWord { Password, RadioLocked, Emergency, ChannelNumber, Unprogrammed }
+public enum ScreenWord { Password, RadioLocked, Emergency, ChannelNumber, Unprogrammed, Monitor }
 
 /// <summary>
 /// The words on the radio's display. They follow the radio's own language, not the language of the interface.
@@ -65,6 +65,7 @@ public static class RadioTexts
             [ScreenWord.Emergency] = ("Emergency", "Авария", "Аварія"),
             [ScreenWord.ChannelNumber] = ("Channel", "Канал", "Канал"),
             [ScreenWord.Unprogrammed] = ("Unprogrammed", "Не запрогр.", "Не запрогр."),
+            [ScreenWord.Monitor] = ("Monitor", "Монитор", "Монітор"),
         };
 
     /// <param name="label">An enum value of the menu, a time, or a text from the configuration, which stays as it is.</param>
@@ -73,6 +74,25 @@ public static class RadioTexts
         string text => text,
         TimeSpan time => $"{time.TotalSeconds} {In(language, ("s", "с", "с"))}",
         _ => In(language, Words[label]),
+    };
+
+    /// <summary>The R7 shows what P1 and P2 do. A button without a function has no name.</summary>
+    public static string ShortName(ButtonFunction function, RadioLanguage language) => function switch
+    {
+        ButtonFunction.Unassigned => "",
+        ButtonFunction.AllAlertTones => Name(MenuItem.AllTones, language),
+        ButtonFunction.BatteryIndicator => Name(MenuItem.BatteryInfo, language),
+        ButtonFunction.ChannelAnnouncement or ButtonFunction.VoiceAnnouncement => Name(MenuItem.VoiceAnnouncement, language),
+        ButtonFunction.Contacts => Name(MenuItem.Contacts, language),
+        ButtonFunction.EmergencyOn or ButtonFunction.EmergencyOff => Name(ScreenWord.Emergency, language),
+        ButtonFunction.HighLowPower => Name(MenuItem.Power, language),
+        ButtonFunction.KeypadLock => Name(MenuItem.KeypadLock, language),
+        ButtonFunction.Monitor => Name(ScreenWord.Monitor, language),
+        ButtonFunction.RepeaterTalkaround => Name(MenuItem.Talkaround, language),
+        ButtonFunction.Scan => Name(MenuItem.Scan, language),
+        ButtonFunction.TightNormalSquelch => Name(MenuItem.Squelch, language),
+        ButtonFunction.ZoneSelection or ButtonFunction.ZoneToggle => Name(MenuItem.Zone, language),
+        _ => throw new ArgumentOutOfRangeException(nameof(function)),
     };
 
     public static string Message(Notice notice, RadioLanguage language) => In(language, notice.Kind switch

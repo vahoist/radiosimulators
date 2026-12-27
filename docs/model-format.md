@@ -10,7 +10,7 @@ Every rule has a `source`: `{ "manual": "<id from manuals>", "section": "<sectio
 | `name` | The model's name |
 | `manuals` | List of `id`, `title`, `link` |
 | `display` | `widthPixels`, `heightPixels`. Leave it out for a model without a display |
-| `controls` | List of `kind`: `volumeKnob`, `channelKnob`, `ptt`, `side1`, `side2`, `side3`, `emergency`, `p1`, `p2`, `menuKeys`, `keypad` |
+| `controls` | List of `kind`: `volumeKnob`, `channelKnob`, `ptt`, `side1`, `side2`, `side3`, `emergency`, `p1`, `p2`, `menuKeys`, `keypad`, and an optional `label` with the name in the manual |
 | `functions` | List of `function`: what its buttons can do. The names are in the [configuration format](configuration-format.md#buttons) |
 | `limits` | `channels`, `zones` that the user can select, and `channelsPerZone`, each with a `count` |
 | `bands` | List of `minMhz`, `maxMhz`, `lowPowerWatts`, `highPowerWatts`, `channelSpacingsKhz`. One radio works in one band |
