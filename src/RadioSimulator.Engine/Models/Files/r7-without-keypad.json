@@ -1,6 +1,7 @@
 {
   "formatVersion": 1,
   "name": "R7 without keypad",
+  "maker": "motorola",
   "manuals": [
     {"id": "userGuide", "title": "MOTOTRBO R7 Portable Radio User Guide, MN007848A01-AL, June 2025", "link": "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Portables/MN007848A01-AL_multilingual_MOTOTRBO_R7_Series_Portable_Two_Way_Radios_User_Guide.pdf"},
     {"id": "dataSheet", "title": "MOTOTRBO R7 Data Sheet EMEA, December 2025", "link": "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Portables/r7-datasheet-emea-eng.pdf"},
@@ -38,7 +39,7 @@
     {"minMhz": 350, "maxMhz": 400, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}},
     {"minMhz": 400, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}}
   ],
-  "passwordEntry": {"method": "knobAndSideButtons", "source": {"manual": "cpsHelp", "section": "2.4.15.2"}},
+  "passwordEntry": {"method": "knobAndSideButtons", "afterWrongPasswords": "wait", "source": {"manual": "cpsHelp", "section": "2.4.15.2"}},
   "led": [
     {"state": "poweringUp", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
     {"state": "transmitting", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},

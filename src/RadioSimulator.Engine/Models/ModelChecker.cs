@@ -9,16 +9,24 @@ public static class ModelChecker
     public static IReadOnlyList<ConfigurationProblem> Check(RadioConfiguration configuration, RadioModel model)
     {
         var problems = new List<ConfigurationProblem>();
-        CheckPassword(configuration.General.Password, model.PasswordEntry.Method, problems);
+        CheckPassword(configuration.General.Password, model.PasswordEntry, problems);
         CheckButtons(configuration.Buttons, model, problems);
         CheckLimits(configuration.Zones, model.Limits, problems);
         CheckFrequencies(configuration.Zones, model.Bands, problems);
         return problems;
     }
 
-    private static void CheckPassword(string? password, PasswordMethod method, List<ConfigurationProblem> problems)
+    private static void CheckPassword(string? password, PasswordEntry? entry, List<ConfigurationProblem> problems)
     {
-        if (method == PasswordMethod.KnobAndSideButtons && password is not null
+        if (password is null)
+        {
+            return;
+        }
+        if (entry is null)
+        {
+            problems.Add(new("general.password", ProblemKind.NotOnThisModel));
+        }
+        else if (entry.Method == PasswordMethod.KnobAndSideButtons
             && password.Skip(1).Any(digit => digit is < '1' or > '3'))
         {
             problems.Add(new("general.password", ProblemKind.SideButtonDigitsExpected));
@@ -44,7 +52,9 @@ public static class ModelChecker
             {
                 problems.Add(new($"{path}.shortPress", ProblemKind.NotOnThisModel));
             }
-            if (!supported.Contains(functions.LongPress))
+            // A long press of the power key switches the radio off, so it can't do anything else.
+            var isPowerKey = model.PowerKey?.Control.ToString() == button.ToString();
+            if (!supported.Contains(functions.LongPress) || (isPowerKey && functions.LongPress != ButtonFunction.Unassigned))
             {
                 problems.Add(new($"{path}.longPress", ProblemKind.NotOnThisModel));
             }

@@ -39,6 +39,8 @@ public sealed partial class Radio
             _ => Models.LedState.BatteryLow,
         },
         _ when ChannelActivity != ChannelActivity.None => Models.LedState.ChannelActivity,
+        // Not every radio shows this, and the others must still show their next state.
+        _ when _reply is not null && Model.LedFor(Models.LedState.CallHangTime) is not null => Models.LedState.CallHangTime,
         _ when IsMonitoring => Models.LedState.Monitoring,
         _ when IsScanning => Models.LedState.Scanning,
         _ => null,

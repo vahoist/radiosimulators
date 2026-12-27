@@ -83,6 +83,7 @@ public static class RadioTexts
         ButtonFunction.AllAlertTones => Name(MenuItem.AllTones, language),
         ButtonFunction.BatteryIndicator => Name(MenuItem.BatteryInfo, language),
         ButtonFunction.ChannelAnnouncement or ButtonFunction.VoiceAnnouncement => Name(MenuItem.VoiceAnnouncement, language),
+        ButtonFunction.ChannelUp or ButtonFunction.ChannelDown => Name(ScreenWord.ChannelNumber, language),
         ButtonFunction.Contacts => Name(MenuItem.Contacts, language),
         ButtonFunction.EmergencyOn or ButtonFunction.EmergencyOff => Name(ScreenWord.Emergency, language),
         ButtonFunction.HighLowPower => Name(MenuItem.Power, language),
@@ -91,7 +92,7 @@ public static class RadioTexts
         ButtonFunction.RepeaterTalkaround => Name(MenuItem.Talkaround, language),
         ButtonFunction.Scan => Name(MenuItem.Scan, language),
         ButtonFunction.TightNormalSquelch => Name(MenuItem.Squelch, language),
-        ButtonFunction.ZoneSelection or ButtonFunction.ZoneToggle => Name(MenuItem.Zone, language),
+        ButtonFunction.ZoneSelection or ButtonFunction.ZoneToggle or ButtonFunction.ZoneUp or ButtonFunction.ZoneDown => Name(MenuItem.Zone, language),
         _ => throw new ArgumentOutOfRangeException(nameof(function)),
     };
 

@@ -24,6 +24,17 @@ public static class SignalTexts
         (LedColor.Red, LedPattern.Solid) => texts["LightSolidRed"],
         (LedColor.Red, LedPattern.Blinking) => texts["LightBlinkingRed"],
         (LedColor.Red, LedPattern.DoubleBlinking) => texts["LightDoubleBlinkingRed"],
+        (LedColor.Green, LedPattern.SlowBlinking) => texts["LightSlowBlinkingGreen"],
+        (LedColor.Green, LedPattern.FastBlinking) => texts["LightFastBlinkingGreen"],
+        (LedColor.Yellow, LedPattern.SlowBlinking) => texts["LightSlowBlinkingYellow"],
+        (LedColor.Yellow, LedPattern.FastBlinking) => texts["LightFastBlinkingYellow"],
+        (LedColor.Red, LedPattern.SlowBlinking) => texts["LightSlowBlinkingRed"],
+        (LedColor.Red, LedPattern.FastBlinking) => texts["LightFastBlinkingRed"],
+        (LedColor.Orange, LedPattern.Solid) => texts["LightSolidOrange"],
+        (LedColor.Orange, LedPattern.Blinking) => texts["LightBlinkingOrange"],
+        (LedColor.Orange, LedPattern.SlowBlinking) => texts["LightSlowBlinkingOrange"],
+        (LedColor.Orange, LedPattern.FastBlinking) => texts["LightFastBlinkingOrange"],
+        (LedColor.Orange, LedPattern.DoubleBlinking) => texts["LightDoubleBlinkingOrange"],
         _ => throw new UnreachableException(),
     };
 
@@ -53,6 +64,7 @@ public static class SignalTexts
         LedState.WrongPassword => texts["StateWrongPassword"],
         LedState.BatteryMismatch => texts["StateBatteryMismatch"],
         LedState.FlexibleReceiveList => texts["StateFlexibleReceiveList"],
+        LedState.CallHangTime => texts["StateCallHangTime"],
         _ => throw new UnreachableException(),
     };
 

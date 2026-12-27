@@ -7,17 +7,21 @@ namespace RadioSimulator.Engine.Models;
 /// so that a trainer can check it.
 /// </summary>
 /// <param name="Display">Null when the model has no display.</param>
+/// <param name="PowerKey">Null when the volume knob switches the radio on and off.</param>
+/// <param name="PasswordEntry">Null when the model has no power-on password.</param>
 /// <param name="Menu">Empty when the model has no menu.</param>
 /// <param name="Shortcuts">What the number keys do besides entering text.</param>
 public sealed record RadioModel(
     string Name,
+    Maker Maker,
     IReadOnlyList<Manual> Manuals,
     Display? Display,
     IReadOnlyList<Control> Controls,
     IReadOnlyList<SupportedFunction> Functions,
     ChannelLimits Limits,
     IReadOnlyList<FrequencyBand> Bands,
-    PasswordEntry PasswordEntry,
+    PowerKey? PowerKey,
+    PasswordEntry? PasswordEntry,
     IReadOnlyList<LedRule> Led,
     IReadOnlyList<MenuEntry> Menu,
     IReadOnlyList<KeypadShortcut> Shortcuts)
@@ -32,6 +36,8 @@ public sealed record RadioModel(
     /// <summary>How the LED shows a state, or null when this model's manuals don't list the state.</summary>
     public LedRule? LedFor(LedState state) => Led.FirstOrDefault(rule => rule.State == state);
 }
+
+public enum Maker { Motorola, Hytera }
 
 /// <param name="Id">The short name that <see cref="Source.Manual"/> refers to.</param>
 /// <param name="Link">Where the manual can be read.</param>
@@ -49,6 +55,10 @@ public enum ControlKind
 {
     VolumeKnob,
     ChannelKnob,
+
+    /// <summary>One knob for the volume and, after a press, for the channel.</summary>
+    SmartKnob,
+
     Ptt,
     Side1,
     Side2,
@@ -57,6 +67,13 @@ public enum ControlKind
     P1,
     P2,
     MenuKeys,
+
+    /// <summary>The Up key of the menu, when it can also be programmed.</summary>
+    Up,
+
+    /// <summary>The Down key of the menu, when it can also be programmed.</summary>
+    Down,
+
     Keypad,
 }
 
@@ -73,7 +90,10 @@ public sealed record FrequencyBand(
     decimal MinMhz, decimal MaxMhz, decimal LowPowerWatts, decimal HighPowerWatts,
     IReadOnlyList<decimal> ChannelSpacingsKhz, Source Source);
 
-public sealed record PasswordEntry(PasswordMethod Method, Source Source);
+/// <summary>The key that switches the radio on and off when it is held.</summary>
+public sealed record PowerKey(ControlKind Control, Source Source);
+
+public sealed record PasswordEntry(PasswordMethod Method, AfterWrongPasswords AfterWrongPasswords, Source Source);
 
 public enum PasswordMethod
 {
@@ -81,6 +101,16 @@ public enum PasswordMethod
     KnobAndSideButtons,
 
     Keypad,
+}
+
+/// <summary>What unlocks the radio after too many wrong passwords.</summary>
+public enum AfterWrongPasswords
+{
+    /// <summary>The radio unlocks by itself after a time.</summary>
+    Wait,
+
+    /// <summary>The dealer resets the radio. In the simulator, new settings do that.</summary>
+    Reprogram,
 }
 
 public sealed record LedRule(LedState State, LedColor Color, LedPattern Pattern, Source Source);
@@ -112,11 +142,14 @@ public enum LedState
     WrongPassword,
     BatteryMismatch,
     FlexibleReceiveList,
+
+    /// <summary>A call has just ended, and PTT still answers it.</summary>
+    CallHangTime,
 }
 
-public enum LedColor { Green, Yellow, Red }
+public enum LedColor { Green, Yellow, Orange, Red }
 
-public enum LedPattern { Solid, Blinking, DoubleBlinking }
+public enum LedPattern { Solid, Blinking, SlowBlinking, FastBlinking, DoubleBlinking }
 
 public sealed record MenuEntry(MenuItem Item, IReadOnlyList<MenuEntry> Items, Source Source);
 

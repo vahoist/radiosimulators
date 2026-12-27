@@ -18,6 +18,7 @@ public static class RadioModelReader
 
     private static RadioModel ReadModel(FieldReader file) => new(
         file.Text("name", AnyLength),
+        file.Choice<Maker>("maker"),
         ReadManuals(file),
         file.Has("display")
             ? file.Object("display", display => new Display(
@@ -32,8 +33,15 @@ public static class RadioModelReader
             limits.Object("zones", ReadLimit),
             limits.Object("channelsPerZone", ReadLimit))),
         ReadBands(file),
-        file.Object("passwordEntry", entry => new PasswordEntry(
-            entry.Choice<PasswordMethod>("method"), ReadSource(entry))),
+        file.Has("powerKey")
+            ? file.Object("powerKey", key => new PowerKey(key.Choice<ControlKind>("control"), ReadSource(key)))
+            : null,
+        file.Has("passwordEntry")
+            ? file.Object("passwordEntry", entry => new PasswordEntry(
+                entry.Choice<PasswordMethod>("method"),
+                entry.Choice<AfterWrongPasswords>("afterWrongPasswords"),
+                ReadSource(entry)))
+            : null,
         RequiredList(file, "led", rule => new LedRule(
             rule.Choice<LedState>("state"), rule.Choice<LedColor>("color"), rule.Choice<LedPattern>("pattern"), ReadSource(rule))),
         file.Objects("menu", ReadMenuEntry),
@@ -100,10 +108,11 @@ public static class RadioModelReader
             (model.Limits.Channels.Source, "limits.channels"),
             (model.Limits.Zones.Source, "limits.zones"),
             (model.Limits.ChannelsPerZone.Source, "limits.channelsPerZone"),
-            (model.PasswordEntry.Source, "passwordEntry"),
         ];
         return single
             .Concat(model.Display is { } display ? [(display.Source, "display")] : [])
+            .Concat(model.PowerKey is { } key ? [(key.Source, "powerKey")] : [])
+            .Concat(model.PasswordEntry is { } entry ? [(entry.Source, "passwordEntry")] : [])
             .Concat(model.Controls.Select((control, index) => (control.Source, $"controls[{index}]")))
             .Concat(model.Functions.Select((item, index) => (item.Source, $"functions[{index}]")))
             .Concat(model.Bands.Select((band, index) => (band.Source, $"bands[{index}]")))

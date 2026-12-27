@@ -213,6 +213,39 @@
   <data name="LightDoubleBlinkingRed" xml:space="preserve">
     <value>Двічі блимає червоним</value>
   </data>
+  <data name="LightSlowBlinkingGreen" xml:space="preserve">
+    <value>Повільно блимає зеленим</value>
+  </data>
+  <data name="LightFastBlinkingGreen" xml:space="preserve">
+    <value>Швидко блимає зеленим</value>
+  </data>
+  <data name="LightSlowBlinkingYellow" xml:space="preserve">
+    <value>Повільно блимає жовтим</value>
+  </data>
+  <data name="LightFastBlinkingYellow" xml:space="preserve">
+    <value>Швидко блимає жовтим</value>
+  </data>
+  <data name="LightSlowBlinkingRed" xml:space="preserve">
+    <value>Повільно блимає червоним</value>
+  </data>
+  <data name="LightFastBlinkingRed" xml:space="preserve">
+    <value>Швидко блимає червоним</value>
+  </data>
+  <data name="LightSolidOrange" xml:space="preserve">
+    <value>Світиться оранжевим</value>
+  </data>
+  <data name="LightBlinkingOrange" xml:space="preserve">
+    <value>Блимає оранжевим</value>
+  </data>
+  <data name="LightSlowBlinkingOrange" xml:space="preserve">
+    <value>Повільно блимає оранжевим</value>
+  </data>
+  <data name="LightFastBlinkingOrange" xml:space="preserve">
+    <value>Швидко блимає оранжевим</value>
+  </data>
+  <data name="LightDoubleBlinkingOrange" xml:space="preserve">
+    <value>Двічі блимає оранжевим</value>
+  </data>
   <data name="StatePoweringUp" xml:space="preserve">
     <value>Вмикається</value>
   </data>
@@ -468,6 +501,12 @@
   <data name="FunctionChannelAnnouncement" xml:space="preserve">
     <value>Назвати зону й канал</value>
   </data>
+  <data name="FunctionChannelDown" xml:space="preserve">
+    <value>Попередній канал</value>
+  </data>
+  <data name="FunctionChannelUp" xml:space="preserve">
+    <value>Наступний канал</value>
+  </data>
   <data name="FunctionEmergencyOff" xml:space="preserve">
     <value>Завершити тривогу</value>
   </data>
@@ -495,6 +534,12 @@
   <data name="FunctionZoneToggle" xml:space="preserve">
     <value>Змінити зону</value>
   </data>
+  <data name="FunctionZoneDown" xml:space="preserve">
+    <value>Попередня зона</value>
+  </data>
+  <data name="FunctionZoneUp" xml:space="preserve">
+    <value>Наступна зона</value>
+  </data>
   <data name="FunctionContacts" xml:space="preserve">
     <value>Відкрити контакти</value>
   </data>
@@ -515,6 +560,9 @@
   </data>
   <data name="StateFlexibleReceiveList" xml:space="preserve">
     <value>Увімкнено гнучкий список прийому</value>
+  </data>
+  <data name="StateCallHangTime" xml:space="preserve">
+    <value>Виклик щойно закінчився, і PTT ще відповідає на нього</value>
   </data>
   <data name="KeyUp" xml:space="preserve">
     <value>Вгору</value>

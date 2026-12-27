@@ -26,17 +26,7 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
     public string ToJson() => new JsonObject
     {
         ["formatVersion"] = FormatVersion,
-        ["radios"] = new JsonArray([.. Radios.Select(radio => new JsonObject
-        {
-            ["name"] = radio.Name,
-            ["model"] = radio.Model.Name,
-            ["x"] = radio.Position.X,
-            ["y"] = radio.Position.Y,
-            ["volume"] = radio.Volume,
-            ["zone"] = radio.ZoneIndex + 1,
-            ["channel"] = radio.ChannelPosition,
-            ["configuration"] = ParseConfiguration(radio.Codeplug.Json),
-        })]),
+        ["radios"] = new JsonArray([.. Radios.Select(WriteRadio)]),
         ["repeaters"] = new JsonArray([.. Repeaters.Select(repeater => new JsonObject
         {
             ["name"] = repeater.Name,
@@ -47,6 +37,26 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
             ["configuration"] = ParseConfiguration(repeater.Codeplug.Json),
         })]),
     }.ToJsonString(new() { WriteIndented = true });
+
+    private static JsonObject WriteRadio(SavedRadio radio)
+    {
+        var json = new JsonObject
+        {
+            ["name"] = radio.Name,
+            ["model"] = radio.Model.Name,
+            ["x"] = radio.Position.X,
+            ["y"] = radio.Position.Y,
+            ["volume"] = radio.Volume,
+            ["zone"] = radio.ZoneIndex + 1,
+            ["channel"] = radio.ChannelPosition,
+            ["configuration"] = ParseConfiguration(radio.Codeplug.Json),
+        };
+        if (radio.Model.PowerKey is not null)
+        {
+            json["isOn"] = radio.IsOn;
+        }
+        return json;
+    }
 
     private static JsonNode ParseConfiguration(string json) => JsonNode.Parse(
         json, documentOptions: new() { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip })!;
@@ -111,6 +121,7 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
         var model = ReadModel(radio, RadioModels.All, model => model.Name);
         var position = ReadPosition(radio);
         var volume = radio.WholeNumber("volume", 0, Radio.MaxVolume);
+        var isOn = model?.PowerKey is null ? volume > 0 : radio.YesOrNo("isOn", true);
         var zone = radio.WholeNumber("zone", 1, int.MaxValue, fallback: 1);
         var channel = radio.WholeNumber("channel", 1, int.MaxValue, fallback: 1);
         var json = radio.NestedJson("configuration");
@@ -138,18 +149,19 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
             radio.Report("channel", ProblemKind.OutOfRange, 1, knobPositions);
             return null;
         }
-        return new(name, model, position, volume, zone - 1, channel, codeplug);
+        return new(name, model, position, isOn, volume, zone - 1, channel, codeplug);
     }
 }
 
-/// <param name="Volume">0 when the radio is off.</param>
+/// <param name="Volume">0 when a radio without a power key is off.</param>
 public sealed record SavedRadio(
-    string Name, RadioModel Model, Position Position, int Volume, int ZoneIndex, int ChannelPosition, Codeplug Codeplug)
+    string Name, RadioModel Model, Position Position, bool IsOn, int Volume, int ZoneIndex, int ChannelPosition, Codeplug Codeplug)
 {
     internal static SavedRadio Of(LabRadio radio) => new(
         radio.Name,
         radio.Radio.Model,
         radio.Position,
+        radio.Radio.State != RadioState.Off,
         radio.Radio.Volume,
         radio.Radio.Configuration.Zones.ToList().IndexOf(radio.Radio.Zone),
         radio.Radio.ChannelPosition,

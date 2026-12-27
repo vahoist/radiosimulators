@@ -48,17 +48,22 @@ public sealed record ButtonSettings(
     TimeSpan EmergencyShortPress,
     IReadOnlyDictionary<ProgrammableButton, ButtonFunctions> Functions);
 
-public enum ProgrammableButton { Side1, Side2, Side3, Emergency, P1, P2 }
+public enum ProgrammableButton { Side1, Side2, Side3, Emergency, P1, P2, Up, Down }
 
 public sealed record ButtonFunctions(ButtonFunction ShortPress, ButtonFunction LongPress);
 
-/// <summary>The button functions of section 2.6.2.1 that the simulator supports.</summary>
+/// <summary>
+/// The button functions that the simulator supports. The names are from section 2.6.2.1. Each model file lists those that
+/// its radio has.
+/// </summary>
 public enum ButtonFunction
 {
     Unassigned,
     AllAlertTones,
     BatteryIndicator,
     ChannelAnnouncement,
+    ChannelDown,
+    ChannelUp,
     Contacts,
     EmergencyOff,
     EmergencyOn,
@@ -69,8 +74,10 @@ public enum ButtonFunction
     Scan,
     TightNormalSquelch,
     VoiceAnnouncement,
+    ZoneDown,
     ZoneSelection,
     ZoneToggle,
+    ZoneUp,
 }
 
 /// <param name="HangTime">2.9.1.2. Null means that the menu never closes by itself.</param>

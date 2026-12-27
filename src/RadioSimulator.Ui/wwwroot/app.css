@@ -151,12 +151,25 @@ td {
     --led: #d9a300;
 }
 
+.led-orange {
+    --led: #ee6c0a;
+}
+
 .led-red {
     --led: #d12c1f;
 }
 
 .led-blinking {
     animation: led-blink 1s step-end infinite;
+}
+
+.led-slowblinking {
+    animation: led-blink 2s step-end infinite;
+}
+
+/* Under three flashes a second, which is safe for people with photosensitive epilepsy. */
+.led-fastblinking {
+    animation: led-blink 0.4s step-end infinite;
 }
 
 .led-doubleblinking {

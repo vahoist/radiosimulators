@@ -34,9 +34,9 @@ Names have up to 16 characters and must be unique in their list.
 | --- | --- | --- |
 | `longPressMs` | 1000–3750, step 250 | 1500 |
 | `emergencyShortPressMs` | 50–750, step 50 | 50 |
-| `side1`, `side2`, `side3`, `emergency`, `p1`, `p2` | `{ "shortPress": …, "longPress": … }` | `unassigned` |
+| `side1`, `side2`, `side3`, `emergency`, `p1`, `p2`, `up`, `down` | `{ "shortPress": …, "longPress": … }` | `unassigned` |
 
-Functions: `unassigned`, `allAlertTones`, `batteryIndicator`, `channelAnnouncement`, `contacts`, `emergencyOff`, `emergencyOn`, `highLowPower`, `keypadLock`, `monitor`, `repeaterTalkaround`, `scan`, `tightNormalSquelch`, `voiceAnnouncement`, `zoneSelection`, `zoneToggle`.
+Functions: `unassigned`, `allAlertTones`, `batteryIndicator`, `channelAnnouncement`, `channelDown`, `channelUp`, `contacts`, `emergencyOff`, `emergencyOn`, `highLowPower`, `keypadLock`, `monitor`, `repeaterTalkaround`, `scan`, `tightNormalSquelch`, `voiceAnnouncement`, `zoneDown`, `zoneSelection`, `zoneToggle`, `zoneUp`. Each radio model has only some of the buttons and functions.
 
 ## `menu`
 
