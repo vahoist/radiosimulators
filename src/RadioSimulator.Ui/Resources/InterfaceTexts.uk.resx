@@ -121,7 +121,7 @@
     <value>«{0}» не є груповим викликом. Список груп прийому може містити лише групові виклики.</value>
   </data>
   <data name="ProblemFourDigitsExpected" xml:space="preserve">
-    <value>Введіть рівно чотири цифри в лапках.</value>
+    <value>Введіть рівно чотири цифри. У файлі поставте їх у лапки.</value>
   </data>
   <data name="ProblemDigitalOnly" xml:space="preserve">
     <value>Це працює лише на цифровому каналі. Видаліть або змініть тип каналу.</value>
@@ -1047,8 +1047,8 @@
   <data name="OpenedFrom" xml:space="preserve">
     <value>Зчитано з «{0}» ({1})</value>
   </data>
-  <data name="EmptySettings" xml:space="preserve">
-    <value>Порожні налаштування</value>
+  <data name="SettingsWithoutDevice" xml:space="preserve">
+    <value>Налаштування без пристрою</value>
   </data>
   <data name="UnwrittenChanges" xml:space="preserve">
     <value>Є зміни, які ще не записано.</value>
@@ -1103,5 +1103,8 @@
   </data>
   <data name="SettingsFor" xml:space="preserve">
     <value>Налаштування для моделі</value>
+  </data>
+  <data name="HearsAlarm" xml:space="preserve">
+    <value>Сигнал тривоги надходить</value>
   </data>
 </root>

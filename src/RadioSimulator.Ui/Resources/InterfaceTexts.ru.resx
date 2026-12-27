@@ -121,7 +121,7 @@
     <value>«{0}» не является групповым вызовом. Список групп приёма может содержать только групповые вызовы.</value>
   </data>
   <data name="ProblemFourDigitsExpected" xml:space="preserve">
-    <value>Введите ровно четыре цифры в кавычках.</value>
+    <value>Введите ровно четыре цифры. В файле поставьте их в кавычки.</value>
   </data>
   <data name="ProblemDigitalOnly" xml:space="preserve">
     <value>Это работает только на цифровом канале. Удалите или измените тип канала.</value>
@@ -1047,8 +1047,8 @@
   <data name="OpenedFrom" xml:space="preserve">
     <value>Считано с «{0}» ({1})</value>
   </data>
-  <data name="EmptySettings" xml:space="preserve">
-    <value>Пустые настройки</value>
+  <data name="SettingsWithoutDevice" xml:space="preserve">
+    <value>Настройки без устройства</value>
   </data>
   <data name="UnwrittenChanges" xml:space="preserve">
     <value>Есть изменения, которые ещё не записаны.</value>
@@ -1103,5 +1103,8 @@
   </data>
   <data name="SettingsFor" xml:space="preserve">
     <value>Настройки для модели</value>
+  </data>
+  <data name="HearsAlarm" xml:space="preserve">
+    <value>Сигнал тревоги приходит</value>
   </data>
 </root>

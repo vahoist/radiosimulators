@@ -20,6 +20,11 @@ public sealed class Lab(TimeProvider clock) : IDisposable
     /// <summary>The size of the map in kilometres.</summary>
     public static readonly Position MapSize = new(20, 12);
 
+    // Far enough apart that their labels on the map can be read. The first three radios hear each other well.
+    private static readonly Position[] RadioPlaces =
+        [new(10, 6), new(8.6, 4.4), new(11.4, 4.4), new(8.6, 7.6), new(11.4, 7.6), new(7.2, 6), new(12.8, 6), new(10, 9.2)];
+    private static readonly Position[] RepeaterPlaces = [new(10, 1.5), new(15, 1.5)];
+
     private readonly List<LabRadio> _radios = [];
     private readonly List<LabRepeater> _repeaters = [];
 
@@ -100,7 +105,7 @@ public sealed class Lab(TimeProvider clock) : IDisposable
     {
         var number = Enumerable.Range(1, int.MaxValue).First(number => _repeaters.All(repeater => repeater.Name != NameOf(namePattern, number)));
         return AddRepeater(
-            NameOf(namePattern, number), new(MapSize.X / 2, Math.Min(number, 5)), RepeaterModel.Slr5500, RepeaterCodeplug.Sample, isOn: true);
+            NameOf(namePattern, number), FreePlace(RepeaterPlaces), RepeaterModel.Slr5500, RepeaterCodeplug.Sample, isOn: true);
     }
 
     /// <summary>Writes new settings into a repeater. It restarts.</summary>
@@ -133,15 +138,16 @@ public sealed class Lab(TimeProvider clock) : IDisposable
         var ids = _radios.Select(radio => radio.Radio.Configuration.General.RadioId).ToHashSet();
         var number = Enumerable.Range(1, int.MaxValue).First(
             number => !names.Contains(NameOf(namePattern, number)) && !ids.Contains(number));
-        // The places go around the middle of the map, so that every radio hears the others well.
-        // Steps of three eighths of a circle keep the first ones apart.
-        var angle = 2 * Math.PI * (number - 1) * 3 / 8;
-        var position = new Position(
-            Math.Round(MapSize.X / 2 + Math.Sin(angle), 1), Math.Round(MapSize.Y / 2 - Math.Cos(angle), 1));
-
-        var radio = AddRadio(NameOf(namePattern, number), position, model, Codeplug.ForNewRadio(model, number));
+        var radio = AddRadio(NameOf(namePattern, number), FreePlace(RadioPlaces), model, Codeplug.ForNewRadio(model, number));
         radio.Radio.TurnVolumeKnob(Radio.MaxVolume / 2);
         return radio;
+    }
+
+    /// <summary>The first place without another station near it.</summary>
+    private Position FreePlace(Position[] places)
+    {
+        var free = places.Where(place => Stations.All(station => station.Position.DistanceTo(place) >= 1)).ToList();
+        return free.Count > 0 ? free[0] : places[0];
     }
 
     private static string NameOf(string pattern, int number) =>
