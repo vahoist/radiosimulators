@@ -1,4 +1,5 @@
 using RadioSimulator.Engine.Air;
+using RadioSimulator.Engine.Labs;
 using RadioSimulator.Ui.Labs;
 
 namespace RadioSimulator.Ui.Tests;
@@ -19,6 +20,18 @@ public class CallTextsTests
         AssertTexts(new(null, quality) { IsScrambled = isScrambled });
 
     public static TheoryData<MissReason> Reasons => new(Enum.GetValues<MissReason>());
+
+    [Fact]
+    public void Every_repeater_problem_has_an_explanation()
+    {
+        var lab = new Lab(TimeProvider.System);
+        var repeater = lab.AddNewRepeater("Repeater {0}");
+
+        RepeaterMiss?[] misses = [null, .. Enum.GetValues<RepeaterMiss>()];
+        Assert.All(misses, miss => Assert.Contains("Repeater 1", TestTexts.Localizer.Explain(new(repeater, miss, null, 1, 2))));
+        Assert.NotEmpty(TestTexts.Localizer.Explain(null));
+        lab.Dispose();
+    }
 
     private static void AssertTexts(Reception reception)
     {

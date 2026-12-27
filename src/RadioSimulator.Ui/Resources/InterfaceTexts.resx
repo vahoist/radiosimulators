@@ -870,4 +870,127 @@
   <data name="StartNewLab" xml:space="preserve">
     <value>Start a new lab</value>
   </data>
+  <data name="BlockSlotBusy" xml:space="preserve">
+    <value>The time slot of the repeater is busy, or kept for the answer to the last call.</value>
+  </data>
+  <data name="ProblemLongerThanInactivityTimer" xml:space="preserve">
+    <value>The hang time can’t be longer than the inactivity timer, which is {0} ms.</value>
+  </data>
+  <data name="AddRepeater" xml:space="preserve">
+    <value>Add a repeater</value>
+  </data>
+  <data name="RepeaterNumber" xml:space="preserve">
+    <value>Repeater {0}</value>
+  </data>
+  <data name="RemoveRepeater" xml:space="preserve">
+    <value>Remove this repeater</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>Switch on</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>Switch off</value>
+  </data>
+  <data name="LightPower" xml:space="preserve">
+    <value>Power</value>
+  </data>
+  <data name="LightTransmit" xml:space="preserve">
+    <value>Transmit, slot {0}</value>
+  </data>
+  <data name="LightReceive" xml:space="preserve">
+    <value>Receive, slot {0}</value>
+  </data>
+  <data name="LightReference" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="RepeaterOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="RepeaterOffMeaning" xml:space="preserve">
+    <value>radios can only talk directly.</value>
+  </data>
+  <data name="RepeaterStartingUp" xml:space="preserve">
+    <value>Starting</value>
+  </data>
+  <data name="RepeaterStartingUpMeaning" xml:space="preserve">
+    <value>all lights flash together.</value>
+  </data>
+  <data name="RepeaterAsleep" xml:space="preserve">
+    <value>Asleep</value>
+  </data>
+  <data name="RepeaterAsleepMeaning" xml:space="preserve">
+    <value>it does not transmit. The first radio wakes it, so that call starts a little later.</value>
+  </data>
+  <data name="RepeaterRepeating" xml:space="preserve">
+    <value>Repeating</value>
+  </data>
+  <data name="RepeaterRepeatingMeaning" xml:space="preserve">
+    <value>it receives a call and sends it on.</value>
+  </data>
+  <data name="RepeaterWaiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="RepeaterWaitingMeaning" xml:space="preserve">
+    <value>it is awake and waits for the next call. Then it goes to sleep.</value>
+  </data>
+  <data name="SlotNumber" xml:space="preserve">
+    <value>Slot {0}</value>
+  </data>
+  <data name="SlotCall" xml:space="preserve">
+    <value>{0} is talking</value>
+  </data>
+  <data name="SlotKeptForGroup" xml:space="preserve">
+    <value>Kept for the answer of group {0}</value>
+  </data>
+  <data name="SlotKeptForPrivateCall" xml:space="preserve">
+    <value>Kept for the answer between {0} and {1}</value>
+  </data>
+  <data name="SlotKeptForAllCall" xml:space="preserve">
+    <value>Kept after a call to all</value>
+  </data>
+  <data name="SlotFree" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="RepeaterSettings" xml:space="preserve">
+    <value>Repeater settings</value>
+  </data>
+  <data name="RepeaterReceives" xml:space="preserve">
+    <value>Receives on (RX)</value>
+  </data>
+  <data name="RepeaterTransmits" xml:space="preserve">
+    <value>Transmits on (TX)</value>
+  </data>
+  <data name="Power" xml:space="preserve">
+    <value>Power level</value>
+  </data>
+  <data name="RepeaterHangTimes" xml:space="preserve">
+    <value>Hang time for group, private and emergency calls, ms</value>
+  </data>
+  <data name="RepeaterInactivityTimer" xml:space="preserve">
+    <value>Inactivity timer, ms</value>
+  </data>
+  <data name="CannotTalk" xml:space="preserve">
+    <value>Can’t talk</value>
+  </data>
+  <data name="WhyNoRepeaterInLab" xml:space="preserve">
+    <value>The channel has two frequencies, so it needs a repeater. Add one, or switch on talkaround.</value>
+  </data>
+  <data name="WhyRepeaterOff" xml:space="preserve">
+    <value>{0} is off or still starting.</value>
+  </data>
+  <data name="WhyRepeaterUplink" xml:space="preserve">
+    <value>The radio transmits on {1} MHz, and {0} receives on {2} MHz. The TX of the radio must equal the RX of the repeater.</value>
+  </data>
+  <data name="WhyRepeaterDownlink" xml:space="preserve">
+    <value>{0} transmits on {1} MHz, and the radio receives on {2} MHz. The RX of the radio must equal the TX of the repeater.</value>
+  </data>
+  <data name="WhyRepeaterOutOfRange" xml:space="preserve">
+    <value>{0} is too far away. Move closer, or use high power.</value>
+  </data>
+  <data name="WhyRepeaterColorCode" xml:space="preserve">
+    <value>{0} has color code {1}, and the channel has {2}. Set the same color code.</value>
+  </data>
+  <data name="RepeaterReadyNow" xml:space="preserve">
+    <value>{0} is ready now. Press PTT again.</value>
+  </data>
 </root>

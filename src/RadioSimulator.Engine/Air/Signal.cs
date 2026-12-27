@@ -19,6 +19,10 @@ public sealed record Signal(
         _ => null,
     };
 
+    /// <summary>What the radio would send if it called a contact on a channel.</summary>
+    internal static Signal For(Radio radio, Channel channel, Contact contact) =>
+        From(radio, channel, radio.TransmitFrequencyOf(channel), radio.PowerOf(channel), contact);
+
     private static Signal From(Radio radio, Channel channel, decimal frequency, PowerLevel power, Contact? contact) => new(
         frequency,
         power,

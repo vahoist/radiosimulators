@@ -125,12 +125,12 @@ public sealed partial class Radio : IDisposable
         : [active, .. ScannedChannels().Where(channel => !ReferenceEquals(channel, active))];
 
     /// <summary>Asks the repeater of a channel. Null means that nothing around the radio is simulated, so it can always transmit.</summary>
-    public Func<Channel, RepeaterAnswer>? AskRepeater { get; set; }
+    public Func<Channel, Contact, RepeaterAnswer>? AskRepeater { get; set; }
 
     /// <summary>The current transmission, or null.</summary>
     public Transmission? Transmission { get; private set; }
 
-    /// <summary>Why the last press of PTT was refused, or null.</summary>
+    /// <summary>Why the last press of PTT was refused, or null. It stays until the next press, call or channel, so that the user can read it.</summary>
     public TransmitBlock? TransmitBlock { get; private set; }
 
     /// <summary>The call that the radio plays, or null.</summary>
@@ -215,7 +215,6 @@ public sealed partial class Radio : IDisposable
 
         if (control == ControlKind.Ptt)
         {
-            TransmitBlock = null;
             _isPttRefused = false;
             _machine.Fire(Trigger.StopTransmitting);
         }
@@ -234,6 +233,7 @@ public sealed partial class Radio : IDisposable
             _machine.Fire(Trigger.CallStarted);
             IncomingCall = call;
             Notice = null;
+            TransmitBlock = null;
             SetReply(call);
             if (call.IsEmergency)
             {
@@ -302,14 +302,14 @@ public sealed partial class Radio : IDisposable
         {
             var channel = ActiveChannel!;
             Transmission = new(channel, TransmitFrequencyOf(channel), PowerOf(channel), CalledContact(channel));
-            var mustWake = UsesRepeater(channel) && AskRepeater?.Invoke(channel) == RepeaterAnswer.Asleep;
+            var mustWake = UsesRepeater(channel) && AskRepeater?.Invoke(channel, Transmission.Contact!) == RepeaterAnswer.Asleep;
             _machine.Fire(mustWake ? Trigger.WakeRepeater : Trigger.StartTransmitting);
         }
     }
 
     /// <summary>The repeater had time to wake up. If it still doesn't answer, the user can't talk.</summary>
     private RadioState StateAfterWaking() =>
-        AskRepeater?.Invoke(Transmission!.Channel) == RepeaterAnswer.Ready ? RadioState.Transmitting : RadioState.Idle;
+        AskRepeater?.Invoke(Transmission!.Channel, Transmission.Contact!) == RepeaterAnswer.Ready ? RadioState.Transmitting : RadioState.Idle;
 
     /// <summary>Talkaround transmits with the receive settings (CPS 2.46.1.22).</summary>
     internal decimal TransmitFrequencyOf(Channel channel) =>
@@ -400,10 +400,10 @@ public sealed partial class Radio : IDisposable
         {
             return Radios.TransmitBlock.ChannelBusy;
         }
-        return UsesRepeater(channel) ? AskRepeater?.Invoke(channel) switch
+        return UsesRepeater(channel) ? AskRepeater?.Invoke(channel, CalledContact(channel)!) switch
         {
             RepeaterAnswer.None => Radios.TransmitBlock.NoRepeater,
-            RepeaterAnswer.SlotBusy => Radios.TransmitBlock.ChannelBusy,
+            RepeaterAnswer.SlotBusy => Radios.TransmitBlock.SlotBusy,
             _ => null,
         } : null;
     }
@@ -483,6 +483,7 @@ public sealed partial class Radio : IDisposable
         ChannelActivity = ChannelActivity.None;
         IsMonitoring = false;
         ForgetReply();
+        TransmitBlock = null;
         _machine.Fire(Trigger.CallEnded);
         // Guide 5.8.8: the radio says the zone or channel that the user has just selected.
         if (IsReady && IsVoiceAnnouncementOn)

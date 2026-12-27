@@ -30,6 +30,21 @@ public static class CallTexts
             contact.CallType == digital.CallType && contact.CallId == digital.CalledId)?.Name ?? $"ID {digital.CalledId}";
     }
 
+    /// <summary>Why a radio gets no repeater, and what the user can do.</summary>
+    /// <param name="check">Null when the lab has no repeater.</param>
+    public static string Explain(this IStringLocalizer<InterfaceTexts> texts, RepeaterCheck? check) => check switch
+    {
+        null => texts["WhyNoRepeaterInLab"],
+        { Miss: RepeaterMiss.Off } => texts["WhyRepeaterOff", check.Repeater.Name],
+        { Miss: RepeaterMiss.DifferentUplink } => texts["WhyRepeaterUplink", check.Repeater.Name, check.RadioValue!, check.RepeaterValue!],
+        { Miss: RepeaterMiss.DifferentDownlink } => texts["WhyRepeaterDownlink", check.Repeater.Name, check.RepeaterValue!, check.RadioValue!],
+        { Miss: RepeaterMiss.OutOfRange } => texts["WhyRepeaterOutOfRange", check.Repeater.Name],
+        { Miss: RepeaterMiss.DifferentColorCode } => texts["WhyRepeaterColorCode", check.Repeater.Name, check.RepeaterValue!, check.RadioValue!],
+        // The cause has gone since the user pressed PTT.
+        { Miss: null } => texts["RepeaterReadyNow", check.Repeater.Name],
+        _ => throw new UnreachableException(),
+    };
+
     public static string Details(this IStringLocalizer<InterfaceTexts> texts, Signal signal) =>
         texts["CallDetails", signal.FrequencyMhz, signal.Power == PowerLevel.High ? texts["HighPower"].Value : texts["LowPower"].Value];
 

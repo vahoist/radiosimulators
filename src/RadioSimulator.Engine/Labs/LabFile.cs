@@ -3,24 +3,21 @@ using System.Text.Json.Nodes;
 using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Radios;
+using RadioSimulator.Engine.Repeaters;
 
 namespace RadioSimulator.Engine.Labs;
 
 /// <summary>A saved lab. The format is in docs/lab-format.md.</summary>
-public sealed record LabFile(IReadOnlyList<SavedRadio> Radios)
+public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<SavedRepeater> Repeaters)
 {
     public const string Extension = ".trbosim";
     public const int MaxNameLength = 24;
     private const int FormatVersion = 1;
 
-    public static LabFile Of(Lab lab) => new([.. lab.Radios.Select(radio => new SavedRadio(
-        radio.Name,
-        radio.Radio.Model,
-        radio.Position,
-        radio.Radio.Volume,
-        radio.Radio.Configuration.Zones.ToList().IndexOf(radio.Radio.Zone),
-        radio.Radio.ChannelPosition,
-        radio.Codeplug))]);
+    public static LabFile Of(Lab lab) => new(
+        [.. lab.Radios.Select(SavedRadio.Of)],
+        [.. lab.Repeaters.Select(repeater => new SavedRepeater(
+            repeater.Name, repeater.Repeater.Model, repeater.Position, repeater.Repeater.State != RepeaterState.Off, repeater.Codeplug))]);
 
     /// <returns>The lab, or null when the text has problems.</returns>
     public static (LabFile? File, IReadOnlyList<ConfigurationProblem> Problems) Read(string json) =>
@@ -40,6 +37,15 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios)
             ["channel"] = radio.ChannelPosition,
             ["configuration"] = ParseConfiguration(radio.Codeplug.Json),
         })]),
+        ["repeaters"] = new JsonArray([.. Repeaters.Select(repeater => new JsonObject
+        {
+            ["name"] = repeater.Name,
+            ["model"] = repeater.Model.Name,
+            ["x"] = repeater.Position.X,
+            ["y"] = repeater.Position.Y,
+            ["isOn"] = repeater.IsOn,
+            ["configuration"] = ParseConfiguration(repeater.Codeplug.Json),
+        })]),
     }.ToJsonString(new() { WriteIndented = true });
 
     private static JsonNode ParseConfiguration(string json) => JsonNode.Parse(
@@ -52,37 +58,69 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios)
         {
             file.Report("radios", ProblemKind.TooMany, Lab.MaxRadios);
         }
+        var repeaters = file.Objects("repeaters", ReadRepeater);
+        if (repeaters.Count > Lab.MaxRepeaters)
+        {
+            file.Report("repeaters", ProblemKind.TooMany, Lab.MaxRepeaters);
+        }
         // After a problem the whole lab is dropped, so the missing radios don't matter.
-        return new([.. radios.OfType<SavedRadio>()]);
+        return new([.. radios.OfType<SavedRadio>()], [.. repeaters.OfType<SavedRepeater>()]);
+    }
+
+    private static Position ReadPosition(FieldReader station) => new(
+        (double)station.Number("x", 0, (decimal)Lab.MapSize.X, step: null),
+        (double)station.Number("y", 0, (decimal)Lab.MapSize.Y, step: null));
+
+    private static T? ReadModel<T>(FieldReader station, IReadOnlyList<T> models, Func<T, string> nameOf) where T : class
+    {
+        var name = station.Text("model", int.MaxValue);
+        var model = models.FirstOrDefault(model => nameOf(model) == name);
+        if (model is null && name.Length > 0)
+        {
+            station.Report("model", ProblemKind.NotAllowed, string.Join(", ", models.Select(nameOf)));
+        }
+        return model;
+    }
+
+    private static void ReportInside(FieldReader station, IEnumerable<ConfigurationProblem> problems)
+    {
+        foreach (var problem in problems)
+        {
+            station.Report($"configuration.{problem.Path}", problem.Kind, problem.Details);
+        }
+    }
+
+    private static SavedRepeater? ReadRepeater(FieldReader repeater)
+    {
+        var name = repeater.Text("name", MaxNameLength);
+        var model = ReadModel(repeater, RepeaterModel.All, model => model.Name);
+        var position = ReadPosition(repeater);
+        var isOn = repeater.YesOrNo("isOn", true);
+        if (repeater.NestedJson("configuration") is not { } json || model is null)
+        {
+            return null;
+        }
+        var (codeplug, problems) = RepeaterCodeplug.Read(json, model);
+        ReportInside(repeater, problems);
+        return codeplug is null ? null : new(name, model, position, isOn, codeplug);
     }
 
     private static SavedRadio? ReadRadio(FieldReader radio)
     {
         var name = radio.Text("name", MaxNameLength);
-        var modelName = radio.Text("model", int.MaxValue);
-        var position = new Position(
-            (double)radio.Number("x", 0, (decimal)Lab.MapSize.X, step: null),
-            (double)radio.Number("y", 0, (decimal)Lab.MapSize.Y, step: null));
+        var model = ReadModel(radio, RadioModels.All, model => model.Name);
+        var position = ReadPosition(radio);
         var volume = radio.WholeNumber("volume", 0, Radio.MaxVolume);
         var zone = radio.WholeNumber("zone", 1, int.MaxValue, fallback: 1);
         var channel = radio.WholeNumber("channel", 1, int.MaxValue, fallback: 1);
         var json = radio.NestedJson("configuration");
-
-        var model = RadioModels.All.FirstOrDefault(model => model.Name == modelName);
-        if (model is null)
-        {
-            radio.Report("model", ProblemKind.NotAllowed, string.Join(", ", RadioModels.All.Select(item => item.Name)));
-        }
         if (model is null || json is null)
         {
             return null;
         }
 
         var (codeplug, problems) = Codeplug.Read(json, model);
-        foreach (var problem in problems)
-        {
-            radio.Report($"configuration.{problem.Path}", problem.Kind, problem.Details);
-        }
+        ReportInside(radio, problems);
         if (codeplug is null)
         {
             return null;
@@ -106,4 +144,16 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios)
 
 /// <param name="Volume">0 when the radio is off.</param>
 public sealed record SavedRadio(
-    string Name, RadioModel Model, Position Position, int Volume, int ZoneIndex, int ChannelPosition, Codeplug Codeplug);
+    string Name, RadioModel Model, Position Position, int Volume, int ZoneIndex, int ChannelPosition, Codeplug Codeplug)
+{
+    internal static SavedRadio Of(LabRadio radio) => new(
+        radio.Name,
+        radio.Radio.Model,
+        radio.Position,
+        radio.Radio.Volume,
+        radio.Radio.Configuration.Zones.ToList().IndexOf(radio.Radio.Zone),
+        radio.Radio.ChannelPosition,
+        radio.Codeplug);
+}
+
+public sealed record SavedRepeater(string Name, RepeaterModel Model, Position Position, bool IsOn, RepeaterCodeplug Codeplug);

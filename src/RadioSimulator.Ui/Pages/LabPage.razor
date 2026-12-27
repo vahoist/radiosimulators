@@ -30,6 +30,10 @@
     {
         <p>@Texts["LabIsFull", Lab.MaxRadios]</p>
     }
+    @if (Lab.Repeaters.Count < Lab.MaxRepeaters)
+    {
+        <button type="button" @onclick="AddRepeater">@Texts["AddRepeater"]</button>
+    }
 </div>
 
 @if (Session.Selected is not { } selected)
@@ -65,6 +69,10 @@
                     <span class="badge badge-talking">@Texts["Talking"]</span>
                     @Texts.Describe(call)
                 }
+                else if (radio.Radio.TransmitBlock is not null)
+                {
+                    <TransmitProblem Lab="Lab" Radio="radio" />
+                }
                 else if (radio.LastResult is { } result && result.Call == Lab.LastCall)
                 {
                     <ResultBadge Reception="result.Reception" />
@@ -74,6 +82,10 @@
         </section>
     }
 </div>
+@foreach (var repeater in Lab.Repeaters)
+{
+    <RepeaterPanel @key="repeater" Lab="Lab" Repeater="repeater" />
+}
 <TalkShortcut @key="selected.Radio" Radio="selected.Radio" />
 
 <div class="lab-columns">
@@ -149,6 +161,8 @@
     public void Dispose() => Lab.Changed -= OnChanged;
 
     private void AddRadio() => Select(Add(_newModel));
+
+    private void AddRepeater() => Lab.AddNewRepeater(Texts["RepeaterNumber"]);
 
     private LabRadio Add(string modelName) =>
         Lab.AddNewRadio(Texts["RadioNumber"], RadioModels.All.Single(model => model.Name == modelName));

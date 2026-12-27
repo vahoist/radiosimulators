@@ -6,6 +6,7 @@ A lab file (`.trbosim`) is a JSON file with all radios of a lab. The browser kee
 | --- | --- |
 | `formatVersion` | `1`, required |
 | `radios` | List, up to 8 |
+| `repeaters` | List, up to 2, optional |
 
 ## `radios`
 
@@ -19,3 +20,26 @@ A lab file (`.trbosim`) is a JSON file with all radios of a lab. The browser kee
 | `zone` | Number of the selected zone, starting at 1 | 1 |
 | `channel` | Position of the channel knob, starting at 1 | 1 |
 | `configuration` | The settings of the radio, in the [configuration format](configuration-format.md) | Required |
+
+## `repeaters`
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `name`, `x`, `y` | Like a radio | Required |
+| `model` | `SLR 5500` | Required |
+| `isOn` | `true`, `false` | `true` |
+| `configuration` | The settings of the repeater, described below | Required |
+
+### `configuration` of a repeater
+
+The names and allowed values follow the Motorola CPS 2.0 Online Help, MN006055A01-AB. The repeater works in digital single-site mode, with one channel.
+
+| Field | Value |
+| --- | --- |
+| `formatVersion` | `1` |
+| `general.alias`, `channel.name` | Text, up to 16 characters |
+| `general.inactivityTimerMs` | 1000–7000, step 500 |
+| `general.groupCallHangTimeMs`, `general.privateCallHangTimeMs`, `general.emergencyCallHangTimeMs` | 0–7000, step 500. Not longer than the inactivity timer |
+| `channel.rxFrequencyMhz`, `channel.txFrequencyMhz` | In one band of the model. The radios have them the other way round |
+| `channel.colorCode` | 0–15 |
+| `channel.power` | `low`, `high`. The default is `high` |

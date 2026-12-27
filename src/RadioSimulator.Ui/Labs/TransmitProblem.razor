@@ -1,0 +1,19 @@
+@* Why the last press of PTT didn't start a call. *@
+@if (Radio.Radio.TransmitBlock is { } block)
+{
+    <span class="badge badge-none">@Texts["CannotTalk"]</span>
+    @Texts.Reason(block)
+    @if (block == TransmitBlock.NoRepeater)
+    {
+        <br />
+        @Texts.Explain(Lab.CheckRepeater(Radio))
+    }
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required Lab Lab { get; set; }
+
+    [Parameter, EditorRequired]
+    public required LabRadio Radio { get; set; }
+}

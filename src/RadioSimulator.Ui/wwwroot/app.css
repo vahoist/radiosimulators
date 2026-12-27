@@ -755,3 +755,120 @@ header nav .active {
         background: #fff;
     }
 }
+
+.repeater-card {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border: 2px solid #cbd2d9;
+    border-radius: 0.5rem;
+}
+
+.repeater-card header {
+    align-items: baseline;
+    padding: 0 0 0.75rem;
+    color: #52606d;
+}
+
+.repeater-card h2 {
+    margin: 0;
+    color: #1f2933;
+    font-size: 1.125rem;
+}
+
+.front-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border: 2px solid #15191c;
+    border-radius: 0.375rem;
+    color: #d5dbe0;
+    background: #2b3136;
+}
+
+.front-panel ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.front-panel li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    align-items: center;
+    width: 6rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.front-panel i {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: #5b666e;
+}
+
+.front-panel .light-on i {
+    background: #2fd46b;
+    box-shadow: 0 0 0 0.1875rem rgb(47 212 107 / 35%);
+}
+
+.panel-starting i {
+    background: #2fd46b;
+    animation: led-blink 1s step-end infinite;
+}
+
+.usb {
+    padding: 0.125rem 0.375rem;
+    border: 1px solid #9aa5ad;
+    font-size: 0.75rem;
+}
+
+.slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+}
+
+.slots div {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #cbd2d9;
+    border-radius: 0.375rem;
+}
+
+.slots .slot-busy {
+    border-color: #1f4e5f;
+    background: #e3f1f3;
+}
+
+.slots dt {
+    color: #52606d;
+    font-size: 0.875rem;
+}
+
+.slots dd,
+.setting-list dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.setting-list div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.marker-repeater {
+    border-width: 2px;
+    border-radius: 0;
+    background: #e3f1f3;
+}

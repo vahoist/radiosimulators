@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "name": "SLR 5500",
+  "manuals": [
+    {"id": "dataSheet", "title": "MOTOTRBO SLR 5500 Data Sheet, June 2023", "link": "https://aem-cloud-prod-cdn.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Repeaters/SLR5500_datasheet_ENG.pdf"},
+    // The simulator follows revision AH, March 2019. The link opens an earlier revision.
+    {"id": "serviceManual", "title": "MOTOTRBO SLR 5000 Series Repeater Basic Service and Installation Manual, MN001437A01", "link": "https://www.manuals.repeater-builder.com/mo-files2/-SLR%20Series/SLR5500%20Basic%20Service%20Manual%20MN001437A01-AA.pdf"},
+    {"id": "cpsHelp", "title": "MOTOTRBO CPS 2.0 Online Help, MN006055A01-AB, July 2019", "link": "https://manuals.plus/m/080a063911cab0c339a5a48624a98d83fee9623d391072531259aa81520773d3"}
+  ],
+  "bands": [
+    {"minMhz": 136, "maxMhz": 174, "lowPowerWatts": 1, "highPowerWatts": 50, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications"}},
+    {"minMhz": 300, "maxMhz": 360, "lowPowerWatts": 1, "highPowerWatts": 50, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications"}},
+    {"minMhz": 350, "maxMhz": 400, "lowPowerWatts": 1, "highPowerWatts": 50, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications"}},
+    {"minMhz": 403, "maxMhz": 470, "lowPowerWatts": 1, "highPowerWatts": 50, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications"}},
+    {"minMhz": 450, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 50, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications"}}
+  ]
+}

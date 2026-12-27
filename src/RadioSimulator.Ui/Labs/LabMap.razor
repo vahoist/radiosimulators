@@ -14,16 +14,16 @@
             <circle class="range-good" cx="@Number(selected.Position.X)" cy="@Number(selected.Position.Y)" r="@Number(limits.Good)" />
         </svg>
     }
-    @foreach (var radio in Lab.Radios)
+    @foreach (var station in Lab.Stations)
     {
-        <button type="button" @key="radio" class="marker @(radio == Selected ? "marker-selected" : "")" data-id="@radio.Id"
-                aria-pressed="@(radio == Selected ? "true" : "false")"
-                style="left: @Percent(radio.Position.X / Lab.MapSize.X); top: @Percent(radio.Position.Y / Lab.MapSize.Y)"
-                @onclick="() => OnSelect.InvokeAsync(radio)">
-            <strong>@radio.Name</strong>
-            @if (Selected is not null && radio != Selected)
+        <button type="button" @key="station" class="marker @(station == Selected ? "marker-selected" : station is LabRepeater ? "marker-repeater" : "")"
+                data-id="@station.Id" aria-pressed="@(station == Selected ? "true" : "false")"
+                style="left: @Percent(station.Position.X / Lab.MapSize.X); top: @Percent(station.Position.Y / Lab.MapSize.Y)"
+                @onclick="() => SelectAsync(station)">
+            <strong>@station.Name</strong>
+            @if (Selected is not null && station != Selected)
             {
-                <span>@Texts["Kilometres", radio.Position.DistanceTo(Selected.Position).ToString("0.0")]</span>
+                <span>@Texts["Kilometres", station.Position.DistanceTo(Selected.Position).ToString("0.0")]</span>
             }
         </button>
     }
@@ -80,11 +80,14 @@
 
     private void Move(int id, Func<Position, Position> place)
     {
-        if (Lab.Radios.FirstOrDefault(radio => radio.Id == id) is { } radio)
+        if (Lab.Stations.FirstOrDefault(station => station.Id == id) is { } station)
         {
-            Lab.Move(radio, place(radio.Position));
+            Lab.Move(station, place(station.Position));
         }
     }
+
+    private Task SelectAsync(ILabStation station) =>
+        station is LabRadio radio ? OnSelect.InvokeAsync(radio) : Task.CompletedTask;
 
     private static PowerLevel PowerOf(LabRadio radio) =>
         radio.Radio.Channel is { } channel ? radio.Radio.PowerOf(channel) : PowerLevel.High;
