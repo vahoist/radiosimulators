@@ -828,4 +828,46 @@
   <data name="LoadSettings" xml:space="preserve">
     <value>Завантажте інші налаштування. Радіостанція перезапуститься.</value>
   </data>
+  <data name="LabFile" xml:space="preserve">
+    <value>Файл лабораторії</value>
+  </data>
+  <data name="LabFileIntro" xml:space="preserve">
+    <value>Ваша робота зберігається в цьому браузері. Щоб перенести її на інший пристрій або надіслати комусь, збережіть її у файл.</value>
+  </data>
+  <data name="LabNotSaved" xml:space="preserve">
+    <value>Цей браузер блокує сховище, тому після закриття сторінки роботу буде втрачено. Збережіть її у файл.</value>
+  </data>
+  <data name="SaveLab" xml:space="preserve">
+    <value>Зберегти у файл</value>
+  </data>
+  <data name="ShareLab" xml:space="preserve">
+    <value>Поділитися</value>
+  </data>
+  <data name="OpenLab" xml:space="preserve">
+    <value>Відкрийте файл лабораторії або перетягніть його на цю сторінку</value>
+  </data>
+  <data name="OpenLabQuestion" xml:space="preserve">
+    <value>Відкрити {0}? Файл замінить радіостанції, які зараз у лабораторії: {1}.</value>
+  </data>
+  <data name="LabFileContains" xml:space="preserve">
+    <value>У файлі: {0}.</value>
+  </data>
+  <data name="NothingInside" xml:space="preserve">
+    <value>немає радіостанцій</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Відкрити</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="LabFileNotOpened" xml:space="preserve">
+    <value>{0} не відкрито. Виправте ці проблеми:</value>
+  </data>
+  <data name="SavedLabUnreadable" xml:space="preserve">
+    <value>Лабораторію, збережену в цьому браузері, не можна відкрити в цій версії симулятора. Ви можете зберегти її у файл. Нове не зберігатиметься, доки ви не почнете нову лабораторію.</value>
+  </data>
+  <data name="StartNewLab" xml:space="preserve">
+    <value>Почати нову лабораторію</value>
+  </data>
 </root>

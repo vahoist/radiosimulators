@@ -37,13 +37,35 @@ public sealed class Lab(TimeProvider clock) : IDisposable
 
     public QualityRules Rules { get; } = QualityRules.Default;
 
-    public LabRadio AddRadio(string name, Position position, RadioModel model, Codeplug codeplug)
+    public LabRadio AddRadio(string name, Position position, RadioModel model, Codeplug codeplug) =>
+        AddRadio(new(name, model, position, Volume: 0, ZoneIndex: 0, ChannelPosition: 1, codeplug));
+
+    private LabRadio AddRadio(SavedRadio saved)
     {
-        var radio = new LabRadio(++_lastId, name, position, new Radio(model, codeplug.Configuration, clock), codeplug);
+        var radio = new LabRadio(
+            ++_lastId, saved.Name, saved.Position,
+            new Radio(saved.Model, saved.Codeplug.Configuration, clock, saved.ZoneIndex, saved.ChannelPosition), saved.Codeplug);
+        if (saved.Volume > 0)
+        {
+            radio.Radio.TurnVolumeKnob(saved.Volume);
+        }
         _radios.Add(radio);
         Connect(radio);
         Update();
         return radio;
+    }
+
+    /// <summary>Replaces everything in the lab with a saved one.</summary>
+    public void Open(LabFile file)
+    {
+        foreach (var radio in _radios.ToList())
+        {
+            Remove(radio);
+        }
+        foreach (var saved in file.Radios)
+        {
+            AddRadio(saved);
+        }
     }
 
     /// <summary>Adds a radio with a sample configuration, its own radio ID and a free name and place. It is switched on.</summary>

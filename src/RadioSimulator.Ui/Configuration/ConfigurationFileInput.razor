@@ -1,7 +1,7 @@
-@* Lets the user choose a configuration file from this device. *@
+@* Lets the user choose a file from this device. *@
 <label>
-    @Texts["ConfigurationFile"]
-    <InputFile OnChange="ReadAsync" accept=".json" />
+    @(Label ?? Texts["ConfigurationFile"])
+    <InputFile OnChange="ReadAsync" accept="@Accept" />
 </label>
 @if (_tooLarge)
 {
@@ -12,6 +12,13 @@
     private const int MaxFileKilobytes = 1024;
 
     private bool _tooLarge;
+
+    /// <summary>Null for a configuration file.</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string Accept { get; set; } = ".json";
 
     [Parameter, EditorRequired]
     public EventCallback<ConfigurationFile> OnRead { get; set; }

@@ -828,4 +828,46 @@
   <data name="LoadSettings" xml:space="preserve">
     <value>Load other settings. The radio restarts.</value>
   </data>
+  <data name="LabFile" xml:space="preserve">
+    <value>Lab file</value>
+  </data>
+  <data name="LabFileIntro" xml:space="preserve">
+    <value>Your work is saved in this browser. To move it to another device or send it to somebody, save it as a file.</value>
+  </data>
+  <data name="LabNotSaved" xml:space="preserve">
+    <value>This browser blocks storage, so your work is lost when you close the page. Save it as a file.</value>
+  </data>
+  <data name="SaveLab" xml:space="preserve">
+    <value>Save as a file</value>
+  </data>
+  <data name="ShareLab" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="OpenLab" xml:space="preserve">
+    <value>Open a lab file, or drop it on this page</value>
+  </data>
+  <data name="OpenLabQuestion" xml:space="preserve">
+    <value>Open {0}? It replaces the radios that are in the lab now: {1}.</value>
+  </data>
+  <data name="LabFileContains" xml:space="preserve">
+    <value>The file contains: {0}.</value>
+  </data>
+  <data name="NothingInside" xml:space="preserve">
+    <value>no radios</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="LabFileNotOpened" xml:space="preserve">
+    <value>{0} was not opened. Fix these problems:</value>
+  </data>
+  <data name="SavedLabUnreadable" xml:space="preserve">
+    <value>The lab that this browser saved can’t be opened by this version of the simulator. You can keep it as a file. Nothing new is saved until you start a new lab.</value>
+  </data>
+  <data name="StartNewLab" xml:space="preserve">
+    <value>Start a new lab</value>
+  </data>
 </root>
