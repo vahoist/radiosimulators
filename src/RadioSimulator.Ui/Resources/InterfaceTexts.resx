@@ -28,7 +28,7 @@
     <value>Language</value>
   </data>
   <data name="Disclaimer" xml:space="preserve">
-    <value>This is an independent training tool. It is not affiliated with, endorsed by or sponsored by Motorola Solutions. Motorola and MOTOTRBO are trademarks of their respective owners.</value>
+    <value>This is an independent training tool. It is not affiliated with, endorsed by or sponsored by Motorola Solutions or Hytera Communications. Motorola, MOTOTRBO and Hytera are trademarks of their respective owners.</value>
   </data>
   <data name="EngineVersion" xml:space="preserve">
     <value>Engine version {0}</value>

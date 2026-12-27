@@ -1,0 +1,79 @@
+@* The case, knobs and keys on the sides of the Hytera radios. It is our own simplified drawing: the manuals give the parts,
+   but the shapes and exact places are ours. *@
+<div class="faceplate">
+    <svg viewBox="0 0 280 @Height" aria-hidden="true">
+        <rect x="214" y="0" width="28" height="200" rx="10" fill="#15191c" />
+        @foreach (var knob in Knobs)
+        {
+            <rect x="@knob.X" y="@knob.Y" width="@knob.Width" height="@(200 - knob.Y)" rx="7" fill="#15191c" />
+            @for (var line = 1; line <= 4; line++)
+            {
+                var x = (knob.X + knob.Width * line / 5.0).ToString(CultureInfo.InvariantCulture);
+                <line x1="@x" x2="@x" y1="146" y2="188" stroke="#343c42" stroke-width="3" />
+            }
+        }
+        @foreach (var key in SideKeys)
+        {
+            <rect x="12" y="@key.Y" width="24" height="@key.Height" rx="6" fill="@(key.Control == ControlKind.Ptt ? "#4a555e" : "#15191c")" />
+        }
+        @if (EmergencyKey is { } emergency)
+        {
+            <rect x="@emergency.X" y="174" width="@emergency.Width" height="30" rx="6" fill="#e2571c" />
+        }
+        <rect x="262" y="270" width="14" height="100" rx="5" fill="#15191c" />
+        <rect x="30" y="190" width="238" height="@(Height - 194)" rx="24" fill="#2b3136" stroke="#15191c" stroke-width="2" />
+        <rect class="led-lamp @Signals.CssClass(Radio.Led)" x="52" y="205" width="34" height="11" rx="5.5" />
+        <text x="150" y="216" fill="#d5dbe0" font-size="14" font-weight="600" text-anchor="middle">@Radio.Model.Name</text>
+        @Drawing
+    </svg>
+
+    @foreach (var key in SideKeys)
+    {
+        <HoldButton Radio="Radio" Control="key.Control" Label="@LabelOf(key.Control)" Style="@Area(0, key.Y - 3, 42, key.Height + 6)" />
+    }
+    @if (EmergencyKey is { } emergencyKey)
+    {
+        <HoldButton Radio="Radio" Control="ControlKind.Emergency" Label="@LabelOf(ControlKind.Emergency)" Style="@Area(emergencyKey.X - 5, 160, emergencyKey.Width + 10, 44)" />
+    }
+    @Front
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    /// <summary>The height of the drawing. It is always 280 wide.</summary>
+    [Parameter, EditorRequired]
+    public int Height { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<Knob> Knobs { get; set; }
+
+    /// <summary>The keys on the left side.</summary>
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<SideKey> SideKeys { get; set; }
+
+    /// <summary>The orange key on the top, or null.</summary>
+    [Parameter]
+    public TopKey? EmergencyKey { get; set; }
+
+    /// <summary>More SVG shapes on the front.</summary>
+    [Parameter]
+    public RenderFragment? Drawing { get; set; }
+
+    /// <summary>The display and the keys, which lie over the drawing.</summary>
+    [Parameter]
+    public RenderFragment? Front { get; set; }
+
+    /// <summary>The name in the manual, which is the same in every language.</summary>
+    private string LabelOf(ControlKind control) =>
+        Radio.Model.Controls.Single(item => item.Kind == control).Label ?? Texts["Ptt"];
+
+    private string Area(double x, double y, double width, double height) => FaceplateArea.Style(Height, x, y, width, height);
+
+    public sealed record Knob(int X, int Width, int Y);
+
+    public sealed record SideKey(ControlKind Control, int Y, int Height);
+
+    public sealed record TopKey(int X, int Width);
+}

@@ -7,7 +7,7 @@ namespace RadioSimulator.Engine.Radios;
 public sealed partial class Radio
 {
     /// <summary>What the LED shows now, or null when it is dark. The model file gives its colour and pattern.</summary>
-    public LedRule? Led => IsLedOn && LedState is { } state ? Model.LedFor(state) : null;
+    public LedRule? Led => IsLedOn ? LedStates().Select(Model.LedFor).FirstOrDefault(rule => rule is not null) : null;
 
     /// <summary>A tone that sounds until the situation changes, or null.</summary>
     public RadioTone? ContinuousTone => !AreTonesOn ? null : State switch
@@ -19,32 +19,79 @@ public sealed partial class Radio
         _ => null,
     };
 
-    private LedState? LedState => State switch
+    /// <summary>
+    /// What the LED could show now, with the most important state first. A radio whose manual doesn't list a state shows
+    /// the next one.
+    /// </summary>
+    private IEnumerable<LedState> LedStates()
     {
-        RadioState.EnteringPassword when Notice?.Kind == NoticeKind.WrongPassword => Models.LedState.WrongPassword,
-        RadioState.Off or RadioState.EnteringPassword => null,
-        RadioState.StartingUp => Models.LedState.PoweringUp,
-        RadioState.Locked => Models.LedState.Locked,
-        RadioState.SendingEmergency => Models.LedState.SendingAlertOrEmergency,
-        RadioState.Transmitting when Battery == BatteryLevel.Low => Models.LedState.TransmittingOnLowBattery,
-        // The radio already transmits when it wakes a repeater.
-        RadioState.Transmitting or RadioState.WakingRepeater => Models.LedState.Transmitting,
-        RadioState.Receiving when IncomingCall is { IsEmergency: true } => Models.LedState.ReceivingEmergency,
-        RadioState.Receiving when IncomingCall is { IsEncrypted: true } => Models.LedState.ReceivingEncryptedCall,
-        RadioState.Receiving => Models.LedState.ReceivingCall,
-        _ when IsShowingBattery => Battery switch
+        switch (State)
         {
-            BatteryLevel.High => Models.LedState.BatteryHigh,
-            BatteryLevel.Fair => Models.LedState.BatteryFair,
-            _ => Models.LedState.BatteryLow,
-        },
-        _ when ChannelActivity != ChannelActivity.None => Models.LedState.ChannelActivity,
-        // Not every radio shows this, and the others must still show their next state.
-        _ when _reply is not null && Model.LedFor(Models.LedState.CallHangTime) is not null => Models.LedState.CallHangTime,
-        _ when IsMonitoring => Models.LedState.Monitoring,
-        _ when IsScanning => Models.LedState.Scanning,
-        _ => null,
-    };
+            case RadioState.Off:
+                break;
+            case RadioState.EnteringPassword:
+                if (Notice?.Kind == NoticeKind.WrongPassword)
+                {
+                    yield return LedState.WrongPassword;
+                }
+                break;
+            case RadioState.StartingUp:
+                yield return LedState.PoweringUp;
+                break;
+            case RadioState.Locked:
+                yield return LedState.Locked;
+                break;
+            case RadioState.SendingEmergency:
+                yield return LedState.SendingAlertOrEmergency;
+                break;
+            // The radio already transmits when it wakes a repeater.
+            case RadioState.Transmitting or RadioState.WakingRepeater:
+                if (Battery == BatteryLevel.Low && State == RadioState.Transmitting)
+                {
+                    yield return LedState.TransmittingOnLowBattery;
+                }
+                yield return LedState.Transmitting;
+                break;
+            case RadioState.Receiving:
+                if (IncomingCall!.IsEmergency)
+                {
+                    yield return LedState.ReceivingEmergency;
+                }
+                else if (IncomingCall.IsEncrypted)
+                {
+                    yield return LedState.ReceivingEncryptedCall;
+                }
+                yield return LedState.ReceivingCall;
+                break;
+            default:
+                if (IsShowingBattery)
+                {
+                    yield return Battery switch
+                    {
+                        BatteryLevel.High => LedState.BatteryHigh,
+                        BatteryLevel.Fair => LedState.BatteryFair,
+                        _ => LedState.BatteryLow,
+                    };
+                }
+                if (ChannelActivity != ChannelActivity.None)
+                {
+                    yield return LedState.ChannelActivity;
+                }
+                if (_reply is not null)
+                {
+                    yield return LedState.CallHangTime;
+                }
+                if (IsMonitoring)
+                {
+                    yield return LedState.Monitoring;
+                }
+                if (IsScanning)
+                {
+                    yield return LedState.Scanning;
+                }
+                break;
+        }
+    }
 
     /// <summary>CPS 2.4.11.8</summary>
     private bool HasTalkPermitTone(Channel channel) => IsTalkPermitToneOn && Configuration.General.TalkPermitTone switch

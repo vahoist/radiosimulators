@@ -27,6 +27,24 @@ public class RadioModelTests
     }
 
     [Fact]
+    public void The_pd505_follows_its_manual()
+    {
+        var model = RadioModels.All.Single(model => model.Name == "PD505");
+
+        Assert.Equal(Maker.Hytera, model.Maker);
+        Assert.Null(model.Display);
+        Assert.Null(model.PasswordEntry);
+        Assert.Equal(
+            [ControlKind.VolumeKnob, ControlKind.ChannelKnob, ControlKind.Ptt, ControlKind.Side1], model.Controls.Select(control => control.Kind));
+        Assert.Equal((256, 16, 16), (model.Limits.Channels.Count, model.Limits.Zones.Count, model.Limits.ChannelsPerZone.Count));
+    }
+
+    [Fact]
+    public void Hytera_rules_come_only_from_hytera_documents() =>
+        Assert.All(RadioModels.All.Where(model => model.Maker == Maker.Hytera).SelectMany(model => model.Manuals), manual =>
+            Assert.StartsWith("Hytera", manual.Title));
+
+    [Fact]
     public void The_r7_with_keypad_follows_its_guide()
     {
         var model = RadioModels.All.Single(model => model.Name == "R7 with keypad");
@@ -73,6 +91,7 @@ public class RadioModelTests
     [InlineData("DP4800e", "student-3.json")]
     [InlineData("R7 with keypad", "student-3.json")]
     [InlineData("R7 without keypad", "student-1.json", "student-2.json")]
+    [InlineData("PD505", "hytera-pd505.json")]
     public void Every_model_has_samples_that_suit_it(string model, params string[] samples) =>
         Assert.Equal(samples, SampleConfigurations.Names.Where(name => ModelChecker.Check(
             Configuration(SampleConfigurations.Read(name)), RadioModels.All.Single(item => item.Name == model)).Count == 0));

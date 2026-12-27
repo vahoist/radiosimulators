@@ -2,7 +2,7 @@
 
 A training tool for learning how two-way radios look and behave. It runs in the browser.
 
-This is an independent project. It is not affiliated with, endorsed by or sponsored by Motorola Solutions.
+This is an independent project. It is not affiliated with, endorsed by or sponsored by Motorola Solutions or Hytera Communications.
 
 ## Run it
 
