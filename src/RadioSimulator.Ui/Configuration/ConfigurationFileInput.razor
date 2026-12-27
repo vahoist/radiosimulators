@@ -1,0 +1,28 @@
+@* Lets the user choose a configuration file from this device. *@
+<label>
+    @Texts["ConfigurationFile"]
+    <InputFile OnChange="ReadAsync" accept=".json" />
+</label>
+@if (_tooLarge)
+{
+    <p role="alert">@Texts["FileTooLarge", MaxFileKilobytes]</p>
+}
+
+@code {
+    private const int MaxFileKilobytes = 1024;
+
+    private bool _tooLarge;
+
+    [Parameter, EditorRequired]
+    public EventCallback<ConfigurationFile> OnRead { get; set; }
+
+    private async Task ReadAsync(InputFileChangeEventArgs change)
+    {
+        _tooLarge = change.File.Size > MaxFileKilobytes * 1024;
+        if (!_tooLarge)
+        {
+            using var reader = new StreamReader(change.File.OpenReadStream(MaxFileKilobytes * 1024));
+            await OnRead.InvokeAsync(new(change.File.Name, await reader.ReadToEndAsync()));
+        }
+    }
+}

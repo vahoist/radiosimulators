@@ -6,12 +6,7 @@
 <h1>@Texts["CheckConfiguration"]</h1>
 <p>@Texts["CheckConfigurationIntro"]</p>
 
-<p>
-    <label>
-        @Texts["ConfigurationFile"]
-        <InputFile OnChange="CheckFileAsync" accept=".json" />
-    </label>
-</p>
+<ConfigurationFileInput OnRead="file => Check(file.Name, file.Json)" />
 
 <p>@Texts["OrTrySample"]</p>
 <ul>
@@ -25,11 +20,7 @@
 </ul>
 
 <div role="status">
-    @if (_tooLarge)
-    {
-        <p>@Texts["FileTooLarge", MaxFileKilobytes]</p>
-    }
-    else if (_result is { Configuration: { } configuration })
+    @if (_result is { Configuration: { } configuration })
     {
         <p>
             @Texts["ConfigurationIsCorrect", _fileName, configuration.General.RadioAlias,
@@ -57,27 +48,11 @@
 </div>
 
 @code {
-    private const int MaxFileKilobytes = 1024;
-
     private string _fileName = "";
-    private bool _tooLarge;
     private ConfigurationResult? _result;
-
-    private async Task CheckFileAsync(InputFileChangeEventArgs change)
-    {
-        _tooLarge = change.File.Size > MaxFileKilobytes * 1024;
-        if (_tooLarge)
-        {
-            return;
-        }
-
-        using var reader = new StreamReader(change.File.OpenReadStream(MaxFileKilobytes * 1024));
-        Check(change.File.Name, await reader.ReadToEndAsync());
-    }
 
     private void Check(string fileName, string json)
     {
-        _tooLarge = false;
         _fileName = fileName;
         _result = ConfigurationReader.Read(json);
     }

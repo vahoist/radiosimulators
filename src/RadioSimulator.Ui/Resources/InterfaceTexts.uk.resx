@@ -18,9 +18,6 @@
   <data name="HomeIntro" xml:space="preserve">
     <value>Навчальний інструмент, який показує, як виглядають і працюють радіостанції.</value>
   </data>
-  <data name="HomeNoRadios" xml:space="preserve">
-    <value>Тут ще немає радіостанцій.</value>
-  </data>
   <data name="PageNotFound" xml:space="preserve">
     <value>Сторінку не знайдено</value>
   </data>
@@ -305,5 +302,197 @@
   </data>
   <data name="ToneEmergencyReceived" xml:space="preserve">
     <value>Хтось надіслав сигнал тривоги</value>
+  </data>
+  <data name="ChooseRadio" xml:space="preserve">
+    <value>Виберіть радіостанцію</value>
+  </data>
+  <data name="Ptt" xml:space="preserve">
+    <value>Кнопка PTT</value>
+  </data>
+  <data name="HoldToTalk" xml:space="preserve">
+    <value>Утримуйте, щоб говорити (PTT)</value>
+  </data>
+  <data name="Side1" xml:space="preserve">
+    <value>Бічна кнопка 1</value>
+  </data>
+  <data name="Side2" xml:space="preserve">
+    <value>Бічна кнопка 2</value>
+  </data>
+  <data name="Side3" xml:space="preserve">
+    <value>Бічна кнопка 3</value>
+  </data>
+  <data name="EmergencyButton" xml:space="preserve">
+    <value>Кнопка тривоги</value>
+  </data>
+  <data name="FrontButton1" xml:space="preserve">
+    <value>Передня кнопка P1</value>
+  </data>
+  <data name="FrontButton2" xml:space="preserve">
+    <value>Передня кнопка P2</value>
+  </data>
+  <data name="VolumeKnob" xml:space="preserve">
+    <value>Ручка ввімкнення та гучності</value>
+  </data>
+  <data name="ChannelKnob" xml:space="preserve">
+    <value>Ручка вибору каналу</value>
+  </data>
+  <data name="TurnUp" xml:space="preserve">
+    <value>{0}: наступне положення</value>
+  </data>
+  <data name="TurnDown" xml:space="preserve">
+    <value>{0}: попереднє положення</value>
+  </data>
+  <data name="WhatYouSee" xml:space="preserve">
+    <value>Що ви бачите</value>
+  </data>
+  <data name="WhatYouHear" xml:space="preserve">
+    <value>Що ви чуєте</value>
+  </data>
+  <data name="TurnOnHint" xml:space="preserve">
+    <value>Радіостанцію вимкнено. Поверніть ручку гучності, щоб увімкнути її.</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Введіть пароль: ручкою вибору каналу виберіть першу цифру, а решту три введіть бічними кнопками 1–3. Введено цифр: {0} із 4.</value>
+  </data>
+  <data name="AnnouncementLanguage" xml:space="preserve">
+    <value>Мова голосових повідомлень</value>
+  </data>
+  <data name="NoVoice" xml:space="preserve">
+    <value>На цьому пристрої немає голосу для цієї мови, тому повідомлення показано лише як текст.</value>
+  </data>
+  <data name="Buttons" xml:space="preserve">
+    <value>Що роблять кнопки</value>
+  </data>
+  <data name="Button" xml:space="preserve">
+    <value>Кнопка</value>
+  </data>
+  <data name="ShortPress" xml:space="preserve">
+    <value>Коротке натискання</value>
+  </data>
+  <data name="LongPress" xml:space="preserve">
+    <value>Довге натискання ({0} с)</value>
+  </data>
+  <data name="Situations" xml:space="preserve">
+    <value>Спробуйте ситуацію</value>
+  </data>
+  <data name="SituationsIntro" xml:space="preserve">
+    <value>Інших радіостанцій у симуляторі ще немає, тому їх замінюють ці кнопки.</value>
+  </data>
+  <data name="GroupCall" xml:space="preserve">
+    <value>Груповий виклик</value>
+  </data>
+  <data name="EncryptedCall" xml:space="preserve">
+    <value>Зашифрований виклик</value>
+  </data>
+  <data name="EmergencyCall" xml:space="preserve">
+    <value>Виклик тривоги</value>
+  </data>
+  <data name="BusyChannel" xml:space="preserve">
+    <value>Канал зайняли інші</value>
+  </data>
+  <data name="EndCall" xml:space="preserve">
+    <value>Ніхто не говорить</value>
+  </data>
+  <data name="AnswerEmergency" xml:space="preserve">
+    <value>Відповісти на ваш сигнал тривоги</value>
+  </data>
+  <data name="Battery" xml:space="preserve">
+    <value>Батарея</value>
+  </data>
+  <data name="BatteryFull" xml:space="preserve">
+    <value>Заряджена</value>
+  </data>
+  <data name="BatteryMedium" xml:space="preserve">
+    <value>Середній заряд</value>
+  </data>
+  <data name="BatteryLow" xml:space="preserve">
+    <value>Низький заряд</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Налаштування радіостанції</value>
+  </data>
+  <data name="LoadedConfiguration" xml:space="preserve">
+    <value>Завантажено: {0} ({1}). Інший файл перезапустить радіостанцію.</value>
+  </data>
+  <data name="ConfigurationNotLoaded" xml:space="preserve">
+    <value>{0} не завантажено. Спочатку виправте:</value>
+  </data>
+  <data name="ProgrammedChannels" xml:space="preserve">
+    <value>Показати запрограмовані канали</value>
+  </data>
+  <data name="Zone" xml:space="preserve">
+    <value>Зона</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>Канал</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>PTT викликає</value>
+  </data>
+  <data name="ReceiveOnly" xml:space="preserve">
+    <value>Нікого: лише прийом</value>
+  </data>
+  <data name="EverybodyOnFrequency" xml:space="preserve">
+    <value>Усіх на частоті</value>
+  </data>
+  <data name="Nobody" xml:space="preserve">
+    <value>Нікого: немає контакту</value>
+  </data>
+  <data name="BlockUnprogrammedChannel" xml:space="preserve">
+    <value>Говорити не можна: у цьому положенні ручки немає каналу.</value>
+  </data>
+  <data name="BlockReceiveOnlyChannel" xml:space="preserve">
+    <value>Говорити не можна: цей канал працює лише на прийом.</value>
+  </data>
+  <data name="BlockNoContact" xml:space="preserve">
+    <value>Говорити не можна: для каналу не задано контакт.</value>
+  </data>
+  <data name="BlockRekeyDelay" xml:space="preserve">
+    <value>Говорити ще не можна: зачекайте паузу після обмеження часу передачі.</value>
+  </data>
+  <data name="BlockChannelBusy" xml:space="preserve">
+    <value>Говорити не можна: канал зайнятий.</value>
+  </data>
+  <data name="FunctionUnassigned" xml:space="preserve">
+    <value>Нічого</value>
+  </data>
+  <data name="FunctionAllAlertTones" xml:space="preserve">
+    <value>Увімкнути/вимкнути всі сигнали</value>
+  </data>
+  <data name="FunctionBatteryIndicator" xml:space="preserve">
+    <value>Перевірити батарею</value>
+  </data>
+  <data name="FunctionChannelAnnouncement" xml:space="preserve">
+    <value>Назвати зону й канал</value>
+  </data>
+  <data name="FunctionEmergencyOff" xml:space="preserve">
+    <value>Завершити тривогу</value>
+  </data>
+  <data name="FunctionEmergencyOn" xml:space="preserve">
+    <value>Надіслати сигнал тривоги</value>
+  </data>
+  <data name="FunctionHighLowPower" xml:space="preserve">
+    <value>Висока/низька потужність</value>
+  </data>
+  <data name="FunctionMonitor" xml:space="preserve">
+    <value>Прослуховувати канал</value>
+  </data>
+  <data name="FunctionRepeaterTalkaround" xml:space="preserve">
+    <value>Через ретранслятор/напряму</value>
+  </data>
+  <data name="FunctionScan" xml:space="preserve">
+    <value>Увімкнути/вимкнути сканування</value>
+  </data>
+  <data name="FunctionTightNormalSquelch" xml:space="preserve">
+    <value>Посилене/звичайне шумозаглушення</value>
+  </data>
+  <data name="FunctionVoiceAnnouncement" xml:space="preserve">
+    <value>Увімкнути/вимкнути голосові повідомлення</value>
+  </data>
+  <data name="FunctionZoneToggle" xml:space="preserve">
+    <value>Змінити зону</value>
   </data>
 </root>

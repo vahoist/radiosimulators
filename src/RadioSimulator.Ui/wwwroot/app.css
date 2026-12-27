@@ -173,3 +173,129 @@ td {
     25% { opacity: 1; }
     37% { opacity: 0.15; }
 }
+
+.workbench {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3rem;
+}
+
+.radio-column {
+    display: flex;
+    flex: 0 1 18rem;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.info-column {
+    flex: 1 1 22rem;
+    min-width: 0;
+}
+
+.info-column h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+}
+
+.info-column section {
+    margin-bottom: 1.5rem;
+}
+
+.faceplate {
+    position: relative;
+    width: 15rem;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.faceplate svg {
+    display: block;
+    width: 100%;
+}
+
+.led-lamp {
+    fill: var(--led, #5b666e);
+}
+
+/* A held button must not scroll the page, select text or open a menu. */
+.hold {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: pointer;
+}
+
+/* These lie over the drawing, which shows the buttons themselves. */
+.faceplate .hold {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+}
+
+.hold-side {
+    left: 0;
+    width: 15%;
+}
+
+.faceplate .hold:hover {
+    background: rgb(255 255 255 / 25%);
+}
+
+.faceplate .hold:active {
+    background: rgb(255 255 255 / 50%);
+}
+
+.hold-talk {
+    padding: 0.875rem;
+    border: 0;
+    border-radius: 0.375rem;
+    color: #fff;
+    background: #1f4e5f;
+    font: inherit;
+    font-weight: 600;
+}
+
+.hold-talk:active {
+    background: #12333f;
+}
+
+.knob {
+    display: grid;
+    grid-template-columns: 1fr 2.75rem 5.25rem 2.75rem;
+    align-items: center;
+    text-align: center;
+}
+
+.knob span {
+    text-align: left;
+}
+
+.knob button {
+    height: 2.75rem;
+    font-size: 1.25rem;
+}
+
+.heard {
+    min-height: 7.5rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.heard li:first-child {
+    font-weight: 600;
+}
+
+.situations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.situations button {
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+}

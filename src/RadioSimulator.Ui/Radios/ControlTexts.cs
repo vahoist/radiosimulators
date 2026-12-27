@@ -1,0 +1,50 @@
+using System.Diagnostics;
+using Microsoft.Extensions.Localization;
+using RadioSimulator.Engine.Configuration;
+using RadioSimulator.Engine.Radios;
+using RadioSimulator.Ui.Resources;
+
+namespace RadioSimulator.Ui.Radios;
+
+/// <summary>Names the buttons and their functions, and says why the user can't talk.</summary>
+public static class ControlTexts
+{
+    public static string Name(this IStringLocalizer<InterfaceTexts> texts, ProgrammableButton button) => button switch
+    {
+        ProgrammableButton.Side1 => texts["Side1"],
+        ProgrammableButton.Side2 => texts["Side2"],
+        ProgrammableButton.Side3 => texts["Side3"],
+        ProgrammableButton.Emergency => texts["EmergencyButton"],
+        ProgrammableButton.P1 => texts["FrontButton1"],
+        ProgrammableButton.P2 => texts["FrontButton2"],
+        _ => throw new UnreachableException(),
+    };
+
+    public static string Name(this IStringLocalizer<InterfaceTexts> texts, ButtonFunction function) => function switch
+    {
+        ButtonFunction.Unassigned => texts["FunctionUnassigned"],
+        ButtonFunction.AllAlertTones => texts["FunctionAllAlertTones"],
+        ButtonFunction.BatteryIndicator => texts["FunctionBatteryIndicator"],
+        ButtonFunction.ChannelAnnouncement => texts["FunctionChannelAnnouncement"],
+        ButtonFunction.EmergencyOff => texts["FunctionEmergencyOff"],
+        ButtonFunction.EmergencyOn => texts["FunctionEmergencyOn"],
+        ButtonFunction.HighLowPower => texts["FunctionHighLowPower"],
+        ButtonFunction.Monitor => texts["FunctionMonitor"],
+        ButtonFunction.RepeaterTalkaround => texts["FunctionRepeaterTalkaround"],
+        ButtonFunction.Scan => texts["FunctionScan"],
+        ButtonFunction.TightNormalSquelch => texts["FunctionTightNormalSquelch"],
+        ButtonFunction.VoiceAnnouncement => texts["FunctionVoiceAnnouncement"],
+        ButtonFunction.ZoneToggle => texts["FunctionZoneToggle"],
+        _ => throw new UnreachableException(),
+    };
+
+    public static string Reason(this IStringLocalizer<InterfaceTexts> texts, TransmitBlock block) => block switch
+    {
+        TransmitBlock.UnprogrammedChannel => texts["BlockUnprogrammedChannel"],
+        TransmitBlock.ReceiveOnlyChannel => texts["BlockReceiveOnlyChannel"],
+        TransmitBlock.NoContact => texts["BlockNoContact"],
+        TransmitBlock.RekeyDelay => texts["BlockRekeyDelay"],
+        TransmitBlock.ChannelBusy => texts["BlockChannelBusy"],
+        _ => throw new UnreachableException(),
+    };
+}

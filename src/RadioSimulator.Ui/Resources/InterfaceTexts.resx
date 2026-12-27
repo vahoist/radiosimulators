@@ -18,9 +18,6 @@
   <data name="HomeIntro" xml:space="preserve">
     <value>A training tool for learning how two-way radios look and behave.</value>
   </data>
-  <data name="HomeNoRadios" xml:space="preserve">
-    <value>There are no radios here yet.</value>
-  </data>
   <data name="PageNotFound" xml:space="preserve">
     <value>Page not found</value>
   </data>
@@ -305,5 +302,197 @@
   </data>
   <data name="ToneEmergencyReceived" xml:space="preserve">
     <value>Somebody sent an emergency alarm</value>
+  </data>
+  <data name="ChooseRadio" xml:space="preserve">
+    <value>Choose a radio</value>
+  </data>
+  <data name="Ptt" xml:space="preserve">
+    <value>PTT button</value>
+  </data>
+  <data name="HoldToTalk" xml:space="preserve">
+    <value>Hold to talk (PTT)</value>
+  </data>
+  <data name="Side1" xml:space="preserve">
+    <value>Side button 1</value>
+  </data>
+  <data name="Side2" xml:space="preserve">
+    <value>Side button 2</value>
+  </data>
+  <data name="Side3" xml:space="preserve">
+    <value>Side button 3</value>
+  </data>
+  <data name="EmergencyButton" xml:space="preserve">
+    <value>Emergency button</value>
+  </data>
+  <data name="FrontButton1" xml:space="preserve">
+    <value>Front button P1</value>
+  </data>
+  <data name="FrontButton2" xml:space="preserve">
+    <value>Front button P2</value>
+  </data>
+  <data name="VolumeKnob" xml:space="preserve">
+    <value>On/off and volume knob</value>
+  </data>
+  <data name="ChannelKnob" xml:space="preserve">
+    <value>Channel knob</value>
+  </data>
+  <data name="TurnUp" xml:space="preserve">
+    <value>{0}: next position</value>
+  </data>
+  <data name="TurnDown" xml:space="preserve">
+    <value>{0}: previous position</value>
+  </data>
+  <data name="WhatYouSee" xml:space="preserve">
+    <value>What you see</value>
+  </data>
+  <data name="WhatYouHear" xml:space="preserve">
+    <value>What you hear</value>
+  </data>
+  <data name="TurnOnHint" xml:space="preserve">
+    <value>The radio is off. Turn the volume knob to switch it on.</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Enter the password: turn the channel knob to the first digit, then press side buttons 1–3 for the other three. Digits entered: {0} of 4.</value>
+  </data>
+  <data name="AnnouncementLanguage" xml:space="preserve">
+    <value>Announcement language</value>
+  </data>
+  <data name="NoVoice" xml:space="preserve">
+    <value>This device has no voice for this language, so the announcement is shown only as text.</value>
+  </data>
+  <data name="Buttons" xml:space="preserve">
+    <value>What the buttons do</value>
+  </data>
+  <data name="Button" xml:space="preserve">
+    <value>Button</value>
+  </data>
+  <data name="ShortPress" xml:space="preserve">
+    <value>Short press</value>
+  </data>
+  <data name="LongPress" xml:space="preserve">
+    <value>Long press ({0} s)</value>
+  </data>
+  <data name="Situations" xml:space="preserve">
+    <value>Try a situation</value>
+  </data>
+  <data name="SituationsIntro" xml:space="preserve">
+    <value>Other radios aren't in the simulator yet, so these buttons replace them.</value>
+  </data>
+  <data name="GroupCall" xml:space="preserve">
+    <value>Group call</value>
+  </data>
+  <data name="EncryptedCall" xml:space="preserve">
+    <value>Encrypted call</value>
+  </data>
+  <data name="EmergencyCall" xml:space="preserve">
+    <value>Emergency call</value>
+  </data>
+  <data name="BusyChannel" xml:space="preserve">
+    <value>Others use the channel</value>
+  </data>
+  <data name="EndCall" xml:space="preserve">
+    <value>Nobody is talking</value>
+  </data>
+  <data name="AnswerEmergency" xml:space="preserve">
+    <value>Answer your emergency alarm</value>
+  </data>
+  <data name="Battery" xml:space="preserve">
+    <value>Battery</value>
+  </data>
+  <data name="BatteryFull" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="BatteryMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="BatteryLow" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Radio settings</value>
+  </data>
+  <data name="LoadedConfiguration" xml:space="preserve">
+    <value>Loaded: {0} ({1}). Another file starts the radio again.</value>
+  </data>
+  <data name="ConfigurationNotLoaded" xml:space="preserve">
+    <value>{0} wasn't loaded. Fix this first:</value>
+  </data>
+  <data name="ProgrammedChannels" xml:space="preserve">
+    <value>Show the programmed channels</value>
+  </data>
+  <data name="Zone" xml:space="preserve">
+    <value>Zone</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>PTT calls</value>
+  </data>
+  <data name="ReceiveOnly" xml:space="preserve">
+    <value>Nobody: receive only</value>
+  </data>
+  <data name="EverybodyOnFrequency" xml:space="preserve">
+    <value>Everybody on the frequency</value>
+  </data>
+  <data name="Nobody" xml:space="preserve">
+    <value>Nobody: no contact</value>
+  </data>
+  <data name="BlockUnprogrammedChannel" xml:space="preserve">
+    <value>You can't talk: nothing is programmed at this knob position.</value>
+  </data>
+  <data name="BlockReceiveOnlyChannel" xml:space="preserve">
+    <value>You can't talk: this channel only receives.</value>
+  </data>
+  <data name="BlockNoContact" xml:space="preserve">
+    <value>You can't talk: the channel has no contact to call.</value>
+  </data>
+  <data name="BlockRekeyDelay" xml:space="preserve">
+    <value>You can't talk yet: wait for the rekey delay after the time-out.</value>
+  </data>
+  <data name="BlockChannelBusy" xml:space="preserve">
+    <value>You can't talk: the channel is busy.</value>
+  </data>
+  <data name="FunctionUnassigned" xml:space="preserve">
+    <value>Nothing</value>
+  </data>
+  <data name="FunctionAllAlertTones" xml:space="preserve">
+    <value>All tones on/off</value>
+  </data>
+  <data name="FunctionBatteryIndicator" xml:space="preserve">
+    <value>Check the battery</value>
+  </data>
+  <data name="FunctionChannelAnnouncement" xml:space="preserve">
+    <value>Say the zone and channel</value>
+  </data>
+  <data name="FunctionEmergencyOff" xml:space="preserve">
+    <value>End the emergency</value>
+  </data>
+  <data name="FunctionEmergencyOn" xml:space="preserve">
+    <value>Send an emergency alarm</value>
+  </data>
+  <data name="FunctionHighLowPower" xml:space="preserve">
+    <value>High/low power</value>
+  </data>
+  <data name="FunctionMonitor" xml:space="preserve">
+    <value>Monitor the channel</value>
+  </data>
+  <data name="FunctionRepeaterTalkaround" xml:space="preserve">
+    <value>Repeater/talkaround</value>
+  </data>
+  <data name="FunctionScan" xml:space="preserve">
+    <value>Scan on/off</value>
+  </data>
+  <data name="FunctionTightNormalSquelch" xml:space="preserve">
+    <value>Tight/normal squelch</value>
+  </data>
+  <data name="FunctionVoiceAnnouncement" xml:space="preserve">
+    <value>Voice announcements on/off</value>
+  </data>
+  <data name="FunctionZoneToggle" xml:space="preserve">
+    <value>Change the zone</value>
   </data>
 </root>
