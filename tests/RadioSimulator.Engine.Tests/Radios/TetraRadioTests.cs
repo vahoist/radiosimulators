@@ -36,7 +36,7 @@ public class TetraRadioTests
     {
         _test.Start();
 
-        Type(RadioKey.MenuOk, RadioKey.Down, RadioKey.MenuOk);
+        Type(RadioKey.MenuOk, RadioKey.Down, RadioKey.Down, RadioKey.Down, RadioKey.MenuOk);
         Assert.Equal([(TetraMode.Tmo, false), (TetraMode.Dmo, true)], Radio.Menu!.Rows.Select(row => ((TetraMode)row.Label, row.IsChecked)));
         Type(RadioKey.MenuOk);
 

@@ -111,6 +111,7 @@ On a TETRA radio, a zone is a folder and a channel is a talk group. `general.rad
 | `mnc` | 0–16383. The network code | Required |
 | `puk` | Eight digits in quotes. Unlocks the radio after three wrong PINs | `"12345678"` |
 | `emergencyContact` | Name of a contact that gets the emergency call in TMO | The selected talk group |
+| `statusMessages` | List of `name` and `number` (1–65535). Both are unique | Empty |
 
 A talk group in `channels`:
 

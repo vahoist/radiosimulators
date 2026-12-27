@@ -79,6 +79,12 @@ internal static class ReferenceChecker
             {
                 problems.Add(new("tetra", ProblemKind.Missing));
             }
+            var statuses = configuration.Tetra?.StatusMessages ?? [];
+            FindDuplicates("tetra.statusMessages", statuses, status => status.Name);
+            problems.AddRange(statuses
+                .Select((status, index) => (status.Number, index))
+                .Where(item => statuses.Take(item.index).Any(status => status.Number == item.Number))
+                .Select(item => new ConfigurationProblem($"tetra.statusMessages[{item.index}].number", ProblemKind.Duplicate, item.Number)));
             var emergency = configuration.Tetra?.EmergencyContact;
             Expect(contacts.Contains(emergency ?? ""), emergency, "tetra.emergencyContact");
         }

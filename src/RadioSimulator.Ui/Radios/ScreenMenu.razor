@@ -3,8 +3,12 @@
 {
     <div class="screen-title">@(Menu.Search.Length > 0 ? Menu.Search + "_" : Radio.Word(title))</div>
 }
+@if (Menu.Text is { } text)
+{
+    <div class="screen-text">@text</div>
+}
 <ul class="screen-rows">
-    @foreach (var (row, index) in Menu.Rows.Select((row, index) => (row, index)).Skip(First).Take(VisibleRows))
+    @foreach (var (row, index) in Menu.Rows.Select((row, index) => (row, index)).Skip(First).Take(RowCount))
     {
         <li class="@(index == Menu.SelectedIndex ? "marked" : "")" aria-current="@(index == Menu.SelectedIndex ? "true" : null)">
             <span>@Radio.Word(row.Label)</span>
@@ -26,5 +30,8 @@
     [Parameter, EditorRequired]
     public int VisibleRows { get; set; }
 
-    private int First => Math.Clamp(Menu.SelectedIndex - VisibleRows / 2, 0, Math.Max(0, Menu.Rows.Count - VisibleRows));
+    private int First => Math.Clamp(Menu.SelectedIndex - RowCount / 2, 0, Math.Max(0, Menu.Rows.Count - RowCount));
+
+    /// <summary>A message needs the place of some rows.</summary>
+    private int RowCount => Menu.Text is null ? VisibleRows : Math.Max(2, VisibleRows / 2);
 }

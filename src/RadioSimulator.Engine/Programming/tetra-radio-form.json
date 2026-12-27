@@ -15,6 +15,10 @@
       {"path": "puk", "label": "PUK Code", "kind": "text", "maxLength": 8, "default": "12345678", "section": "PT580H Plus user manual p. 5"},
       {"path": "emergencyContact", "label": "Emergency Call Contact", "kind": "reference", "refersTo": "contacts[]", "section": "PT580H Plus user manual p. 6"}
     ]},
+    {"path": "tetra.statusMessages[]", "name": "Status Messages", "itemName": "Status {0}", "new": {"name": "", "number": 1}, "fields": [
+      {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true},
+      {"path": "number", "label": "Number", "kind": "number", "min": 1, "max": 65535, "step": 1, "required": true, "section": "PT580H Plus F4 owner's manual p. 23"}
+    ]},
     {"path": "buttons", "name": "Programmable Keys", "fields": [
       {"path": "longPressMs", "label": "Long Press Duration (ms)", "kind": "number", "min": 1000, "max": 3750, "step": 250, "default": 1500},
       {"path": "emergencyShortPressMs", "label": "Emergency Press Duration (ms)", "kind": "number", "min": 50, "max": 750, "step": 50, "default": 50},

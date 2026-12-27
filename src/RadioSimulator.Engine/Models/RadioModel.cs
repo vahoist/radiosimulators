@@ -217,6 +217,22 @@ public enum MenuItem
 
     Options,
     Others,
+    Messages,
+    NewMessage,
+    StatusMessage,
+    UserMessage,
+    Inbox,
+    Outbox,
+
+    /// <summary>The sent and received messages, together for each contact.</summary>
+    Conversations,
+
+    /// <summary>All calls, or a menu with the three lists below.</summary>
+    CallLog,
+
+    DialedCalls,
+    ReceivedCalls,
+    MissedCalls,
 }
 
 public sealed record KeypadShortcut(Shortcut Shortcut, Source Source);

@@ -453,6 +453,12 @@
   <data name="EncryptedCall" xml:space="preserve">
     <value>Encrypted call</value>
   </data>
+  <data name="TextMessage" xml:space="preserve">
+    <value>Text message</value>
+  </data>
+  <data name="SampleMessage" xml:space="preserve">
+    <value>Where are you?</value>
+  </data>
   <data name="BaseStationAnswers" xml:space="preserve">
     <value>A base station answers</value>
   </data>
@@ -644,6 +650,15 @@
   </data>
   <data name="IconNetwork" xml:space="preserve">
     <value>Connected to a base station</value>
+  </data>
+  <data name="IconUnread" xml:space="preserve">
+    <value>Unread message</value>
+  </data>
+  <data name="IconInboxFull" xml:space="preserve">
+    <value>The inbox is full</value>
+  </data>
+  <data name="IconMissedCall" xml:space="preserve">
+    <value>Missed call</value>
   </data>
   <data name="IconTransmitting" xml:space="preserve">
     <value>Transmitting</value>

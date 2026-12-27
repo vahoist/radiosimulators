@@ -360,6 +360,15 @@ td {
     font-weight: 600;
 }
 
+.screen-text {
+    flex: 1;
+    min-height: 0;
+    padding: 1cqw 4cqw;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
 .screen-rows {
     margin: 0;
     padding: 0;

@@ -295,6 +295,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         radio.Radio.Changed += Update;
         radio.Radio.AskRepeater = (channel, contact) => channel.Tetra is null
             ? AskRepeater(radio, channel, contact) : AskNetwork(radio, channel, contact);
+        radio.Radio.DeliverMessage = (channel, message) => Deliver(radio, channel, message);
         // A radio has to register before it can use TMO.
         radio.Radio.SetNetwork(false);
     }
@@ -475,6 +476,32 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         return channel.Digital?.ColorCode == configuration.ColorCode
             ? new(repeater, null, quality)
             : new(repeater, RepeaterMiss.DifferentColorCode, null, channel.Digital?.ColorCode, configuration.ColorCode);
+    }
+
+    /// <summary>
+    /// Carries a message on the way that a call would take. It takes no time, and a repeater doesn't have to wake up first.
+    /// Nobody confirms a message for a group, so only its way to the repeater or network matters.
+    /// </summary>
+    private bool Deliver(LabRadio sender, Channel channel, RadioMessage message)
+    {
+        var call = new LabCall(sender, Signal.For(sender.Radio, channel, message.Contact));
+        IReadOnlyList<Broadcast> broadcasts = channel switch
+        {
+            { Tetra.Mode: TetraMode.Tmo } => sender.BaseStation is not { } home ? []
+                : [.. _baseStations.Where(station => station.Station.IsReady && IsSameNetwork(station, home)).Select(station => FromBaseStation(station, call))],
+            _ when sender.Radio.UsesRepeater(channel) =>
+                FindRepeater(sender, channel, call.Signal.Power) is { Miss: null } check ? [FromRepeater(check.Repeater, call)] : [],
+            _ => [FromRadio(call)],
+        };
+        var receivers = _radios
+            .Where(radio => radio != sender && broadcasts.Any(broadcast => Receive(radio, broadcast).Reception.IsHeard))
+            .Where(radio => radio.Radio.ReceiveMessage(
+                sender.Radio.Configuration.General.RadioId,
+                message.Contact.CallType == CallType.Group ? message.Contact.CallId : null,
+                message.Text,
+                message.Status))
+            .ToList();
+        return broadcasts.Count > 0 && (message.Contact.CallType == CallType.Group || receivers.Count > 0);
     }
 
     private RepeaterAnswer AskRepeater(LabRadio radio, Channel channel, Contact contact)

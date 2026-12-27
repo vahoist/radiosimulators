@@ -22,7 +22,8 @@ public enum RadioKey
 /// <summary>What the menu shows now.</summary>
 /// <param name="Title">Null in the main menu. Otherwise see <see cref="MenuRow.Label"/>.</param>
 /// <param name="Search">The letters that the user has typed to find a name.</param>
-public sealed record MenuView(object? Title, IReadOnlyList<MenuRow> Rows, int SelectedIndex, string Search);
+/// <param name="Text">A message above the rows, or null.</param>
+public sealed record MenuView(object? Title, IReadOnlyList<MenuRow> Rows, int SelectedIndex, string Search, string? Text = null);
 
 /// <param name="Label">
 /// A text from the configuration, or a value that the display names in the radio's language: an enum, or a time.
@@ -38,10 +39,10 @@ public sealed record MenuRow(object Label, bool IsChecked = false)
 }
 
 /// <summary>Rows that no menu item or configured name describes.</summary>
-public enum MenuOption { Enabled, TurnOn, TurnOff, NeverCloses, SetDefault }
+public enum MenuOption { Enabled, TurnOn, TurnOff, NeverCloses, SetDefault, Send, Reply, Delete, DeleteAll, Empty }
 
 /// <summary>A message that the display shows for a short time.</summary>
 /// <param name="Name">The name in the message, such as the selected zone.</param>
 public sealed record Notice(NoticeKind Kind, string? Name = null);
 
-public enum NoticeKind { ZoneSelected, ScanOn, ScanOff, WrongPassword, WrongPuk, CallEnded, KeypadLocked }
+public enum NoticeKind { ZoneSelected, ScanOn, ScanOff, WrongPassword, WrongPuk, CallEnded, KeypadLocked, MessageSent, MessageNotSent, NewMessage }

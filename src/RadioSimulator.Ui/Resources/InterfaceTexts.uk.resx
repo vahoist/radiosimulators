@@ -453,6 +453,12 @@
   <data name="EncryptedCall" xml:space="preserve">
     <value>Зашифрований виклик</value>
   </data>
+  <data name="TextMessage" xml:space="preserve">
+    <value>Текстове повідомлення</value>
+  </data>
+  <data name="SampleMessage" xml:space="preserve">
+    <value>Де ви?</value>
+  </data>
   <data name="BaseStationAnswers" xml:space="preserve">
     <value>Базова станція відповідає</value>
   </data>
@@ -644,6 +650,15 @@
   </data>
   <data name="IconNetwork" xml:space="preserve">
     <value>З’єднано з базовою станцією</value>
+  </data>
+  <data name="IconUnread" xml:space="preserve">
+    <value>Непрочитане повідомлення</value>
+  </data>
+  <data name="IconInboxFull" xml:space="preserve">
+    <value>Папка вхідних повна</value>
+  </data>
+  <data name="IconMissedCall" xml:space="preserve">
+    <value>Пропущений виклик</value>
   </data>
   <data name="IconTransmitting" xml:space="preserve">
     <value>Передача</value>
