@@ -1,0 +1,67 @@
+@* The sets of the settings. An open list also shows its items. *@
+<nav class="settings-tree" aria-label="@Texts["SettingsGroups"]">
+    <ul>
+        @foreach (var set in Editor.Form.Sets.Where(set => Editor.IsVisible(set) && !IsInside(set) && (!set.NeedsDisplay || HasDisplay)))
+        {
+            <li>
+                @Item(set.Path.TrimEnd('[', ']'), set.Name)
+                @if (set.IsList && IsOpen(set.Path.TrimEnd('[', ']')))
+                {
+                    @Items(set)
+                }
+            </li>
+        }
+    </ul>
+</nav>
+
+@code {
+    [Parameter, EditorRequired]
+    public required SettingsEditor Editor { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Selected { get; set; }
+
+    [Parameter]
+    public bool HasDisplay { get; set; }
+
+    /// <summary>The paths of the items with problems.</summary>
+    [Parameter, EditorRequired]
+    public required IReadOnlySet<string> Wrong { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnSelect { get; set; }
+
+    /// <summary>The channels are inside their zone.</summary>
+    private bool IsInside(SettingsSet set) => set.IsList && set.Path.IndexOf("[]", StringComparison.Ordinal) < set.Path.Length - 2;
+
+    private bool IsOpen(string path) => Selected.StartsWith(path, StringComparison.Ordinal);
+
+    private RenderFragment Items(SettingsSet set) =>
+        @<ul>
+            @foreach (var path in Editor.ItemsOf(set))
+            {
+                <li>
+                    @Item(path, Editor.NameOf(path))
+                    @if (set.Path == "zones[]" && IsOpen(path))
+                    {
+                        <ul>
+                            @for (var index = 0; index < Editor.CountOf($"{path}.channels"); index++)
+                            {
+                                var channel = $"{path}.channels[{index}]";
+                                <li>@Item(channel, $"{index + 1}. {Editor.NameOf(channel)}")</li>
+                            }
+                        </ul>
+                    }
+                </li>
+            }
+        </ul>;
+
+    private RenderFragment Item(string path, string name) =>
+        @<button type="button" aria-current="@(path == Selected ? "true" : null)" @onclick="() => OnSelect.InvokeAsync(path)">
+            @name
+            @if (Wrong.Any(wrong => wrong == path || wrong.StartsWith(path + "[") || wrong.StartsWith(path + ".")))
+            {
+                <span class="wrong" role="img" aria-label="@Texts["Problems"]">!</span>
+            }
+        </button>;
+}

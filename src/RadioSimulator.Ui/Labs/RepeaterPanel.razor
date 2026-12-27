@@ -33,6 +33,7 @@
         <button type="button" @onclick="() => Device.Switch(Device.State == RepeaterState.Off)">
             @(Device.State == RepeaterState.Off ? Texts["SwitchOn"] : Texts["SwitchOff"])
         </button>
+        <button type="button" @onclick="OnProgram">@Texts["ProgramThis", Repeater.Name]</button>
         <button type="button" @onclick="() => Lab.Remove(Repeater)">@Texts["RemoveRepeater"]</button>
     </p>
     <details>
@@ -54,6 +55,9 @@
 
     [Parameter, EditorRequired]
     public required LabRepeater Repeater { get; set; }
+
+    [Parameter]
+    public EventCallback OnProgram { get; set; }
 
     private Repeater Device => Repeater.Repeater;
 

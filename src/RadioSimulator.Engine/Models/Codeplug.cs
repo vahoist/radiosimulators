@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using RadioSimulator.Engine.Configuration;
@@ -23,16 +24,20 @@ public sealed record Codeplug(string Json, RadioConfiguration Configuration)
     public static IReadOnlyList<string> SamplesFor(RadioModel model) =>
         [.. SampleConfigurations.Names.Where(name => Read(SampleConfigurations.Read(name), model).Codeplug is not null)];
 
-    /// <summary>The first sample that suits the model, for a radio with the given ID.</summary>
-    public static Codeplug ForNewRadio(RadioModel model, int radioId)
+    /// <summary>The same settings for another radio. Every radio has its own ID and alias.</summary>
+    public static string WithIdentity(string json, int radioId, string radioAlias)
     {
-        var json = JsonNode.Parse(SampleConfigurations.Read(SamplesFor(model)[0]), documentOptions: new()
+        var document = JsonNode.Parse(json, documentOptions: new()
         {
             AllowTrailingCommas = true,
             CommentHandling = JsonCommentHandling.Skip,
         })!;
-        json["general"]!["radioId"] = radioId;
-        json["general"]!["radioAlias"] = $"Student {radioId}";
-        return Read(json.ToJsonString(new() { WriteIndented = true }), model).Codeplug!;
+        document["general"]!["radioId"] = radioId;
+        document["general"]!["radioAlias"] = radioAlias;
+        return document.ToJsonString(new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
     }
+
+    /// <summary>The first sample that suits the model, for a radio with the given ID.</summary>
+    public static Codeplug ForNewRadio(RadioModel model, int radioId) =>
+        Read(WithIdentity(SampleConfigurations.Read(SamplesFor(model)[0]), radioId, $"Student {radioId}"), model).Codeplug!;
 }

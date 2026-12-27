@@ -1,0 +1,175 @@
+@* One field of the form, with its help and problems. *@
+@{
+    var id = $"field-{Field.Path.Replace('.', '-')}";
+    var text = Editor.TextOf(Item, Field);
+}
+<div class="setting @(Problems.Count > 0 ? "setting-wrong" : "")">
+    @switch (Field.Kind)
+    {
+        case SettingsKind.YesNo:
+            <label>
+                <input type="checkbox" checked="@(text == "true")" aria-describedby="@($"{id}-help")"
+                       @onchange="change => SetAsync(change.Value is true)" />
+                @Field.Label
+            </label>
+            break;
+        case SettingsKind.Choice or SettingsKind.ButtonFunction:
+            var choices = Field.Kind == SettingsKind.ButtonFunction
+                ? SettingsField.FunctionsOf(Model!, Texts.Name)
+                : Editor.ChoicesOf(Item, Field);
+            <label for="@id">@Field.Label</label>
+            <select id="@id" value="@text" aria-describedby="@($"{id}-help")" @onchange="change => ChooseAsync(choices, (string)change.Value!)">
+                @foreach (var choice in choices)
+                {
+                    <option value="@choice.Value.ToString()">@choice.Label</option>
+                }
+                @if (choices.All(choice => choice.Value.ToString() != text))
+                {
+                    <option value="@text">@text</option>
+                }
+            </select>
+            break;
+        case SettingsKind.Reference:
+            var names = Editor.NamesIn(Field.RefersTo!);
+            <label for="@id">@Field.Label</label>
+            <select id="@id" value="@text" aria-describedby="@($"{id}-help")" @onchange="change => SetTextAsync((string)change.Value!)">
+                <option value="">None</option>
+                @foreach (var name in names.Append(text).Where(name => name.Length > 0).Distinct())
+                {
+                    <option value="@name">@name</option>
+                }
+            </select>
+            break;
+        case SettingsKind.Flags:
+            @Checklist(Field.Choices.Select(choice => (choice.Value.ToString(), choice.Label)), missingMeansAll: true)
+            break;
+        case SettingsKind.Groups:
+            @Checklist(Editor.GroupNames.Concat(NamesOf(Editor.ValueOf(Item, Field))).Distinct().Select(name => (name, name)), missingMeansAll: false)
+            break;
+        case SettingsKind.Channels:
+            <fieldset aria-describedby="@($"{id}-help")">
+                <legend>@Field.Label</legend>
+                @foreach (var member in Editor.ChannelNames.Concat(Members).Distinct())
+                {
+                    <label>
+                        <input type="checkbox" checked="@Members.Contains(member)" @onchange="change => ToggleAsync(member, change.Value is true)" />
+                        @member.Zone: @member.Channel
+                    </label>
+                }
+            </fieldset>
+            break;
+        case SettingsKind.Fixed:
+            <label for="@id">@Field.Label</label>
+            <input id="@id" value="@Field.FixedValue" disabled aria-describedby="@($"{id}-help")" />
+            break;
+        default:
+            var word = Editor.ChoicesOf(Item, Field).FirstOrDefault();
+            var isWord = word is not null && word.Value.ToString() == text;
+            <label for="@id">@Field.Label</label>
+            <input id="@id" value="@(isWord ? "" : text)" disabled="@isWord" inputmode="@(Field.Kind == SettingsKind.Number ? "decimal" : null)"
+                   autocomplete="off" aria-describedby="@($"{id}-help")" aria-invalid="@(Problems.Count > 0 ? "true" : null)"
+                   @onchange="change => SetTextAsync((string)change.Value!)" />
+            @if (word is not null)
+            {
+                <label>
+                    <input type="checkbox" checked="@isWord" @onchange="change => SetAsync(change.Value is true ? word.Value.DeepClone() : null)" />
+                    @word.Label
+                </label>
+            }
+            break;
+    }
+    @foreach (var problem in Problems)
+    {
+        <p class="setting-problem">@Texts.Describe(problem)</p>
+    }
+    <p id="@($"{id}-help")" class="hint">
+        @HelpTexts.Of(Editor.Form, Set, Field, CultureInfo.CurrentUICulture)
+        @if (Range is { } range)
+        {
+            @($" {range}")
+        }
+    </p>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required SettingsEditor Editor { get; set; }
+
+    [Parameter, EditorRequired]
+    public required SettingsSet Set { get; set; }
+
+    [Parameter, EditorRequired]
+    public required SettingsField Field { get; set; }
+
+    /// <summary>The path of the item that the field belongs to.</summary>
+    [Parameter, EditorRequired]
+    public required string Item { get; set; }
+
+    /// <summary>The radio model, or null for a repeater.</summary>
+    [Parameter]
+    public RadioModel? Model { get; set; }
+
+    /// <summary>The problems of this field.</summary>
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<ConfigurationProblem> Problems { get; set; }
+
+    [Parameter]
+    public EventCallback OnChange { get; set; }
+
+    private string? Range
+    {
+        get
+        {
+            var step = Field.Step is { } value && value != 1 ? $", {Texts["StepOf", value]}" : "";
+            return Field.Min is { } min && Field.Max is { } max ? $"{min}–{max}{step}." : null;
+        }
+    }
+
+    private IReadOnlyList<(string Zone, string Channel)> Members =>
+        [.. (Editor.ValueOf(Item, Field) as JsonArray ?? []).Select(member => ($"{member!["zone"]}", $"{member["channel"]}"))];
+
+    private static IEnumerable<string> NamesOf(JsonNode? list) => (list as JsonArray ?? []).Select(item => $"{item}");
+
+    private RenderFragment Checklist(IEnumerable<(string Value, string Label)> choices, bool missingMeansAll)
+    {
+        var all = choices.ToList();
+        var chosen = missingMeansAll && Editor.ValueOf(Item, Field) is null
+            ? all.Select(choice => choice.Value).ToList()
+            : NamesOf(Editor.ValueOf(Item, Field)).ToList();
+        return
+            @<fieldset aria-describedby="@($"field-{Field.Path}-help")">
+                <legend>@Field.Label</legend>
+                @foreach (var (value, label) in all)
+                {
+                    <label>
+                        <input type="checkbox" checked="@chosen.Contains(value)"
+                               @onchange="change => SetAsync(ToArray(all.Select(choice => choice.Value).Where(item => item == value ? change.Value is true : chosen.Contains(item))))" />
+                        @label
+                    </label>
+                }
+            </fieldset>;
+    }
+
+    private static JsonArray ToArray(IEnumerable<string> values) => new([.. values.Select(value => JsonValue.Create(value))]);
+
+    private Task ToggleAsync((string Zone, string Channel) member, bool on)
+    {
+        var members = on ? Members.Append(member) : Members.Where(item => item != member);
+        return SetAsync(new JsonArray([.. members.Select(item => new JsonObject { ["zone"] = item.Zone, ["channel"] = item.Channel })]));
+    }
+
+    private Task ChooseAsync(IReadOnlyList<SettingsChoice> choices, string text) =>
+        choices.FirstOrDefault(choice => choice.Value.ToString() == text) is { } choice ? SetAsync(choice.Value.DeepClone()) : Task.CompletedTask;
+
+    private Task SetTextAsync(string text)
+    {
+        Editor.SetText(Item, Field, text);
+        return OnChange.InvokeAsync();
+    }
+
+    private Task SetAsync(JsonNode? value)
+    {
+        Editor.Set(Item, Field, value);
+        return OnChange.InvokeAsync();
+    }
+}

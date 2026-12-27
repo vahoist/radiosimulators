@@ -147,14 +147,19 @@ public sealed class Lab(TimeProvider clock) : IDisposable
     private static string NameOf(string pattern, int number) =>
         string.Format(System.Globalization.CultureInfo.InvariantCulture, pattern, number);
 
-    /// <summary>Writes new settings into a radio. It keeps its place, and it is off until somebody turns it on.</summary>
+    /// <summary>Writes new settings into a radio. It keeps its place and volume, and restarts.</summary>
     public void Program(LabRadio radio, Codeplug codeplug)
     {
+        var volume = radio.Radio.Volume;
         Disconnect(radio);
         radio.Radio = new Radio(radio.Radio.Model, codeplug.Configuration, clock);
         radio.Codeplug = codeplug;
         radio.LastResult = null;
         Connect(radio);
+        if (volume > 0)
+        {
+            radio.Radio.TurnVolumeKnob(volume);
+        }
         Update();
     }
 
@@ -197,6 +202,42 @@ public sealed class Lab(TimeProvider clock) : IDisposable
         }
         Update();
     }
+
+    /// <summary>
+    /// Says who would hear a call on a channel, if a radio had other settings. Each other radio counts with its best channel,
+    /// as if it were on and did nothing else.
+    /// </summary>
+    /// <returns>Nothing when the channel can't start a call.</returns>
+    public IReadOnlyList<ExpectedReception> Expect(LabRadio caller, Codeplug codeplug, int zoneIndex, int channelIndex)
+    {
+        using var radio = new Radio(caller.Radio.Model, codeplug.Configuration, clock);
+        var channel = codeplug.Configuration.Zones[zoneIndex].Channels[channelIndex];
+        var contact = radio.ContactOf(channel);
+        if (channel.RxOnly || (channel.Digital is not null && contact is null))
+        {
+            return [];
+        }
+
+        var signal = Signal.For(radio, channel, contact);
+        var repeater = radio.UsesRepeater(channel) ? FindRepeater(caller, channel, signal.Power) : null;
+        if (radio.UsesRepeater(channel) && repeater is not { Miss: null })
+        {
+            return [];
+        }
+        var sent = repeater is null ? FromRadio(new(caller, signal)) : FromRepeater(repeater.Repeater, new(caller, signal));
+        return [.. _radios.Where(other => other != caller).Select(other => (
+            from zone in other.Radio.Configuration.Zones
+            from item in zone.Channels
+            let uses = item.Digital is not null && item.RxFrequencyMhz != item.TxFrequencyMhz
+            let reception = Receiver.Judge(sent.Signal, sent.QualityAt(other.Position), new Listener(other.Radio.Configuration, item, false, uses))
+            select new ExpectedReception(other, zone, item, reception)).MaxBy(result => Rank(result.Reception))!)];
+    }
+
+    /// <summary>Whether a channel would find its repeater, if a radio had other settings. Null when it needs none or the lab has none.</summary>
+    public RepeaterCheck? ExpectRepeater(LabRadio caller, Channel channel) =>
+        channel.Digital is not null && channel.RxFrequencyMhz != channel.TxFrequencyMhz
+            ? FindRepeater(caller, channel, channel.Power)
+            : null;
 
     public void Dispose()
     {
@@ -250,7 +291,7 @@ public sealed class Lab(TimeProvider clock) : IDisposable
                 _mustRepeat = false;
                 UpdateCalls();
                 UpdateRepeaters();
-                var broadcasts = _calls.Values.Select(FromRadio).Concat(_repeaters.SelectMany(FromRepeater)).ToList();
+                var broadcasts = _calls.Values.Select(FromRadio).Concat(_repeaters.SelectMany(repeater => repeater.Calls.Select(call => FromRepeater(repeater, call)))).ToList();
                 foreach (var radio in _radios)
                 {
                     UpdateReceiver(radio, broadcasts);
@@ -298,7 +339,7 @@ public sealed class Lab(TimeProvider clock) : IDisposable
     private Broadcast FromRadio(LabCall call) => new(
         call, call.Signal, receiver => Rules.Rate(Link.RadioToRadio, call.Signal.Power, call.Caller.Position.DistanceTo(receiver)));
 
-    private IEnumerable<Broadcast> FromRepeater(LabRepeater repeater) => repeater.Calls.Select(call =>
+    private Broadcast FromRepeater(LabRepeater repeater, LabCall call)
     {
         var configuration = repeater.Repeater.Configuration;
         var quality = QualityAtRepeater(call.Caller, call.Signal.Power, repeater);
@@ -306,7 +347,7 @@ public sealed class Lab(TimeProvider clock) : IDisposable
             call,
             call.Signal with { FrequencyMhz = configuration.TxFrequencyMhz, Power = configuration.Power },
             receiver => Worse(quality, QualityFrom(repeater, receiver)));
-    });
+    }
 
     private Quality? QualityAtRepeater(LabRadio radio, PowerLevel power, LabRepeater repeater) =>
         Rules.Rate(Link.RadioToRepeater, power, radio.Position.DistanceTo(repeater.Position));
@@ -411,7 +452,7 @@ public sealed class Lab(TimeProvider clock) : IDisposable
             .Where(broadcast => broadcast.Call.Caller != radio)
             .Select(broadcast => new Arrival(broadcast, Receiver.Judge(broadcast.Signal, broadcast.QualityAt(radio.Position), radio.Radio)))
             .GroupBy(arrival => arrival.Broadcast.Call)
-            .Select(arrivals => arrivals.MaxBy(arrival => arrival.Rank)!)
+            .Select(arrivals => arrivals.MaxBy(arrival => Rank(arrival.Reception))!)
             .ToList();
         // A radio stays with the call that it already plays.
         var played = results.Where(result => result.Reception.IsHeard)
@@ -485,6 +526,9 @@ public sealed class Lab(TimeProvider clock) : IDisposable
         }
     }
 
+    /// <summary>Orders results from a clear miss to the best voice.</summary>
+    private static int Rank(Reception reception) => reception.Miss is { } miss ? (int)miss : 100 + (int)reception.Quality!.Value;
+
     /// <summary>A signal at the place where it leaves an antenna.</summary>
     private sealed record Broadcast(LabCall Call, Signal Signal, Func<Position, Quality?> QualityAt);
 
@@ -494,7 +538,8 @@ public sealed class Lab(TimeProvider clock) : IDisposable
 
         public Channel? Channel => Result.Channel;
 
-        /// <summary>Orders results from a clear miss to the best voice.</summary>
-        public int Rank => Reception.Miss is { } miss ? (int)miss : 100 + (int)Reception.Quality!.Value;
     }
 }
+
+/// <param name="Channel">The channel of the other radio that comes closest to hearing the call.</param>
+public sealed record ExpectedReception(LabRadio Radio, Zone Zone, Channel Channel, Reception Reception);

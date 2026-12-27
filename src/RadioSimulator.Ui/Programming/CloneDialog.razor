@@ -1,0 +1,103 @@
+@* Copies the open settings to another radio of the same model. *@
+<div class="dialog" role="group" aria-label="@(IsExpress ? "Clone Express" : "Clone")">
+    <p>@(IsExpress ? Texts["CloneExpressIntro"] : Texts["CloneIntro"])</p>
+    @if (Targets.Count == 0)
+    {
+        <p>@Texts["NoCloneTarget", Session.ModelName]</p>
+    }
+    else
+    {
+        <p>
+            <label>
+                @Texts["CloneTo"]
+                <select @bind="_targetId" @bind:after="Fill">
+                    @foreach (var radio in Targets)
+                    {
+                        <option value="@radio.Id">@radio.Name</option>
+                    }
+                </select>
+            </label>
+        </p>
+        @if (!IsExpress)
+        {
+            <p><label>Radio ID <input @bind="_radioId" inputmode="numeric" /></label></p>
+            <p><label>Radio Alias <input @bind="_alias" /></label></p>
+        }
+        @if (_problems.Count > 0)
+        {
+            <ProblemList Problems="_problems" />
+        }
+    }
+    <p class="situations">
+        @if (Targets.Count > 0)
+        {
+            <button type="button" @onclick="CloneAsync">@(IsExpress ? "Clone Express" : "Clone")</button>
+        }
+        <button type="button" @onclick="OnClose">@Texts["Cancel"]</button>
+    </p>
+</div>
+
+@code {
+    private int _targetId;
+    private string _radioId = "";
+    private string _alias = "";
+    private IReadOnlyList<ConfigurationProblem> _problems = [];
+
+    [Parameter, EditorRequired]
+    public required ProgrammingSession Session { get; set; }
+
+    /// <summary>The target keeps its own ID and alias.</summary>
+    [Parameter]
+    public bool IsExpress { get; set; }
+
+    /// <summary>The settings are in this radio now.</summary>
+    [Parameter]
+    public EventCallback<LabRadio> OnCloned { get; set; }
+
+    [Parameter]
+    public EventCallback<LabRadio> OnUnreachable { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private IReadOnlyList<LabRadio> Targets => Session.CloneTargets;
+
+    protected override void OnInitialized()
+    {
+        if (Targets.Count > 0)
+        {
+            _targetId = Targets[0].Id;
+            Fill();
+        }
+    }
+
+    /// <summary>The ID and alias of the target are the best guess, because they are already its own.</summary>
+    private void Fill()
+    {
+        var general = Targets.First(radio => radio.Id == _targetId).Radio.Configuration.General;
+        (_radioId, _alias) = (general.RadioId.ToString(), general.RadioAlias);
+    }
+
+    private async Task CloneAsync()
+    {
+        if (Targets.FirstOrDefault(radio => radio.Id == _targetId) is not { } target)
+        {
+            return;
+        }
+        if (!ProgrammingSession.IsReachable(target))
+        {
+            await OnUnreachable.InvokeAsync(target);
+            return;
+        }
+
+        var own = target.Radio.Configuration.General;
+        // Zero isn't an allowed ID, so a text that isn't a number is reported.
+        _problems = IsExpress
+            ? Session.Clone(target, own.RadioId, own.RadioAlias)
+            : Session.Clone(target, int.TryParse(_radioId, out var id) ? id : 0, _alias.Trim());
+        if (_problems.Count == 0)
+        {
+            await OnCloned.InvokeAsync(target);
+        }
+    }
+}

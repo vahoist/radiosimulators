@@ -1,0 +1,315 @@
+@page "/programming"
+@implements IDisposable
+@inject ProgrammingSession Session
+@inject LabSession Labs
+@inject FileStore Files
+
+<PageTitle>@Texts["Programming"]</PageTitle>
+
+<h1>@Texts["Programming"]</h1>
+<p>@Texts["ProgrammingIntro"]</p>
+
+@if (!_isLoaded)
+{
+    return;
+}
+
+<div class="toolbar action-bar">
+    <label>
+        @Texts["Device"]
+        <select @bind="_deviceId">
+            @foreach (var station in Labs.Lab.Stations)
+            {
+                <option value="@station.Id">@station.Name (@ProgrammingSession.ModelOf(station))</option>
+            }
+        </select>
+    </label>
+    <button type="button" disabled="@(Device is null)" @onclick="() => Read(Device!)">Read</button>
+    <button type="button" disabled="@(Session.Editor is null)" @onclick="Write">Write</button>
+    <button type="button" disabled="@(Session.Editor is null || Session.RadioModel is null)" @onclick="() => OpenClone(false)">Clone</button>
+    <button type="button" disabled="@(Session.Editor is null || Session.RadioModel is null)" @onclick="() => OpenClone(true)">Clone Express</button>
+</div>
+<div class="toolbar">
+    <label>
+        @Texts["NewSettings"]
+        <select @bind="_newModel">
+            @foreach (var name in ProgrammingSession.Models)
+            {
+                <option value="@name">@name</option>
+            }
+        </select>
+    </label>
+    <button type="button" @onclick="() => Replace(() => Session.CreateNew(_newModel))">@Texts["Create"]</button>
+    <ConfigurationFileInput Label="@Texts["OpenSettings"]" OnRead="file => Replace(() => OpenFile(file))" />
+    <button type="button" disabled="@(Session.Editor is null)" @onclick="SaveAsync">@Texts["SaveLab"]</button>
+</div>
+
+<div role="status">
+    @if (_message is not null)
+    {
+        <p class="message">@_message</p>
+    }
+</div>
+@if (_replace is not null)
+{
+    <div class="dialog" role="alert">
+        <p>@Texts["DiscardQuestion"]</p>
+        <p class="situations">
+            <button type="button" @onclick="Discard">@Texts["Discard"]</button>
+            <button type="button" @onclick="() => _replace = null">@Texts["Keep"]</button>
+        </p>
+    </div>
+}
+@if (_fileProblems.Count > 0)
+{
+    <div role="alert">
+        <p>@Texts["ConfigurationNotLoaded", _rejectedFileName]</p>
+        <ProblemList Problems="_fileProblems" />
+    </div>
+}
+@if (_clone is { } isExpress)
+{
+    <CloneDialog @key="isExpress" Session="Session" IsExpress="isExpress" OnCloned="Cloned" OnUnreachable="Unreachable" OnClose="() => _clone = null" />
+}
+
+@if (Session.Editor is not { } editor)
+{
+    <p>@Texts["NothingOpen"]</p>
+    return;
+}
+
+@{
+    var selected = Selected(editor);
+    var isItem = !IsListPath(editor, selected);
+    var wrongItems = Session.Problems.Select(problem => editor.FindItem(problem.Path)).OfType<string>().ToHashSet();
+}
+<p>
+    <strong>@Title</strong> – @(Session.HasChanges ? Texts["UnwrittenChanges"] : Texts["NoChanges"])
+</p>
+@if (Session is { Source: null, RadioModel: not null })
+{
+    <p>
+        <label>
+            @Texts["SettingsFor"]
+            <select value="@Session.ModelName" @onchange="change => Session.ChangeModel((string)change.Value!)">
+                @foreach (var model in RadioModels.All)
+                {
+                    <option value="@model.Name">@model.Name</option>
+                }
+            </select>
+        </label>
+    </p>
+}
+<div class="programming">
+    <SettingsTree Editor="editor" Selected="@selected" HasDisplay="Session.RadioModel?.Display is not null" Wrong="wrongItems" OnSelect="Select" />
+
+    <section class="settings-form">
+        @if (isItem)
+        {
+            var set = editor.Form.SetOf(selected);
+            <h2>@(set.IsList ? editor.NameOf(selected) : set.Name)</h2>
+            @foreach (var field in set.Fields.Where(field => editor.IsVisible(selected, field) && (Session.RadioModel is null || field.IsFor(Session.RadioModel))))
+            {
+                <SettingsInput @key="@($"{selected}/{field.Path}")" Editor="editor" Set="set" Field="field" Item="@selected" Model="Session.RadioModel"
+                               Problems="ProblemsOf(selected, field)" OnChange="Session.Check" />
+            }
+            @if (set.Path == "zones[]")
+            {
+                <h3>@editor.Form.SetOf("zones[0].channels[0]").Name</h3>
+                <SettingsList Editor="editor" ListPath="@($"{selected}.channels")" OnSelect="Select" OnChange="Session.Check" />
+            }
+        }
+        else
+        {
+            <h2>@editor.Form.SetOf($"{selected}[0]").Name</h2>
+            <SettingsList Editor="editor" ListPath="@selected" OnSelect="Select" OnChange="Session.Check" />
+        }
+    </section>
+
+    <div>
+        <section>
+            <h2>@Texts["Problems"]</h2>
+            @if (Session.Problems.Count == 0)
+            {
+                <p>@Texts["NoProblems"]</p>
+            }
+            <ul class="problems">
+                @foreach (var problem in Session.Problems)
+                {
+                    var item = editor.FindItem(problem.Path);
+                    <li>
+                        <button type="button" class="settings-link" disabled="@(item is null)" @onclick="() => Select(item!)">@Describe(editor, problem)</button>
+                        @Texts.Describe(problem)
+                    </li>
+                }
+            </ul>
+        </section>
+        @if (isItem && Session is { Codeplug: { } codeplug, Source: LabRadio source } && SettingsPath.PatternOf(selected) == "zones[].channels[]")
+        {
+            <ReachPanel Lab="Labs.Lab" Source="source" Codeplug="codeplug"
+                        ZoneIndex="SettingsPath.LastIndex(selected[..selected.LastIndexOf('.')])" ChannelIndex="SettingsPath.LastIndex(selected)" />
+        }
+    </div>
+</div>
+
+@code {
+    private bool _isLoaded;
+    private int _deviceId;
+    private string _newModel = ProgrammingSession.Models[0];
+    private string? _message;
+    private string _rejectedFileName = "";
+    private IReadOnlyList<ConfigurationProblem> _fileProblems = [];
+
+    /// <summary>What waits until the user agrees to lose changes.</summary>
+    private Action? _replace;
+
+    /// <summary>Null when the dialog is closed. True for Clone Express.</summary>
+    private bool? _clone;
+
+    private ILabStation? Device => Labs.Lab.Stations.FirstOrDefault(station => station.Id == _deviceId);
+
+    private string Title => Session switch
+    {
+        { Source: { } source } => Texts["OpenedFrom", source.Name, Session.ModelName],
+        { FileName: { } name } => $"{name} ({Session.ModelName})",
+        _ => $"{Texts["EmptySettings"]} ({Session.ModelName})",
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.LoadAsync();
+        Labs.Lab.Changed += OnChanged;
+        _deviceId = (Session.Wanted ?? Session.Source ?? Labs.Lab.Stations.FirstOrDefault())?.Id ?? 0;
+        _isLoaded = true;
+        if (Session.Wanted is { } wanted)
+        {
+            Session.Wanted = null;
+            // The device is already open, so the user's work there goes on.
+            if (wanted != Session.Source)
+            {
+                Read(wanted);
+            }
+        }
+    }
+
+    public void Dispose() => Labs.Lab.Changed -= OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    /// <summary>The selected path, or the first set when the item no longer exists.</summary>
+    private string Selected(SettingsEditor editor) =>
+        IsListPath(editor, Session.Selected) || editor.Form.Sets.Any(set => editor.IsVisible(set) && editor.ItemsOf(set).Contains(Session.Selected))
+            ? Session.Selected
+            : editor.Form.Sets[0].Path;
+
+    private static bool IsListPath(SettingsEditor editor, string path) =>
+        editor.Form.Sets.Any(set => set.IsList && set.Path == path + "[]" && editor.IsVisible(set));
+
+    private void Select(string path)
+    {
+        Session.Selected = path;
+        _message = null;
+    }
+
+    private IReadOnlyList<ConfigurationProblem> ProblemsOf(string item, SettingsField field)
+    {
+        var path = SettingsPath.Join(item, field.Path);
+        return [.. Session.Problems.Where(problem => problem.Path == path || problem.Path.StartsWith(path + "[", StringComparison.Ordinal))];
+    }
+
+    /// <summary>Names the place of a problem with the words of the form.</summary>
+    private string Describe(SettingsEditor editor, ConfigurationProblem problem)
+    {
+        if (editor.FindItem(problem.Path) is not { } item)
+        {
+            return problem.Path.Length > 0 ? problem.Path : Texts["WholeFile"];
+        }
+        var set = editor.Form.SetOf(item);
+        var field = set.Fields.FirstOrDefault(field => problem.Path.StartsWith(SettingsPath.Join(item, field.Path), StringComparison.Ordinal));
+        return $"{set.Name}{(set.IsList ? $", {editor.NameOf(item)}" : "")}{(field is null ? "" : $": {field.Label}")}";
+    }
+
+    private void Replace(Action action)
+    {
+        _message = null;
+        _fileProblems = [];
+        _clone = null;
+        if (Session.HasChanges)
+        {
+            _replace = action;
+        }
+        else
+        {
+            action();
+        }
+    }
+
+    private void Discard()
+    {
+        var action = _replace!;
+        _replace = null;
+        action();
+    }
+
+    private void Read(ILabStation device)
+    {
+        if (!ProgrammingSession.IsReachable(device))
+        {
+            Unreachable(device);
+            return;
+        }
+        Replace(() =>
+        {
+            Session.Read(device);
+            _message = Texts["ReadDone", device.Name];
+        });
+    }
+
+    private void Write()
+    {
+        _clone = null;
+        if (Session.Source is not { } source)
+        {
+            _message = Texts["WriteNeedsSource"];
+        }
+        else if (Session.Problems.Count > 0)
+        {
+            _message = Texts["FixProblemsFirst"];
+        }
+        else if (!ProgrammingSession.IsReachable(source))
+        {
+            Unreachable(source);
+        }
+        else
+        {
+            Session.Write();
+            _message = Texts["WriteDone", source.Name];
+        }
+    }
+
+    private void OpenClone(bool isExpress)
+    {
+        _message = Session.Problems.Count > 0 ? Texts["FixProblemsFirst"].Value : null;
+        _clone = Session.Problems.Count > 0 ? null : isExpress;
+    }
+
+    private void Cloned(LabRadio target)
+    {
+        _clone = null;
+        _message = Texts["WriteDone", target.Name];
+    }
+
+    private void Unreachable(ILabStation device) => _message = Texts["SwitchDeviceOn", device.Name];
+
+    private void OpenFile(ConfigurationFile file)
+    {
+        _fileProblems = Session.OpenFile(file.Name, file.Json);
+        _rejectedFileName = file.Name;
+    }
+
+    private async Task SaveAsync()
+    {
+        await Files.DownloadAsync(Session.FileName ?? $"{Session.ModelName.Replace(' ', '-')}.json", Session.Editor!.ToJson());
+        Session.MarkSaved();
+    }
+}

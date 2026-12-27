@@ -1,0 +1,71 @@
+@* Says who would hear a call on the open channel, before the settings are written. *@
+<section>
+    <h2>@Texts["WhoWillHear"]</h2>
+    @if (Lab.ExpectRepeater(Source, Channel) is { } check)
+    {
+        <p>
+            @if (check.Miss is null)
+            {
+                <ResultBadge Reception="new(null, check.Quality)" />
+                <strong>@check.Repeater.Name</strong>
+            }
+            else
+            {
+                <span class="badge badge-none">@Texts["NotReceived"]</span>
+                <strong>@check.Repeater.Name</strong>
+                <br />
+                @Texts.Explain(check)
+            }
+        </p>
+    }
+    else if (NeedsRepeater)
+    {
+        <p>@Texts.Explain(null)</p>
+    }
+    @if (Channel.RxOnly || Channel.Digital is { Contact: null })
+    {
+        <p>@Texts["NoCallFromChannel"]</p>
+    }
+    else if (Lab.Radios.Count < 2)
+    {
+        <p>@Texts["NobodyElse"]</p>
+    }
+    else if (Results.Count > 0)
+    {
+        <p class="hint">@Texts["WhoWillHearIntro"]</p>
+        <ul class="results">
+            @foreach (var result in Results)
+            {
+                <li>
+                    <details>
+                        <summary><ResultBadge Reception="result.Reception" /> <strong>@result.Radio.Name</strong> – @Texts.Reason(result.Reception)</summary>
+                        <p>@result.Zone.Name: @result.Channel.Name. @Texts.Explanation(result.Reception)</p>
+                    </details>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Lab Lab { get; set; }
+
+    [Parameter, EditorRequired]
+    public required LabRadio Source { get; set; }
+
+    [Parameter, EditorRequired]
+    public required Codeplug Codeplug { get; set; }
+
+    [Parameter, EditorRequired]
+    public int ZoneIndex { get; set; }
+
+    [Parameter, EditorRequired]
+    public int ChannelIndex { get; set; }
+
+    private Channel Channel => Codeplug.Configuration.Zones[ZoneIndex].Channels[ChannelIndex];
+
+    private bool NeedsRepeater => Channel.Digital is not null && Channel.RxFrequencyMhz != Channel.TxFrequencyMhz;
+
+    private IReadOnlyList<ExpectedReception> Results => Lab.Expect(Source, Codeplug, ZoneIndex, ChannelIndex);
+}
