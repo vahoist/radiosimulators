@@ -36,6 +36,9 @@ public sealed partial class Radio : IDisposable
     private int _wrongPasswords;
     private bool _isLocked;
 
+    /// <summary>PTT is held, but the radio doesn't transmit.</summary>
+    private bool _isPttRefused;
+
     public Radio(RadioModel model, RadioConfiguration configuration, TimeProvider clock)
     {
         Model = model;
@@ -170,6 +173,7 @@ public sealed partial class Radio : IDisposable
         if (control == ControlKind.Ptt)
         {
             TransmitBlock = null;
+            _isPttRefused = false;
             _machine.Fire(Trigger.StopTransmitting);
         }
         else
@@ -186,6 +190,10 @@ public sealed partial class Radio : IDisposable
         {
             _machine.Fire(Trigger.CallStarted);
             IncomingCall = call;
+            if (call.IsEmergency)
+            {
+                ToneSounded?.Invoke(RadioTone.EmergencyReceived);
+            }
             OnChanged();
         }
     }
@@ -234,12 +242,17 @@ public sealed partial class Radio : IDisposable
         }
 
         TransmitBlock = FindTransmitBlock();
+        _isPttRefused = TransmitBlock is not null;
         if (TransmitBlock is null)
         {
             // Talkaround transmits with the receive settings (CPS 2.46.1.22).
             var frequency = IsTalkaround(Channel!) ? Channel!.RxFrequencyMhz : Channel!.TxFrequencyMhz;
             Transmission = new(Channel, frequency, PowerOf(Channel), ContactOf(Channel));
             _machine.Fire(Trigger.StartTransmitting);
+            if (HasTalkPermitTone(Channel))
+            {
+                Sound(RadioTone.TalkPermit);
+            }
         }
     }
 
@@ -301,6 +314,7 @@ public sealed partial class Radio : IDisposable
             _enteredPassword = (ChannelPosition % 10).ToString();
         }
 
+        Sound(RadioTone.Positive);
         _enteredPassword += control - ControlKind.Side1 + 1;
         if (_enteredPassword.Length == 4)
         {
@@ -373,12 +387,21 @@ public sealed partial class Radio : IDisposable
                 IsMonitoring = false;
                 StopShowingBattery();
                 ReleaseAllButtons();
+                _isPttRefused = false;
+                TransmitBlock = null;
             })
             .Permit(Trigger.SwitchOn, RadioState.StartingUp);
 
         // Turning the radio off and on doesn't shorten the lock. It starts the 15 minutes again (Guide 5.7.22.2).
         _machine.Configure(RadioState.StartingUp)
             .OnEntry(() => StartStateTimer(StartUpTime))
+            .OnExit(transition =>
+            {
+                if (transition.Trigger == Trigger.TimeUp)
+                {
+                    Sound(RadioTone.PowerUp);
+                }
+            })
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .PermitDynamic(Trigger.TimeUp, () =>
                 _isLocked ? RadioState.Locked
@@ -403,6 +426,7 @@ public sealed partial class Radio : IDisposable
             .OnEntry(() =>
             {
                 _isLocked = true;
+                Sound(RadioTone.Alert);
                 StartStateTimer(LockTime);
             })
             .Permit(Trigger.SwitchOff, RadioState.Off)
@@ -423,6 +447,7 @@ public sealed partial class Radio : IDisposable
                 if (transition.Trigger == Trigger.TimeUp)
                 {
                     _rekeyAllowedAt = _clock.GetUtcNow() + Transmission!.Channel.RekeyDelay;
+                    _isPttRefused = true;
                 }
                 Transmission = null;
             })
@@ -444,6 +469,18 @@ public sealed partial class Radio : IDisposable
             .OnEntry(() => StartStateTimer(EmergencyRetryTime))
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .Permit(Trigger.StopEmergency, RadioState.Idle)
+            .OnExit(transition =>
+            {
+                // Ex guide, p. 29: a tone tells whether somebody received the alarm.
+                if (transition.Trigger == Trigger.EmergencyAcknowledged)
+                {
+                    Sound(RadioTone.EmergencyAcknowledged);
+                }
+                else if (transition.Trigger == Trigger.TimeUp)
+                {
+                    Sound(RadioTone.Negative);
+                }
+            })
             .Permit(Trigger.EmergencyAcknowledged, RadioState.Idle)
             .Permit(Trigger.TimeUp, RadioState.Idle);
 

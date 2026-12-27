@@ -104,3 +104,72 @@ header {
     overflow-wrap: anywhere;
     font-weight: 600;
 }
+
+table {
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.5rem 1rem 0.5rem 0;
+    border-bottom: 1px solid #cbd2d9;
+    text-align: left;
+    vertical-align: top;
+}
+
+.wide-table {
+    overflow-x: auto;
+}
+
+.light-cell {
+    white-space: nowrap;
+}
+
+.tones {
+    padding: 0;
+    list-style: none;
+}
+
+.tones li {
+    margin-bottom: 0.5rem;
+}
+
+.led {
+    display: inline-block;
+    width: 1.75rem;
+    height: 0.625rem;
+    margin-right: 0.5rem;
+    border-radius: 0.3125rem;
+    background: var(--led, #7b8794);
+}
+
+.led-green {
+    --led: #1a9c4b;
+}
+
+.led-yellow {
+    --led: #d9a300;
+}
+
+.led-red {
+    --led: #d12c1f;
+}
+
+.led-blinking {
+    animation: led-blink 1s step-end infinite;
+}
+
+.led-doubleblinking {
+    animation: led-double-blink 1.6s step-end infinite;
+}
+
+/* The dark phase stays faintly visible, so that the light's place is always clear. */
+@keyframes led-blink {
+    50% { opacity: 0.15; }
+}
+
+@keyframes led-double-blink {
+    12% { opacity: 0.15; }
+    25% { opacity: 1; }
+    37% { opacity: 0.15; }
+}
