@@ -57,13 +57,35 @@ public enum ChannelActivity
 
 public enum BatteryLevel { Low, Fair, High }
 
+/// <summary>The signals of the radio's speaker. The simulator plays tones only, never voice.</summary>
 public enum RadioTone
 {
+    /// <summary>The start and its self-test succeeded (Guide 2.8, CPS 2.4.11.5).</summary>
+    PowerUp,
+
     /// <summary>A high tone: a function is on, or an action worked.</summary>
     Positive,
 
     /// <summary>A low tone: a function is off, or an action didn't work.</summary>
     Negative,
+
+    /// <summary>A tone without a high or low meaning.</summary>
+    Alert,
+
+    /// <summary>The user can talk now (CPS 2.4.11.8).</summary>
+    TalkPermit,
+
+    /// <summary>Continuous: the user must release PTT.</summary>
+    TalkProhibit,
+
+    /// <summary>Continuous: the radio waits for its password.</summary>
+    PasswordPrompt,
+
+    /// <summary>Somebody received the user's emergency alarm.</summary>
+    EmergencyAcknowledged,
+
+    /// <summary>An emergency call. It sounds even when the tones are off (CPS 2.4.11.1).</summary>
+    EmergencyReceived,
 }
 
 /// <summary>What the radio says aloud.</summary>

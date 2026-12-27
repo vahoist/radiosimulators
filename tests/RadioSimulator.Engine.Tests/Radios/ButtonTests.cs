@@ -85,7 +85,7 @@ public class ButtonTests
         test.Click();
         test.Radio.Press(ControlKind.Ptt);
         Assert.Equal(446.025m, test.Radio.Transmission!.FrequencyMhz);
-        Assert.Equal([RadioTone.Positive, RadioTone.Negative], test.Tones);
+        Assert.Equal([RadioTone.Positive, RadioTone.PowerUp, RadioTone.TalkPermit, RadioTone.Negative, RadioTone.TalkPermit], test.Tones);
     }
 
     [Fact, Trait(Section, "CPS 2.46.1.22")]
@@ -113,7 +113,7 @@ public class ButtonTests
 
         test.Click();
         Assert.False(test.Radio.IsScanning);
-        Assert.Equal([RadioTone.Positive, RadioTone.Negative], test.Tones);
+        Assert.Equal([RadioTone.Positive, RadioTone.TalkPermit, RadioTone.Negative], test.Tones);
     }
 
     [Fact]

@@ -1,0 +1,12 @@
+@inject TonePlayer Player
+
+<label class="sound-switch">
+    <input type="checkbox" checked="@Player.IsSoundOn" @onchange="ChangeAsync" />
+    @Texts["SoundOn"]
+</label>
+
+@code {
+    protected override Task OnInitializedAsync() => Player.LoadAsync();
+
+    private Task ChangeAsync(ChangeEventArgs change) => Player.SetSoundAsync(change.Value is true);
+}

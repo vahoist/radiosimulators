@@ -156,4 +156,154 @@
   <data name="DoesNotSuitModel" xml:space="preserve">
     <value>Щоб використати його для {0}, виправте:</value>
   </data>
+  <data name="LightsAndTones" xml:space="preserve">
+    <value>Світлові та звукові сигнали</value>
+  </data>
+  <data name="LightsAndTonesIntro" xml:space="preserve">
+    <value>Радіостанція не має дисплея, тому про її стан повідомляють індикатор і звукові сигнали.</value>
+  </data>
+  <data name="Lights" xml:space="preserve">
+    <value>Індикатор {0}</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Індикатор</value>
+  </data>
+  <data name="Meaning" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="SourceColumn" xml:space="preserve">
+    <value>Джерело</value>
+  </data>
+  <data name="Tones" xml:space="preserve">
+    <value>Звукові сигнали</value>
+  </data>
+  <data name="TonesNote" xml:space="preserve">
+    <value>Інструкції описують сигнали, але не дають точного звучання. Ці звуки створено для симулятора.</value>
+  </data>
+  <data name="PlayTone" xml:space="preserve">
+    <value>Відтворити: {0}</value>
+  </data>
+  <data name="SoundOn" xml:space="preserve">
+    <value>Звук увімкнено</value>
+  </data>
+  <data name="LightOff" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="LightSolidGreen" xml:space="preserve">
+    <value>Світиться зеленим</value>
+  </data>
+  <data name="LightBlinkingGreen" xml:space="preserve">
+    <value>Блимає зеленим</value>
+  </data>
+  <data name="LightDoubleBlinkingGreen" xml:space="preserve">
+    <value>Двічі блимає зеленим</value>
+  </data>
+  <data name="LightSolidYellow" xml:space="preserve">
+    <value>Світиться жовтим</value>
+  </data>
+  <data name="LightBlinkingYellow" xml:space="preserve">
+    <value>Блимає жовтим</value>
+  </data>
+  <data name="LightDoubleBlinkingYellow" xml:space="preserve">
+    <value>Двічі блимає жовтим</value>
+  </data>
+  <data name="LightSolidRed" xml:space="preserve">
+    <value>Світиться червоним</value>
+  </data>
+  <data name="LightBlinkingRed" xml:space="preserve">
+    <value>Блимає червоним</value>
+  </data>
+  <data name="LightDoubleBlinkingRed" xml:space="preserve">
+    <value>Двічі блимає червоним</value>
+  </data>
+  <data name="StatePoweringUp" xml:space="preserve">
+    <value>Вмикається</value>
+  </data>
+  <data name="StateTransmitting" xml:space="preserve">
+    <value>Передає</value>
+  </data>
+  <data name="StateSendingAlertOrEmergency" xml:space="preserve">
+    <value>Надсилає сигнал виклику або тривоги</value>
+  </data>
+  <data name="StateBatteryHigh" xml:space="preserve">
+    <value>Перевірка батареї: заряджена</value>
+  </data>
+  <data name="StateBatteryFair" xml:space="preserve">
+    <value>Перевірка батареї: середній заряд</value>
+  </data>
+  <data name="StateBatteryLow" xml:space="preserve">
+    <value>Перевірка батареї: низький заряд</value>
+  </data>
+  <data name="StateReceivingCall" xml:space="preserve">
+    <value>Приймає виклик або дані</value>
+  </data>
+  <data name="StateChannelActivity" xml:space="preserve">
+    <value>Канал зайнятий</value>
+  </data>
+  <data name="StateReceivingEncryptedCall" xml:space="preserve">
+    <value>Приймає зашифрований виклик або дані</value>
+  </data>
+  <data name="StateMonitoring" xml:space="preserve">
+    <value>Прослуховує канал</value>
+  </data>
+  <data name="StateBluetoothDiscoverable" xml:space="preserve">
+    <value>Інші пристрої Bluetooth можуть знайти радіостанцію</value>
+  </data>
+  <data name="StateScanning" xml:space="preserve">
+    <value>Сканує канали</value>
+  </data>
+  <data name="StateCallAlertUnanswered" xml:space="preserve">
+    <value>Сигнал виклику чекає на відповідь</value>
+  </data>
+  <data name="StateSearchingSite" xml:space="preserve">
+    <value>Шукає сайт ретранслятора</value>
+  </data>
+  <data name="StateGroupCallAlertUnanswered" xml:space="preserve">
+    <value>Сигнал групового виклику чекає на відповідь</value>
+  </data>
+  <data name="StateLocked" xml:space="preserve">
+    <value>Заблокована через неправильні паролі</value>
+  </data>
+  <data name="StateSelfTestFailed" xml:space="preserve">
+    <value>Самоперевірка не пройшла</value>
+  </data>
+  <data name="StateReceivingEmergency" xml:space="preserve">
+    <value>Приймає сигнал тривоги</value>
+  </data>
+  <data name="StateTransmittingOnLowBattery" xml:space="preserve">
+    <value>Передає з низьким зарядом батареї</value>
+  </data>
+  <data name="StateOutOfRange" xml:space="preserve">
+    <value>Поза зоною зв’язку</value>
+  </data>
+  <data name="StateMuteMode" xml:space="preserve">
+    <value>Динамік вимкнено</value>
+  </data>
+  <data name="TonePowerUp" xml:space="preserve">
+    <value>Радіостанцію ввімкнено</value>
+  </data>
+  <data name="TonePositive" xml:space="preserve">
+    <value>Високий сигнал: увімкнено або виконано</value>
+  </data>
+  <data name="ToneNegative" xml:space="preserve">
+    <value>Низький сигнал: вимкнено або не виконано</value>
+  </data>
+  <data name="ToneAlert" xml:space="preserve">
+    <value>Сигнал уваги</value>
+  </data>
+  <data name="ToneTalkPermit" xml:space="preserve">
+    <value>Сигнал дозволу: можна говорити</value>
+  </data>
+  <data name="ToneTalkProhibit" xml:space="preserve">
+    <value>Сигнал заборони: відпустіть PTT</value>
+  </data>
+  <data name="TonePasswordPrompt" xml:space="preserve">
+    <value>Введіть пароль</value>
+  </data>
+  <data name="ToneEmergencyAcknowledged" xml:space="preserve">
+    <value>Ваш сигнал тривоги отримано</value>
+  </data>
+  <data name="ToneEmergencyReceived" xml:space="preserve">
+    <value>Хтось надіслав сигнал тривоги</value>
+  </data>
 </root>

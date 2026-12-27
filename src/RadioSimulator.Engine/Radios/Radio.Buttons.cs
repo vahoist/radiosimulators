@@ -165,7 +165,12 @@ public sealed partial class Radio
                 Confirm(SwitchToLowPower());
                 break;
             case ButtonFunction.Monitor:
-                SwitchMonitor(!IsMonitoring);
+                // Ex guide, Permanent Monitor, p. 23: the same tone sounds for on and off.
+                var wasMonitoring = IsMonitoring;
+                if (SwitchMonitor(!wasMonitoring) != wasMonitoring)
+                {
+                    Sound(RadioTone.Alert);
+                }
                 break;
             case ButtonFunction.RepeaterTalkaround:
                 Confirm(SwitchToTalkaround());

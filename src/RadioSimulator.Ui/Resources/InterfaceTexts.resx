@@ -156,4 +156,154 @@
   <data name="DoesNotSuitModel" xml:space="preserve">
     <value>To use it with the {0}, fix this:</value>
   </data>
+  <data name="LightsAndTones" xml:space="preserve">
+    <value>Lights and tones</value>
+  </data>
+  <data name="LightsAndTonesIntro" xml:space="preserve">
+    <value>The radio has no display, so its light and tones tell you what it is doing.</value>
+  </data>
+  <data name="Lights" xml:space="preserve">
+    <value>Lights of the {0}</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Meaning" xml:space="preserve">
+    <value>Meaning</value>
+  </data>
+  <data name="SourceColumn" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Tones" xml:space="preserve">
+    <value>Tones</value>
+  </data>
+  <data name="TonesNote" xml:space="preserve">
+    <value>The manuals describe the tones, but give no exact sound. These sounds are ours.</value>
+  </data>
+  <data name="PlayTone" xml:space="preserve">
+    <value>Play: {0}</value>
+  </data>
+  <data name="SoundOn" xml:space="preserve">
+    <value>Sound on</value>
+  </data>
+  <data name="LightOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="LightSolidGreen" xml:space="preserve">
+    <value>Solid green</value>
+  </data>
+  <data name="LightBlinkingGreen" xml:space="preserve">
+    <value>Blinking green</value>
+  </data>
+  <data name="LightDoubleBlinkingGreen" xml:space="preserve">
+    <value>Double blinking green</value>
+  </data>
+  <data name="LightSolidYellow" xml:space="preserve">
+    <value>Solid yellow</value>
+  </data>
+  <data name="LightBlinkingYellow" xml:space="preserve">
+    <value>Blinking yellow</value>
+  </data>
+  <data name="LightDoubleBlinkingYellow" xml:space="preserve">
+    <value>Double blinking yellow</value>
+  </data>
+  <data name="LightSolidRed" xml:space="preserve">
+    <value>Solid red</value>
+  </data>
+  <data name="LightBlinkingRed" xml:space="preserve">
+    <value>Blinking red</value>
+  </data>
+  <data name="LightDoubleBlinkingRed" xml:space="preserve">
+    <value>Double blinking red</value>
+  </data>
+  <data name="StatePoweringUp" xml:space="preserve">
+    <value>Turning on</value>
+  </data>
+  <data name="StateTransmitting" xml:space="preserve">
+    <value>Transmitting</value>
+  </data>
+  <data name="StateSendingAlertOrEmergency" xml:space="preserve">
+    <value>Sending a call alert or an emergency alarm</value>
+  </data>
+  <data name="StateBatteryHigh" xml:space="preserve">
+    <value>Battery check: full</value>
+  </data>
+  <data name="StateBatteryFair" xml:space="preserve">
+    <value>Battery check: medium</value>
+  </data>
+  <data name="StateBatteryLow" xml:space="preserve">
+    <value>Battery check: low</value>
+  </data>
+  <data name="StateReceivingCall" xml:space="preserve">
+    <value>Receiving a call or data</value>
+  </data>
+  <data name="StateChannelActivity" xml:space="preserve">
+    <value>Somebody is using the channel</value>
+  </data>
+  <data name="StateReceivingEncryptedCall" xml:space="preserve">
+    <value>Receiving an encrypted call or data</value>
+  </data>
+  <data name="StateMonitoring" xml:space="preserve">
+    <value>Monitoring the channel</value>
+  </data>
+  <data name="StateBluetoothDiscoverable" xml:space="preserve">
+    <value>Other Bluetooth devices can find the radio</value>
+  </data>
+  <data name="StateScanning" xml:space="preserve">
+    <value>Scanning channels</value>
+  </data>
+  <data name="StateCallAlertUnanswered" xml:space="preserve">
+    <value>A call alert waits for an answer</value>
+  </data>
+  <data name="StateSearchingSite" xml:space="preserve">
+    <value>Searching for a repeater site</value>
+  </data>
+  <data name="StateGroupCallAlertUnanswered" xml:space="preserve">
+    <value>A group call alert waits for an answer</value>
+  </data>
+  <data name="StateLocked" xml:space="preserve">
+    <value>Locked after wrong passwords</value>
+  </data>
+  <data name="StateSelfTestFailed" xml:space="preserve">
+    <value>The self-test failed</value>
+  </data>
+  <data name="StateReceivingEmergency" xml:space="preserve">
+    <value>Receiving an emergency alarm</value>
+  </data>
+  <data name="StateTransmittingOnLowBattery" xml:space="preserve">
+    <value>Transmitting with a low battery</value>
+  </data>
+  <data name="StateOutOfRange" xml:space="preserve">
+    <value>Out of range</value>
+  </data>
+  <data name="StateMuteMode" xml:space="preserve">
+    <value>The speaker is muted</value>
+  </data>
+  <data name="TonePowerUp" xml:space="preserve">
+    <value>The radio is on</value>
+  </data>
+  <data name="TonePositive" xml:space="preserve">
+    <value>High tone: on, or done</value>
+  </data>
+  <data name="ToneNegative" xml:space="preserve">
+    <value>Low tone: off, or not done</value>
+  </data>
+  <data name="ToneAlert" xml:space="preserve">
+    <value>Alert tone</value>
+  </data>
+  <data name="ToneTalkPermit" xml:space="preserve">
+    <value>Talk Permit Tone: you can talk</value>
+  </data>
+  <data name="ToneTalkProhibit" xml:space="preserve">
+    <value>Talk prohibit tone: release PTT</value>
+  </data>
+  <data name="TonePasswordPrompt" xml:space="preserve">
+    <value>Enter the password</value>
+  </data>
+  <data name="ToneEmergencyAcknowledged" xml:space="preserve">
+    <value>Your emergency alarm was received</value>
+  </data>
+  <data name="ToneEmergencyReceived" xml:space="preserve">
+    <value>Somebody sent an emergency alarm</value>
+  </data>
 </root>
