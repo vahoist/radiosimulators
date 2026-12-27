@@ -1,0 +1,68 @@
+namespace RadioSimulator.Engine.Configuration;
+
+/// <summary>One thing to fix in a file.</summary>
+/// <param name="Path">Where it is, for example <c>zones[0].channels[2].colorCode</c>.</param>
+/// <param name="Details">Values for the message, in the order that <see cref="ProblemKind"/> lists.</param>
+public sealed record ConfigurationProblem(string Path, ProblemKind Kind, params object[] Details)
+{
+    public bool Equals(ConfigurationProblem? other) =>
+        other is not null && Path == other.Path && Kind == other.Kind && Details.SequenceEqual(other.Details);
+
+    public override int GetHashCode() => HashCode.Combine(Path, Kind);
+}
+
+public enum ProblemKind
+{
+    /// <summary>The file isn't valid JSON. Details: line number.</summary>
+    NotJson,
+
+    /// <summary>Details: supported version.</summary>
+    UnsupportedVersion,
+
+    Missing,
+
+    /// <summary>The field name isn't part of the format.</summary>
+    UnknownField,
+
+    TextExpected,
+    NumberExpected,
+    YesOrNoExpected,
+    ListExpected,
+    ObjectExpected,
+
+    /// <summary>Details: smallest value, largest value.</summary>
+    OutOfRange,
+
+    /// <summary>Details: smallest value, largest value, step.</summary>
+    NotInSteps,
+
+    /// <summary>Details: allowed values, separated by commas.</summary>
+    NotAllowed,
+
+    /// <summary>Details: largest number of characters.</summary>
+    TooLong,
+
+    /// <summary>Details: the repeated name.</summary>
+    Duplicate,
+
+    /// <summary>The name refers to something that isn't in the file. Details: the name.</summary>
+    NotFound,
+
+    /// <summary>An RX group list can hold only group calls. Details: the contact's name.</summary>
+    GroupCallExpected,
+
+    /// <summary>The password must be four digits.</summary>
+    FourDigitsExpected,
+
+    /// <summary>The setting works only on a digital channel.</summary>
+    DigitalOnly,
+
+    /// <summary>The setting works only on an analogue channel.</summary>
+    AnalogOnly,
+
+    /// <summary>Talkaround needs different receive and transmit frequencies.</summary>
+    TalkaroundNeedsTwoFrequencies,
+
+    /// <summary>The setting has no effect on a channel that only receives.</summary>
+    NotOnReceiveOnly,
+}

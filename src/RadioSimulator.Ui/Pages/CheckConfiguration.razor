@@ -1,0 +1,83 @@
+@page "/check-configuration"
+@using System.Text
+@using RadioSimulator.Ui.Configuration
+
+<PageTitle>@Texts["CheckConfiguration"]</PageTitle>
+
+<h1>@Texts["CheckConfiguration"]</h1>
+<p>@Texts["CheckConfigurationIntro"]</p>
+
+<p>
+    <label>
+        @Texts["ConfigurationFile"]
+        <InputFile OnChange="CheckFileAsync" accept=".json" />
+    </label>
+</p>
+
+<p>@Texts["OrTrySample"]</p>
+<ul>
+    @foreach (var name in SampleConfigurations.Names)
+    {
+        <li>
+            <button type="button" @onclick="() => Check(name, SampleConfigurations.Read(name))">@name</button>
+            <a href="@DownloadLink(name)" download="@name">@Texts["DownloadSample", name]</a>
+        </li>
+    }
+</ul>
+
+<div role="status">
+    @if (_tooLarge)
+    {
+        <p>@Texts["FileTooLarge", MaxFileKilobytes]</p>
+    }
+    else if (_result is { Configuration: { } configuration })
+    {
+        <p>
+            @Texts["ConfigurationIsCorrect", _fileName, configuration.General.RadioAlias,
+                configuration.Zones.Count, configuration.Zones.Sum(zone => zone.Channels.Count)]
+        </p>
+    }
+    else if (_result is not null)
+    {
+        <p>@Texts["ConfigurationHasProblems", _fileName, _result.Problems.Count]</p>
+        <ul class="problems">
+            @foreach (var problem in _result.Problems)
+            {
+                <li>
+                    <code>@(problem.Path.Length > 0 ? problem.Path : Texts["WholeFile"])</code>
+                    @Texts.Describe(problem)
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private const int MaxFileKilobytes = 1024;
+
+    private string _fileName = "";
+    private bool _tooLarge;
+    private ConfigurationResult? _result;
+
+    private async Task CheckFileAsync(InputFileChangeEventArgs change)
+    {
+        _tooLarge = change.File.Size > MaxFileKilobytes * 1024;
+        if (_tooLarge)
+        {
+            return;
+        }
+
+        using var reader = new StreamReader(change.File.OpenReadStream(MaxFileKilobytes * 1024));
+        Check(change.File.Name, await reader.ReadToEndAsync());
+    }
+
+    private void Check(string fileName, string json)
+    {
+        _tooLarge = false;
+        _fileName = fileName;
+        _result = ConfigurationReader.Read(json);
+    }
+
+    private static string DownloadLink(string name) =>
+        "data:application/json;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes(SampleConfigurations.Read(name)));
+}

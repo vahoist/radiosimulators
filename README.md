@@ -22,6 +22,10 @@ To add a language, add `InterfaceTexts.<code>.resx` and list the code in `Interf
 
 These files are only for the interface. Texts that a radio shows or speaks follow the radio's own language setting, so they don't belong here.
 
+## Radio configurations
+
+A configuration file holds the settings of one radio. See [the format](docs/configuration-format.md) and the [samples](src/RadioSimulator.Engine/Configuration/Samples).
+
 ## Publishing
 
 Every push to `main` is tested and published to GitHub Pages at https://vhstdomain.pp.ua. The app also works offline after the first visit.

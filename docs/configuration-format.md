@@ -1,0 +1,86 @@
+# Configuration format, version 1
+
+A configuration is a JSON file with the settings of one radio. The names and allowed values follow the Motorola CPS 2.0 Online Help, MN006055A01-AB (July 2019). The defaults are the simulator's own, because the help doesn't give them.
+
+The app's "Check a configuration file" page explains every mistake in a file. Comments (`//`) and a comma after the last item are allowed.
+
+## File
+
+| Field | Value |
+| --- | --- |
+| `formatVersion` | `1`, required |
+| `general`, `buttons`, `menu` | Groups of settings, described below. `general` is required |
+| `contacts`, `rxGroupLists`, `scanLists` | Lists, optional |
+| `zones` | List, with at least one channel |
+
+Names have up to 16 characters and must be unique in their list.
+
+## `general`
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `radioId` | 1–16776415 | Required |
+| `radioAlias` | Text, up to 16 characters | Required |
+| `language` | `en`, `ru`, `uk`. The simulator's announcement languages, not a list from Motorola | `en` |
+| `password` | Four digits in quotes. Leave it out for no password | None |
+| `allTones` | `true`, `false` | `true` |
+| `talkPermitTone` | `none`, `analog`, `digital`, `analogAndDigital` | `analogAndDigital` |
+| `voiceAnnouncement` | `true`, `false` | `true` |
+
+## `buttons`
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `longPressMs` | 1000–3750, step 250 | 1500 |
+| `emergencyShortPressMs` | 50–750, step 50 | 50 |
+| `side1`, `side2`, `side3`, `emergency`, `p1`, `p2` | `{ "shortPress": …, "longPress": … }` | `unassigned` |
+
+Functions: `unassigned`, `allAlertTones`, `batteryIndicator`, `channelAnnouncement`, `emergencyOff`, `emergencyOn`, `highLowPower`, `monitor`, `repeaterTalkaround`, `scan`, `tightNormalSquelch`, `voiceAnnouncement`, `zoneToggle`.
+
+## `menu`
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `hangTimeSeconds` | 5, 10, 15, 20, 25, 30, 60, 120 or `"infinite"` | 10 |
+| `items` | List of `zone`, `contacts`, `utilities` | All |
+
+## Lists
+
+| List | Fields of each item |
+| --- | --- |
+| `contacts` | `name`, `callType` (`group`, `private`, `all`), `callId` (1–16776415; leave it out for `all`) |
+| `rxGroupLists` | `name`, `contacts` (names of group contacts) |
+| `scanLists` | `name`, `hangTimeMs` (500–10000, step 500, default 2000), `channels` (items with `zone` and `channel`) |
+| `zones` | `name`, `channels` in the order of the channel knob |
+
+## Channel
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `name` | Text | Required |
+| `type` | `analog`, `digital` | Required |
+| `rxFrequencyMhz`, `txFrequencyMhz` | 136–527. The radio model allows only its own band | Required |
+| `rxOnly` | `true`, `false` | `false` |
+| `allowTalkaround` | `true`, `false`. A digital channel needs two different frequencies | `false` |
+| `power` | `low`, `high` | `high` |
+| `timeOutTimerSeconds` | 15–495, step 15. Analogue channels also allow `"infinite"` | 60 |
+| `rekeyDelaySeconds` | 0–255 | 0 |
+| `admitCriteria` | `always`, `channelFree`, `colorCodeFree` (digital), `correctPl` (analogue, needs `rxTplHz`) | `always` |
+| `scanList` | Name of a scan list | None |
+
+Digital channels also have:
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `colorCode` | 0–15 | Required |
+| `timeSlot` | 1, 2. Used only with a repeater | 1 |
+| `contact` | Name of a contact. Without it, PTT can't start a call | None |
+| `rxGroupList` | Name of an RX group list | None |
+
+Analogue channels also have:
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `bandwidthKhz` | 12.5, 20, 25 | 12.5 |
+| `squelch` | `normal`, `tight` | `normal` |
+| `rxTplHz`, `txTplHz` | 67.0–255.0, step 0.1 | None |

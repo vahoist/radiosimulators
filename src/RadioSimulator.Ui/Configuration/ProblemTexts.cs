@@ -1,0 +1,36 @@
+using System.Diagnostics;
+using Microsoft.Extensions.Localization;
+using RadioSimulator.Engine.Configuration;
+using RadioSimulator.Ui.Resources;
+
+namespace RadioSimulator.Ui.Configuration;
+
+/// <summary>Explains what is wrong in a configuration file and how to fix it.</summary>
+public static class ProblemTexts
+{
+    public static string Describe(this IStringLocalizer<InterfaceTexts> texts, ConfigurationProblem problem) => problem.Kind switch
+    {
+        ProblemKind.NotJson => texts["ProblemNotJson", problem.Details],
+        ProblemKind.UnsupportedVersion => texts["ProblemUnsupportedVersion", problem.Details],
+        ProblemKind.Missing => texts["ProblemMissing"],
+        ProblemKind.UnknownField => texts["ProblemUnknownField"],
+        ProblemKind.TextExpected => texts["ProblemTextExpected"],
+        ProblemKind.NumberExpected => texts["ProblemNumberExpected"],
+        ProblemKind.YesOrNoExpected => texts["ProblemYesOrNoExpected"],
+        ProblemKind.ListExpected => texts["ProblemListExpected"],
+        ProblemKind.ObjectExpected => texts["ProblemObjectExpected"],
+        ProblemKind.OutOfRange => texts["ProblemOutOfRange", problem.Details],
+        ProblemKind.NotInSteps => texts["ProblemNotInSteps", problem.Details],
+        ProblemKind.NotAllowed => texts["ProblemNotAllowed", problem.Details],
+        ProblemKind.TooLong => texts["ProblemTooLong", problem.Details],
+        ProblemKind.Duplicate => texts["ProblemDuplicate", problem.Details],
+        ProblemKind.NotFound => texts["ProblemNotFound", problem.Details],
+        ProblemKind.GroupCallExpected => texts["ProblemGroupCallExpected", problem.Details],
+        ProblemKind.FourDigitsExpected => texts["ProblemFourDigitsExpected"],
+        ProblemKind.DigitalOnly => texts["ProblemDigitalOnly"],
+        ProblemKind.AnalogOnly => texts["ProblemAnalogOnly"],
+        ProblemKind.TalkaroundNeedsTwoFrequencies => texts["ProblemTalkaroundNeedsTwoFrequencies"],
+        ProblemKind.NotOnReceiveOnly => texts["ProblemNotOnReceiveOnly"],
+        _ => throw new UnreachableException(),
+    };
+}

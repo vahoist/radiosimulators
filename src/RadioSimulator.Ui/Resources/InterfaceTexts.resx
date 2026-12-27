@@ -48,4 +48,94 @@
   <data name="Reload" xml:space="preserve">
     <value>Reload</value>
   </data>
+  <data name="CheckConfiguration" xml:space="preserve">
+    <value>Check a configuration file</value>
+  </data>
+  <data name="CheckConfigurationIntro" xml:space="preserve">
+    <value>Choose a radio configuration file (.json) to see whether it is correct. The file stays on your device.</value>
+  </data>
+  <data name="ConfigurationFile" xml:space="preserve">
+    <value>Configuration file</value>
+  </data>
+  <data name="OrTrySample" xml:space="preserve">
+    <value>Or check a sample:</value>
+  </data>
+  <data name="DownloadSample" xml:space="preserve">
+    <value>Download {0}</value>
+  </data>
+  <data name="FileTooLarge" xml:space="preserve">
+    <value>The file is too large. The limit is {0} KB.</value>
+  </data>
+  <data name="ConfigurationIsCorrect" xml:space="preserve">
+    <value>{0} is correct. Radio: {1}, zones: {2}, channels: {3}.</value>
+  </data>
+  <data name="ConfigurationHasProblems" xml:space="preserve">
+    <value>{0} has {1} problem(s) to fix:</value>
+  </data>
+  <data name="WholeFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="ProblemNotJson" xml:space="preserve">
+    <value>This isn't a valid JSON file. Check line {0} for a missing comma, quote or bracket, or a repeated name.</value>
+  </data>
+  <data name="ProblemUnsupportedVersion" xml:space="preserve">
+    <value>Only format version {0} is supported.</value>
+  </data>
+  <data name="ProblemMissing" xml:space="preserve">
+    <value>Add a value. This field is required.</value>
+  </data>
+  <data name="ProblemUnknownField" xml:space="preserve">
+    <value>There is no such field. Check the spelling or remove it.</value>
+  </data>
+  <data name="ProblemTextExpected" xml:space="preserve">
+    <value>Write text in quotes.</value>
+  </data>
+  <data name="ProblemNumberExpected" xml:space="preserve">
+    <value>Write a number without quotes.</value>
+  </data>
+  <data name="ProblemYesOrNoExpected" xml:space="preserve">
+    <value>Write true or false, without quotes.</value>
+  </data>
+  <data name="ProblemListExpected" xml:space="preserve">
+    <value>Write a list in square brackets: [ ].</value>
+  </data>
+  <data name="ProblemObjectExpected" xml:space="preserve">
+    <value>Write a group of fields in curly brackets: { }.</value>
+  </data>
+  <data name="ProblemOutOfRange" xml:space="preserve">
+    <value>Use a number from {0} to {1}.</value>
+  </data>
+  <data name="ProblemNotInSteps" xml:space="preserve">
+    <value>Use a number from {0} to {1} in steps of {2}.</value>
+  </data>
+  <data name="ProblemNotAllowed" xml:space="preserve">
+    <value>Use one of these values: {0}.</value>
+  </data>
+  <data name="ProblemTooLong" xml:space="preserve">
+    <value>Use no more than {0} characters.</value>
+  </data>
+  <data name="ProblemDuplicate" xml:space="preserve">
+    <value>The name “{0}” is already used. Choose another one.</value>
+  </data>
+  <data name="ProblemNotFound" xml:space="preserve">
+    <value>There is nothing named “{0}” in this file. Check the spelling or add it.</value>
+  </data>
+  <data name="ProblemGroupCallExpected" xml:space="preserve">
+    <value>“{0}” isn't a group call. An RX group list can hold only group calls.</value>
+  </data>
+  <data name="ProblemFourDigitsExpected" xml:space="preserve">
+    <value>Use exactly four digits, in quotes.</value>
+  </data>
+  <data name="ProblemDigitalOnly" xml:space="preserve">
+    <value>This works only on a digital channel. Remove it or change the channel type.</value>
+  </data>
+  <data name="ProblemAnalogOnly" xml:space="preserve">
+    <value>This works only on an analogue channel. Remove it or change the channel type.</value>
+  </data>
+  <data name="ProblemTalkaroundNeedsTwoFrequencies" xml:space="preserve">
+    <value>Talkaround works only when the receive and transmit frequencies are different. Set two frequencies or use false.</value>
+  </data>
+  <data name="ProblemNotOnReceiveOnly" xml:space="preserve">
+    <value>This channel only receives. Remove this setting or set rxOnly to false.</value>
+  </data>
 </root>
