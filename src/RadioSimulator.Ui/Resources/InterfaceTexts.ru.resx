@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Симулятор радиостанций</value>
+  </data>
+  <data name="HomeIntro" xml:space="preserve">
+    <value>Учебный инструмент, который показывает, как выглядят и работают радиостанции.</value>
+  </data>
+  <data name="HomeNoRadios" xml:space="preserve">
+    <value>Здесь пока нет радиостанций.</value>
+  </data>
+  <data name="PageNotFound" xml:space="preserve">
+    <value>Страница не найдена</value>
+  </data>
+  <data name="GoToStartPage" xml:space="preserve">
+    <value>Перейти на главную страницу</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="Disclaimer" xml:space="preserve">
+    <value>Это независимый учебный инструмент. Он не связан с Motorola Solutions, не одобрен и не спонсируется ею. Motorola и MOTOTRBO являются товарными знаками соответствующих владельцев.</value>
+  </data>
+  <data name="EngineVersion" xml:space="preserve">
+    <value>Версия движка {0}</value>
+  </data>
+  <data name="UpdateReady" xml:space="preserve">
+    <value>Доступна новая версия.</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>Обновить сейчас</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Произошла ошибка.</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Перезагрузить</value>
+  </data>
+</root>

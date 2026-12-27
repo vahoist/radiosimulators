@@ -1,0 +1,28 @@
+@inject LanguagePreference Preference
+@inject NavigationManager Navigation
+
+<div class="language-switch" role="group" aria-label="@Texts["Language"]">
+    @foreach (var language in InterfaceLanguages.All)
+    {
+        <button type="button" lang="@language.Name" aria-pressed="@(IsCurrent(language) ? "true" : "false")"
+                @onclick="() => SwitchToAsync(language)">
+            @language.NativeName
+        </button>
+    }
+</div>
+
+@code {
+    private static bool IsCurrent(CultureInfo language) => language.Equals(CultureInfo.CurrentUICulture);
+
+    private async Task SwitchToAsync(CultureInfo language)
+    {
+        if (IsCurrent(language))
+        {
+            return;
+        }
+
+        await Preference.SaveAsync(language);
+        // The texts of a language are loaded when the app starts.
+        Navigation.Refresh(forceReload: true);
+    }
+}

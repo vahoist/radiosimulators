@@ -1,13 +1,26 @@
 @inherits LayoutComponentBase
 
+<header>
+    <LanguageSwitch />
+</header>
+
 <main>
     @Body
 </main>
 
 <footer>
-    <p>
-        This is an independent training tool. It is not affiliated with, endorsed by or sponsored by
-        Motorola Solutions. Motorola and MOTOTRBO are trademarks of their respective owners.
-    </p>
-    <p>Engine version @EngineInfo.Version</p>
+    <p>@Texts["Disclaimer"]</p>
+    <p>@Texts["EngineVersion", EngineInfo.Version]</p>
 </footer>
+
+@* The web app's update.js shows this notice. *@
+<div id="update-notice" role="status" hidden>
+    @Texts["UpdateReady"]
+    <button type="button">@Texts["UpdateNow"]</button>
+</div>
+
+@* Blazor shows this element after an unhandled error. *@
+<div id="blazor-error-ui">
+    @Texts["UnexpectedError"]
+    <a href="." class="reload">@Texts["Reload"]</a>
+</div>
