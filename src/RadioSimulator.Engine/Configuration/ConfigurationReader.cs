@@ -15,6 +15,18 @@ public static class ConfigurationReader
     // 2.10.3.3
     private const int MaxPrivacyKeys = 16;
 
+    // User manual of the PT580H Plus, p. 5
+    private const string DefaultPuk = "12345678";
+
+    private static readonly string[] AnalogFields = ["bandwidthKhz", "squelch", "rxTplHz", "txTplHz", "rxDpl", "txDpl"];
+
+    private static readonly string[] DigitalFields =
+        ["colorCode", "timeSlot", "rxGroupList", "inCallCriteria", "privacy", "privacyKey"];
+
+    /// <summary>The fields that analogue and digital channels share, but talk groups don't have.</summary>
+    private static readonly string[] ChannelFields =
+        ["rxFrequencyMhz", "txFrequencyMhz", "allowTalkaround", "power", "rekeyDelaySeconds", "admitCriteria", "scanList"];
+
     private static readonly decimal[] MenuHangTimes = [5, 10, 15, 20, 25, 30, 60, 120];
 
     public static ConfigurationResult Read(string json)
@@ -24,7 +36,7 @@ public static class ConfigurationReader
         return new(configuration, problems);
     }
 
-    /// <summary>The limits cover every Motorola model in the plan. The model of the radio narrows them to its own band.</summary>
+    /// <summary>The limits cover every radio model. The model of the radio narrows them to its own band.</summary>
     internal static decimal ReadFrequency(FieldReader channel, string field) => channel.Number(field, 136, 527, step: null);
 
     private static RadioConfiguration ReadConfiguration(FieldReader file) => new(
@@ -35,7 +47,8 @@ public static class ConfigurationReader
         file.Objects("contacts", ReadContact),
         file.Objects("rxGroupLists", list => new RxGroupList(list.Text("name", MaxNameLength), list.Texts("contacts"))),
         file.Objects("scanLists", ReadScanList),
-        ReadZones(file));
+        ReadZones(file),
+        file.Has("tetra") ? file.Object("tetra", ReadTetra) : null);
 
     private static GeneralSettings ReadGeneral(FieldReader general) => new(
         general.WholeNumber("radioId", 1, 16776415),
@@ -59,6 +72,24 @@ public static class ConfigurationReader
             general.Report("password", ProblemKind.FourDigitsExpected);
         }
         return password;
+    }
+
+    /// <summary>The codes have 10 and 14 bits in the TETRA standard, and a country code has three digits.</summary>
+    private static TetraNetwork ReadTetra(FieldReader tetra) => new(
+        ReadMcc(tetra), ReadMnc(tetra), ReadPuk(tetra), tetra.OptionalText("emergencyContact", MaxNameLength));
+
+    internal static int ReadMcc(FieldReader network) => network.WholeNumber("mcc", 1, 999);
+
+    internal static int ReadMnc(FieldReader network) => network.WholeNumber("mnc", 0, 16383);
+
+    private static string ReadPuk(FieldReader tetra)
+    {
+        var puk = tetra.OptionalText("puk", int.MaxValue) ?? DefaultPuk;
+        if (puk.Length > 0 && (puk.Length != DefaultPuk.Length || !puk.All(char.IsAsciiDigit)))
+        {
+            tetra.Report("puk", ProblemKind.EightDigitsExpected);
+        }
+        return puk;
     }
 
     private static ButtonSettings ReadButtons(FieldReader buttons)
@@ -157,18 +188,22 @@ public static class ConfigurationReader
     {
         var name = channel.Text("name", MaxNameLength);
         var type = channel.Choice<ChannelType>("type");
+        if (type == ChannelType.Tetra)
+        {
+            return ReadTalkGroup(channel, name);
+        }
+        ReportPresent(channel, ProblemKind.TetraOnly, "mode", "frequencyMhz");
         var rx = ReadFrequency(channel, "rxFrequencyMhz");
         var tx = ReadFrequency(channel, "txFrequencyMhz");
         var rxOnly = channel.YesOrNo("rxOnly", false);
         var isDigital = type == ChannelType.Digital;
         if (isDigital)
         {
-            ReportPresent(channel, ProblemKind.AnalogOnly, "bandwidthKhz", "squelch", "rxTplHz", "txTplHz", "rxDpl", "txDpl");
+            ReportPresent(channel, ProblemKind.AnalogOnly, AnalogFields);
         }
         else
         {
-            ReportPresent(channel, ProblemKind.DigitalOnly, "colorCode", "timeSlot", "contact", "rxGroupList",
-                "inCallCriteria", "privacy", "privacyKey");
+            ReportPresent(channel, ProblemKind.DigitalOnly, [.. DigitalFields, "contact"]);
         }
 
         return new(
@@ -183,7 +218,39 @@ public static class ConfigurationReader
             ReadAdmitCriteria(channel, isDigital),
             channel.OptionalText("scanList", MaxNameLength),
             isDigital ? ReadDigital(channel) : null,
-            isDigital ? null : ReadAnalog(channel));
+            isDigital ? null : ReadAnalog(channel),
+            Tetra: null);
+    }
+
+    private static Channel ReadTalkGroup(FieldReader group, string name)
+    {
+        ReportPresent(group, ProblemKind.NotOnTetra, [.. AnalogFields, .. DigitalFields, .. ChannelFields]);
+        var mode = group.Choice<TetraMode>("mode");
+        var frequency = 0m;
+        if (mode == TetraMode.Dmo)
+        {
+            frequency = ReadFrequency(group, "frequencyMhz");
+        }
+        else
+        {
+            ReportPresent(group, ProblemKind.DmoOnly, "frequencyMhz");
+        }
+        return new(
+            name,
+            frequency,
+            frequency,
+            group.YesOrNo("rxOnly", false),
+            AllowTalkaround: false,
+            // The network and the radio agree on the power themselves, so it isn't a setting.
+            PowerLevel.High,
+            ReadTimeOutTimer(group, isDigital: true),
+            RekeyDelay: TimeSpan.Zero,
+            // While somebody talks, nobody else in the group can.
+            AdmitCriteria.ChannelFree,
+            ScanList: null,
+            Digital: null,
+            Analog: null,
+            new(mode, group.Text("contact", MaxNameLength)));
     }
 
     private static bool ReadTalkaround(FieldReader channel, bool isDigital, bool rxOnly, decimal rx, decimal tx)

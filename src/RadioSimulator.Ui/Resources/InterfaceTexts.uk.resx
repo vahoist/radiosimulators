@@ -118,10 +118,25 @@
     <value>У цьому файлі немає «{0}». Перевірте написання або додайте.</value>
   </data>
   <data name="ProblemGroupCallExpected" xml:space="preserve">
-    <value>«{0}» не є груповим викликом. Список груп прийому може містити лише групові виклики.</value>
+    <value>«{0}» – не груповий виклик. Виберіть контакт, у якого тип виклику – груповий.</value>
   </data>
   <data name="ProblemFourDigitsExpected" xml:space="preserve">
     <value>Введіть рівно чотири цифри. У файлі поставте їх у лапки.</value>
+  </data>
+  <data name="ProblemEightDigitsExpected" xml:space="preserve">
+    <value>Використайте рівно вісім цифр. У файлі візьміть їх у лапки.</value>
+  </data>
+  <data name="ProblemTetraOnly" xml:space="preserve">
+    <value>Це налаштування має лише розмовна група TETRA. Видаліть його.</value>
+  </data>
+  <data name="ProblemNotOnTetra" xml:space="preserve">
+    <value>Розмовна група TETRA не має цього налаштування. Видаліть його.</value>
+  </data>
+  <data name="ProblemDmoOnly" xml:space="preserve">
+    <value>Частоту має лише група для DMO. У TMO її вибирає мережа. Видаліть її або виберіть DMO.</value>
+  </data>
+  <data name="ProblemOneModePerFolder" xml:space="preserve">
+    <value>Папка містить групи лише одного режиму. Перенесіть цю групу в іншу папку або змініть її режим.</value>
   </data>
   <data name="ProblemDigitalOnly" xml:space="preserve">
     <value>Це працює лише на цифровому каналі. Видаліть або змініть тип каналу.</value>
@@ -545,6 +560,9 @@
   </data>
   <data name="FunctionScan" xml:space="preserve">
     <value>Увімкнути/вимкнути сканування</value>
+  </data>
+  <data name="FunctionSelectMode" xml:space="preserve">
+    <value>Перемкнути TMO/DMO</value>
   </data>
   <data name="FunctionTightNormalSquelch" xml:space="preserve">
     <value>Посилене/звичайне шумозаглушення</value>

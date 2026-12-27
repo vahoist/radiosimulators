@@ -1,6 +1,6 @@
 # Configuration format, version 1
 
-A configuration is a JSON file with the settings of one radio. The names and allowed values follow the Motorola CPS 2.0 Online Help, MN006055A01-AB (July 2019). The defaults are the simulator's own, because the help doesn't give them.
+A configuration is a JSON file with the settings of one radio. The names and allowed values follow the Motorola CPS 2.0 Online Help, MN006055A01-AB (July 2019). The TETRA settings follow the Hytera PT580H Plus manuals. The defaults are the simulator's own, because the help doesn't give them.
 
 The app's "Check a configuration file" page explains every mistake in a file. Comments (`//`) and a comma after the last item are allowed.
 
@@ -12,6 +12,7 @@ The app's "Check a configuration file" page explains every mistake in a file. Co
 | `general`, `buttons`, `menu`, `privacy` | Groups of settings, described below. `general` is required |
 | `contacts`, `rxGroupLists`, `scanLists` | Lists, optional |
 | `zones` | List, with at least one channel |
+| `tetra` | The network of a TETRA radio. Required for a TETRA radio, and not allowed for others |
 
 Names have up to 16 characters and must be unique in their list.
 
@@ -36,7 +37,7 @@ Names have up to 16 characters and must be unique in their list.
 | `emergencyShortPressMs` | 50–750, step 50 | 50 |
 | `side1`, `side2`, `side3`, `emergency`, `p1`, `p2`, `up`, `down` | `{ "shortPress": …, "longPress": … }` | `unassigned` |
 
-Functions: `unassigned`, `allAlertTones`, `batteryIndicator`, `channelAnnouncement`, `channelDown`, `channelUp`, `contacts`, `emergencyOff`, `emergencyOn`, `highLowPower`, `keypadLock`, `monitor`, `repeaterTalkaround`, `scan`, `tightNormalSquelch`, `voiceAnnouncement`, `zoneDown`, `zoneSelection`, `zoneToggle`, `zoneUp`. Each radio model has only some of the buttons and functions.
+Functions: `unassigned`, `allAlertTones`, `batteryIndicator`, `channelAnnouncement`, `channelDown`, `channelUp`, `contacts`, `emergencyOff`, `emergencyOn`, `highLowPower`, `keypadLock`, `monitor`, `repeaterTalkaround`, `scan`, `selectMode`, `tightNormalSquelch`, `voiceAnnouncement`, `zoneDown`, `zoneSelection`, `zoneToggle`, `zoneUp`. Each radio model has only some of the buttons and functions.
 
 ## `menu`
 
@@ -67,7 +68,7 @@ Functions: `unassigned`, `allAlertTones`, `batteryIndicator`, `channelAnnounceme
 | Field | Value | Default |
 | --- | --- | --- |
 | `name` | Text | Required |
-| `type` | `analog`, `digital` | Required |
+| `type` | `analog`, `digital`. `tetra` is a talk group, described below | Required |
 | `rxFrequencyMhz`, `txFrequencyMhz` | 136–527. The radio model allows only its own band | Required |
 | `rxOnly` | `true`, `false` | `false` |
 | `allowTalkaround` | `true`, `false`. A digital channel needs two different frequencies | `false` |
@@ -97,3 +98,30 @@ Analogue channels also have:
 | `squelch` | `normal`, `tight` | `normal` |
 | `rxTplHz`, `txTplHz` | 67.0–255.0, step 0.1 | None |
 | `rxDpl`, `txDpl` | Three octal digits in quotes, instead of a TPL tone | None |
+
+## TETRA radios
+
+On a TETRA radio, a zone is a folder and a channel is a talk group. `general.radioId` is the ISSI, and `general.password` is the PIN.
+
+`tetra`:
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `mcc` | 1–999. The country code of the network | Required |
+| `mnc` | 0–16383. The network code | Required |
+| `puk` | Eight digits in quotes. Unlocks the radio after three wrong PINs | `"12345678"` |
+| `emergencyContact` | Name of a contact that gets the emergency call in TMO | The selected talk group |
+
+A talk group in `channels`:
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `name` | Text | Required |
+| `type` | `tetra` | Required |
+| `mode` | `tmo` (through the base station) or `dmo` (directly between radios). All groups of a folder have the same mode | Required |
+| `contact` | Name of a group contact | Required |
+| `frequencyMhz` | Only for `dmo`. In TMO, the network chooses the frequency | Required for `dmo` |
+| `timeOutTimerSeconds` | 15–495, step 15 | 60 |
+| `rxOnly` | `true`, `false` | `false` |
+
+The other fields of a channel are not allowed. The power is not a setting, because the radio chooses it itself.

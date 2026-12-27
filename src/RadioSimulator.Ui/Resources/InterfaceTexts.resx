@@ -118,10 +118,25 @@
     <value>There is nothing named “{0}” in this file. Check the spelling or add it.</value>
   </data>
   <data name="ProblemGroupCallExpected" xml:space="preserve">
-    <value>“{0}” isn't a group call. An RX group list can hold only group calls.</value>
+    <value>“{0}” isn’t a group call. Choose a contact whose call type is a group call.</value>
   </data>
   <data name="ProblemFourDigitsExpected" xml:space="preserve">
     <value>Use exactly four digits. In a file, put them in quotes.</value>
+  </data>
+  <data name="ProblemEightDigitsExpected" xml:space="preserve">
+    <value>Use exactly eight digits. In a file, put them in quotes.</value>
+  </data>
+  <data name="ProblemTetraOnly" xml:space="preserve">
+    <value>Only a TETRA talk group has this setting. Remove it.</value>
+  </data>
+  <data name="ProblemNotOnTetra" xml:space="preserve">
+    <value>A TETRA talk group doesn’t have this setting. Remove it.</value>
+  </data>
+  <data name="ProblemDmoOnly" xml:space="preserve">
+    <value>Only a group for DMO has a frequency. In TMO, the network chooses it. Remove it or use DMO.</value>
+  </data>
+  <data name="ProblemOneModePerFolder" xml:space="preserve">
+    <value>A folder holds groups of one mode only. Move this group to another folder or change its mode.</value>
   </data>
   <data name="ProblemDigitalOnly" xml:space="preserve">
     <value>This works only on a digital channel. Remove it or change the channel type.</value>
@@ -545,6 +560,9 @@
   </data>
   <data name="FunctionScan" xml:space="preserve">
     <value>Scan on/off</value>
+  </data>
+  <data name="FunctionSelectMode" xml:space="preserve">
+    <value>Change between TMO and DMO</value>
   </data>
   <data name="FunctionTightNormalSquelch" xml:space="preserve">
     <value>Tight/normal squelch</value>

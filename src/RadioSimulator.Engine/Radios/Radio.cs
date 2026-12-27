@@ -231,6 +231,22 @@ public sealed partial class Radio : IDisposable
         }
     }
 
+    /// <summary>Changes between TMO and DMO. Every mode has its own folders of talk groups.</summary>
+    /// <returns>Whether a folder has this mode. The manuals don't say which folder comes first, so this choice is ours.</returns>
+    private bool SelectMode(TetraMode mode)
+    {
+        var folder = Configuration.Zones.ToList().FindIndex(zone => zone.Channels.FirstOrDefault()?.Tetra?.Mode == mode);
+        if (folder < 0)
+        {
+            return false;
+        }
+        if (Channel?.Tetra?.Mode != mode)
+        {
+            SelectZone(folder);
+        }
+        return true;
+    }
+
     public void Press(ControlKind control)
     {
         if (!Model.Has(control))

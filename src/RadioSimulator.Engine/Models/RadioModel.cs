@@ -14,6 +14,7 @@ namespace RadioSimulator.Engine.Models;
 public sealed record RadioModel(
     string Name,
     Maker Maker,
+    Technology Technology,
     IReadOnlyList<Manual> Manuals,
     Display? Display,
     IReadOnlyList<Control> Controls,
@@ -38,6 +39,14 @@ public sealed record RadioModel(
 }
 
 public enum Maker { Motorola, Hytera }
+
+public enum Technology
+{
+    /// <summary>DMR and analogue channels.</summary>
+    Dmr,
+
+    Tetra,
+}
 
 /// <param name="Id">The short name that <see cref="Source.Manual"/> refers to.</param>
 /// <param name="Link">Where the manual can be read.</param>

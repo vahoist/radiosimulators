@@ -1,0 +1,94 @@
+{
+  "formatVersion": 1,
+  "general": {
+    "radioId": 7,
+    "radioAlias": "Student 7",
+    "language": "en"
+  },
+  "tetra": {
+    "mcc": 1,
+    "mnc": 1,
+    "emergencyContact": "Class"
+  },
+  "buttons": {
+    "longPressMs": 1500,
+    "emergencyShortPressMs": 500,
+    "side1": {
+      "shortPress": "selectMode"
+    },
+    "side2": {
+      "shortPress": "contacts",
+      "longPress": "keypadLock"
+    },
+    "emergency": {
+      "shortPress": "emergencyOn"
+    }
+  },
+  "contacts": [
+    {
+      "name": "Class",
+      "callType": "group",
+      "callId": 100
+    },
+    {
+      "name": "Group A",
+      "callType": "group",
+      "callId": 101
+    },
+    {
+      "name": "Student 1",
+      "callType": "private",
+      "callId": 1
+    },
+    {
+      "name": "Student 2",
+      "callType": "private",
+      "callId": 2
+    }
+  ],
+  "zones": [
+    {
+      "name": "Direct",
+      "channels": [
+        {
+          "name": "Class DMO",
+          "type": "tetra",
+          "mode": "dmo",
+          "frequencyMhz": 415.025,
+          "contact": "Class"
+        },
+        {
+          "name": "Group A DMO",
+          "type": "tetra",
+          "mode": "dmo",
+          "frequencyMhz": 415.025,
+          "contact": "Group A"
+        }
+      ]
+    },
+    {
+      "name": "Network",
+      "channels": [
+        {
+          "name": "Class",
+          "type": "tetra",
+          "mode": "tmo",
+          "contact": "Class"
+        },
+        {
+          "name": "Group A",
+          "type": "tetra",
+          "mode": "tmo",
+          "contact": "Group A"
+        },
+        {
+          "name": "Listen only",
+          "type": "tetra",
+          "mode": "tmo",
+          "contact": "Class",
+          "rxOnly": true
+        }
+      ]
+    }
+  ]
+}
