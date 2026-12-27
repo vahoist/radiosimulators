@@ -11,8 +11,9 @@ public enum ScreenWord { Password, RadioLocked, Emergency, ChannelNumber, Unprog
 /// The words on the radio's display. They follow the radio's own language, not the language of the interface.
 /// </summary>
 /// <remarks>
-/// The English and Russian words follow the R7 user guide, MN007848A01-AL. Its Ukrainian words aren't in the guide,
-/// so those are our own translation.
+/// The words of the Motorola radios follow the R7 user guide, MN007848A01-AL, in English and Russian. Its Ukrainian words
+/// aren't in the guide, so those are our own translation. The English words of the Hytera radios follow the HP78X user
+/// manual R2.0. Their Russian and Ukrainian words are our own.
 /// </remarks>
 public static class RadioTexts
 {
@@ -45,6 +46,12 @@ public static class RadioTexts
             [MenuOption.Enabled] = ("Enabled", "Активировано", "Увімкнено"),
             [MenuOption.TurnOn] = ("Turn On", "Вкл.", "Увімкнути"),
             [MenuOption.TurnOff] = ("Turn Off", "Выкл.", "Вимкнути"),
+            [MenuItem.Settings] = ("Settings", "Настройки", "Налаштування"),
+            [MenuItem.BasicSettings] = ("Basic Settings", "Основные", "Основні"),
+            [MenuItem.CallSettings] = ("Call Settings", "Вызовы", "Виклики"),
+            [MenuItem.DeviceInformation] = ("Device Information", "Об устройстве", "Про пристрій"),
+            [MenuItem.NightMode] = ("Night Mode", "Ночной режим", "Нічний режим"),
+            [MenuOption.SetDefault] = ("Set Default", "По умолчанию", "За замовчуванням"),
             [MenuOption.NeverCloses] = ("Infinite", "Без огранич.", "Без обмежень"),
             [PowerLevel.High] = ("High", "Большая", "Висока"),
             [PowerLevel.Low] = ("Low", "Малая", "Низька"),
@@ -68,11 +75,33 @@ public static class RadioTexts
             [ScreenWord.Monitor] = ("Monitor", "Монитор", "Монітор"),
         };
 
+    /// <summary>What the Hytera radios call differently.</summary>
+    private static readonly IReadOnlyDictionary<object, (string En, string Ru, string Uk)> HyteraWords =
+        new Dictionary<object, (string, string, string)>
+        {
+            [MenuItem.Contacts] = ("Contact", "Контакты", "Контакти"),
+            [MenuItem.ScanState] = ("Scan On/Off", "Вкл./выкл.", "Увімк./вимк."),
+            [MenuItem.Talkaround] = ("Talk Around", "Прямая связь", "Прямий зв’язок"),
+            [MenuItem.Power] = ("Power Level", "Мощность", "Потужність"),
+            [MenuItem.Languages] = ("Language", "Язык", "Мова"),
+            [MenuItem.BatteryInfo] = ("Device Status", "Состояние", "Стан"),
+            [MenuItem.MyId] = ("Radio Information", "Радиостанция", "Радіостанція"),
+            [PowerLevel.High] = ("High Power", "Высокая", "Висока"),
+            [PowerLevel.Low] = ("Low Power", "Низкая", "Низька"),
+            [MenuItem.Squelch] = ("Squelch", "Шумоподавл.", "Шумозаглуш."),
+            [Squelch.Tight] = ("Tight", "Усиленный", "Посилений"),
+            [ScreenWord.RadioLocked] = ("Locked. Contact your dealer", "Заблокировано. Обратитесь к дилеру", "Заблоковано. Зверніться до дилера"),
+        };
+
+    /// <summary>A word on the display of a radio, in its language.</summary>
+    public static string Word(this Radio radio, object label) => Name(label, radio.Language, radio.Model.Maker);
+
     /// <param name="label">An enum value of the menu, a time, or a text from the configuration, which stays as it is.</param>
-    public static string Name(object label, RadioLanguage language) => label switch
+    public static string Name(object label, RadioLanguage language, Maker maker = Maker.Motorola) => label switch
     {
         string text => text,
         TimeSpan time => $"{time.TotalSeconds} {In(language, ("s", "с", "с"))}",
+        _ when maker == Maker.Hytera && HyteraWords.TryGetValue(label, out var words) => In(language, words),
         _ => In(language, Words[label]),
     };
 

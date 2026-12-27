@@ -1,10 +1,17 @@
 @* The drawing of a radio, with its knobs and a large button for talking. *@
 <Faceplate Radio="Radio" />
 <HoldButton Radio="Radio" Control="ControlKind.Ptt" Class="hold-talk">@Texts["HoldToTalk"]</HoldButton>
-<KnobControl Label="@Texts["VolumeKnob"]" Value="Radio.Volume" Min="0" Max="Radio.MaxVolume"
-             Text="@(Radio.Volume == 0 ? Texts["LightOff"] : Radio.Volume.ToString())" OnTurn="Radio.TurnVolumeKnob" />
-<KnobControl Label="@Texts["ChannelKnob"]" Value="Radio.ChannelPosition" Min="1" Max="Radio.KnobPositions" IsEndless="Radio.Model.Display is not null"
-             Text="@Radio.ChannelPosition.ToString()" OnTurn="Radio.TurnChannelKnob" />
+@if (Radio.Model.Has(ControlKind.SmartKnob))
+{
+    <SmartKnobControl Radio="Radio" />
+}
+else
+{
+    <KnobControl Label="@Texts["VolumeKnob"]" Value="Radio.Volume" Min="0" Max="Radio.MaxVolume"
+                 Text="@(Radio.Volume == 0 ? Texts["LightOff"] : Radio.Volume.ToString())" OnTurn="Radio.TurnVolumeKnob" />
+    <KnobControl Label="@Texts["ChannelKnob"]" Value="Radio.ChannelPosition" Min="1" Max="Radio.KnobPositions" IsEndless="Radio.Model.Display is not null"
+                 Text="@Radio.ChannelPosition.ToString()" OnTurn="Radio.TurnChannelKnob" />
+}
 
 @code {
     [Parameter, EditorRequired]

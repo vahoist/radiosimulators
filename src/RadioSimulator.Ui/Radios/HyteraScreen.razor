@@ -1,0 +1,36 @@
+@* The display of a Hytera radio. The manuals give the icons and the words, and the layout is ours. *@
+@implements IDisposable
+@inject TimeProvider Clock
+
+@if (Radio.State is not RadioState.Off)
+{
+    <div class="screen-content hytera-screen @(Radio.IsNightModeOn ? "night" : "")" lang="@Radio.Language.Code()">
+        <StatusIcons Radio="Radio">
+            <time>@Clock.GetLocalNow().ToString("HH:mm", CultureInfo.InvariantCulture)</time>
+        </StatusIcons>
+        @if (Radio.Menu is { } menu && Radio.Notice is null)
+        {
+            <ScreenMenu Radio="Radio" Menu="menu" VisibleRows="@VisibleRows" />
+        }
+        else
+        {
+            <ScreenMessage Text="@Radio.ScreenText()" />
+        }
+    </div>
+}
+
+@code {
+    private ITimer? _minutes;
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    /// <summary>How many rows of a menu fit under its title.</summary>
+    [Parameter, EditorRequired]
+    public int VisibleRows { get; set; }
+
+    protected override void OnInitialized() =>
+        _minutes = Clock.CreateTimer(_ => InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10));
+
+    public void Dispose() => _minutes?.Dispose();
+}

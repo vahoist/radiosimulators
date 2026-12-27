@@ -1,0 +1,42 @@
+@* The parts follow the HP78X user manual (2.1 Product Layout, pp. 6–7). *@
+<HyteraBody Radio="Radio" Height="@Height" Knobs="Knobs" SideKeys="SideKeys" EmergencyKey="new(150, 40)">
+    <Drawing>
+        <g fill="#15191c">
+            <rect x="46" y="228" width="206" height="258" rx="8" />
+            <rect x="86" y="806" width="126" height="6" rx="3" />
+            <rect x="86" y="818" width="126" height="6" rx="3" />
+        </g>
+    </Drawing>
+    <Front>
+        <HoldButton Radio="Radio" Control="ControlKind.SmartKnob" Label="@Texts["SmartKnobPress"]" Style="@FaceplateArea.Style(Height, 56, 122, 72, 68)" />
+        <div class="screen" style="@FaceplateArea.Style(Height, 55, 236, 188, 242)">
+            <HyteraScreen Radio="Radio" VisibleRows="8" />
+        </div>
+        <div class="keypad hp785-keypad" style="@FaceplateArea.Style(Height, 46, 496, 206, 300)">
+            <HoldButton Radio="Radio" Control="ControlKind.P1" Label="@Texts["FrontButton1"]" Style="grid-area: 1 / 1 / 2 / 5; color: #5fe08c">P1</HoldButton>
+            <HoldButton Radio="Radio" Key="RadioKey.Up" Label="@Texts["KeyUp"]" Style="grid-area: 1 / 5 / 2 / 9">▲</HoldButton>
+            <HoldButton Radio="Radio" Control="ControlKind.P2" Label="@Texts["PowerKeyP2"]" Style="grid-area: 1 / 9 / 2 / 13; color: #ff8d80">
+                <svg class="power-sign" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v7M4.5 3.5a5.5 5.5 0 1 0 7 0" /></svg> P2
+            </HoldButton>
+            <HoldButton Radio="Radio" Key="RadioKey.Left" Label="@Texts["KeyLeft"]" Style="grid-area: 2 / 1 / 3 / 5">◀</HoldButton>
+            <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Label="@Texts["KeyMenuOk"]" Style="grid-area: 2 / 5 / 3 / 9">OK ≡</HoldButton>
+            <HoldButton Radio="Radio" Key="RadioKey.Right" Label="@Texts["KeyRight"]" Style="grid-area: 2 / 9 / 3 / 13">▶</HoldButton>
+            <HoldButton Radio="Radio" Key="RadioKey.Down" Label="@Texts["KeyDown"]" Style="grid-area: 3 / 5 / 4 / 9">▼</HoldButton>
+            <HoldButton Radio="Radio" Key="RadioKey.Back" Label="@Texts["KeyBack"]" Style="grid-area: 3 / 9 / 4 / 13">↩</HoldButton>
+            <span style="grid-area: 3 / 1 / 4 / 5"></span>
+            <NumberKeys Radio="Radio" />
+        </div>
+    </Front>
+</HyteraBody>
+
+@code {
+    private const int Height = 850;
+
+    private static readonly IReadOnlyList<HyteraBody.Knob> Knobs = [new(56, 72, 122)];
+
+    private static readonly IReadOnlyList<HyteraBody.SideKey> SideKeys =
+        [new(ControlKind.Side1, 236, 36), new(ControlKind.Ptt, 280, 96), new(ControlKind.Side2, 384, 36), new(ControlKind.Side3, 428, 36)];
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+}

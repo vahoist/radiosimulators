@@ -1,0 +1,16 @@
+@* One knob for the volume and, after a press, for the channel. *@
+<div class="knob" role="group" aria-label="@Texts["SmartKnob"]">
+    <span>@Texts["SmartKnob"]</span>
+    <button type="button" aria-label="@Texts["TurnDown", Texts["SmartKnob"]]" @onclick="() => Radio.TurnSmartKnob(-1)">−</button>
+    <output>
+        <small>@(Radio.IsSmartKnobOnChannels ? Texts["Channel"] : Texts["Volume"])</small>
+        @(Radio.IsSmartKnobOnChannels ? Radio.ChannelPosition : Radio.Volume)
+    </output>
+    <button type="button" aria-label="@Texts["TurnUp", Texts["SmartKnob"]]" @onclick="() => Radio.TurnSmartKnob(1)">+</button>
+</div>
+<HoldButton Radio="Radio" Control="ControlKind.SmartKnob" Class="press-knob">@Texts["SmartKnobPress"]</HoldButton>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+}

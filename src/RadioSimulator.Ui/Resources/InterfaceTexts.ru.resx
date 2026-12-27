@@ -369,6 +369,18 @@
   <data name="ChannelKnob" xml:space="preserve">
     <value>Ручка выбора канала</value>
   </data>
+  <data name="SmartKnob" xml:space="preserve">
+    <value>Ручка Smart Knob</value>
+  </data>
+  <data name="SmartKnobPress" xml:space="preserve">
+    <value>Нажать ручку Smart Knob</value>
+  </data>
+  <data name="Volume" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="PowerKeyP2" xml:space="preserve">
+    <value>P2, удерживайте для включения и выключения</value>
+  </data>
   <data name="TurnUp" xml:space="preserve">
     <value>{0}: следующее положение</value>
   </data>
@@ -383,6 +395,15 @@
   </data>
   <data name="TurnOnHint" xml:space="preserve">
     <value>Радиостанция выключена. Поверните ручку громкости, чтобы включить её.</value>
+  </data>
+  <data name="HoldPowerKeyHint" xml:space="preserve">
+    <value>Радиостанция выключена. Удерживайте красную клавишу P2, чтобы включить её.</value>
+  </data>
+  <data name="DealerResetHint" xml:space="preserve">
+    <value>Слишком много неверных паролей. Настоящую радиостанцию может разблокировать только дилер. Здесь загрузите настройки ещё раз.</value>
+  </data>
+  <data name="PowerOnOff" xml:space="preserve">
+    <value>Включение и выключение</value>
   </data>
   <data name="PasswordHint" xml:space="preserve">
     <value>Введите пароль: ручкой выбора канала выберите первую цифру, а остальные три введите боковыми кнопками 1–3. Введено цифр: {0} из 4.</value>

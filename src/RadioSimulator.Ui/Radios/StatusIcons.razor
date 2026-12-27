@@ -1,4 +1,5 @@
-@* The status bar. The meanings come from the DP4801 Ex user guide, pp. 16–18, and the R7 user guide, 8.1.1. The pictures are our own. *@
+@* The status bar. The meanings come from the DP4801 Ex user guide, pp. 16–18, the R7 user guide, 8.1.1,
+   and the HP78X user manual, 5.1. The pictures are our own. *@
 <div class="status-icons">
     @if (Radio.State is RadioState.Transmitting or RadioState.WakingRepeater or RadioState.SendingEmergency)
     {
@@ -44,6 +45,7 @@
         @Icon(Texts["IconKeypadLocked"], "M4 1h8v7H4zM7 8v4M7 15h2")
     }
     <span class="battery-icon">
+        @ChildContent
         @Icon(Texts.Name(Radio.Battery), Radio.Battery switch
         {
             BatteryLevel.High => "M1 4h12v8H1zM14 6v4M4 6v4M7 6v4M10 6v4",
@@ -56,6 +58,10 @@
 @code {
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
+
+    /// <summary>More text before the battery.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     private static RenderFragment Icon(string label, string path) =>
         @<svg viewBox="0 0 16 16" role="img" aria-label="@label"><title>@label</title><path d="@path" /></svg>;

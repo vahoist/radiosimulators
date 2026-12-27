@@ -1,0 +1,64 @@
+{
+  "formatVersion": 1,
+  "name": "HP785",
+  "maker": "hytera",
+  "manuals": [
+    {"id": "userManual", "title": "Hytera HP78X Digital Portable Radio User Manual R2.0", "link": "https://www.hytera.us/wp-content/uploads/2022/11/Hytera-HP78X-Digital-Portable-Radio-User-Manual-R2.0_eng.pdf"},
+    {"id": "productPage", "title": "Hytera HP785, product page with specifications", "link": "https://www.hytera.com/eu/products/dmr-radio/hp785"},
+    {"id": "dataSheet", "title": "Hytera HP782, product page with specifications", "link": "https://www.hytera.us/products/hp782-h-series-dmr-two-way-radio/"}
+  ],
+  "display": {"widthPixels": 240, "heightPixels": 320, "source": {"manual": "productPage", "section": "Specifications, display"}},
+  "controls": [
+    {"kind": "smartKnob", "source": {"manual": "userManual", "section": "2.1 Product Layout, pp. 6–7"}},
+    {"kind": "ptt", "source": {"manual": "userManual", "section": "2.1 Product Layout, pp. 6–7"}},
+    {"kind": "side1", "label": "SK1", "source": {"manual": "userManual", "section": "2.2 Programmable Keys, p. 7"}},
+    {"kind": "side2", "label": "SK2", "source": {"manual": "userManual", "section": "2.2 Programmable Keys, p. 7"}},
+    {"kind": "side3", "label": "SK3", "source": {"manual": "userManual", "section": "2.2 Programmable Keys, p. 7"}},
+    {"kind": "emergency", "label": "TK", "source": {"manual": "userManual", "section": "2.2 Programmable Keys, p. 7"}},
+    {"kind": "p1", "label": "P1/Answer", "source": {"manual": "userManual", "section": "2.2 Programmable Keys, p. 7"}},
+    {"kind": "p2", "label": "On-Off/P2/End", "source": {"manual": "userManual", "section": "2.2 Programmable Keys, p. 7"}},
+    {"kind": "up", "source": {"manual": "userManual", "section": "2.2 Programmable Keys, p. 7"}},
+    {"kind": "down", "source": {"manual": "userManual", "section": "2.2 Programmable Keys, p. 7"}},
+    {"kind": "menuKeys", "source": {"manual": "userManual", "section": "2.1 Product Layout, pp. 6–7"}},
+    {"kind": "keypad", "source": {"manual": "userManual", "section": "2.1 Product Layout, pp. 6–7"}}
+  ],
+  "functions": [
+    {"function": "channelDown", "source": {"manual": "userManual", "section": "4.5.1 Conventional Mode, p. 13"}},
+    {"function": "channelUp", "source": {"manual": "userManual", "section": "4.5.1 Conventional Mode, p. 13"}},
+    {"function": "contacts", "source": {"manual": "userManual", "section": "6.1.1, pp. 17–18"}},
+    {"function": "emergencyOff", "source": {"manual": "userManual", "section": "8.12 Emergency, pp. 48–49"}},
+    {"function": "emergencyOn", "source": {"manual": "userManual", "section": "8.12 Emergency, pp. 48–49"}},
+    {"function": "keypadLock", "source": {"manual": "userManual", "section": "4.3 Locking or Unlocking the Keypad, p. 12"}},
+    {"function": "scan", "source": {"manual": "userManual", "section": "8.4.1, p. 41"}},
+    {"function": "tightNormalSquelch", "source": {"manual": "userManual", "section": "8.1.2 Call Settings, p. 32"}},
+    {"function": "zoneDown", "source": {"manual": "userManual", "section": "4.5.1 Conventional Mode, p. 13"}},
+    {"function": "zoneUp", "source": {"manual": "userManual", "section": "4.5.1 Conventional Mode, p. 13"}}
+  ],
+  "limits": {
+    "channels": {"count": 1024, "source": {"manual": "productPage", "section": "Specifications, channel capacity"}},
+    "zones": {"count": 64, "source": {"manual": "productPage", "section": "Specifications, zone capacity"}},
+    "channelsPerZone": {"count": 256, "source": {"manual": "dataSheet", "section": "Specifications, zone capacity"}}
+  },
+  "bands": [
+    {"minMhz": 136, "maxMhz": 174, "lowPowerWatts": 1, "highPowerWatts": 5, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "Specifications, transmitter"}},
+    {"minMhz": 350, "maxMhz": 470, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "Specifications, transmitter"}}
+  ],
+  "powerKey": {"control": "p2", "source": {"manual": "userManual", "section": "4.1 Turning On or Off the Radio, p. 12"}},
+  "passwordEntry": {"method": "keypad", "afterWrongPasswords": "reprogram", "source": {"manual": "userManual", "section": "8.1.3 Security Settings, p. 34"}},
+  "led": [
+    {"state": "poweringUp", "color": "green", "pattern": "blinking", "source": {"manual": "userManual", "section": "5.2 LED Indicator, p. 16"}},
+    {"state": "transmitting", "color": "red", "pattern": "solid", "source": {"manual": "userManual", "section": "5.2 LED Indicator, p. 16"}},
+    {"state": "receivingCall", "color": "green", "pattern": "solid", "source": {"manual": "userManual", "section": "5.2 LED Indicator, p. 16"}},
+    {"state": "callHangTime", "color": "orange", "pattern": "solid", "source": {"manual": "userManual", "section": "5.2 LED Indicator, p. 16"}},
+    {"state": "scanning", "color": "orange", "pattern": "slowBlinking", "source": {"manual": "userManual", "section": "5.2 LED Indicator, p. 16"}},
+    {"state": "sendingAlertOrEmergency", "color": "orange", "pattern": "fastBlinking", "source": {"manual": "userManual", "section": "5.2 LED Indicator, p. 16"}},
+    {"state": "receivingEmergency", "color": "orange", "pattern": "fastBlinking", "source": {"manual": "userManual", "section": "5.2 LED Indicator, p. 16"}}
+  ],
+  "menu": [
+    {"item": "contacts", "source": {"manual": "userManual", "section": "8.2 Contact, pp. 38–39"}},
+    {"item": "zone", "source": {"manual": "userManual", "section": "4.5.1 Conventional Mode, p. 13"}},
+    {"item": "scan", "source": {"manual": "userManual", "section": "8.4 Scan, p. 41"}, "items": [{"item": "scanState", "source": {"manual": "userManual", "section": "8.4.1, p. 41"}}]},
+    {"item": "settings", "source": {"manual": "userManual", "section": "8.1 Settings, p. 30"}, "items": [{"item": "basicSettings", "source": {"manual": "userManual", "section": "8.1.1 Basic Settings, pp. 30–31"}, "items": [{"item": "languages", "source": {"manual": "userManual", "section": "8.1.1 Basic Settings, p. 30"}}, {"item": "display", "source": {"manual": "userManual", "section": "8.1.1 Basic Settings, p. 30"}, "items": [{"item": "nightMode", "source": {"manual": "userManual", "section": "8.1.1 Basic Settings, p. 30"}}]}, {"item": "keypadLock", "source": {"manual": "userManual", "section": "4.3 Locking or Unlocking the Keypad, p. 12"}}]}, {"item": "callSettings", "source": {"manual": "userManual", "section": "8.1.2 Call Settings, pp. 31–34"}, "items": [{"item": "power", "source": {"manual": "userManual", "section": "8.1.2 Call Settings, pp. 31–32"}}, {"item": "talkaround", "source": {"manual": "userManual", "section": "8.1.2 Call Settings, p. 32"}}, {"item": "squelch", "source": {"manual": "userManual", "section": "8.1.2 Call Settings, p. 32"}}]}, {"item": "deviceInformation", "source": {"manual": "userManual", "section": "8.1.4 Device Information, p. 37"}, "items": [{"item": "batteryInfo", "source": {"manual": "userManual", "section": "8.1.4 Device Information, p. 37"}}, {"item": "myId", "source": {"manual": "userManual", "section": "8.1.4 Device Information, p. 37"}}]}]}
+  ],
+  "shortcuts": []
+}
