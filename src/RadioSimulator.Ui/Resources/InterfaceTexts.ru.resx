@@ -384,6 +384,9 @@
   <data name="ChannelKnob" xml:space="preserve">
     <value>Ручка выбора канала</value>
   </data>
+  <data name="TalkGroupKnob" xml:space="preserve">
+    <value>Ручка выбора группы (Group Selector Knob)</value>
+  </data>
   <data name="SmartKnob" xml:space="preserve">
     <value>Ручка Smart Knob</value>
   </data>
@@ -650,6 +653,9 @@
   </data>
   <data name="IconNetwork" xml:space="preserve">
     <value>Соединено с базовой станцией</value>
+  </data>
+  <data name="TetraBaseStation" xml:space="preserve">
+    <value>Базовая станция TETRA</value>
   </data>
   <data name="IconUnread" xml:space="preserve">
     <value>Непрочитанное сообщение</value>
