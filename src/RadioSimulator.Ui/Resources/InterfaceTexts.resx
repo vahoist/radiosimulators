@@ -376,7 +376,7 @@
     <value>Try a situation</value>
   </data>
   <data name="SituationsIntro" xml:space="preserve">
-    <value>Other radios aren't in the simulator yet, so these buttons replace them.</value>
+    <value>These buttons replace other radios.</value>
   </data>
   <data name="GroupCall" xml:space="preserve">
     <value>Group call</value>
@@ -596,5 +596,236 @@
   </data>
   <data name="BlockNoRepeater" xml:space="preserve">
     <value>The radio gets no answer from a repeater.</value>
+  </data>
+  <data name="CallInLab" xml:space="preserve">
+    <value>For calls between radios, open the lab.</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Lab" xml:space="preserve">
+    <value>Lab</value>
+  </data>
+  <data name="LabIntro" xml:space="preserve">
+    <value>Hold PTT on one radio and see which other radios hear the call, how well, and why.</value>
+  </data>
+  <data name="RadioNumber" xml:space="preserve">
+    <value>Radio {0}</value>
+  </data>
+  <data name="Radios" xml:space="preserve">
+    <value>Radios</value>
+  </data>
+  <data name="AddRadio" xml:space="preserve">
+    <value>Add a radio</value>
+  </data>
+  <data name="RadioModel" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="LabIsFull" xml:space="preserve">
+    <value>The lab holds up to {0} radios.</value>
+  </data>
+  <data name="LabIsEmpty" xml:space="preserve">
+    <value>The lab has no radios. Add one to start.</value>
+  </data>
+  <data name="KeepTalking" xml:space="preserve">
+    <value>Keep PTT pressed</value>
+  </data>
+  <data name="RadioName" xml:space="preserve">
+    <value>Name in the lab</value>
+  </data>
+  <data name="RemoveRadio" xml:space="preserve">
+    <value>Remove this radio</value>
+  </data>
+  <data name="RemoveRadioQuestion" xml:space="preserve">
+    <value>Remove {0}? Its settings will be lost.</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Keep" xml:space="preserve">
+    <value>Keep</value>
+  </data>
+  <data name="Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="MapHint" xml:space="preserve">
+    <value>Drag a radio, or choose it and press the arrow keys. One square is 1 km. The circles show how far {0} is heard directly.</value>
+  </data>
+  <data name="Kilometres" xml:space="preserve">
+    <value>{0} km</value>
+  </data>
+  <data name="QualityNote" xml:space="preserve">
+    <value>The distances are our own simplification, not Motorola data.</value>
+  </data>
+  <data name="LastCall" xml:space="preserve">
+    <value>Last call</value>
+  </data>
+  <data name="NoCallYet" xml:space="preserve">
+    <value>Nobody has called yet. Hold PTT on a radio.</value>
+  </data>
+  <data name="CallNow" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="GroupCallTo" xml:space="preserve">
+    <value>Group call to {0}</value>
+  </data>
+  <data name="PrivateCallTo" xml:space="preserve">
+    <value>Private call to {0}</value>
+  </data>
+  <data name="AllCallTo" xml:space="preserve">
+    <value>Call to all</value>
+  </data>
+  <data name="EmergencyAlarm" xml:space="preserve">
+    <value>Emergency alarm</value>
+  </data>
+  <data name="AnalogueCall" xml:space="preserve">
+    <value>Analogue call</value>
+  </data>
+  <data name="CallDetails" xml:space="preserve">
+    <value>{0} MHz, {1}</value>
+  </data>
+  <data name="HighPower" xml:space="preserve">
+    <value>high power</value>
+  </data>
+  <data name="LowPower" xml:space="preserve">
+    <value>low power</value>
+  </data>
+  <data name="Talking" xml:space="preserve">
+    <value>Talking</value>
+  </data>
+  <data name="QualityGood" xml:space="preserve">
+    <value>Good</value>
+  </data>
+  <data name="QualityModerate" xml:space="preserve">
+    <value>Moderate</value>
+  </data>
+  <data name="QualityBad" xml:space="preserve">
+    <value>Bad</value>
+  </data>
+  <data name="NotReceived" xml:space="preserve">
+    <value>Not received</value>
+  </data>
+  <data name="DigitalMode" xml:space="preserve">
+    <value>digital</value>
+  </data>
+  <data name="AnalogueMode" xml:space="preserve">
+    <value>analogue</value>
+  </data>
+  <data name="NoTone" xml:space="preserve">
+    <value>no tone or code</value>
+  </data>
+  <data name="Megahertz" xml:space="preserve">
+    <value>{0} MHz</value>
+  </data>
+  <data name="Kilohertz" xml:space="preserve">
+    <value>{0} kHz</value>
+  </data>
+  <data name="HearsGood" xml:space="preserve">
+    <value>The voice is clear</value>
+  </data>
+  <data name="HearsModerate" xml:space="preserve">
+    <value>The voice has some noise</value>
+  </data>
+  <data name="HearsBad" xml:space="preserve">
+    <value>The voice is hard to understand</value>
+  </data>
+  <data name="HearsScrambled" xml:space="preserve">
+    <value>The voice is scrambled</value>
+  </data>
+  <data name="WhyQuality" xml:space="preserve">
+    <value>All settings match. The quality comes from the distance and the power.</value>
+  </data>
+  <data name="WhyScrambled" xml:space="preserve">
+    <value>The caller uses privacy, and this radio has another key. Set the same key on both radios.</value>
+  </data>
+  <data name="MissRadioOff" xml:space="preserve">
+    <value>The radio is off or locked</value>
+  </data>
+  <data name="WhyRadioOff" xml:space="preserve">
+    <value>Turn it on with the volume knob and wait until it is ready.</value>
+  </data>
+  <data name="MissUnprogrammedChannel" xml:space="preserve">
+    <value>The channel is not programmed</value>
+  </data>
+  <data name="WhyUnprogrammedChannel" xml:space="preserve">
+    <value>Turn the channel knob to a position with a channel.</value>
+  </data>
+  <data name="MissDifferentFrequency" xml:space="preserve">
+    <value>The frequency is different</value>
+  </data>
+  <data name="WhyDifferentFrequency" xml:space="preserve">
+    <value>The call is on {0}, and this radio listens on {1}. Choose the same channel, or change the RX frequency.</value>
+  </data>
+  <data name="MissOutOfRange" xml:space="preserve">
+    <value>Too far away</value>
+  </data>
+  <data name="WhyOutOfRange" xml:space="preserve">
+    <value>Move the radios closer, or use high power.</value>
+  </data>
+  <data name="MissDifferentMode" xml:space="preserve">
+    <value>One radio is digital and the other analogue</value>
+  </data>
+  <data name="WhyDifferentMode" xml:space="preserve">
+    <value>The call is {0}, and this channel is {1}.</value>
+  </data>
+  <data name="MissDifferentBandwidth" xml:space="preserve">
+    <value>The channel bandwidth is different</value>
+  </data>
+  <data name="WhyDifferentBandwidth" xml:space="preserve">
+    <value>The call uses {0}, and this channel {1}. Set the same bandwidth.</value>
+  </data>
+  <data name="MissDifferentColorCode" xml:space="preserve">
+    <value>The color code is different</value>
+  </data>
+  <data name="WhyDifferentColorCode" xml:space="preserve">
+    <value>The call uses color code {0}, and this channel {1}. Set the same color code.</value>
+  </data>
+  <data name="MissDifferentTimeSlot" xml:space="preserve">
+    <value>The time slot is different</value>
+  </data>
+  <data name="WhyDifferentTimeSlot" xml:space="preserve">
+    <value>The repeater sends the call in slot {0}, and this channel listens to slot {1}. Set the same slot.</value>
+  </data>
+  <data name="MissAnotherGroup" xml:space="preserve">
+    <value>The call is for another group</value>
+  </data>
+  <data name="WhyAnotherGroup" xml:space="preserve">
+    <value>The call is for group {0}. Make this group the contact of the channel, or add it to the RX group list of the channel.</value>
+  </data>
+  <data name="MissAnotherRadio" xml:space="preserve">
+    <value>The private call is for another radio</value>
+  </data>
+  <data name="WhyAnotherRadio" xml:space="preserve">
+    <value>The call is for radio ID {0}, and this radio has ID {1}.</value>
+  </data>
+  <data name="MissDifferentTone" xml:space="preserve">
+    <value>The tone or code is different</value>
+  </data>
+  <data name="WhyDifferentTone" xml:space="preserve">
+    <value>The call has {0}, and this channel waits for {1}. Set the same tone or code, or press the monitor button.</value>
+  </data>
+  <data name="MissUnknownPrivacyKey" xml:space="preserve">
+    <value>The privacy key is missing</value>
+  </data>
+  <data name="WhyUnknownPrivacyKey" xml:space="preserve">
+    <value>The caller uses Enhanced Privacy with key ID {0}. Add a key with this ID and value.</value>
+  </data>
+  <data name="MissTransmitting" xml:space="preserve">
+    <value>The radio is talking itself</value>
+  </data>
+  <data name="WhyTransmitting" xml:space="preserve">
+    <value>A radio can’t receive while it transmits. Release its PTT.</value>
+  </data>
+  <data name="MissInAnotherCall" xml:space="preserve">
+    <value>The radio is in another call</value>
+  </data>
+  <data name="WhyInAnotherCall" xml:space="preserve">
+    <value>It plays the call that came first. Wait until that call ends.</value>
+  </data>
+  <data name="SelectedRadio" xml:space="preserve">
+    <value>Settings of {0}</value>
+  </data>
+  <data name="LoadSettings" xml:space="preserve">
+    <value>Load other settings. The radio restarts.</value>
   </data>
 </root>

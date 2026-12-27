@@ -1,0 +1,31 @@
+@* Who heard the last call, and why. *@
+@if (Call is null)
+{
+    <p>@Texts["NoCallYet"]</p>
+    return;
+}
+
+<p>
+    @if (Call.IsActive)
+    {
+        <span class="badge badge-talking">@Texts["CallNow"]</span>
+    }
+    <strong>@Call.Caller.Name</strong> – @Texts.Describe(Call)<br />
+    <span class="hint">@Texts.Details(Call.Signal)</span>
+</p>
+<ul class="results">
+    @foreach (var (radio, reception) in Call.Receptions.OrderBy(item => item.Key.Id))
+    {
+        <li @key="radio">
+            <details>
+                <summary><ResultBadge Reception="reception" /> <strong>@radio.Name</strong> – @Texts.Reason(reception)</summary>
+                <p>@Texts.Explanation(reception)</p>
+            </details>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public required LabCall? Call { get; set; }
+}

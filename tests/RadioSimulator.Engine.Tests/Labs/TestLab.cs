@@ -28,20 +28,24 @@ internal sealed class TestLab
         string model, string sample, int radioId, double kilometres = 0, params (string Path, string? Value)[] changes)
     {
         var radio = Lab.AddRadio(
-            $"Radio {radioId}", new(kilometres, 0), RadioModels.All.Single(item => item.Name == model),
-            Configuration(sample, [("general.radioId", radioId.ToString()), .. changes]));
+            $"Radio {radioId}", new(kilometres, 0), ModelOf(model),
+            Codeplug(model, sample, [("general.radioId", radioId.ToString()), .. changes]));
         radio.Radio.TurnVolumeKnob(5);
         Clock.Advance(Radio.StartUpTime);
         return radio;
     }
 
-    public static RadioConfiguration Configuration(string sample, params (string Path, string? Value)[] changes)
+    public static Codeplug Codeplug(string model, string sample, params (string Path, string? Value)[] changes)
     {
-        var result = ConfigurationReader.Read(changes.Aggregate(
-            SampleConfigurations.Read(sample), (json, change) => JsonEditor.Change(json, change.Path, change.Value)));
-        Assert.Empty(result.Problems);
-        return result.Configuration!;
+        var (codeplug, problems) = Engine.Models.Codeplug.Read(
+            changes.Aggregate(
+                SampleConfigurations.Read(sample), (json, change) => JsonEditor.Change(json, change.Path, change.Value)),
+            ModelOf(model));
+        Assert.Empty(problems);
+        return codeplug!;
     }
+
+    public static RadioModel ModelOf(string name) => RadioModels.All.Single(model => model.Name == name);
 }
 
 internal static class LabRadioExtensions

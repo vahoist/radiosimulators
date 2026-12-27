@@ -1,0 +1,208 @@
+@* What the user sees and hears of one radio, and what its buttons do. It also plays the sounds of the radio. *@
+@implements IAsyncDisposable
+@inject TonePlayer Tones
+@inject AnnouncementPlayer Voice
+
+@{
+    var radio = Radio;
+}
+
+<section>
+    <h2>@Texts["WhatYouSee"]</h2>
+    <p role="status">
+        <LedLight Rule="radio.Led" />
+        <strong>@Texts.Light(radio.Led)</strong>@(radio.Led is { } led ? $" – {Texts.Meaning(led.State)}" : "")
+    </p>
+    @if (radio.State == RadioState.Off)
+    {
+        <p>@Texts["TurnOnHint"]</p>
+    }
+    else if (radio.State == RadioState.EnteringPassword)
+    {
+        <p>@(radio.Model.Has(ControlKind.Keypad) ? Texts["KeypadPasswordHint", radio.EnteredDigits] : Texts["PasswordHint", radio.EnteredDigits])</p>
+    }
+    else if (radio.TransmitBlock is { } block)
+    {
+        <p>@Texts.Reason(block)</p>
+    }
+    else if (radio.Model.Has(ControlKind.MenuKeys))
+    {
+        <p>@Texts["KeypadHint"]</p>
+    }
+    <p class="keyboard-hint">@Texts["TalkKeyHint"]</p>
+</section>
+
+<section>
+    <h2>@Texts["WhatYouHear"]</h2>
+    @if (radio.ContinuousTone is { } continuous)
+    {
+        <p><strong>@Texts.Meaning(continuous)</strong></p>
+    }
+    <ul class="heard" role="log">
+        @foreach (var sound in _heard)
+        {
+            <li @key="sound">
+                @if (sound.Language is { } language)
+                {
+                    <span lang="@language.Code()">“@sound.Text”</span>
+                }
+                else
+                {
+                    @sound.Text
+                }
+            </li>
+        }
+    </ul>
+    <p><SoundSwitch /></p>
+    <p>
+        <label>
+            @Texts["AnnouncementLanguage"]
+            <select @bind="_language">
+                @foreach (var language in Enum.GetValues<RadioLanguage>())
+                {
+                    <option value="@language">@(new CultureInfo(language.Code()).NativeName)</option>
+                }
+            </select>
+        </label>
+    </p>
+    @if (_hasNoVoice)
+    {
+        <p>@Texts["NoVoice"]</p>
+    }
+</section>
+
+<section>
+    <h2>@Texts["Buttons"]</h2>
+    <div class="wide-table">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">@Texts["Button"]</th>
+                    <th scope="col">@Texts["ShortPress"]</th>
+                    <th scope="col">@Texts["LongPress", radio.Configuration.Buttons.LongPress.TotalSeconds]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var (button, functions) in radio.Configuration.Buttons.Functions)
+                {
+                    if (radio.Model.Controls.FirstOrDefault(control => control.Kind.ToString() == button.ToString()) is { } control)
+                    {
+                        <tr>
+                            <th scope="row">@Texts.Name(button)@(control.Label is { } label ? $" ({label})" : "")</th>
+                            <td>@Texts.Name(functions.ShortPress)</td>
+                            <td>@Texts.Name(functions.LongPress)</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@code {
+    private const int HeardSounds = 5;
+
+    private readonly List<Sound> _heard = [];
+    private Radio? _radio;
+    private RadioLanguage _language;
+    private bool _hasNoVoice;
+    private (RadioTone? Tone, int Volume) _continuous;
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Radio == _radio)
+        {
+            return;
+        }
+
+        await LeaveRadioAsync();
+        _radio = Radio;
+        _language = Radio.Configuration.General.Language;
+        Radio.Changed += OnChanged;
+        Radio.ToneSounded += OnToneSounded;
+        Radio.Announced += OnAnnounced;
+        OnChanged();
+    }
+
+    public async ValueTask DisposeAsync() => await LeaveRadioAsync();
+
+    private async Task LeaveRadioAsync()
+    {
+        if (_radio is not null)
+        {
+            _radio.Changed -= OnChanged;
+            _radio.ToneSounded -= OnToneSounded;
+            _radio.Announced -= OnAnnounced;
+            _radio = null;
+        }
+        _heard.Clear();
+        _continuous = default;
+        await Tones.PlayContinuouslyAsync(null);
+        await Voice.StopAsync();
+    }
+
+    // The radio's timers also raise these events, so they go through InvokeAsync.
+    private void OnChanged() => _ = InvokeAsync(async () =>
+    {
+        StateHasChanged();
+        if (_radio is not { } radio)
+        {
+            return;
+        }
+
+        var continuous = (radio.ContinuousTone, radio.Volume);
+        if (continuous != _continuous)
+        {
+            _continuous = continuous;
+            await Tones.PlayContinuouslyAsync(radio.ContinuousTone, Loudness(radio));
+        }
+        if (radio.State == RadioState.Off)
+        {
+            await Voice.StopAsync();
+        }
+    });
+
+    private void OnToneSounded(RadioTone tone) => _ = InvokeAsync(async () =>
+    {
+        Hear(new(Texts.Meaning(tone), language: null));
+        if (_radio is { } radio)
+        {
+            await Tones.PlayAsync(tone, Loudness(radio));
+        }
+    });
+
+    private void OnAnnounced(Announcement announcement) => _ = InvokeAsync(async () =>
+    {
+        if (_radio is { } radio)
+        {
+            var text = announcement.Say(radio.Configuration, _language);
+            Hear(new(text, _language));
+            _hasNoVoice = !await Voice.SpeakAsync(text, _language, Loudness(radio));
+            StateHasChanged();
+        }
+    });
+
+    private void Hear(Sound sound)
+    {
+        _heard.Insert(0, sound);
+        if (_heard.Count > HeardSounds)
+        {
+            _heard.RemoveAt(HeardSounds);
+        }
+        StateHasChanged();
+    }
+
+    private static double Loudness(Radio radio) => (double)radio.Volume / Radio.MaxVolume;
+
+    /// <summary>Two equal sounds are still two sounds in the list, so this is a class.</summary>
+    /// <param name="language">The language of an announcement, or null for a tone.</param>
+    private sealed class Sound(string text, RadioLanguage? language)
+    {
+        public string Text => text;
+
+        public RadioLanguage? Language => language;
+    }
+}

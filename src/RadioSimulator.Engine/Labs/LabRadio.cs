@@ -1,4 +1,5 @@
 using RadioSimulator.Engine.Air;
+using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Radios;
 
 namespace RadioSimulator.Engine.Labs;
@@ -6,12 +7,13 @@ namespace RadioSimulator.Engine.Labs;
 /// <summary>One radio of the lab, with its name and place.</summary>
 public sealed class LabRadio
 {
-    internal LabRadio(int id, string name, Position position, Radio radio)
+    internal LabRadio(int id, string name, Position position, Radio radio, Codeplug codeplug)
     {
         Id = id;
         Name = name;
         Position = position;
         Radio = radio;
+        Codeplug = codeplug;
     }
 
     /// <summary>Stays the same as long as the radio is in the lab, even after new settings.</summary>
@@ -23,6 +25,9 @@ public sealed class LabRadio
 
     /// <summary>The radio itself. New settings replace it, as a restart does.</summary>
     public Radio Radio { get; internal set; }
+
+    /// <summary>The settings that the radio works with.</summary>
+    public Codeplug Codeplug { get; internal set; }
 
     /// <summary>The call that this radio plays, or null.</summary>
     public LabCall? Call { get; internal set; }

@@ -1,7 +1,5 @@
 @page "/radios/{ModelName}"
-@implements IAsyncDisposable
-@inject TonePlayer Tones
-@inject AnnouncementPlayer Voice
+@implements IDisposable
 @inject TimeProvider Clock
 
 @if (_model is null)
@@ -18,111 +16,16 @@
 {
     <div class="workbench">
         <section class="radio-column" aria-label="@_model.Name">
-            <Faceplate Radio="radio" />
+            <RadioControls Radio="radio" />
             <TalkShortcut @key="radio" Radio="radio" />
-            <HoldButton Radio="radio" Control="ControlKind.Ptt" Class="hold-talk">@Texts["HoldToTalk"]</HoldButton>
-            <KnobControl Label="@Texts["VolumeKnob"]" Value="radio.Volume" Min="0" Max="Radio.MaxVolume"
-                         Text="@(radio.Volume == 0 ? Texts["LightOff"] : radio.Volume.ToString())" OnTurn="radio.TurnVolumeKnob" />
-            <KnobControl Label="@Texts["ChannelKnob"]" Value="radio.ChannelPosition" Min="1" Max="radio.KnobPositions" IsEndless="_model.Display is not null"
-                         Text="@radio.ChannelPosition.ToString()" OnTurn="radio.TurnChannelKnob" />
         </section>
 
         <div class="info-column">
-            <section>
-                <h2>@Texts["WhatYouSee"]</h2>
-                <p role="status">
-                    <LedLight Rule="radio.Led" />
-                    <strong>@Texts.Light(radio.Led)</strong>@(radio.Led is { } led ? $" – {Texts.Meaning(led.State)}" : "")
-                </p>
-                @if (radio.State == RadioState.Off)
-                {
-                    <p>@Texts["TurnOnHint"]</p>
-                }
-                else if (radio.State == RadioState.EnteringPassword)
-                {
-                    <p>@(_model.Has(ControlKind.Keypad) ? Texts["KeypadPasswordHint", radio.EnteredDigits] : Texts["PasswordHint", radio.EnteredDigits])</p>
-                }
-                else if (radio.TransmitBlock is { } block)
-                {
-                    <p>@Texts.Reason(block)</p>
-                }
-                else if (_model.Has(ControlKind.MenuKeys))
-                {
-                    <p>@Texts["KeypadHint"]</p>
-                }
-                <p class="keyboard-hint">@Texts["TalkKeyHint"]</p>
-            </section>
-
-            <section>
-                <h2>@Texts["WhatYouHear"]</h2>
-                @if (radio.ContinuousTone is { } continuous)
-                {
-                    <p><strong>@Texts.Meaning(continuous)</strong></p>
-                }
-                <ul class="heard" role="log">
-                    @foreach (var sound in _heard)
-                    {
-                        <li @key="sound">
-                            @if (sound.Language is { } language)
-                            {
-                                <span lang="@language.Code()">“@sound.Text”</span>
-                            }
-                            else
-                            {
-                                @sound.Text
-                            }
-                        </li>
-                    }
-                </ul>
-                <p><SoundSwitch /></p>
-                <p>
-                    <label>
-                        @Texts["AnnouncementLanguage"]
-                        <select @bind="_language">
-                            @foreach (var language in Enum.GetValues<RadioLanguage>())
-                            {
-                                <option value="@language">@(new CultureInfo(language.Code()).NativeName)</option>
-                            }
-                        </select>
-                    </label>
-                </p>
-                @if (_hasNoVoice)
-                {
-                    <p>@Texts["NoVoice"]</p>
-                }
-            </section>
-
-            <section>
-                <h2>@Texts["Buttons"]</h2>
-                <div class="wide-table">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th scope="col">@Texts["Button"]</th>
-                                <th scope="col">@Texts["ShortPress"]</th>
-                                <th scope="col">@Texts["LongPress", radio.Configuration.Buttons.LongPress.TotalSeconds]</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var (button, functions) in radio.Configuration.Buttons.Functions)
-                            {
-                                if (_model.Controls.FirstOrDefault(control => control.Kind.ToString() == button.ToString()) is { } control)
-                                {
-                                    <tr>
-                                        <th scope="row">@Texts.Name(button)@(control.Label is { } label ? $" ({label})" : "")</th>
-                                        <td>@Texts.Name(functions.ShortPress)</td>
-                                        <td>@Texts.Name(functions.LongPress)</td>
-                                    </tr>
-                                }
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+            <RadioPanel Radio="radio" />
 
             <section>
                 <h2>@Texts["Situations"]</h2>
-                <p>@Texts["SituationsIntro"]</p>
+                <p>@Texts["SituationsIntro"] <a href="lab">@Texts["CallInLab"]</a></p>
                 <p class="situations">
                     <button type="button" @onclick="() => radio.StartReceiving(GroupCall(radio))">@Texts["GroupCall"]</button>
                     <button type="button" @onclick="() => radio.StartReceiving(new(CallType.Private, OtherRadioId))">@Texts["PrivateCall"]</button>
@@ -132,17 +35,7 @@
                     <button type="button" @onclick="() => EndSituation(radio)">@Texts["EndCall"]</button>
                     <button type="button" disabled="@(radio.State != RadioState.SendingEmergency)" @onclick="radio.AcknowledgeEmergency">@Texts["AnswerEmergency"]</button>
                 </p>
-                <p>
-                    <label>
-                        @Texts["Battery"]
-                        <select value="@radio.Battery" @onchange="change => radio.SetBattery(Enum.Parse<BatteryLevel>((string)change.Value!))">
-                            @foreach (var level in Enum.GetValues<BatteryLevel>().Reverse())
-                            {
-                                <option value="@level">@Texts.Name(level)</option>
-                            }
-                        </select>
-                    </label>
-                </p>
+                <BatterySelect Radio="radio" />
             </section>
         </div>
     </div>
@@ -150,20 +43,7 @@
     <section>
         <h2>@Texts["Settings"]</h2>
         <p>@Texts["LoadedConfiguration", _fileName, radio.Configuration.General.RadioAlias]</p>
-        <p class="situations">
-            @foreach (var name in SuitableSamples(_model))
-            {
-                <button type="button" @onclick="() => LoadAsync(new(name, SampleConfigurations.Read(name)))">@name</button>
-            }
-        </p>
-        <ConfigurationFileInput OnRead="LoadAsync" />
-        @if (_problems.Count > 0)
-        {
-            <div role="alert">
-                <p>@Texts["ConfigurationNotLoaded", _rejectedFileName]</p>
-                <ProblemList Problems="_problems" />
-            </div>
-        }
+        <CodeplugInput Model="_model" OnRead="file => Load(file.FileName, file.Codeplug)" />
         <details>
             <summary>@Texts["ProgrammedChannels"]</summary>
             <ChannelTable Configuration="radio.Configuration" />
@@ -173,22 +53,15 @@
 
 @code {
     private const int OtherRadioId = 2;
-    private const int HeardSounds = 5;
 
-    private readonly List<Sound> _heard = [];
     private RadioModel? _model;
     private Radio? _radio;
     private string _fileName = "";
-    private string _rejectedFileName = "";
-    private IReadOnlyList<ConfigurationProblem> _problems = [];
-    private RadioLanguage _language;
-    private bool _hasNoVoice;
-    private (RadioTone? Tone, int Volume) _continuous;
 
     [Parameter]
     public required string ModelName { get; set; }
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnParametersSet()
     {
         var model = RadioModels.All.FirstOrDefault(model => model.Name.Equals(ModelName, StringComparison.OrdinalIgnoreCase));
         if (model != _model)
@@ -196,108 +69,34 @@
             _model = model;
             if (model is not null)
             {
-                var sample = SuitableSamples(model).First();
-                await LoadAsync(new(sample, SampleConfigurations.Read(sample)));
+                var sample = Codeplug.SamplesFor(model)[0];
+                Load(sample, Codeplug.Read(SampleConfigurations.Read(sample), model).Codeplug!);
             }
         }
     }
 
-    public async ValueTask DisposeAsync() => await RemoveRadioAsync();
+    public void Dispose() => RemoveRadio();
 
-    private async Task LoadAsync(ConfigurationFile file)
+    private void Load(string fileName, Codeplug codeplug)
     {
-        if (_model is null)
-        {
-            return;
-        }
-
-        var (configuration, problems) = ConfigurationReader.Read(file.Json);
-        _problems = configuration is null ? problems : ModelChecker.Check(configuration, _model);
-        _rejectedFileName = file.Name;
-        if (configuration is null || _problems.Count > 0)
-        {
-            return;
-        }
-
-        await RemoveRadioAsync();
-        _fileName = file.Name;
-        _language = configuration.General.Language;
-        _radio = new Radio(_model, configuration, Clock);
+        RemoveRadio();
+        _fileName = fileName;
+        _radio = new Radio(_model!, codeplug.Configuration, Clock);
         _radio.Changed += OnChanged;
-        _radio.ToneSounded += OnToneSounded;
-        _radio.Announced += OnAnnounced;
     }
 
-    private async Task RemoveRadioAsync()
+    private void RemoveRadio()
     {
         if (_radio is not null)
         {
             _radio.Changed -= OnChanged;
-            _radio.ToneSounded -= OnToneSounded;
-            _radio.Announced -= OnAnnounced;
             _radio.Dispose();
             _radio = null;
         }
-        _heard.Clear();
-        _continuous = default;
-        await Tones.PlayContinuouslyAsync(null);
-        await Voice.StopAsync();
     }
 
-    // The radio's timers also raise these events, so they go through InvokeAsync.
-    private void OnChanged() => _ = InvokeAsync(async () =>
-    {
-        StateHasChanged();
-        if (_radio is not { } radio)
-        {
-            return;
-        }
-
-        var continuous = (radio.ContinuousTone, radio.Volume);
-        if (continuous != _continuous)
-        {
-            _continuous = continuous;
-            await Tones.PlayContinuouslyAsync(radio.ContinuousTone, Loudness(radio));
-        }
-        if (radio.State == RadioState.Off)
-        {
-            await Voice.StopAsync();
-        }
-    });
-
-    private void OnToneSounded(RadioTone tone) => _ = InvokeAsync(async () =>
-    {
-        Hear(new(Texts.Meaning(tone), language: null));
-        if (_radio is { } radio)
-        {
-            await Tones.PlayAsync(tone, Loudness(radio));
-        }
-    });
-
-    private void OnAnnounced(Announcement announcement) => _ = InvokeAsync(async () =>
-    {
-        if (_radio is { } radio)
-        {
-            var text = announcement.Say(radio.Configuration, _language);
-            Hear(new(text, _language));
-            _hasNoVoice = !await Voice.SpeakAsync(text, _language, Loudness(radio));
-            StateHasChanged();
-        }
-    });
-
-    private void Hear(Sound sound)
-    {
-        _heard.Insert(0, sound);
-        if (_heard.Count > HeardSounds)
-        {
-            _heard.RemoveAt(HeardSounds);
-        }
-        StateHasChanged();
-    }
-
-    private static IEnumerable<string> SuitableSamples(RadioModel model) => SampleConfigurations.Names.Where(name =>
-        ConfigurationReader.Read(SampleConfigurations.Read(name)).Configuration is { } configuration
-        && ModelChecker.Check(configuration, model).Count == 0);
+    // The radio's timers also raise this event, so it goes through InvokeAsync.
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 
     /// <summary>A call to the group of the channel, or to the first group that is programmed.</summary>
     private static IncomingCall GroupCall(Radio radio)
@@ -311,16 +110,5 @@
     {
         radio.StopReceiving();
         radio.SetChannelActivity(ChannelActivity.None);
-    }
-
-    private static double Loudness(Radio radio) => (double)radio.Volume / Radio.MaxVolume;
-
-    /// <summary>Two equal sounds are still two sounds in the list, so this is a class.</summary>
-    /// <param name="language">The language of an announcement, or null for a tone.</param>
-    private sealed class Sound(string text, RadioLanguage? language)
-    {
-        public string Text => text;
-
-        public RadioLanguage? Language => language;
     }
 }

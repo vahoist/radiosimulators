@@ -1,0 +1,107 @@
+using System.Diagnostics;
+using Microsoft.Extensions.Localization;
+using RadioSimulator.Engine.Air;
+using RadioSimulator.Engine.Configuration;
+using RadioSimulator.Engine.Labs;
+using RadioSimulator.Ui.Resources;
+
+namespace RadioSimulator.Ui.Labs;
+
+/// <summary>Says who calls whom, and why a radio hears the call or doesn't.</summary>
+public static class CallTexts
+{
+    public static string Describe(this IStringLocalizer<InterfaceTexts> texts, LabCall call)
+    {
+        if (call.Signal.IsEmergency)
+        {
+            return texts["EmergencyAlarm"];
+        }
+        return call.Signal.Digital switch
+        {
+            null => texts["AnalogueCall"],
+            { CallType: CallType.Group } digital => texts["GroupCallTo", NameOf(digital)],
+            { CallType: CallType.Private } digital => texts["PrivateCallTo", NameOf(digital)],
+            { CallType: CallType.All } => texts["AllCallTo"],
+            _ => throw new UnreachableException(),
+        };
+
+        // The name that the caller has programmed for the ID.
+        string NameOf(DigitalSignal digital) => call.Caller.Radio.Configuration.Contacts.FirstOrDefault(contact =>
+            contact.CallType == digital.CallType && contact.CallId == digital.CalledId)?.Name ?? $"ID {digital.CalledId}";
+    }
+
+    public static string Details(this IStringLocalizer<InterfaceTexts> texts, Signal signal) =>
+        texts["CallDetails", signal.FrequencyMhz, signal.Power == PowerLevel.High ? texts["HighPower"].Value : texts["LowPower"].Value];
+
+    /// <summary>One word for the result.</summary>
+    public static string Result(this IStringLocalizer<InterfaceTexts> texts, Reception reception) => reception.Quality switch
+    {
+        null => texts["NotReceived"],
+        Quality.Good => texts["QualityGood"],
+        Quality.Moderate => texts["QualityModerate"],
+        Quality.Bad => texts["QualityBad"],
+        _ => throw new UnreachableException(),
+    };
+
+    public static string Reason(this IStringLocalizer<InterfaceTexts> texts, Reception reception) => reception switch
+    {
+        { IsScrambled: true } => texts["HearsScrambled"],
+        { Quality: Quality.Good } => texts["HearsGood"],
+        { Quality: Quality.Moderate } => texts["HearsModerate"],
+        { Quality: Quality.Bad } => texts["HearsBad"],
+        { Miss: MissReason.RadioOff } => texts["MissRadioOff"],
+        { Miss: MissReason.UnprogrammedChannel } => texts["MissUnprogrammedChannel"],
+        { Miss: MissReason.DifferentFrequency } => texts["MissDifferentFrequency"],
+        { Miss: MissReason.OutOfRange } => texts["MissOutOfRange"],
+        { Miss: MissReason.DifferentMode } => texts["MissDifferentMode"],
+        { Miss: MissReason.DifferentBandwidth } => texts["MissDifferentBandwidth"],
+        { Miss: MissReason.DifferentColorCode } => texts["MissDifferentColorCode"],
+        { Miss: MissReason.DifferentTimeSlot } => texts["MissDifferentTimeSlot"],
+        { Miss: MissReason.AnotherGroup } => texts["MissAnotherGroup"],
+        { Miss: MissReason.AnotherRadio } => texts["MissAnotherRadio"],
+        { Miss: MissReason.DifferentTone } => texts["MissDifferentTone"],
+        { Miss: MissReason.UnknownPrivacyKey } => texts["MissUnknownPrivacyKey"],
+        { Miss: MissReason.Transmitting } => texts["MissTransmitting"],
+        { Miss: MissReason.InAnotherCall } => texts["MissInAnotherCall"],
+        _ => throw new UnreachableException(),
+    };
+
+    /// <summary>The values behind the reason, and what the user can do.</summary>
+    public static string Explanation(this IStringLocalizer<InterfaceTexts> texts, Reception reception)
+    {
+        var (sent, expected) = (reception.Sent, reception.Expected);
+        return reception.Miss switch
+        {
+            null when reception.IsScrambled => texts["WhyScrambled"],
+            null => texts["WhyQuality"],
+            MissReason.RadioOff => texts["WhyRadioOff"],
+            MissReason.UnprogrammedChannel => texts["WhyUnprogrammedChannel"],
+            MissReason.DifferentFrequency => texts["WhyDifferentFrequency", Megahertz(sent), Megahertz(expected)],
+            MissReason.OutOfRange => texts["WhyOutOfRange"],
+            MissReason.DifferentMode => texts["WhyDifferentMode", Mode(sent), Mode(expected)],
+            MissReason.DifferentBandwidth => texts["WhyDifferentBandwidth", Kilohertz(sent), Kilohertz(expected)],
+            MissReason.DifferentColorCode => texts["WhyDifferentColorCode", sent!, expected!],
+            MissReason.DifferentTimeSlot => texts["WhyDifferentTimeSlot", sent!, expected!],
+            MissReason.AnotherGroup => texts["WhyAnotherGroup", sent!],
+            MissReason.AnotherRadio => texts["WhyAnotherRadio", sent!, expected!],
+            MissReason.DifferentTone => texts["WhyDifferentTone", Tone(sent), Tone(expected)],
+            MissReason.UnknownPrivacyKey => texts["WhyUnknownPrivacyKey", sent!],
+            MissReason.Transmitting => texts["WhyTransmitting"],
+            MissReason.InAnotherCall => texts["WhyInAnotherCall"],
+            _ => throw new UnreachableException(),
+        };
+
+        string Megahertz(object? value) => texts["Megahertz", value!];
+
+        string Kilohertz(object? value) => texts["Kilohertz", value!];
+
+        string Mode(object? value) => value is ChannelType.Digital ? texts["DigitalMode"] : texts["AnalogueMode"];
+
+        string Tone(object? value) => value switch
+        {
+            null => texts["NoTone"],
+            string code => $"DPL {code}",
+            _ => $"TPL {value:0.0}",
+        };
+    }
+}

@@ -1,0 +1,95 @@
+@* The places of the radios. map.js moves them with a finger, a mouse or the arrow keys. *@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+<div class="map" @ref="_map">
+    @if (Selected is { } selected)
+    {
+        <svg viewBox="0 0 @Lab.MapSize.X @Lab.MapSize.Y" aria-hidden="true">
+            @{
+                var limits = Lab.Rules.LimitsOf(Link.RadioToRadio, PowerOf(selected));
+            }
+            <circle class="range-bad" cx="@Number(selected.Position.X)" cy="@Number(selected.Position.Y)" r="@Number(limits.Bad)" />
+            <circle class="range-moderate" cx="@Number(selected.Position.X)" cy="@Number(selected.Position.Y)" r="@Number(limits.Moderate)" />
+            <circle class="range-good" cx="@Number(selected.Position.X)" cy="@Number(selected.Position.Y)" r="@Number(limits.Good)" />
+        </svg>
+    }
+    @foreach (var radio in Lab.Radios)
+    {
+        <button type="button" @key="radio" class="marker @(radio == Selected ? "marker-selected" : "")" data-id="@radio.Id"
+                aria-pressed="@(radio == Selected ? "true" : "false")"
+                style="left: @Percent(radio.Position.X / Lab.MapSize.X); top: @Percent(radio.Position.Y / Lab.MapSize.Y)"
+                @onclick="() => OnSelect.InvokeAsync(radio)">
+            <strong>@radio.Name</strong>
+            @if (Selected is not null && radio != Selected)
+            {
+                <span>@Texts["Kilometres", radio.Position.DistanceTo(Selected.Position).ToString("0.0")]</span>
+            }
+        </button>
+    }
+</div>
+@if (Selected is not null)
+{
+    <p class="hint">@Texts["MapHint", Selected.Name] @Texts["QualityNote"]</p>
+}
+
+@code {
+    private const double Step = 0.5;
+
+    private ElementReference _map;
+    private DotNetObjectReference<LabMap>? _self;
+    private IJSObjectReference? _module;
+
+    [Parameter, EditorRequired]
+    public required Lab Lab { get; set; }
+
+    [Parameter]
+    public LabRadio? Selected { get; set; }
+
+    [Parameter]
+    public EventCallback<LabRadio> OnSelect { get; set; }
+
+    /// <param name="x">From 0 on the left to 1 on the right.</param>
+    /// <param name="y">From 0 at the top to 1 at the bottom.</param>
+    [JSInvokable]
+    public void MoveTo(int id, double x, double y) =>
+        Move(id, _ => new(Math.Round(x * Lab.MapSize.X, 1), Math.Round(y * Lab.MapSize.Y, 1)));
+
+    [JSInvokable]
+    public void MoveBy(int id, int stepsRight, int stepsDown) =>
+        Move(id, position => new(position.X + stepsRight * Step, position.Y + stepsDown * Step));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _self = DotNetObjectReference.Create(this);
+            _module = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/RadioSimulator.Ui/map.js");
+            await _module.InvokeVoidAsync("listen", _map, _self);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is not null)
+        {
+            await _module.DisposeAsync();
+        }
+        _self?.Dispose();
+    }
+
+    private void Move(int id, Func<Position, Position> place)
+    {
+        if (Lab.Radios.FirstOrDefault(radio => radio.Id == id) is { } radio)
+        {
+            Lab.Move(radio, place(radio.Position));
+        }
+    }
+
+    private static PowerLevel PowerOf(LabRadio radio) =>
+        radio.Radio.Channel is { } channel ? radio.Radio.PowerOf(channel) : PowerLevel.High;
+
+    private static string Number(double value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static string Percent(double share) => Number(share * 100) + "%";
+}

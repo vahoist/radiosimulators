@@ -30,6 +30,8 @@ public sealed class QualityRules
             : null;
     }
 
+    public Limits LimitsOf(Link link, PowerLevel power) => _limits[(link, power)];
+
     private static QualityRules ReadRules(FieldReader file)
     {
         var limits = new Dictionary<(Link, PowerLevel), Limits>();
@@ -58,5 +60,7 @@ public sealed class QualityRules
         return Read(reader.ReadToEnd()).Rules ?? throw new InvalidDataException("quality.json has problems.");
     }
 
-    private sealed record Limits(double Good, double Moderate, double Bad);
 }
+
+/// <summary>How far a call is good, moderate and bad, in kilometres.</summary>
+public sealed record Limits(double Good, double Moderate, double Bad);
