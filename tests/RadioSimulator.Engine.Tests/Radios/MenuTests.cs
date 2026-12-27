@@ -116,7 +116,7 @@ public class MenuTests
     [Fact, Trait(Section, "Keypad guide, p. 50")]
     public void Contacts_are_in_alphabetical_order_and_ptt_calls_the_marked_one()
     {
-        var radio = Started();
+        var (test, radio) = Test();
         Open(radio, MenuItem.Contacts);
         Assert.Equal(["Class", "Everyone", "Group A", "Student 1", "Student 2"], Labels(radio));
 
@@ -126,6 +126,7 @@ public class MenuTests
         Assert.Equal("Student 2", radio.Transmission!.Contact!.Name);
         Assert.Null(radio.Menu);
         radio.Release(ControlKind.Ptt);
+        test.Clock.Advance(radio.Configuration.General.PrivateCallHangTime);
         radio.Press(ControlKind.Ptt);
         Assert.Equal("Class", radio.Transmission!.Contact!.Name);
     }

@@ -54,7 +54,7 @@
     /// <summary>R7 user guide 8.2.1</summary>
     private string Lightbar => Radio.State switch
     {
-        RadioState.Transmitting or RadioState.SendingEmergency => "transmitting",
+        RadioState.Transmitting or RadioState.WakingRepeater or RadioState.SendingEmergency => "transmitting",
         RadioState.Receiving => "receiving",
         _ when Radio.Channel is null => "unprogrammed",
         _ => "idle",

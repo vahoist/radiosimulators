@@ -26,7 +26,7 @@ public static class ScreenTextExtensions
                 new string('*', radio.EnteredDigits).PadRight(4, '_'), RadioTexts.Name(ScreenWord.Password, language)),
             RadioState.Locked => new(RadioTexts.Name(ScreenWord.RadioLocked, language)),
             RadioState.SendingEmergency => new(RadioTexts.Name(ScreenWord.Emergency, language), radio.Zone.Name, radio.Channel?.Name ?? ""),
-            RadioState.Transmitting => WhileTransmitting(radio.Transmission!),
+            RadioState.Transmitting or RadioState.WakingRepeater => WhileTransmitting(radio.Transmission!),
             RadioState.Receiving => WhileReceiving(radio.IncomingCall!, radio),
             _ when radio.DialedNumber.Length > 0 => new(radio.DialedNumber + "_", RadioTexts.Name(ScreenWord.ChannelNumber, language)),
             // The guides don't give the words for an empty position, so these are ours.
@@ -44,7 +44,7 @@ public static class ScreenTextExtensions
     {
         if (call.CallType is null)
         {
-            return new(radio.Channel?.Name ?? "", radio.Zone.Name);
+            return new((call.Channel ?? radio.Channel)?.Name ?? "", radio.Zone.Name);
         }
 
         return new(

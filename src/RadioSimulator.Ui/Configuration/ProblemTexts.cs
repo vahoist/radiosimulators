@@ -35,6 +35,12 @@ public static class ProblemTexts
         ProblemKind.TooMany => texts["ProblemTooMany", problem.Details],
         ProblemKind.OutOfBand => texts["ProblemOutOfBand", problem.Details],
         ProblemKind.SideButtonDigitsExpected => texts["ProblemSideButtonDigitsExpected"],
+        ProblemKind.BasicPrivacyOnly => texts["ProblemBasicPrivacyOnly"],
+        ProblemKind.EnhancedPrivacyOnly => texts["ProblemEnhancedPrivacyOnly"],
+        ProblemKind.PrivacyTypeNeeded => texts["ProblemPrivacyTypeNeeded"],
+        ProblemKind.HexKeyExpected => texts["ProblemHexKeyExpected"],
+        ProblemKind.OctalCodeExpected => texts["ProblemOctalCodeExpected"],
+        ProblemKind.ToneOrCode => texts["ProblemToneOrCode"],
         _ => throw new UnreachableException(),
     };
 }

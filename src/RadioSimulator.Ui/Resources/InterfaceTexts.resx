@@ -576,4 +576,25 @@
   <data name="TalkKeyHint" xml:space="preserve">
     <value>On a keyboard, hold T to talk.</value>
   </data>
+  <data name="ProblemBasicPrivacyOnly" xml:space="preserve">
+    <value>This setting works only with Basic Privacy. Change the privacy type or remove the setting.</value>
+  </data>
+  <data name="ProblemEnhancedPrivacyOnly" xml:space="preserve">
+    <value>This setting works only with Enhanced Privacy. Change the privacy type or remove the setting.</value>
+  </data>
+  <data name="ProblemPrivacyTypeNeeded" xml:space="preserve">
+    <value>The channel uses privacy, but the radio has no privacy type. Choose the type and a key first.</value>
+  </data>
+  <data name="ProblemHexKeyExpected" xml:space="preserve">
+    <value>Write the key with 1 to 10 digits 0–9 and letters A–F. Only zeros or only ten letters F are not allowed.</value>
+  </data>
+  <data name="ProblemOctalCodeExpected" xml:space="preserve">
+    <value>Write the DPL code with three digits from 0 to 7, for example 023.</value>
+  </data>
+  <data name="ProblemToneOrCode" xml:space="preserve">
+    <value>The channel can use a TPL tone or a DPL code, but not both. Remove one of them.</value>
+  </data>
+  <data name="BlockNoRepeater" xml:space="preserve">
+    <value>The radio gets no answer from a repeater.</value>
+  </data>
 </root>

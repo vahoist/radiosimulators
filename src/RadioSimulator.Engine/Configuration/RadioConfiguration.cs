@@ -7,6 +7,7 @@ public sealed record RadioConfiguration(
     GeneralSettings General,
     ButtonSettings Buttons,
     MenuSettings Menu,
+    PrivacySettings Privacy,
     IReadOnlyList<Contact> Contacts,
     IReadOnlyList<RxGroupList> RxGroupLists,
     IReadOnlyList<ScanList> ScanLists,
@@ -22,6 +23,8 @@ public sealed record RadioConfiguration(
 /// <param name="Password">2.4.15. Null when the radio has no password.</param>
 /// <param name="AllTonesEnabled">2.4.11.1</param>
 /// <param name="TalkPermitTone">2.4.11.8</param>
+/// <param name="GroupCallHangTime">2.4.1.21. How long PTT still answers the last group call.</param>
+/// <param name="PrivateCallHangTime">2.4.1.22</param>
 public sealed record GeneralSettings(
     int RadioId,
     string RadioAlias,
@@ -29,7 +32,9 @@ public sealed record GeneralSettings(
     string? Password,
     bool AllTonesEnabled,
     TalkPermitTone TalkPermitTone,
-    bool VoiceAnnouncementEnabled);
+    bool VoiceAnnouncementEnabled,
+    TimeSpan GroupCallHangTime,
+    TimeSpan PrivateCallHangTime);
 
 public enum RadioLanguage { En, Ru, Uk }
 
@@ -73,6 +78,18 @@ public sealed record MenuSettings(TimeSpan? HangTime, IReadOnlyList<MenuFeature>
 
 /// <summary>The parts of the menu that a configuration can hide.</summary>
 public enum MenuFeature { Zone, Contacts, Scan, Utilities }
+
+/// <summary>The keys that the radio scrambles its voice with (2.10.3).</summary>
+/// <param name="BasicKey">2.10.3.2. Null unless the type is Basic.</param>
+/// <param name="Keys">The keys of Enhanced Privacy.</param>
+public sealed record PrivacySettings(PrivacyType Type, int? BasicKey, IReadOnlyList<PrivacyKey> Keys);
+
+public enum PrivacyType { None, Basic, Enhanced }
+
+/// <param name="Id">2.10.3.5</param>
+/// <param name="Name">2.10.3.6</param>
+/// <param name="Value">2.10.3.7, up to ten hexadecimal digits.</param>
+public sealed record PrivacyKey(int Id, string Name, string Value);
 
 /// <param name="CallType">2.42.5.1</param>
 /// <param name="CallId">2.42.5.3</param>
@@ -130,12 +147,27 @@ public enum AdmitCriteria { Always, ChannelFree, ColorCodeFree, CorrectPl }
 /// <param name="TimeSlot">2.46.1.47</param>
 /// <param name="Contact">2.46.3.46. Null stops PTT from starting a call.</param>
 /// <param name="RxGroupList">2.46.3.18</param>
-public sealed record DigitalSettings(int ColorCode, int TimeSlot, string? Contact, string? RxGroupList);
+/// <param name="InCallCriteria">2.46.3.50</param>
+/// <param name="IsPrivate">2.46.1.40. The radio scrambles what it transmits.</param>
+/// <param name="PrivacyKey">2.46.1.52. The name of the key of Enhanced Privacy.</param>
+public sealed record DigitalSettings(
+    int ColorCode,
+    int TimeSlot,
+    string? Contact,
+    string? RxGroupList,
+    InCallCriteria InCallCriteria,
+    bool IsPrivate,
+    string? PrivacyKey);
+
+public enum InCallCriteria { Always, FollowAdmitCriteria }
 
 /// <param name="BandwidthKhz">2.46.1.4</param>
 /// <param name="Squelch">2.46.1.14</param>
-/// <param name="RxTplHz">2.46.3.2 and 2.46.3.6. Null means that the radio hears every signal (CSQ).</param>
-/// <param name="TxTplHz">The tone that the radio sends with its voice, or null.</param>
-public sealed record AnalogSettings(decimal BandwidthKhz, Squelch Squelch, decimal? RxTplHz, decimal? TxTplHz);
+/// <param name="RxTplHz">2.46.3.6</param>
+/// <param name="TxTplHz">2.46.3.28. The tone that the radio sends with its voice, or null.</param>
+/// <param name="RxDpl">2.46.3.4, three octal digits. Without a tone and a code, the radio hears every signal (CSQ, 2.46.3.2).</param>
+/// <param name="TxDpl">2.46.3.26</param>
+public sealed record AnalogSettings(
+    decimal BandwidthKhz, Squelch Squelch, decimal? RxTplHz, decimal? TxTplHz, string? RxDpl, string? TxDpl);
 
 public enum Squelch { Normal, Tight }

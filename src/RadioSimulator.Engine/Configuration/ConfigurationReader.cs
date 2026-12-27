@@ -12,6 +12,9 @@ public static class ConfigurationReader
     // The help gives this length for radio aliases and group list names. The other names use it too.
     private const int MaxNameLength = 16;
 
+    // 2.10.3.3
+    private const int MaxPrivacyKeys = 16;
+
     private static readonly decimal[] MenuHangTimes = [5, 10, 15, 20, 25, 30, 60, 120];
 
     public static ConfigurationResult Read(string json)
@@ -25,6 +28,7 @@ public static class ConfigurationReader
         file.Object("general", ReadGeneral),
         file.Object("buttons", ReadButtons),
         file.Object("menu", ReadMenu),
+        file.Object("privacy", ReadPrivacy),
         file.Objects("contacts", ReadContact),
         file.Objects("rxGroupLists", list => new RxGroupList(list.Text("name", MaxNameLength), list.Texts("contacts"))),
         file.Objects("scanLists", ReadScanList),
@@ -37,7 +41,9 @@ public static class ConfigurationReader
         ReadPassword(general),
         general.YesOrNo("allTones", true),
         general.Choice<TalkPermitTone>("talkPermitTone", TalkPermitTone.AnalogAndDigital),
-        general.YesOrNo("voiceAnnouncement", true));
+        general.YesOrNo("voiceAnnouncement", true),
+        Milliseconds(general.Number("groupCallHangTimeMs", 0, 7000, 500, fallback: 3000)),
+        Milliseconds(general.Number("privateCallHangTimeMs", 0, 7000, 500, fallback: 3000)));
 
     private static string? ReadPassword(FieldReader general)
     {
@@ -74,6 +80,47 @@ public static class ConfigurationReader
             ? null
             : Seconds(menu.NumberChoice("hangTimeSeconds", MenuHangTimes, fallback: 10)),
         menu.Choices("items", Enum.GetValues<MenuFeature>()));
+
+    private static PrivacySettings ReadPrivacy(FieldReader privacy)
+    {
+        var type = privacy.Choice<PrivacyType>("type", PrivacyType.None);
+        int? basicKey = null;
+        if (type == PrivacyType.Basic)
+        {
+            basicKey = privacy.WholeNumber("basicKey", 1, 255);
+        }
+        else
+        {
+            ReportPresent(privacy, ProblemKind.BasicPrivacyOnly, "basicKey");
+        }
+
+        var keys = privacy.Objects("keys", key => new PrivacyKey(
+            key.WholeNumber("id", 1, 255), key.Text("name", MaxNameLength), ReadKeyValue(key)));
+        if (type != PrivacyType.Enhanced)
+        {
+            ReportPresent(privacy, ProblemKind.EnhancedPrivacyOnly, "keys");
+        }
+        else if (keys.Count == 0)
+        {
+            privacy.Report("keys", ProblemKind.Missing);
+        }
+        else if (keys.Count > MaxPrivacyKeys)
+        {
+            privacy.Report("keys", ProblemKind.TooMany, MaxPrivacyKeys);
+        }
+        return new(type, basicKey, keys);
+    }
+
+    private static string ReadKeyValue(FieldReader key)
+    {
+        var value = key.Text("value", int.MaxValue);
+        if (value.Length > 0 && (value.Length > 10 || !value.All(char.IsAsciiHexDigit)
+            || value.Trim('0').Length == 0 || value.Equals("FFFFFFFFFF", StringComparison.OrdinalIgnoreCase)))
+        {
+            key.Report("value", ProblemKind.HexKeyExpected);
+        }
+        return value.TrimStart('0').ToUpperInvariant();
+    }
 
     private static Contact ReadContact(FieldReader contact)
     {
@@ -114,11 +161,12 @@ public static class ConfigurationReader
         var isDigital = type == ChannelType.Digital;
         if (isDigital)
         {
-            ReportPresent(channel, ProblemKind.AnalogOnly, "bandwidthKhz", "squelch", "rxTplHz", "txTplHz");
+            ReportPresent(channel, ProblemKind.AnalogOnly, "bandwidthKhz", "squelch", "rxTplHz", "txTplHz", "rxDpl", "txDpl");
         }
         else
         {
-            ReportPresent(channel, ProblemKind.DigitalOnly, "colorCode", "timeSlot", "contact", "rxGroupList");
+            ReportPresent(channel, ProblemKind.DigitalOnly, "colorCode", "timeSlot", "contact", "rxGroupList",
+                "inCallCriteria", "privacy", "privacyKey");
         }
 
         return new(
@@ -178,7 +226,7 @@ public static class ConfigurationReader
         {
             channel.Report("admitCriteria", ProblemKind.AnalogOnly);
         }
-        else if (criteria == AdmitCriteria.CorrectPl && !channel.Has("rxTplHz"))
+        else if (criteria == AdmitCriteria.CorrectPl && !channel.Has("rxTplHz") && !channel.Has("rxDpl"))
         {
             channel.Report("rxTplHz", ProblemKind.Missing);
         }
@@ -189,16 +237,39 @@ public static class ConfigurationReader
         channel.WholeNumber("colorCode", 0, 15),
         channel.WholeNumber("timeSlot", 1, 2, fallback: 1),
         channel.OptionalText("contact", MaxNameLength),
-        channel.OptionalText("rxGroupList", MaxNameLength));
+        channel.OptionalText("rxGroupList", MaxNameLength),
+        channel.Choice<InCallCriteria>("inCallCriteria", InCallCriteria.FollowAdmitCriteria),
+        channel.YesOrNo("privacy", false),
+        channel.OptionalText("privacyKey", MaxNameLength));
 
     private static AnalogSettings ReadAnalog(FieldReader channel) => new(
         channel.NumberChoice("bandwidthKhz", [12.5m, 20, 25], fallback: 12.5m),
         channel.Choice<Squelch>("squelch", Squelch.Normal),
         ReadTpl(channel, "rxTplHz"),
-        ReadTpl(channel, "txTplHz"));
+        ReadTpl(channel, "txTplHz"),
+        ReadDpl(channel, "rxDpl", "rxTplHz"),
+        ReadDpl(channel, "txDpl", "txTplHz"));
 
     private static decimal? ReadTpl(FieldReader channel, string field) =>
         channel.Has(field) ? channel.Number(field, 67, 255, step: 0.1m) : null;
+
+    private static string? ReadDpl(FieldReader channel, string field, string toneField)
+    {
+        if (channel.OptionalText(field, int.MaxValue) is not { } code)
+        {
+            return null;
+        }
+        if (code.Length > 0 && (code.Length != 3 || code.Any(digit => digit is < '0' or > '7')))
+        {
+            channel.Report(field, ProblemKind.OctalCodeExpected);
+        }
+        // The squelch type is either a tone or a code (2.46.3.2).
+        if (channel.Has(toneField))
+        {
+            channel.Report(field, ProblemKind.ToneOrCode);
+        }
+        return code;
+    }
 
     private static void ReportPresent(FieldReader channel, ProblemKind kind, params string[] fields)
     {

@@ -57,6 +57,13 @@ public class ConfigurationReaderTests
     [InlineData("zones[0].channels[4].admitCriteria", "\"colorCodeFree\"", ProblemKind.DigitalOnly)]
     [InlineData("zones[0].channels[4].bandwidthKhz", "15", ProblemKind.NotAllowed, "12.5, 20, 25")]
     [InlineData("zones[1].channels[1].allowTalkaround", "true", ProblemKind.NotOnReceiveOnly)]
+    [InlineData("general.groupCallHangTimeMs", "7500", ProblemKind.OutOfRange, 0, 7000)]
+    [InlineData("privacy.basicKey", "7", ProblemKind.BasicPrivacyOnly)]
+    [InlineData("privacy.keys", "[]", ProblemKind.EnhancedPrivacyOnly)]
+    [InlineData(FirstChannel + ".privacy", "true", ProblemKind.PrivacyTypeNeeded)]
+    [InlineData(FirstChannel + ".privacyKey", "\"Key\"", ProblemKind.EnhancedPrivacyOnly)]
+    [InlineData(FirstChannel + ".inCallCriteria", "\"never\"", ProblemKind.NotAllowed, "always, followAdmitCriteria")]
+    [InlineData("zones[0].channels[4].rxDpl", "\"089\"", ProblemKind.OctalCodeExpected)]
     [InlineData("formatVersion", "2", ProblemKind.UnsupportedVersion, 1)]
     public void A_wrong_value_gives_one_problem_at_its_place(
         string path, string value, ProblemKind kind, params object[] details)
@@ -80,6 +87,43 @@ public class ConfigurationReaderTests
             ["general.radioId", "general.radioAlias", "zones"],
             result.Problems.Select(problem => problem.Path));
         Assert.All(result.Problems, problem => Assert.Equal(ProblemKind.Missing, problem.Kind));
+    }
+
+    [Theory]
+    [InlineData("""{ "type": "basic" }""", "privacy.basicKey", ProblemKind.Missing)]
+    [InlineData("""{ "type": "enhanced" }""", "privacy.keys", ProblemKind.Missing)]
+    [InlineData("""{ "type": "enhanced", "keys": [{ "id": 1, "name": "A", "value": "XY" }] }""", "privacy.keys[0].value", ProblemKind.HexKeyExpected)]
+    [InlineData("""{ "type": "enhanced", "keys": [{ "id": 1, "name": "A", "value": "000" }] }""", "privacy.keys[0].value", ProblemKind.HexKeyExpected)]
+    [InlineData("""{ "type": "enhanced", "keys": [{ "id": 1, "name": "A", "value": "FFFFFFFFFF" }] }""", "privacy.keys[0].value", ProblemKind.HexKeyExpected)]
+    [InlineData("""{ "type": "enhanced", "keys": [{ "id": 1, "name": "A", "value": "1" }, { "id": 1, "name": "B", "value": "2" }] }""", "privacy.keys[1].id", ProblemKind.Duplicate)]
+    public void Privacy_needs_correct_keys(string privacy, string path, ProblemKind kind)
+    {
+        var problem = Assert.Single(ConfigurationReader.Read(Change("student-1.json", "privacy", privacy)).Problems);
+
+        Assert.Equal((path, kind), (problem.Path, problem.Kind));
+    }
+
+    [Fact]
+    public void A_channel_with_enhanced_privacy_needs_a_known_key()
+    {
+        var json = JsonEditor.Change(
+            Change("student-1.json", "privacy", """{ "type": "enhanced", "keys": [{ "id": 1, "name": "Key", "value": "1" }] }"""),
+            FirstChannel + ".privacy", "true");
+
+        Assert.Equal(
+            new(FirstChannel + ".privacyKey", ProblemKind.Missing), Assert.Single(ConfigurationReader.Read(json).Problems));
+        var problem = Assert.Single(
+            ConfigurationReader.Read(JsonEditor.Change(json, FirstChannel + ".privacyKey", "\"Other\"")).Problems);
+        Assert.Equal((FirstChannel + ".privacyKey", ProblemKind.NotFound), (problem.Path, problem.Kind));
+    }
+
+    [Fact]
+    public void A_channel_has_a_tone_or_a_code_but_not_both()
+    {
+        const string Channel = "zones[0].channels[4]";
+        var json = JsonEditor.Change(Change("student-1.json", Channel + ".rxTplHz", "100"), Channel + ".rxDpl", "\"023\"");
+
+        Assert.Equal(new(Channel + ".rxDpl", ProblemKind.ToneOrCode), Assert.Single(ConfigurationReader.Read(json).Problems));
     }
 
     [Fact]

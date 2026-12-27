@@ -14,6 +14,10 @@ public enum RadioState
     Locked,
 
     Idle,
+
+    /// <summary>PTT is pressed, and the radio wakes a sleeping repeater before the user can talk.</summary>
+    WakingRepeater,
+
     Transmitting,
     Receiving,
     Menu,
@@ -32,6 +36,21 @@ public enum TransmitBlock
 
     /// <summary>The channel's Admit Criteria don't allow transmitting now.</summary>
     ChannelBusy,
+
+    /// <summary>The channel needs a repeater, and no repeater answers.</summary>
+    NoRepeater,
+}
+
+/// <summary>What the repeater of a channel says when a radio wants to transmit.</summary>
+public enum RepeaterAnswer
+{
+    Ready,
+    Asleep,
+
+    /// <summary>The slot is reserved for another call.</summary>
+    SlotBusy,
+
+    None,
 }
 
 /// <summary>What the radio is sending. It stays the same until PTT is released, even if a knob turns.</summary>
@@ -42,8 +61,9 @@ public sealed record Transmission(Channel Channel, decimal FrequencyMhz, PowerLe
 /// <param name="CallType">Null on an analogue channel.</param>
 /// <param name="CallerId">Null on an analogue channel.</param>
 /// <param name="GroupId">The called group, or null when the call isn't for a group.</param>
+/// <param name="Channel">The channel of the call while the radio scans, or null for the selected channel.</param>
 public sealed record IncomingCall(
-    CallType? CallType, int? CallerId, bool IsEncrypted = false, bool IsEmergency = false, int? GroupId = null);
+    CallType? CallType, int? CallerId, bool IsEncrypted = false, bool IsEmergency = false, int? GroupId = null, Channel? Channel = null);
 
 /// <summary>A signal on the channel that the radio doesn't play.</summary>
 public enum ChannelActivity

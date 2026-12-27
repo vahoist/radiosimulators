@@ -576,4 +576,25 @@
   <data name="TalkKeyHint" xml:space="preserve">
     <value>На клавиатуре удерживайте T, чтобы говорить.</value>
   </data>
+  <data name="ProblemBasicPrivacyOnly" xml:space="preserve">
+    <value>Эта настройка действует только с типом конфиденциальности «Basic». Измените тип или удалите настройку.</value>
+  </data>
+  <data name="ProblemEnhancedPrivacyOnly" xml:space="preserve">
+    <value>Эта настройка действует только с типом конфиденциальности «Enhanced». Измените тип или удалите настройку.</value>
+  </data>
+  <data name="ProblemPrivacyTypeNeeded" xml:space="preserve">
+    <value>Канал использует конфиденциальность, но тип конфиденциальности радиостанции не выбран. Сначала выберите тип и ключ.</value>
+  </data>
+  <data name="ProblemHexKeyExpected" xml:space="preserve">
+    <value>Запишите ключ с помощью 1–10 цифр 0–9 и букв A–F. Нельзя вводить только нули или десять букв F.</value>
+  </data>
+  <data name="ProblemOctalCodeExpected" xml:space="preserve">
+    <value>Запишите код DPL тремя цифрами от 0 до 7, например 023.</value>
+  </data>
+  <data name="ProblemToneOrCode" xml:space="preserve">
+    <value>Канал может иметь тон TPL или код DPL, но не оба. Удалите один из них.</value>
+  </data>
+  <data name="BlockNoRepeater" xml:space="preserve">
+    <value>Радиостанция не получает ответа от ретранслятора.</value>
+  </data>
 </root>

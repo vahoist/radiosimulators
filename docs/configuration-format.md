@@ -9,7 +9,7 @@ The app's "Check a configuration file" page explains every mistake in a file. Co
 | Field | Value |
 | --- | --- |
 | `formatVersion` | `1`, required |
-| `general`, `buttons`, `menu` | Groups of settings, described below. `general` is required |
+| `general`, `buttons`, `menu`, `privacy` | Groups of settings, described below. `general` is required |
 | `contacts`, `rxGroupLists`, `scanLists` | Lists, optional |
 | `zones` | List, with at least one channel |
 
@@ -26,6 +26,7 @@ Names have up to 16 characters and must be unique in their list.
 | `allTones` | `true`, `false` | `true` |
 | `talkPermitTone` | `none`, `analog`, `digital`, `analogAndDigital` | `analogAndDigital` |
 | `voiceAnnouncement` | `true`, `false` | `true` |
+| `groupCallHangTimeMs`, `privateCallHangTimeMs` | 0–7000, step 500. How long PTT still answers the last call | 3000 |
 
 ## `buttons`
 
@@ -43,6 +44,14 @@ Functions: `unassigned`, `allAlertTones`, `batteryIndicator`, `channelAnnounceme
 | --- | --- | --- |
 | `hangTimeSeconds` | 5, 10, 15, 20, 25, 30, 60, 120 or `"infinite"` | 10 |
 | `items` | List of `zone`, `contacts`, `scan`, `utilities` | All |
+
+## `privacy`
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `type` | `none`, `basic`, `enhanced` | `none` |
+| `basicKey` | 1–255, only with `basic` | Required with `basic` |
+| `keys` | 1 to 16 items, only with `enhanced`: `id` (1–255), `name`, `value` (up to ten hexadecimal digits, in quotes) | Required with `enhanced` |
 
 ## Lists
 
@@ -65,7 +74,7 @@ Functions: `unassigned`, `allAlertTones`, `batteryIndicator`, `channelAnnounceme
 | `power` | `low`, `high` | `high` |
 | `timeOutTimerSeconds` | 15–495, step 15. Analogue channels also allow `"infinite"` | 60 |
 | `rekeyDelaySeconds` | 0–255 | 0 |
-| `admitCriteria` | `always`, `channelFree`, `colorCodeFree` (digital), `correctPl` (analogue, needs `rxTplHz`) | `always` |
+| `admitCriteria` | `always`, `channelFree`, `colorCodeFree` (digital), `correctPl` (analogue, needs `rxTplHz` or `rxDpl`) | `always` |
 | `scanList` | Name of a scan list | None |
 
 Digital channels also have:
@@ -76,6 +85,9 @@ Digital channels also have:
 | `timeSlot` | 1, 2. Used only with a repeater | 1 |
 | `contact` | Name of a contact. Without it, PTT can't start a call | None |
 | `rxGroupList` | Name of an RX group list | None |
+| `inCallCriteria` | `always`, `followAdmitCriteria`. Whether PTT works during a call that the radio plays | `followAdmitCriteria` |
+| `privacy` | `true`, `false`. Scrambles what the radio transmits | `false` |
+| `privacyKey` | Name of a key, only with `enhanced` privacy | None |
 
 Analogue channels also have:
 
@@ -84,3 +96,4 @@ Analogue channels also have:
 | `bandwidthKhz` | 12.5, 20, 25 | 12.5 |
 | `squelch` | `normal`, `tight` | `normal` |
 | `rxTplHz`, `txTplHz` | 67.0–255.0, step 0.1 | None |
+| `rxDpl`, `txDpl` | Three octal digits in quotes, instead of a TPL tone | None |
