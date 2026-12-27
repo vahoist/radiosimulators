@@ -138,4 +138,22 @@
   <data name="ProblemNotOnReceiveOnly" xml:space="preserve">
     <value>This channel only receives. Remove this setting or set rxOnly to false.</value>
   </data>
+  <data name="ProblemNotOnThisModel" xml:space="preserve">
+    <value>This radio doesn't have this button or function. Remove it.</value>
+  </data>
+  <data name="ProblemTooMany" xml:space="preserve">
+    <value>This radio can use no more than {0}. Remove the rest.</value>
+  </data>
+  <data name="ProblemOutOfBand" xml:space="preserve">
+    <value>This radio works only on {0} MHz.</value>
+  </data>
+  <data name="ProblemSideButtonDigitsExpected" xml:space="preserve">
+    <value>After the first digit, use only 1, 2 and 3. This radio has no keypad, so its side buttons enter those digits.</value>
+  </data>
+  <data name="SuitsModel" xml:space="preserve">
+    <value>It suits the {0}.</value>
+  </data>
+  <data name="DoesNotSuitModel" xml:space="preserve">
+    <value>To use it with the {0}, fix this:</value>
+  </data>
 </root>

@@ -1,0 +1,14 @@
+<ul class="problems">
+    @foreach (var problem in Problems)
+    {
+        <li>
+            <code>@(problem.Path.Length > 0 ? problem.Path : Texts["WholeFile"])</code>
+            @Texts.Describe(problem)
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<ConfigurationProblem> Problems { get; set; }
+}

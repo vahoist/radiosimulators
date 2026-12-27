@@ -16,62 +16,9 @@ public static class ConfigurationReader
 
     public static ConfigurationResult Read(string json)
     {
-        var problems = new List<ConfigurationProblem>();
-        JsonDocument document;
-        try
-        {
-            document = JsonDocument.Parse(json, new JsonDocumentOptions
-            {
-                AllowDuplicateProperties = false,
-                AllowTrailingCommas = true,
-                CommentHandling = JsonCommentHandling.Skip,
-            });
-        }
-        catch (JsonException exception)
-        {
-            return new(null, [new("", ProblemKind.NotJson, (exception.LineNumber ?? 0) + 1)]);
-        }
-
-        using (document)
-        {
-            if (document.RootElement.ValueKind != JsonValueKind.Object)
-            {
-                return new(null, [new("", ProblemKind.ObjectExpected)]);
-            }
-
-            var file = new FieldReader(document.RootElement, "", problems);
-            // The other fields can have a different meaning in another version, so they aren't checked.
-            if (!HasSupportedVersion(document.RootElement, file))
-            {
-                return new(null, problems);
-            }
-
-            var configuration = ReadConfiguration(file);
-            file.ReportUnknownFields();
-            // After a wrong field, names can look missing only because their list couldn't be read.
-            if (problems.Count == 0)
-            {
-                ReferenceChecker.Check(configuration, problems);
-            }
-            return new(problems.Count == 0 ? configuration : null, problems);
-        }
-    }
-
-    private static bool HasSupportedVersion(JsonElement root, FieldReader file)
-    {
-        if (!file.Has("formatVersion"))
-        {
-            file.Report("formatVersion", ProblemKind.Missing);
-            return false;
-        }
-        if (root.GetProperty("formatVersion") is not { ValueKind: JsonValueKind.Number } version
-            || !version.TryGetInt32(out var number)
-            || number != RadioConfiguration.FormatVersion)
-        {
-            file.Report("formatVersion", ProblemKind.UnsupportedVersion, RadioConfiguration.FormatVersion);
-            return false;
-        }
-        return true;
+        var (configuration, problems) = JsonFile.Read(
+            json, RadioConfiguration.FormatVersion, ReadConfiguration, ReferenceChecker.Check);
+        return new(configuration, problems);
     }
 
     private static RadioConfiguration ReadConfiguration(FieldReader file) => new(

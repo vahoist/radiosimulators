@@ -26,6 +26,10 @@ These files are only for the interface. Texts that a radio shows or speaks follo
 
 A configuration file holds the settings of one radio. See [the format](docs/configuration-format.md) and the [samples](src/RadioSimulator.Engine/Configuration/Samples).
 
+## Radio models
+
+Each radio model is a data file. See [the format](docs/model-format.md).
+
 ## Publishing
 
 Every push to `main` is tested and published to GitHub Pages at https://vhstdomain.pp.ua. The app also works offline after the first visit.

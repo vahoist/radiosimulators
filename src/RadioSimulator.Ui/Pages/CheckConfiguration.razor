@@ -1,6 +1,5 @@
 @page "/check-configuration"
 @using System.Text
-@using RadioSimulator.Ui.Configuration
 
 <PageTitle>@Texts["CheckConfiguration"]</PageTitle>
 
@@ -36,19 +35,24 @@
             @Texts["ConfigurationIsCorrect", _fileName, configuration.General.RadioAlias,
                 configuration.Zones.Count, configuration.Zones.Sum(zone => zone.Channels.Count)]
         </p>
+        @foreach (var model in RadioModels.All)
+        {
+            var problems = ModelChecker.Check(configuration, model);
+            if (problems.Count == 0)
+            {
+                <p>@Texts["SuitsModel", model.Name]</p>
+            }
+            else
+            {
+                <p>@Texts["DoesNotSuitModel", model.Name]</p>
+                <ProblemList Problems="problems" />
+            }
+        }
     }
     else if (_result is not null)
     {
         <p>@Texts["ConfigurationHasProblems", _fileName, _result.Problems.Count]</p>
-        <ul class="problems">
-            @foreach (var problem in _result.Problems)
-            {
-                <li>
-                    <code>@(problem.Path.Length > 0 ? problem.Path : Texts["WholeFile"])</code>
-                    @Texts.Describe(problem)
-                </li>
-            }
-        </ul>
+        <ProblemList Problems="_result.Problems" />
     }
 </div>
 

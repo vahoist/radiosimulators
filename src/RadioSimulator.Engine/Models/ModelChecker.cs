@@ -1,0 +1,106 @@
+using System.Globalization;
+using RadioSimulator.Engine.Configuration;
+
+namespace RadioSimulator.Engine.Models;
+
+/// <summary>Finds settings that a correct configuration has, but that a radio model can't use.</summary>
+public static class ModelChecker
+{
+    public static IReadOnlyList<ConfigurationProblem> Check(RadioConfiguration configuration, RadioModel model)
+    {
+        var problems = new List<ConfigurationProblem>();
+        CheckPassword(configuration.General.Password, model.PasswordEntry.Method, problems);
+        CheckButtons(configuration.Buttons, model, problems);
+        CheckLimits(configuration.Zones, model.Limits, problems);
+        CheckFrequencies(configuration.Zones, model.Bands, problems);
+        return problems;
+    }
+
+    private static void CheckPassword(string? password, PasswordMethod method, List<ConfigurationProblem> problems)
+    {
+        if (method == PasswordMethod.KnobAndSideButtons && password is not null
+            && password.Skip(1).Any(digit => digit is < '1' or > '3'))
+        {
+            problems.Add(new("general.password", ProblemKind.SideButtonDigitsExpected));
+        }
+    }
+
+    private static void CheckButtons(ButtonSettings buttons, RadioModel model, List<ConfigurationProblem> problems)
+    {
+        var supported = model.Functions.Select(item => item.Function).Append(ButtonFunction.Unassigned).ToHashSet();
+        foreach (var (button, functions) in buttons.Functions)
+        {
+            var path = $"buttons.{FieldReader.NameOf(button)}";
+            if (functions == new ButtonFunctions(ButtonFunction.Unassigned, ButtonFunction.Unassigned))
+            {
+                continue;
+            }
+            if (!model.Has(Enum.Parse<ControlKind>(button.ToString())))
+            {
+                problems.Add(new(path, ProblemKind.NotOnThisModel));
+                continue;
+            }
+            if (!supported.Contains(functions.ShortPress))
+            {
+                problems.Add(new($"{path}.shortPress", ProblemKind.NotOnThisModel));
+            }
+            if (!supported.Contains(functions.LongPress))
+            {
+                problems.Add(new($"{path}.longPress", ProblemKind.NotOnThisModel));
+            }
+        }
+    }
+
+    private static void CheckLimits(IReadOnlyList<Zone> zones, ChannelLimits limits, List<ConfigurationProblem> problems)
+    {
+        if (zones.Count > limits.Zones.Count)
+        {
+            problems.Add(new("zones", ProblemKind.TooMany, limits.Zones.Count));
+        }
+        if (zones.Sum(zone => zone.Channels.Count) > limits.Channels.Count)
+        {
+            problems.Add(new("zones[].channels", ProblemKind.TooMany, limits.Channels.Count));
+        }
+        problems.AddRange(zones
+            .Select((zone, index) => (zone, index))
+            .Where(item => item.zone.Channels.Count > limits.ChannelsPerZone.Count)
+            .Select(item => new ConfigurationProblem(
+                $"zones[{item.index}].channels", ProblemKind.TooMany, limits.ChannelsPerZone.Count)));
+    }
+
+    private static void CheckFrequencies(
+        IReadOnlyList<Zone> zones, IReadOnlyList<FrequencyBand> bands, List<ConfigurationProblem> problems)
+    {
+        // The first frequency decides which band this radio is made for.
+        var first = zones.SelectMany(zone => zone.Channels).First().RxFrequencyMhz;
+        var band = bands.FirstOrDefault(band => Covers(band, first));
+        var allowed = band is null ? bands : [band];
+        var ranges = string.Join(", ", allowed.Select(band => string.Create(
+            CultureInfo.InvariantCulture, $"{band.MinMhz}–{band.MaxMhz}")));
+
+        foreach (var (zone, zoneIndex) in zones.Select((zone, index) => (zone, index)))
+        {
+            foreach (var (channel, index) in zone.Channels.Select((channel, index) => (channel, index)))
+            {
+                var path = $"zones[{zoneIndex}].channels[{index}]";
+                CheckFrequency(channel.RxFrequencyMhz, $"{path}.rxFrequencyMhz");
+                CheckFrequency(channel.TxFrequencyMhz, $"{path}.txFrequencyMhz");
+                if (band is not null && channel.Analog is { } analog && !band.ChannelSpacingsKhz.Contains(analog.BandwidthKhz))
+                {
+                    problems.Add(new($"{path}.bandwidthKhz", ProblemKind.NotAllowed, FieldReader.ListOf(band.ChannelSpacingsKhz)));
+                }
+            }
+        }
+
+        void CheckFrequency(decimal frequency, string path)
+        {
+            if (!allowed.Any(band => Covers(band, frequency)))
+            {
+                problems.Add(new(path, ProblemKind.OutOfBand, ranges));
+            }
+        }
+    }
+
+    private static bool Covers(FrequencyBand band, decimal frequency) =>
+        frequency >= band.MinMhz && frequency <= band.MaxMhz;
+}

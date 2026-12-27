@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using RadioSimulator.Engine.Configuration;
 
 namespace RadioSimulator.Engine.Tests.Configuration;
@@ -115,25 +114,6 @@ public class ConfigurationReaderTests
         return result.Configuration!;
     }
 
-    private static string Change(string sample, string path, string value)
-    {
-        var root = JsonNode.Parse(SampleConfigurations.Read(sample))!;
-        var steps = path.Replace("[", ".[").Split('.');
-        var node = root;
-        foreach (var step in steps[..^1])
-        {
-            node = step.StartsWith('[') ? node![int.Parse(step[1..^1])] : node![step] ??= new JsonObject();
-        }
-
-        var last = steps[^1];
-        if (last.StartsWith('['))
-        {
-            node![int.Parse(last[1..^1])] = JsonNode.Parse(value);
-        }
-        else
-        {
-            node![last] = JsonNode.Parse(value);
-        }
-        return root.ToJsonString();
-    }
+    private static string Change(string sample, string path, string value) =>
+        JsonEditor.Change(SampleConfigurations.Read(sample), path, value);
 }

@@ -65,4 +65,16 @@ public enum ProblemKind
 
     /// <summary>The setting has no effect on a channel that only receives.</summary>
     NotOnReceiveOnly,
+
+    /// <summary>The radio model doesn't have this button or function.</summary>
+    NotOnThisModel,
+
+    /// <summary>The radio model has room for fewer items. Details: largest number of items.</summary>
+    TooMany,
+
+    /// <summary>The radio doesn't work on this frequency. Details: the ranges in MHz.</summary>
+    OutOfBand,
+
+    /// <summary>After the first digit, the radio's side buttons give only the digits 1, 2 and 3.</summary>
+    SideButtonDigitsExpected,
 }
