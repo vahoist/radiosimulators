@@ -201,6 +201,9 @@ public sealed partial class Radio
             case ButtonFunction.Scan:
                 SwitchScan();
                 break;
+            case ButtonFunction.SelectMode:
+                Confirm(SelectMode(Channel?.Tetra?.Mode == TetraMode.Tmo ? TetraMode.Dmo : TetraMode.Tmo));
+                break;
             case ButtonFunction.TightNormalSquelch:
                 Confirm(SwitchToTightSquelch());
                 break;

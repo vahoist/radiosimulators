@@ -19,6 +19,7 @@ public static class RadioModelReader
     private static RadioModel ReadModel(FieldReader file) => new(
         file.Text("name", AnyLength),
         file.Choice<Maker>("maker"),
+        file.Choice<Technology>("technology", Technology.Dmr),
         ReadManuals(file),
         file.Has("display")
             ? file.Object("display", display => new Display(

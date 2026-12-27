@@ -48,17 +48,32 @@ public enum ProblemKind
     /// <summary>The name refers to something that isn't in the file. Details: the name.</summary>
     NotFound,
 
-    /// <summary>An RX group list can hold only group calls. Details: the contact's name.</summary>
+    /// <summary>An RX group list and a talk group need a group call. Details: the contact's name.</summary>
     GroupCallExpected,
 
     /// <summary>The password must be four digits.</summary>
     FourDigitsExpected,
+
+    /// <summary>The PUK must be eight digits.</summary>
+    EightDigitsExpected,
 
     /// <summary>The setting works only on a digital channel.</summary>
     DigitalOnly,
 
     /// <summary>The setting works only on an analogue channel.</summary>
     AnalogOnly,
+
+    /// <summary>The setting belongs to a TETRA talk group, and not to a channel.</summary>
+    TetraOnly,
+
+    /// <summary>A TETRA talk group doesn't have this setting.</summary>
+    NotOnTetra,
+
+    /// <summary>Only a talk group for DMO has its own frequency.</summary>
+    DmoOnly,
+
+    /// <summary>All talk groups of a folder have the same mode, TMO or DMO.</summary>
+    OneModePerFolder,
 
     /// <summary>The setting works only with Basic Privacy.</summary>
     BasicPrivacyOnly,

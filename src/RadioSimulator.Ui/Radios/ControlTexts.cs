@@ -38,6 +38,7 @@ public static class ControlTexts
         ButtonFunction.Monitor => texts["FunctionMonitor"],
         ButtonFunction.RepeaterTalkaround => texts["FunctionRepeaterTalkaround"],
         ButtonFunction.Scan => texts["FunctionScan"],
+        ButtonFunction.SelectMode => texts["FunctionSelectMode"],
         ButtonFunction.TightNormalSquelch => texts["FunctionTightNormalSquelch"],
         ButtonFunction.VoiceAnnouncement => texts["FunctionVoiceAnnouncement"],
         ButtonFunction.ZoneDown => texts["FunctionZoneDown"],

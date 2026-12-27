@@ -9,6 +9,7 @@ Every rule has a `source`: `{ "manual": "<id from manuals>", "section": "<sectio
 | `formatVersion` | `1` |
 | `name` | The model's name |
 | `maker` | `motorola` or `hytera` |
+| `technology` | `dmr` (with analogue channels) or `tetra`. The default is `dmr` |
 | `manuals` | List of `id`, `title`, `link` |
 | `display` | `widthPixels`, `heightPixels`. Leave it out for a model without a display |
 | `controls` | List of `kind`: `volumeKnob`, `channelKnob`, `smartKnob` (the volume, and the channels after a press), `ptt`, `side1`, `side2`, `side3`, `emergency`, `p1`, `p2`, `menuKeys`, `up` and `down` (menu keys that can also be programmed), `keypad`, and an optional `label` with the name in the manual |
