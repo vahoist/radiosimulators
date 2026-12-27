@@ -42,7 +42,8 @@ public static class RadioModelReader
             entry.Choice<PasswordMethod>("method"), ReadSource(entry))),
         RequiredList(file, "led", rule => new LedRule(
             rule.Choice<LedState>("state"), rule.Choice<LedColor>("color"), rule.Choice<LedPattern>("pattern"), ReadSource(rule))),
-        file.Objects("menu", ReadMenuEntry));
+        file.Objects("menu", ReadMenuEntry),
+        file.Objects("shortcuts", item => new KeypadShortcut(item.Choice<Shortcut>("shortcut"), ReadSource(item))));
 
     private static IReadOnlyList<T> RequiredList<T>(FieldReader file, string field, Func<FieldReader, T> read)
     {
@@ -100,7 +101,8 @@ public static class RadioModelReader
             .Concat(model.Functions.Select((item, index) => (item.Source, $"functions[{index}]")))
             .Concat(model.Bands.Select((band, index) => (band.Source, $"bands[{index}]")))
             .Concat(model.Led.Select((rule, index) => (rule.Source, $"led[{index}]")))
-            .Concat(MenuSources(model.Menu, "menu"));
+            .Concat(MenuSources(model.Menu, "menu"))
+            .Concat(model.Shortcuts.Select((item, index) => (item.Source, $"shortcuts[{index}]")));
     }
 
     private static IEnumerable<(Source, string)> MenuSources(IReadOnlyList<MenuEntry> entries, string path) =>

@@ -44,9 +44,24 @@ public class RadioModelTests
         Assert.Contains(result.Problems, problem => problem.Path == problemPath && problem.Kind == kind);
     }
 
+    [Theory]
+    [InlineData("DP4400e", "student-1.json", "student-2.json")]
+    [InlineData("DP4800e", "student-3.json")]
+    public void Every_model_has_samples_that_suit_it(string model, params string[] samples) =>
+        Assert.Equal(samples, SampleConfigurations.Names.Where(name => ModelChecker.Check(
+            Configuration(SampleConfigurations.Read(name)), RadioModels.All.Single(item => item.Name == model)).Count == 0));
+
     [Fact]
-    public void The_samples_suit_the_dp4400e() =>
-        Assert.All(SampleConfigurations.Names, name => Assert.Empty(Check(SampleConfigurations.Read(name))));
+    public void The_dp4800e_has_a_display_a_keypad_and_a_menu()
+    {
+        var model = RadioModelReader.Read(RadioModels.Read("dp4800e.json")).Model!;
+
+        Assert.Equal((132, 90), (model.Display!.WidthPixels, model.Display.HeightPixels));
+        Assert.True(model.Has(ControlKind.Keypad));
+        Assert.Equal(PasswordMethod.Keypad, model.PasswordEntry.Method);
+        Assert.Equal((1000, 250, 160), (model.Limits.Channels.Count, model.Limits.Zones.Count, model.Limits.ChannelsPerZone.Count));
+        Assert.Equal([MenuItem.Zone, MenuItem.Contacts, MenuItem.Scan, MenuItem.Utilities], model.Menu.Select(entry => entry.Item));
+    }
 
     [Theory]
     [InlineData("buttons.p1", """{ "shortPress": "scan" }""", "buttons.p1", ProblemKind.NotOnThisModel)]

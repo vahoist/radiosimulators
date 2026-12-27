@@ -34,7 +34,7 @@ public class SignalTests
     [InlineData(LedState.BatteryLow, LedColor.Red, LedPattern.Blinking)]
     public void The_dp4400e_shows_each_row_of_the_led_table(LedState state, LedColor color, LedPattern pattern)
     {
-        var rule = TestRadio.Dp4400e.LedFor(state)!;
+        var rule = TestRadio.ModelOf("DP4400e").LedFor(state)!;
 
         Assert.Equal((color, pattern), (rule.Color, rule.Pattern));
     }

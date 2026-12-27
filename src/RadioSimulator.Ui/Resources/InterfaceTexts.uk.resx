@@ -495,4 +495,25 @@
   <data name="FunctionZoneToggle" xml:space="preserve">
     <value>Змінити зону</value>
   </data>
+  <data name="FunctionContacts" xml:space="preserve">
+    <value>Відкрити контакти</value>
+  </data>
+  <data name="FunctionKeypadLock" xml:space="preserve">
+    <value>Заблокувати/розблокувати клавіатуру</value>
+  </data>
+  <data name="FunctionZoneSelection" xml:space="preserve">
+    <value>Відкрити список зон</value>
+  </data>
+  <data name="ToneKey" xml:space="preserve">
+    <value>Звук клавіші</value>
+  </data>
+  <data name="StateWrongPassword" xml:space="preserve">
+    <value>Неправильний пароль</value>
+  </data>
+  <data name="StateBatteryMismatch" xml:space="preserve">
+    <value>Акумулятор не підходить до радіостанції</value>
+  </data>
+  <data name="StateFlexibleReceiveList" xml:space="preserve">
+    <value>Увімкнено гнучкий список прийому</value>
+  </data>
 </root>

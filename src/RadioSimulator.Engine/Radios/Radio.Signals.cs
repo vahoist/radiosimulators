@@ -7,7 +7,7 @@ namespace RadioSimulator.Engine.Radios;
 public sealed partial class Radio
 {
     /// <summary>What the LED shows now, or null when it is dark. The model file gives its colour and pattern.</summary>
-    public LedRule? Led => LedState is { } state ? Model.LedFor(state) : null;
+    public LedRule? Led => IsLedOn && LedState is { } state ? Model.LedFor(state) : null;
 
     /// <summary>A tone that sounds until the situation changes, or null.</summary>
     public RadioTone? ContinuousTone => !AreTonesOn ? null : State switch
@@ -21,6 +21,7 @@ public sealed partial class Radio
 
     private LedState? LedState => State switch
     {
+        RadioState.EnteringPassword when Notice?.Kind == NoticeKind.WrongPassword => Models.LedState.WrongPassword,
         RadioState.Off or RadioState.EnteringPassword => null,
         RadioState.StartingUp => Models.LedState.PoweringUp,
         RadioState.Locked => Models.LedState.Locked,
@@ -43,7 +44,7 @@ public sealed partial class Radio
     };
 
     /// <summary>CPS 2.4.11.8</summary>
-    private bool HasTalkPermitTone(Channel channel) => Configuration.General.TalkPermitTone switch
+    private bool HasTalkPermitTone(Channel channel) => IsTalkPermitToneOn && Configuration.General.TalkPermitTone switch
     {
         TalkPermitTone.AnalogAndDigital => true,
         TalkPermitTone.Analog => channel.Analog is not null,

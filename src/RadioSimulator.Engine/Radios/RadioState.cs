@@ -41,7 +41,9 @@ public sealed record Transmission(Channel Channel, decimal FrequencyMhz, PowerLe
 /// <summary>A call that the radio plays to its user.</summary>
 /// <param name="CallType">Null on an analogue channel.</param>
 /// <param name="CallerId">Null on an analogue channel.</param>
-public sealed record IncomingCall(CallType? CallType, int? CallerId, bool IsEncrypted = false, bool IsEmergency = false);
+/// <param name="GroupId">The called group, or null when the call isn't for a group.</param>
+public sealed record IncomingCall(
+    CallType? CallType, int? CallerId, bool IsEncrypted = false, bool IsEmergency = false, int? GroupId = null);
 
 /// <summary>A signal on the channel that the radio doesn't play.</summary>
 public enum ChannelActivity
@@ -74,6 +76,9 @@ public enum RadioTone
 
     /// <summary>The user can talk now (CPS 2.4.11.8).</summary>
     TalkPermit,
+
+    /// <summary>A key of the keypad was pressed.</summary>
+    Key,
 
     /// <summary>Continuous: the user must release PTT.</summary>
     TalkProhibit,

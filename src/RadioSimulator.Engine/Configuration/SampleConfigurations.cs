@@ -1,10 +1,13 @@
 namespace RadioSimulator.Engine.Configuration;
 
-/// <summary>Ready-made configurations. Radios with these two can call each other.</summary>
+/// <summary>
+/// Ready-made configurations. Radios with them can call each other. The first two are for radios without a display,
+/// and the third one is for radios with a display and a keypad.
+/// </summary>
 public static class SampleConfigurations
 {
     /// <summary>The file names of the samples.</summary>
-    public static IReadOnlyList<string> Names { get; } = ["student-1.json", "student-2.json"];
+    public static IReadOnlyList<string> Names { get; } = ["student-1.json", "student-2.json", "student-3.json"];
 
     public static string Read(string name)
     {

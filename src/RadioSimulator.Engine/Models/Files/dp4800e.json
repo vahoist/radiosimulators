@@ -1,0 +1,97 @@
+{
+  "formatVersion": 1,
+  "name": "DP4800e",
+  "manuals": [
+    {"id": "keypadGuide", "title": "MOTOTRBO DP4801 Ex Full Keypad Portable Radio User Guide", "link": "https://www.alphatronmarine.com/files/secured/docuware_documents/342-DMR+Motorola+DP4801Ex+User+Manual++20-2-2013.pdf"},
+    {"id": "dataSheet", "title": "MOTOTRBO DP4000e Series Data Sheet, July 2023", "link": "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Portables/dp4000e_datasheet_eng.pdf"},
+    {"id": "cpsHelp", "title": "MOTOTRBO CPS 2.0 Online Help, MN006055A01-AB, July 2019", "link": "https://manuals.plus/m/080a063911cab0c339a5a48624a98d83fee9623d391072531259aa81520773d3"}
+  ],
+  "display": {"widthPixels": 132, "heightPixels": 90, "source": {"manual": "dataSheet", "section": "General specifications, display"}},
+  "controls": [
+    {"kind": "volumeKnob", "source": {"manual": "keypadGuide", "section": "Radio Controls, p. 6"}},
+    {"kind": "channelKnob", "source": {"manual": "keypadGuide", "section": "Radio Controls, p. 6"}},
+    {"kind": "ptt", "source": {"manual": "keypadGuide", "section": "Radio Controls, p. 6"}},
+    {"kind": "side1", "source": {"manual": "keypadGuide", "section": "Radio Controls, p. 6"}},
+    {"kind": "side2", "source": {"manual": "keypadGuide", "section": "Radio Controls, p. 6"}},
+    {"kind": "side3", "source": {"manual": "keypadGuide", "section": "Radio Controls, p. 6"}},
+    {"kind": "emergency", "source": {"manual": "keypadGuide", "section": "Radio Controls, p. 6"}},
+    {"kind": "p1", "source": {"manual": "keypadGuide", "section": "Radio Controls, p. 6"}},
+    {"kind": "p2", "source": {"manual": "keypadGuide", "section": "Radio Controls, p. 6"}},
+    {"kind": "menuKeys", "source": {"manual": "keypadGuide", "section": "Radio Controls, p. 6"}},
+    {"kind": "keypad", "source": {"manual": "keypadGuide", "section": "Radio Controls, p. 6"}}
+  ],
+  "functions": [
+    {"function": "allAlertTones", "source": {"manual": "keypadGuide", "section": "Assignable Settings or Utility Functions, p. 9"}},
+    {"function": "channelAnnouncement", "source": {"manual": "keypadGuide", "section": "Assignable Radio Functions, p. 7"}},
+    {"function": "contacts", "source": {"manual": "keypadGuide", "section": "Assignable Radio Functions, p. 7"}},
+    {"function": "emergencyOff", "source": {"manual": "keypadGuide", "section": "Assignable Radio Functions, p. 8"}},
+    {"function": "emergencyOn", "source": {"manual": "keypadGuide", "section": "Assignable Radio Functions, p. 8"}},
+    {"function": "highLowPower", "source": {"manual": "cpsHelp", "section": "2.6.2.1 High/Low Power"}},
+    {"function": "keypadLock", "source": {"manual": "keypadGuide", "section": "Assignable Settings or Utility Functions, p. 9"}},
+    {"function": "monitor", "source": {"manual": "keypadGuide", "section": "Assignable Radio Functions, p. 8"}},
+    {"function": "repeaterTalkaround", "source": {"manual": "keypadGuide", "section": "Assignable Radio Functions, p. 8"}},
+    {"function": "scan", "source": {"manual": "keypadGuide", "section": "Assignable Radio Functions, p. 8"}},
+    {"function": "tightNormalSquelch", "source": {"manual": "keypadGuide", "section": "Assignable Settings or Utility Functions, p. 9"}},
+    {"function": "voiceAnnouncement", "source": {"manual": "keypadGuide", "section": "Assignable Radio Functions, p. 9"}},
+    {"function": "zoneSelection", "source": {"manual": "keypadGuide", "section": "Assignable Radio Functions, p. 9"}}
+  ],
+  "limits": {
+    "channels": {"count": 1000, "source": {"manual": "dataSheet", "section": "General specifications, channel capacity"}},
+    "zones": {"count": 250, "source": {"manual": "keypadGuide", "section": "Selecting a Zone, p. 22"}},
+    "channelsPerZone": {"count": 160, "source": {"manual": "keypadGuide", "section": "Selecting a Zone, p. 22"}}
+  },
+  "bands": [
+    {"minMhz": 136, "maxMhz": 174, "lowPowerWatts": 1, "highPowerWatts": 5, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}},
+    {"minMhz": 300, "maxMhz": 360, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}},
+    {"minMhz": 403, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}}
+  ],
+  "passwordEntry": {"method": "keypad", "source": {"manual": "keypadGuide", "section": "Password Lock Features, pp. 91–92"}},
+  "led": [
+    {"state": "poweringUp", "color": "green", "pattern": "solid", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "transmitting", "color": "green", "pattern": "solid", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "sendingAlertOrEmergency", "color": "green", "pattern": "solid", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "receivingCall", "color": "green", "pattern": "blinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "channelActivity", "color": "green", "pattern": "blinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "receivingEncryptedCall", "color": "green", "pattern": "doubleBlinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "monitoring", "color": "yellow", "pattern": "solid", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "callAlertUnanswered", "color": "yellow", "pattern": "blinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "scanning", "color": "yellow", "pattern": "blinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "searchingSite", "color": "yellow", "pattern": "doubleBlinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "groupCallAlertUnanswered", "color": "yellow", "pattern": "doubleBlinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "locked", "color": "yellow", "pattern": "doubleBlinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "selfTestFailed", "color": "red", "pattern": "blinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "receivingEmergency", "color": "red", "pattern": "blinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "transmittingOnLowBattery", "color": "red", "pattern": "blinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
+    {"state": "outOfRange", "color": "red", "pattern": "blinking", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}}
+  ],
+  "menu": [
+    {"item": "zone", "source": {"manual": "keypadGuide", "section": "Selecting a Zone, pp. 22–23"}},
+    {"item": "contacts", "source": {"manual": "keypadGuide", "section": "Contacts Settings, pp. 50–58"}},
+    {"item": "scan", "source": {"manual": "keypadGuide", "section": "Scan, p. 48"}, "items": [
+      {"item": "scanState", "source": {"manual": "keypadGuide", "section": "Starting and Stopping Scan, p. 48"}}
+    ]},
+    {"item": "utilities", "source": {"manual": "keypadGuide", "section": "Utilities, pp. 95–113"}, "items": [
+      {"item": "radioSettings", "source": {"manual": "keypadGuide", "section": "Talkaround, p. 38; Utilities, pp. 95–106"}, "items": [
+        {"item": "talkaround", "source": {"manual": "keypadGuide", "section": "Talkaround, p. 38"}},
+        {"item": "tonesAlerts", "source": {"manual": "keypadGuide", "section": "Utilities, pp. 95–97"}, "items": [
+          {"item": "allTones", "source": {"manual": "keypadGuide", "section": "Utilities, p. 95"}},
+          {"item": "talkPermit", "source": {"manual": "keypadGuide", "section": "Utilities, p. 97"}},
+          {"item": "keypadTone", "source": {"manual": "keypadGuide", "section": "Utilities, p. 96"}},
+          {"item": "powerUpTone", "source": {"manual": "keypadGuide", "section": "Utilities, p. 97"}}
+        ]},
+        {"item": "power", "source": {"manual": "cpsHelp", "section": "2.9.8.4 Power (Menu)"}},
+        {"item": "squelch", "source": {"manual": "keypadGuide", "section": "Utilities, p. 99"}},
+        {"item": "keypadLock", "source": {"manual": "keypadGuide", "section": "Utilities, p. 100"}},
+        {"item": "languages", "source": {"manual": "keypadGuide", "section": "Utilities, p. 101"}},
+        {"item": "ledIndicator", "source": {"manual": "keypadGuide", "section": "Utilities, p. 101"}},
+        {"item": "voiceAnnouncement", "source": {"manual": "keypadGuide", "section": "Utilities, p. 103"}},
+        {"item": "menuTimer", "source": {"manual": "keypadGuide", "section": "Utilities, p. 104"}}
+      ]},
+      {"item": "radioInfo", "source": {"manual": "keypadGuide", "section": "Utilities, pp. 110–113"}, "items": [
+        {"item": "batteryInfo", "source": {"manual": "keypadGuide", "section": "Utilities, p. 110"}},
+        {"item": "myId", "source": {"manual": "keypadGuide", "section": "Utilities, p. 111"}}
+      ]}
+    ]}
+  ],
+  "shortcuts": []
+}

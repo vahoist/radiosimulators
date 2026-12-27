@@ -35,14 +35,14 @@ Names have up to 16 characters and must be unique in their list.
 | `emergencyShortPressMs` | 50–750, step 50 | 50 |
 | `side1`, `side2`, `side3`, `emergency`, `p1`, `p2` | `{ "shortPress": …, "longPress": … }` | `unassigned` |
 
-Functions: `unassigned`, `allAlertTones`, `batteryIndicator`, `channelAnnouncement`, `emergencyOff`, `emergencyOn`, `highLowPower`, `monitor`, `repeaterTalkaround`, `scan`, `tightNormalSquelch`, `voiceAnnouncement`, `zoneToggle`.
+Functions: `unassigned`, `allAlertTones`, `batteryIndicator`, `channelAnnouncement`, `contacts`, `emergencyOff`, `emergencyOn`, `highLowPower`, `keypadLock`, `monitor`, `repeaterTalkaround`, `scan`, `tightNormalSquelch`, `voiceAnnouncement`, `zoneSelection`, `zoneToggle`.
 
 ## `menu`
 
 | Field | Value | Default |
 | --- | --- | --- |
 | `hangTimeSeconds` | 5, 10, 15, 20, 25, 30, 60, 120 or `"infinite"` | 10 |
-| `items` | List of `zone`, `contacts`, `utilities` | All |
+| `items` | List of `zone`, `contacts`, `scan`, `utilities` | All |
 
 ## Lists
 
