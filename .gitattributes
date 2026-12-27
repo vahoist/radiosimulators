@@ -1,0 +1,5 @@
+# The offline cache checks file hashes, so line endings must not change.
+*.js binary
+*.css text eol=lf
+*.html text eol=lf
+*.webmanifest text eol=lf
