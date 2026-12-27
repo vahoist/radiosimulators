@@ -5,4 +5,8 @@
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Samples\*.json" LogicalName="Samples/%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

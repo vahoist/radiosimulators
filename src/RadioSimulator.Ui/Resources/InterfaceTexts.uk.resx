@@ -48,4 +48,94 @@
   <data name="Reload" xml:space="preserve">
     <value>Перезавантажити</value>
   </data>
+  <data name="CheckConfiguration" xml:space="preserve">
+    <value>Перевірити файл конфігурації</value>
+  </data>
+  <data name="CheckConfigurationIntro" xml:space="preserve">
+    <value>Виберіть файл конфігурації радіостанції (.json), щоб дізнатися, чи він правильний. Файл залишається на вашому пристрої.</value>
+  </data>
+  <data name="ConfigurationFile" xml:space="preserve">
+    <value>Файл конфігурації</value>
+  </data>
+  <data name="OrTrySample" xml:space="preserve">
+    <value>Або перевірте зразок:</value>
+  </data>
+  <data name="DownloadSample" xml:space="preserve">
+    <value>Завантажити {0}</value>
+  </data>
+  <data name="FileTooLarge" xml:space="preserve">
+    <value>Файл завеликий. Обмеження: {0} КБ.</value>
+  </data>
+  <data name="ConfigurationIsCorrect" xml:space="preserve">
+    <value>Файл {0} правильний. Радіостанція: {1}, зон: {2}, каналів: {3}.</value>
+  </data>
+  <data name="ConfigurationHasProblems" xml:space="preserve">
+    <value>У файлі {0} потрібно виправити помилки ({1}):</value>
+  </data>
+  <data name="WholeFile" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="ProblemNotJson" xml:space="preserve">
+    <value>Це неправильний файл JSON. Перевірте рядок {0}: можливо, бракує коми, лапок чи дужки або назва повторюється.</value>
+  </data>
+  <data name="ProblemUnsupportedVersion" xml:space="preserve">
+    <value>Підтримується лише версія формату {0}.</value>
+  </data>
+  <data name="ProblemMissing" xml:space="preserve">
+    <value>Додайте значення. Це поле обов’язкове.</value>
+  </data>
+  <data name="ProblemUnknownField" xml:space="preserve">
+    <value>Такого поля немає. Перевірте написання або видаліть його.</value>
+  </data>
+  <data name="ProblemTextExpected" xml:space="preserve">
+    <value>Напишіть текст у лапках.</value>
+  </data>
+  <data name="ProblemNumberExpected" xml:space="preserve">
+    <value>Напишіть число без лапок.</value>
+  </data>
+  <data name="ProblemYesOrNoExpected" xml:space="preserve">
+    <value>Напишіть true або false без лапок.</value>
+  </data>
+  <data name="ProblemListExpected" xml:space="preserve">
+    <value>Напишіть список у квадратних дужках: [ ].</value>
+  </data>
+  <data name="ProblemObjectExpected" xml:space="preserve">
+    <value>Напишіть групу полів у фігурних дужках: { }.</value>
+  </data>
+  <data name="ProblemOutOfRange" xml:space="preserve">
+    <value>Введіть число від {0} до {1}.</value>
+  </data>
+  <data name="ProblemNotInSteps" xml:space="preserve">
+    <value>Введіть число від {0} до {1} з кроком {2}.</value>
+  </data>
+  <data name="ProblemNotAllowed" xml:space="preserve">
+    <value>Використайте одне з цих значень: {0}.</value>
+  </data>
+  <data name="ProblemTooLong" xml:space="preserve">
+    <value>Використайте не більше ніж {0} символів.</value>
+  </data>
+  <data name="ProblemDuplicate" xml:space="preserve">
+    <value>Назва «{0}» вже використовується. Виберіть іншу.</value>
+  </data>
+  <data name="ProblemNotFound" xml:space="preserve">
+    <value>У цьому файлі немає «{0}». Перевірте написання або додайте.</value>
+  </data>
+  <data name="ProblemGroupCallExpected" xml:space="preserve">
+    <value>«{0}» не є груповим викликом. Список груп прийому може містити лише групові виклики.</value>
+  </data>
+  <data name="ProblemFourDigitsExpected" xml:space="preserve">
+    <value>Введіть рівно чотири цифри в лапках.</value>
+  </data>
+  <data name="ProblemDigitalOnly" xml:space="preserve">
+    <value>Це працює лише на цифровому каналі. Видаліть або змініть тип каналу.</value>
+  </data>
+  <data name="ProblemAnalogOnly" xml:space="preserve">
+    <value>Це працює лише на аналоговому каналі. Видаліть або змініть тип каналу.</value>
+  </data>
+  <data name="ProblemTalkaroundNeedsTwoFrequencies" xml:space="preserve">
+    <value>Режим прямого зв’язку працює лише тоді, коли частоти прийому й передачі різні. Вкажіть дві різні частоти або false.</value>
+  </data>
+  <data name="ProblemNotOnReceiveOnly" xml:space="preserve">
+    <value>Цей канал працює лише на прийом. Видаліть це налаштування або вкажіть для rxOnly значення false.</value>
+  </data>
 </root>

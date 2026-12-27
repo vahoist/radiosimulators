@@ -37,7 +37,9 @@ public partial class InterfaceTextsTests
     [Fact]
     public void Screens_use_exactly_the_texts_that_exist()
     {
-        var used = Directory.EnumerateFiles(UiSourceFolder(), "*.razor", SearchOption.AllDirectories)
+        var used = Directory.EnumerateFiles(UiSourceFolder(), "*", SearchOption.AllDirectories)
+            .Where(file => file.EndsWith(".razor") || file.EndsWith(".cs"))
+            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .SelectMany(file => TextUse().Matches(File.ReadAllText(file)))
             .Select(match => match.Groups["key"].Value)
             .Distinct();
@@ -60,7 +62,7 @@ public partial class InterfaceTextsTests
     private static string UiSourceFolder([CallerFilePath] string thisFile = "") =>
         Path.Combine(Path.GetDirectoryName(thisFile)!, "..", "..", "src", "RadioSimulator.Ui");
 
-    [GeneratedRegex("""Texts\["(?<key>\w+)""")]
+    [GeneratedRegex("""[Tt]exts\["(?<key>\w+)""")]
     private static partial Regex TextUse();
 
     [GeneratedRegex(@"\{\d+\}")]
