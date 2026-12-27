@@ -143,6 +143,23 @@ public class SignalTests
         Assert.Equal(RadioTone.PasswordPrompt, radio.ContinuousTone);
     }
 
+    [Fact, Trait(Section, "Guide 5.7.22.1")]
+    public void The_power_up_tone_waits_for_the_correct_password()
+    {
+        var test = new TestRadio(("general.password", "\"1111\""));
+        var tones = Record(test.Radio);
+        var radio = test.Start();
+        Assert.Empty(tones);
+
+        for (var press = 0; press < 3; press++)
+        {
+            Click(radio, ControlKind.Side1);
+        }
+
+        Assert.Equal(RadioTone.PowerUp, tones[^1]);
+        Assert.Single(tones, RadioTone.PowerUp);
+    }
+
     [Fact, Trait(Section, "Guide 5.7.22")]
     public void A_locked_radio_blinks_yellow_twice_after_a_tone()
     {
