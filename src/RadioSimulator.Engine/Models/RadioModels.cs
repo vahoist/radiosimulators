@@ -11,7 +11,7 @@ public static class RadioModels
         .Order(StringComparer.Ordinal)
         .ToList();
 
-    public static IReadOnlyList<RadioModel> All { get; } = FileNames.Select(Load).ToList();
+    public static IReadOnlyList<RadioModel> All { get; } = FileNames.Select(Load).OrderBy(model => model.Maker).ToList();
 
     public static string Read(string fileName)
     {

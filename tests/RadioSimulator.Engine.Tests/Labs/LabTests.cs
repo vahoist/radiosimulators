@@ -41,7 +41,7 @@ public class LabTests
 
         radios[0].Talk();
 
-        Assert.Equal(["Radio 1", "Radio 2", "Radio 3", "Radio 4"], radios.Select(radio => radio.Name));
+        Assert.Equal(Enumerable.Range(1, radios.Count).Select(number => $"Radio {number}"), radios.Select(radio => radio.Name));
         Assert.All(radios.Skip(1), radio => Assert.Equal(RadioState.Receiving, radio.Radio.State));
     }
 

@@ -10,6 +10,9 @@
     case "R7 with keypad" or "R7 without keypad":
         <R7Faceplate Radio="Radio" />
         break;
+    case "PD505":
+        <Pd505Faceplate Radio="Radio" />
+        break;
     default:
         throw new NotSupportedException($"There is no drawing of the {Radio.Model.Name}.");
 }

@@ -5,12 +5,16 @@
 <h1>@Texts["AppName"]</h1>
 <p>@Texts["HomeIntro"]</p>
 <h2>@Texts["ChooseRadio"]</h2>
-<ul>
-    @foreach (var model in RadioModels.All)
-    {
-        <li><a href="@($"radios/{model.Name}")">@model.Name</a></li>
-    }
-</ul>
+@foreach (var maker in RadioModels.All.GroupBy(model => model.Maker))
+{
+    <h3>@maker.Key</h3>
+    <ul>
+        @foreach (var model in maker)
+        {
+            <li><a href="@($"radios/{model.Name}")">@model.Name</a></li>
+        }
+    </ul>
+}
 <h2><a href="lab">@Texts["Lab"]</a></h2>
 <p>@Texts["LabIntro"]</p>
 <h2><a href="programming">@Texts["Programming"]</a></h2>

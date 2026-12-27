@@ -20,9 +20,14 @@
         <label>
             @Texts["RadioModel"]
             <select @bind="_newModel">
-                @foreach (var model in RadioModels.All)
+                @foreach (var maker in RadioModels.All.GroupBy(model => model.Maker))
                 {
-                    <option value="@model.Name">@model.Name</option>
+                    <optgroup label="@maker.Key">
+                        @foreach (var model in maker)
+                        {
+                            <option value="@model.Name">@model.Name</option>
+                        }
+                    </optgroup>
                 }
             </select>
         </label>

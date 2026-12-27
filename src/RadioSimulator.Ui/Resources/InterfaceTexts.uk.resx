@@ -28,7 +28,7 @@
     <value>Мова</value>
   </data>
   <data name="Disclaimer" xml:space="preserve">
-    <value>Це незалежний навчальний інструмент. Він не пов’язаний із Motorola Solutions, не схвалений і не спонсорується нею. Motorola та MOTOTRBO є торговельними марками відповідних власників.</value>
+    <value>Це незалежний навчальний інструмент. Він не пов’язаний із Motorola Solutions чи Hytera Communications, не схвалений і не спонсорується ними. Motorola, MOTOTRBO та Hytera є торговельними марками відповідних власників.</value>
   </data>
   <data name="EngineVersion" xml:space="preserve">
     <value>Версія рушія {0}</value>

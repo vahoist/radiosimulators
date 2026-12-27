@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "name": "PD505",
+  "maker": "hytera",
+  "manuals": [
+    {"id": "serviceManual", "title": "Hytera PD50X Digital Portable Radio Service Manual R5.6", "link": "https://manuals.online/hytera/portable-radio/pd505/user-manual/1rs0x"},
+    {"id": "ownerManual", "title": "Hytera PD505LF Digital Portable Radio Owner's Manual", "link": "https://manualmachine.com/hytera/pd505lf/2548611-user-manual"},
+    {"id": "productPage", "title": "Hytera PD505, product page with specifications", "link": "https://www.hytera.com/eu/products/dmr-radio/pd505"}
+  ],
+  "controls": [
+    {"kind": "volumeKnob", "source": {"manual": "serviceManual", "section": "Product Controls, p. 1"}},
+    {"kind": "channelKnob", "source": {"manual": "serviceManual", "section": "Product Controls, p. 1"}},
+    {"kind": "ptt", "source": {"manual": "serviceManual", "section": "Product Controls, p. 1"}},
+    {"kind": "side1", "label": "SK1", "source": {"manual": "serviceManual", "section": "Product Controls, p. 1"}}
+  ],
+  "functions": [
+    {"function": "batteryIndicator", "source": {"manual": "ownerManual", "section": "Battery Power Indicator, p. 5"}},
+    {"function": "emergencyOff", "source": {"manual": "ownerManual", "section": "LED Indicator, p. 5"}},
+    {"function": "emergencyOn", "source": {"manual": "ownerManual", "section": "LED Indicator, p. 5"}},
+    {"function": "highLowPower", "source": {"manual": "ownerManual", "section": "Product Features, p. 8"}},
+    {"function": "monitor", "source": {"manual": "ownerManual", "section": "Product Features, p. 8"}},
+    {"function": "repeaterTalkaround", "source": {"manual": "ownerManual", "section": "Product Features, p. 8"}},
+    {"function": "scan", "source": {"manual": "ownerManual", "section": "Product Features, p. 8"}},
+    {"function": "tightNormalSquelch", "source": {"manual": "ownerManual", "section": "Product Features, p. 8"}},
+    {"function": "zoneDown", "source": {"manual": "ownerManual", "section": "Zone Switching, p. 6"}},
+    {"function": "zoneUp", "source": {"manual": "ownerManual", "section": "Zone Switching, p. 6"}}
+  ],
+  "limits": {
+    "channels": {"count": 256, "source": {"manual": "productPage", "section": "Specifications, channel capacity"}},
+    "zones": {"count": 16, "source": {"manual": "productPage", "section": "Specifications, zone capacity"}},
+    "channelsPerZone": {"count": 16, "source": {"manual": "ownerManual", "section": "Channel Selection, p. 6"}}
+  },
+  "bands": [
+    {"minMhz": 136, "maxMhz": 174, "lowPowerWatts": 1, "highPowerWatts": 5, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "productPage", "section": "Specifications, transmitter"}},
+    {"minMhz": 400, "maxMhz": 470, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "productPage", "section": "Specifications, transmitter"}}
+  ],
+  "led": [
+    {"state": "poweringUp", "color": "green", "pattern": "blinking", "source": {"manual": "ownerManual", "section": "LED Indicator, p. 5"}},
+    {"state": "transmitting", "color": "red", "pattern": "solid", "source": {"manual": "ownerManual", "section": "LED Indicator, p. 5"}},
+    {"state": "receivingCall", "color": "green", "pattern": "solid", "source": {"manual": "ownerManual", "section": "LED Indicator, p. 5"}},
+    {"state": "callHangTime", "color": "orange", "pattern": "solid", "source": {"manual": "ownerManual", "section": "LED Indicator, p. 5"}},
+    {"state": "scanning", "color": "orange", "pattern": "slowBlinking", "source": {"manual": "ownerManual", "section": "LED Indicator, p. 5"}},
+    {"state": "sendingAlertOrEmergency", "color": "orange", "pattern": "fastBlinking", "source": {"manual": "ownerManual", "section": "LED Indicator, p. 5"}},
+    {"state": "receivingEmergency", "color": "orange", "pattern": "fastBlinking", "source": {"manual": "ownerManual", "section": "LED Indicator, p. 5"}},
+    {"state": "batteryHigh", "color": "green", "pattern": "solid", "source": {"manual": "ownerManual", "section": "Battery Power Indicator, p. 5"}},
+    {"state": "batteryFair", "color": "orange", "pattern": "solid", "source": {"manual": "ownerManual", "section": "Battery Power Indicator, p. 5"}},
+    {"state": "batteryLow", "color": "red", "pattern": "solid", "source": {"manual": "ownerManual", "section": "Battery Power Indicator, p. 5"}}
+  ],
+  "menu": []
+}
