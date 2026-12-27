@@ -453,6 +453,9 @@
   <data name="EncryptedCall" xml:space="preserve">
     <value>Encrypted call</value>
   </data>
+  <data name="BaseStationAnswers" xml:space="preserve">
+    <value>A base station answers</value>
+  </data>
   <data name="EmergencyCall" xml:space="preserve">
     <value>Emergency call</value>
   </data>
@@ -603,6 +606,18 @@
   <data name="StateCallHangTime" xml:space="preserve">
     <value>The call has just ended, and PTT still answers it</value>
   </data>
+  <data name="StateDirectModeFree" xml:space="preserve">
+    <value>DMO: nobody talks on this frequency</value>
+  </data>
+  <data name="StateOutOfService" xml:space="preserve">
+    <value>TMO: no base station answers</value>
+  </data>
+  <data name="StateTransmitProhibited" xml:space="preserve">
+    <value>You can’t talk in this talk group</value>
+  </data>
+  <data name="StateBatteryWarning" xml:space="preserve">
+    <value>The battery is nearly empty</value>
+  </data>
   <data name="KeyUp" xml:space="preserve">
     <value>Up</value>
   </data>
@@ -620,6 +635,15 @@
   </data>
   <data name="KeyBack" xml:space="preserve">
     <value>Back, or hold for the home screen</value>
+  </data>
+  <data name="KeyEnd" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="CallKeyLater" xml:space="preserve">
+    <value>Answer/Call: the simulator doesn’t have full-duplex calls yet</value>
+  </data>
+  <data name="IconNetwork" xml:space="preserve">
+    <value>Connected to a base station</value>
   </data>
   <data name="IconTransmitting" xml:space="preserve">
     <value>Transmitting</value>
@@ -657,6 +681,15 @@
   <data name="KeypadPasswordHint" xml:space="preserve">
     <value>Enter the four-digit password on the keypad. Entered: {0} of 4.</value>
   </data>
+  <data name="PukHint" xml:space="preserve">
+    <value>Three wrong PINs. Enter the eight-digit PUK. The sample settings use 12345678. Entered: {0} of 8.</value>
+  </data>
+  <data name="NewPinHint" xml:space="preserve">
+    <value>Now choose a new PIN of four digits. Entered: {0} of 4.</value>
+  </data>
+  <data name="IndividualDialHint" xml:space="preserve">
+    <value>Press Func/OK to open the menu. To call one radio, type its number or mark it in the PhoneBook, and hold PTT.</value>
+  </data>
   <data name="KeypadHint" xml:space="preserve">
     <value>Press Menu/OK to open the menu. Mark a contact and hold PTT to call it.</value>
   </data>
@@ -683,6 +716,9 @@
   </data>
   <data name="BlockNoRepeater" xml:space="preserve">
     <value>The radio gets no answer from a repeater.</value>
+  </data>
+  <data name="BlockNoNetwork" xml:space="preserve">
+    <value>In TMO, the radio needs a base station, and none answers. Change to DMO to talk directly to other radios.</value>
   </data>
   <data name="CallInLab" xml:space="preserve">
     <value>For calls between radios, open the lab.</value>
@@ -851,6 +887,27 @@
   </data>
   <data name="MissDifferentMode" xml:space="preserve">
     <value>One radio is digital and the other analogue</value>
+  </data>
+  <data name="MissDifferentTechnology" xml:space="preserve">
+    <value>One radio is TETRA and the other isn’t</value>
+  </data>
+  <data name="WhyDifferentTechnology" xml:space="preserve">
+    <value>The call is {0}, and this radio is {1}. They can never hear each other.</value>
+  </data>
+  <data name="MissDifferentTetraMode" xml:space="preserve">
+    <value>One radio uses TMO and the other DMO</value>
+  </data>
+  <data name="WhyDifferentTetraMode" xml:space="preserve">
+    <value>The call uses {0}, and this radio is in {1}. Change the mode in the menu of one radio.</value>
+  </data>
+  <data name="DmrOrAnalogue" xml:space="preserve">
+    <value>DMR or analogue</value>
+  </data>
+  <data name="TetraCallDetails" xml:space="preserve">
+    <value>{0} MHz, TETRA {1}</value>
+  </data>
+  <data name="TmoNeedsBaseStation" xml:space="preserve">
+    <value>In TMO, calls go through a base station.</value>
   </data>
   <data name="WhyDifferentMode" xml:space="preserve">
     <value>The call is {0}, and this channel is {1}.</value>

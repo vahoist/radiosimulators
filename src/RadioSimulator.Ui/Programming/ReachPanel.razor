@@ -18,6 +18,10 @@
             }
         </p>
     }
+    else if (Channel.Tetra?.Mode == TetraMode.Tmo)
+    {
+        <p>@Texts["TmoNeedsBaseStation"]</p>
+    }
     else if (NeedsRepeater)
     {
         <p>@Texts.Explain(null)</p>

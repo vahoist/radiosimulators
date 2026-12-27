@@ -43,6 +43,7 @@ public sealed partial class Radio
                 break;
             case RadioState.SendingEmergency:
                 yield return LedState.SendingAlertOrEmergency;
+                yield return LedState.Transmitting;
                 break;
             // The radio already transmits when it wakes a repeater.
             case RadioState.Transmitting or RadioState.WakingRepeater:
@@ -81,6 +82,18 @@ public sealed partial class Radio
                 {
                     yield return LedState.CallHangTime;
                 }
+                if (Battery == BatteryLevel.Low)
+                {
+                    yield return LedState.BatteryWarning;
+                }
+                if (IsOutOfService)
+                {
+                    yield return LedState.OutOfService;
+                }
+                if (Channel is { Tetra: not null, RxOnly: true })
+                {
+                    yield return LedState.TransmitProhibited;
+                }
                 if (IsMonitoring)
                 {
                     yield return LedState.Monitoring;
@@ -88,6 +101,10 @@ public sealed partial class Radio
                 if (IsScanning)
                 {
                     yield return LedState.Scanning;
+                }
+                if (Channel?.Tetra?.Mode == TetraMode.Dmo)
+                {
+                    yield return LedState.DirectModeFree;
                 }
                 break;
         }

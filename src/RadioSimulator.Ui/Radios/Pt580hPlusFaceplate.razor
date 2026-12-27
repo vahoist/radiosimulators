@@ -1,0 +1,41 @@
+@* The parts follow the PT580H Plus user manual (Your Radio, p. 2). *@
+<HyteraBody Radio="Radio" Height="@Height" Knobs="Knobs" SideKeys="SideKeys" EmergencyKey="new(180, 28)">
+    <Drawing>
+        <text x="146" y="110" fill="currentColor" font-size="20" font-weight="700" text-anchor="middle">@Radio.ChannelPosition</text>
+        <g fill="#15191c">
+            <rect x="62" y="230" width="174" height="7" rx="3" />
+            <rect x="46" y="250" width="206" height="170" rx="8" />
+            <rect x="106" y="722" width="86" height="6" rx="3" />
+        </g>
+    </Drawing>
+    <Front>
+        <div class="screen" style="@FaceplateArea.Style(Height, 55, 258, 188, 152)">
+            <HyteraScreen Radio="Radio" VisibleRows="4" />
+        </div>
+        <div class="keypad pt580-keypad" style="@FaceplateArea.Style(Height, 46, 432, 206, 272)">
+            <span class="inert-key" title="@Texts["CallKeyLater"]" style="grid-area: 1 / 1 / 2 / 5; color: #5fe08c">✆</span>
+            <div class="nav-pad">
+                <HoldButton Radio="Radio" Key="RadioKey.Up" Label="@Texts["KeyUp"]" Style="grid-area: 1 / 2">▲</HoldButton>
+                <HoldButton Radio="Radio" Key="RadioKey.Left" Label="@Texts["KeyLeft"]" Style="grid-area: 2 / 1">◀</HoldButton>
+                <HoldButton Radio="Radio" Key="RadioKey.Right" Label="@Texts["KeyRight"]" Style="grid-area: 2 / 3">▶</HoldButton>
+                <HoldButton Radio="Radio" Key="RadioKey.Down" Label="@Texts["KeyDown"]" Style="grid-area: 3 / 2">▼</HoldButton>
+            </div>
+            <HoldButton Radio="Radio" Key="RadioKey.End" Label="@Texts["KeyEnd"]" Style="grid-area: 1 / 9 / 2 / 13; color: #ff8d80">✆▾</HoldButton>
+            <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Label="Func/OK" Class="text-key" Style="grid-area: 2 / 1 / 3 / 5">Func/OK</HoldButton>
+            <HoldButton Radio="Radio" Key="RadioKey.Back" Label="@Texts["KeyBack"]" Class="text-key" Style="grid-area: 2 / 9 / 3 / 13">↩ Opt</HoldButton>
+            <NumberKeys Radio="Radio" />
+        </div>
+    </Front>
+</HyteraBody>
+
+@code {
+    private const int Height = 790;
+
+    private static readonly IReadOnlyList<HyteraBody.Knob> Knobs = [new(50, 46, 136), new(120, 52, 118)];
+
+    private static readonly IReadOnlyList<HyteraBody.SideKey> SideKeys =
+        [new(ControlKind.Side1, 240, 40), new(ControlKind.Ptt, 290, 96), new(ControlKind.Side2, 396, 40)];
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+}

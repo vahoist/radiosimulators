@@ -11,7 +11,8 @@ namespace RadioSimulator.Engine.Radios;
 /// <remarks>
 /// "CPS" is the CPS 2.0 Online Help, MN006055A01-AB. "Guide" is the DP4400e user guide, 68012007022-GP.
 /// "Keypad guide" is the DP4801 Ex full keypad user guide. "R7 guide" is the R7 user guide, MN007848A01-AL.
-/// "HP78X manual" is the HP78X user manual R2.0 of Hytera. What a Hytera radio does differently is in its model file.
+/// "HP78X manual" is the HP78X user manual R2.0 of Hytera, "PT580H manual" the PT580H Plus user manual, and "F4 manual" the
+/// PT580H Plus F4 owner's manual. What a Hytera radio does differently is in its model file.
 /// </remarks>
 public sealed partial class Radio : IDisposable
 {
@@ -30,7 +31,7 @@ public sealed partial class Radio : IDisposable
     /// <summary>How long a press of the Smart Knob switches it to the channels (HP78X manual 4.5.1).</summary>
     public static readonly TimeSpan SmartKnobTime = TimeSpan.FromSeconds(5);
 
-    /// <summary>The Hytera manuals don't give a number, so it is the same for every radio.</summary>
+    /// <summary>PT580H manual, p. 5. The other Hytera manuals don't give a number, so it is the same for every radio.</summary>
     private const int PasswordAttempts = 3;
 
     private readonly TimeProvider _clock;
@@ -41,6 +42,7 @@ public sealed partial class Radio : IDisposable
     private ITimer? _stateTimer;
 
     private DateTimeOffset _rekeyAllowedAt = DateTimeOffset.MinValue;
+    private string? _password;
     private string _enteredPassword = "";
     private int _wrongPasswords;
     private bool _isLocked;
@@ -64,6 +66,8 @@ public sealed partial class Radio : IDisposable
         Model = model;
         Configuration = configuration;
         AreTonesOn = configuration.General.AllTonesEnabled;
+        IsNightModeOn = model.Technology != Technology.Tetra;
+        _password = configuration.General.Password;
         IsVoiceAnnouncementOn = configuration.General.VoiceAnnouncementEnabled;
         Language = configuration.General.Language;
         _menuHangTime = configuration.Menu.HangTime;
@@ -148,12 +152,19 @@ public sealed partial class Radio : IDisposable
 
     public ChannelActivity ChannelActivity { get; private set; }
 
-    /// <summary>How many digits of the password are entered.</summary>
+    /// <summary>How many digits of the password or PUK are entered.</summary>
     public int EnteredDigits => _enteredPassword.Length;
 
     /// <summary>The radio is on and past its start and its password.</summary>
-    private bool IsReady =>
-        State is not (RadioState.Off or RadioState.StartingUp or RadioState.EnteringPassword or RadioState.Locked);
+    internal bool IsReady => State is not (RadioState.Off or RadioState.StartingUp or RadioState.Locked) && !IsEnteringCode;
+
+    private bool IsEnteringCode => State is RadioState.EnteringPassword or RadioState.EnteringPuk or RadioState.ChoosingPassword;
+
+    /// <summary>Whether a base station of the radio's TETRA network answers. A radio alone always has one, until the user takes it away.</summary>
+    public bool HasNetwork { get; private set; } = true;
+
+    /// <summary>The radio is in TMO, and no base station answers.</summary>
+    public bool IsOutOfService => IsReady && !HasNetwork && Channel?.Tetra?.Mode == TetraMode.Tmo;
 
     /// <summary>The Smart Knob was pressed, so it changes the channel now, and not the volume.</summary>
     public bool IsSmartKnobOnChannels { get; private set; }
@@ -347,6 +358,13 @@ public sealed partial class Radio : IDisposable
         OnChanged();
     }
 
+    /// <summary>Tells the radio whether a base station of its network answers.</summary>
+    public void SetNetwork(bool hasNetwork)
+    {
+        HasNetwork = hasNetwork;
+        OnChanged();
+    }
+
     /// <summary>Tells the radio about a signal that it detects but doesn't play.</summary>
     public void SetChannelActivity(ChannelActivity activity)
     {
@@ -426,6 +444,7 @@ public sealed partial class Radio : IDisposable
         {
             var channel = ActiveChannel!;
             Transmission = new(channel, TransmitFrequencyOf(channel), PowerOf(channel), CalledContact(channel));
+            Dial("");
             var mustWake = UsesRepeater(channel) && AskRepeater?.Invoke(channel, Transmission.Contact!) == RepeaterAnswer.Asleep;
             _machine.Fire(mustWake ? Trigger.WakeRepeater : Trigger.StartTransmitting);
         }
@@ -509,9 +528,14 @@ public sealed partial class Radio : IDisposable
             return Radios.TransmitBlock.ReceiveOnlyChannel;
         }
         // CPS 2.46.3.46
-        if (channel.Digital is not null && CalledContact(channel) is null)
+        if (channel.Analog is null && CalledContact(channel) is null)
         {
             return Radios.TransmitBlock.NoContact;
+        }
+        // F4 manual, p. 18: in TMO, a radio needs the network.
+        if (IsOutOfService)
+        {
+            return Radios.TransmitBlock.NoNetwork;
         }
         // CPS 2.46.3.38
         if (_clock.GetUtcNow() < _rekeyAllowedAt)
@@ -546,14 +570,23 @@ public sealed partial class Radio : IDisposable
     };
 
     /// <summary>
-    /// PTT calls the contact that is marked in the menu (Keypad guide, p. 50). Otherwise it answers the last call during its
+    /// PTT calls the contact that is marked in the menu (Keypad guide, p. 50), or the typed number (F4 manual, p. 19). Otherwise it answers the last call during its
     /// hang time, and then it calls the contact of the channel.
     /// </summary>
     private Contact? CalledContact(Channel channel) =>
-        (channel.Digital is null ? null : SelectedContact ?? _reply?.Contact) ?? ContactOf(channel);
+        (channel.Analog is not null ? null : SelectedContact ?? DialedContact ?? _reply?.Contact) ?? ContactOf(channel);
+
+    private Contact? DialedContact => DialedNumber.Length > 0 && Model.Has(Shortcut.IndividualDial)
+        ? ContactWith(CallType.Private, int.Parse(DialedNumber)) : null;
 
     internal Contact? ContactOf(Channel channel) =>
-        Configuration.Contacts.FirstOrDefault(contact => contact.Name == channel.Digital?.Contact);
+        Configuration.Contacts.FirstOrDefault(contact => contact.Name == (channel.Digital?.Contact ?? channel.Tetra?.Contact));
+
+    /// <summary>PT580H manual, pp. 6–7: in TMO, an emergency call can go to its own contact. In DMO, it goes to the group.</summary>
+    internal Contact? EmergencyContactOf(Channel channel) =>
+        (channel.Tetra?.Mode == TetraMode.Tmo
+            ? Configuration.Contacts.FirstOrDefault(contact => contact.Name == Configuration.Tetra?.EmergencyContact) : null)
+        ?? ContactOf(channel);
 
     /// <summary>The knob gives the first digit, and side buttons 1–3 the other three (Guide 5.7.22, CPS 2.4.15.2).</summary>
     private void EnterPasswordDigit(ControlKind control)
@@ -583,9 +616,28 @@ public sealed partial class Radio : IDisposable
 
     private void CheckPassword()
     {
-        var isCorrect = _enteredPassword == Configuration.General.Password;
+        var entered = _enteredPassword;
         _enteredPassword = "";
-        if (isCorrect)
+        if (State == RadioState.EnteringPuk)
+        {
+            if (entered == Configuration.Tetra?.Puk)
+            {
+                _machine.Fire(Trigger.PasswordAccepted);
+            }
+            else
+            {
+                Sound(RadioTone.Negative);
+                Show(NoticeKind.WrongPuk);
+            }
+        }
+        else if (State == RadioState.ChoosingPassword)
+        {
+            _password = entered;
+            _isLocked = false;
+            _wrongPasswords = 0;
+            _machine.Fire(Trigger.PasswordAccepted);
+        }
+        else if (entered == _password)
         {
             _wrongPasswords = 0;
             _machine.Fire(Trigger.PasswordAccepted);
@@ -601,6 +653,9 @@ public sealed partial class Radio : IDisposable
             Show(NoticeKind.WrongPassword);
         }
     }
+
+    private RadioState StateAfterWrongPasswords =>
+        Model.PasswordEntry!.AfterWrongPasswords == AfterWrongPasswords.Puk ? RadioState.EnteringPuk : RadioState.Locked;
 
     private void ChangeChannel()
     {
@@ -641,7 +696,6 @@ public sealed partial class Radio : IDisposable
 
     private void ConfigureStates()
     {
-
         // Many controls do nothing in some states, as on the real radio.
         _machine.OnUnhandledTrigger((_, _) => { });
         _machine.OnTransitioned(_ => StopStateTimer());
@@ -666,8 +720,8 @@ public sealed partial class Radio : IDisposable
             .OnEntry(() => StartStateTimer(StartUpTime))
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .PermitDynamic(Trigger.TimeUp, () =>
-                _isLocked ? RadioState.Locked
-                : Configuration.General.Password is null ? RadioState.Idle
+                _isLocked ? StateAfterWrongPasswords
+                : _password is null ? RadioState.Idle
                 : RadioState.EnteringPassword);
 
         _machine.Configure(RadioState.EnteringPassword)
@@ -682,7 +736,23 @@ public sealed partial class Radio : IDisposable
             })
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .Permit(Trigger.PasswordAccepted, RadioState.Idle)
-            .Permit(Trigger.PasswordsUsedUp, RadioState.Locked);
+            .PermitDynamic(Trigger.PasswordsUsedUp, () => StateAfterWrongPasswords);
+
+        // PT580H manual, p. 5. The manual gives no limit for wrong PUKs, so here the user can try again.
+        _machine.Configure(RadioState.EnteringPuk)
+            .OnEntry(() =>
+            {
+                _isLocked = true;
+                _enteredPassword = "";
+                Sound(RadioTone.Alert);
+            })
+            .Permit(Trigger.SwitchOff, RadioState.Off)
+            .Permit(Trigger.PasswordAccepted, RadioState.ChoosingPassword);
+
+        _machine.Configure(RadioState.ChoosingPassword)
+            .OnEntry(() => _enteredPassword = "")
+            .Permit(Trigger.SwitchOff, RadioState.Off)
+            .Permit(Trigger.PasswordAccepted, RadioState.Idle);
 
         _machine.Configure(RadioState.Locked)
             .OnEntry(() =>
@@ -698,7 +768,7 @@ public sealed partial class Radio : IDisposable
             .OnEntry(transition =>
             {
                 // A radio with a password powers up after the correct one (Guide 5.7.22.1).
-                if (IsPowerUpToneOn && transition.Source is (RadioState.StartingUp or RadioState.EnteringPassword))
+                if (IsPowerUpToneOn && transition.Source is (RadioState.StartingUp or RadioState.EnteringPassword or RadioState.ChoosingPassword))
                 {
                     Sound(RadioTone.PowerUp);
                 }

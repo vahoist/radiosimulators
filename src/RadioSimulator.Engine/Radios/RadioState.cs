@@ -13,6 +13,12 @@ public enum RadioState
     /// <summary>Three wrong passwords stop the radio for 15 minutes.</summary>
     Locked,
 
+    /// <summary>After three wrong passwords, the radio waits for its PUK.</summary>
+    EnteringPuk,
+
+    /// <summary>After the PUK, the user chooses a new password.</summary>
+    ChoosingPassword,
+
     Idle,
 
     /// <summary>PTT is pressed, and the radio wakes a sleeping repeater before the user can talk.</summary>
@@ -42,6 +48,9 @@ public enum TransmitBlock
 
     /// <summary>The slot of the repeater carries another call, or is kept for the answer to it.</summary>
     SlotBusy,
+
+    /// <summary>In TMO, the radio has no base station.</summary>
+    NoNetwork,
 }
 
 /// <summary>What the repeater of a channel says when a radio wants to transmit.</summary>

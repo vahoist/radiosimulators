@@ -120,6 +120,9 @@ public enum AfterWrongPasswords
 
     /// <summary>The dealer resets the radio. In the simulator, new settings do that.</summary>
     Reprogram,
+
+    /// <summary>The PUK, and then a new password.</summary>
+    Puk,
 }
 
 public sealed record LedRule(LedState State, LedColor Color, LedPattern Pattern, Source Source);
@@ -154,6 +157,18 @@ public enum LedState
 
     /// <summary>A call has just ended, and PTT still answers it.</summary>
     CallHangTime,
+
+    /// <summary>Nobody talks on the frequency of DMO.</summary>
+    DirectModeFree,
+
+    /// <summary>In TMO, no base station answers.</summary>
+    OutOfService,
+
+    /// <summary>The user can't talk in the selected talk group.</summary>
+    TransmitProhibited,
+
+    /// <summary>The battery is nearly empty. No key is needed to see it.</summary>
+    BatteryWarning,
 }
 
 public enum LedColor { Green, Yellow, Orange, Red }
@@ -196,6 +211,12 @@ public enum MenuItem
     CallSettings,
     DeviceInformation,
     NightMode,
+
+    /// <summary>TMO or DMO.</summary>
+    Mode,
+
+    Options,
+    Others,
 }
 
 public sealed record KeypadShortcut(Shortcut Shortcut, Source Source);
@@ -207,4 +228,7 @@ public enum Shortcut
 
     /// <summary>A number and Menu/OK on the home screen select the channel with this number.</summary>
     DirectChannelDial,
+
+    /// <summary>PTT calls the radio whose number is typed on the home screen.</summary>
+    IndividualDial,
 }

@@ -84,7 +84,7 @@ public sealed class Repeater(RepeaterModel model, RepeaterConfiguration configur
     {
         var slot = SlotOf(call);
         var hangTime = call.IsEmergency ? Configuration.EmergencyCallHangTime
-            : call.Digital!.CallType == CallType.Private ? Configuration.PrivateCallHangTime
+            : call.Target!.CallType == CallType.Private ? Configuration.PrivateCallHangTime
             : Configuration.GroupCallHangTime;
         slot.End(clock.CreateTimer(_ =>
         {
@@ -105,7 +105,7 @@ public sealed class Repeater(RepeaterModel model, RepeaterConfiguration configur
 
     private static bool IsSameCall(Signal last, Signal next)
     {
-        var (one, two) = (last.Digital!, next.Digital!);
+        var (one, two) = (last.Target!, next.Target!);
         return one.CallType == two.CallType && (one.CallType == CallType.Private
             ? (one.CallerId, one.CalledId) == (two.CallerId, two.CalledId) || (one.CallerId, one.CalledId) == (two.CalledId, two.CallerId)
             : one.CalledId == two.CalledId);

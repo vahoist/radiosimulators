@@ -41,8 +41,8 @@ public sealed partial class Radio
 
     public bool IsKeypadLocked { get; private set; }
 
-    /// <summary>The dark look of the display (HP78X manual 8.1.1). The manual doesn't say how a new radio starts, so this is ours.</summary>
-    public bool IsNightModeOn { get; private set; } = true;
+    /// <summary>The dark look of the display (HP78X manual 8.1.1; F4 manual, p. 27). How a new radio starts is our own choice.</summary>
+    public bool IsNightModeOn { get; private set; }
 
     public bool IsLedOn { get; private set; } = true;
 
@@ -55,7 +55,7 @@ public sealed partial class Radio
     /// <summary>The message that the display shows now, or null.</summary>
     public Notice? Notice { get; private set; }
 
-    /// <summary>The channel number that the user is typing on the home screen.</summary>
+    /// <summary>The number of a channel or a radio that the user is typing on the home screen.</summary>
     public string DialedNumber { get; private set; } = "";
 
     /// <summary>The open menu, or null.</summary>
@@ -85,7 +85,7 @@ public sealed partial class Radio
         {
             throw new ArgumentException($"The {Model.Name} has no {control}.", nameof(key));
         }
-        if (!_pressedKeys.Add(key) || !(IsReady || State == RadioState.EnteringPassword))
+        if (!_pressedKeys.Add(key) || !(IsReady || IsEnteringCode))
         {
             return;
         }
@@ -98,7 +98,7 @@ public sealed partial class Radio
         {
             PressLockedKey(key);
         }
-        else if (State == RadioState.EnteringPassword)
+        else if (IsEnteringCode)
         {
             EnterPasswordKey(key);
         }
@@ -109,6 +109,11 @@ public sealed partial class Radio
         else if (ButtonOf(key) is { } button)
         {
             PressProgrammableButton(button);
+        }
+        else if (State == RadioState.SendingEmergency && key == RadioKey.End)
+        {
+            // F4 manual, p. 22
+            _machine.Fire(Trigger.StopEmergency);
         }
         else if (State == RadioState.Idle)
         {
@@ -180,7 +185,7 @@ public sealed partial class Radio
         {
             Notice = null;
             _enteredPassword += (int)key;
-            if (_enteredPassword.Length == 4)
+            if (_enteredPassword.Length == (State == RadioState.EnteringPuk ? Configuration.Tetra!.Puk.Length : 4))
             {
                 CheckPassword();
             }
@@ -193,7 +198,7 @@ public sealed partial class Radio
 
     private void PressHomeKey(RadioKey key)
     {
-        if (key <= RadioKey.Digit9 && Model.Has(Shortcut.DirectChannelDial) && DialedNumber.Length < 4)
+        if (key <= RadioKey.Digit9 && DialedNumber.Length < MaxDialedDigits)
         {
             Dial(DialedNumber + (int)key);
         }
@@ -201,7 +206,11 @@ public sealed partial class Radio
         {
             Dial(DialedNumber[..^1]);
         }
-        else if (key == RadioKey.MenuOk && DialedNumber.Length > 0)
+        else if (key == RadioKey.End)
+        {
+            Dial("");
+        }
+        else if (key == RadioKey.MenuOk && Model.Has(Shortcut.DirectChannelDial) && DialedNumber.Length > 0)
         {
             // R7 guide 10.3.4
             var position = int.Parse(DialedNumber);
@@ -218,6 +227,9 @@ public sealed partial class Radio
             OpenMenu();
         }
     }
+
+    /// <summary>The longest channel number, or the longest number of a radio.</summary>
+    private int MaxDialedDigits => Model.Has(Shortcut.DirectChannelDial) ? 4 : Model.Has(Shortcut.IndividualDial) ? 8 : 0;
 
     private void Dial(string number)
     {
@@ -251,6 +263,9 @@ public sealed partial class Radio
                 _backTimer = _clock.CreateTimer(
                     _ => CloseMenu(), null, Configuration.Buttons.LongPress, Timeout.InfiniteTimeSpan);
                 GoBack();
+                break;
+            case RadioKey.End:
+                CloseMenu();
                 break;
             case RadioKey.Up:
                 Move(isIconMenu ? -IconColumns : -1, wraps: !isIconMenu);
@@ -410,6 +425,18 @@ public sealed partial class Radio
             MenuItem.MenuTimer => new(entry.Item, () => [.. MenuTimes.Select(time =>
                 new MenuRow(time ?? (object)MenuOption.NeverCloses, time == _menuHangTime) { Select = () => ChangeMenuTime(time) })]),
             MenuItem.BatteryInfo => new(entry.Item, () => [new(Battery)]),
+            MenuItem.Mode => new(entry.Item, () => [.. Enum.GetValues<TetraMode>().Select(mode =>
+                new MenuRow(mode, Channel?.Tetra?.Mode == mode)
+                {
+                    Select = () =>
+                    {
+                        CloseMenu();
+                        Confirm(SelectMode(mode));
+                    },
+                })]),
+            // F4 manual, p. 30: the terms are the same in every language.
+            MenuItem.MyId when Configuration.Tetra is { } tetra => new(entry.Item, () =>
+                [new(Configuration.General.RadioAlias), new($"ISSI {Configuration.General.RadioId}"), new($"MCC {tetra.Mcc}"), new($"MNC {tetra.Mnc}")]),
             MenuItem.MyId => new(entry.Item, () =>
                 [new(Configuration.General.RadioAlias), new(Configuration.General.RadioId.ToString())]),
             _ => throw new NotSupportedException($"The menu item {entry.Item} needs its own items."),
@@ -427,7 +454,7 @@ public sealed partial class Radio
     /// <summary>HP78X manual 4.5.1: "Set Default" selects the zone, and a channel selects itself with its zone.</summary>
     private IReadOnlyList<MenuRow> ZoneContentRows(Zone zone, int index) =>
     [
-        new(MenuOption.SetDefault) { Select = () => ChooseZone(zone, index) },
+        .. Model.Technology == Technology.Tetra ? [] : new[] { new MenuRow(MenuOption.SetDefault) { Select = () => ChooseZone(zone, index) } },
         .. zone.Channels.Select((channel, position) => new MenuRow(channel.Name, ReferenceEquals(channel, Channel))
         {
             Select = () =>
@@ -446,8 +473,12 @@ public sealed partial class Radio
         Show(NoticeKind.ZoneSelected, zone.Name);
     }
 
-    /// <summary>The contacts are in alphabetical order (Keypad guide, p. 50; R7 guide, chapter 24).</summary>
+    /// <summary>
+    /// The contacts are in alphabetical order (Keypad guide, p. 50; R7 guide, chapter 24). The PhoneBook of a TETRA radio is
+    /// for individual calls, because the knob selects the groups (PT580H manual, pp. 5–6).
+    /// </summary>
     private IReadOnlyList<MenuRow> ContactRows() => [.. Configuration.Contacts
+        .Where(contact => Model.Technology != Technology.Tetra || contact.CallType == CallType.Private)
         .OrderBy(contact => contact.Name, StringComparer.CurrentCultureIgnoreCase)
         .Select(contact => new MenuRow(contact.Name)
         {

@@ -313,7 +313,7 @@ public sealed partial class Radio
 
     private void StartEmergency()
     {
-        if (Channel is null or { RxOnly: true })
+        if (Channel is null or { RxOnly: true } || IsOutOfService)
         {
             Confirm(false);
             return;

@@ -22,6 +22,13 @@ public enum MissReason
     RadioOff,
 
     UnprogrammedChannel,
+
+    /// <summary>One is TETRA, and the other is DMR or analogue. They can't hear each other at all.</summary>
+    DifferentTechnology,
+
+    /// <summary>One uses the network (TMO), and the other talks directly (DMO).</summary>
+    DifferentTetraMode,
+
     DifferentFrequency,
     OutOfRange,
 

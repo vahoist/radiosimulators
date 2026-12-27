@@ -1,0 +1,58 @@
+{
+  "formatVersion": 1,
+  "name": "PT580H Plus",
+  "maker": "hytera",
+  "technology": "tetra",
+  "manuals": [
+    {"id": "userManual", "title": "Hytera PT580H Plus User Manual", "link": "https://manualmachine.com/hytera/pt580hplus/21260645-user-manual"},
+    {"id": "ownersManual", "title": "Hytera PT580H Plus F4 Owner's Manual", "link": "https://manualmachine.com/hytera/pt580hplusf4/21260625-owners-manual"},
+    {"id": "productPage", "title": "Hytera PT580H Plus, product page with specifications", "link": "https://www.hytera.com/eu/products/tetra-radio/pt580h-plus"}
+  ],
+  "display": {"widthPixels": 160, "heightPixels": 128, "source": {"manual": "productPage", "section": "Specifications, display"}},
+  "controls": [
+    {"kind": "volumeKnob", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
+    {"kind": "channelKnob", "label": "Group Selector Knob", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
+    {"kind": "ptt", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
+    {"kind": "side1", "label": "SK1", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
+    {"kind": "side2", "label": "SK2", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
+    {"kind": "emergency", "label": "Emergency", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
+    {"kind": "menuKeys", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
+    {"kind": "keypad", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}}
+  ],
+  "functions": [
+    {"function": "contacts", "source": {"manual": "ownersManual", "section": "Programmable functions, pp. 8–9"}},
+    {"function": "emergencyOff", "source": {"manual": "ownersManual", "section": "Emergency call, p. 22"}},
+    {"function": "emergencyOn", "source": {"manual": "userManual", "section": "Emergency Call, pp. 6–7"}},
+    {"function": "keypadLock", "source": {"manual": "ownersManual", "section": "Programmable functions, pp. 8–9"}},
+    {"function": "selectMode", "source": {"manual": "ownersManual", "section": "Programmable functions, pp. 8–9"}}
+  ],
+  "limits": {
+    "channels": {"count": 10000, "source": {"manual": "productPage", "section": "Specifications, 6000 TMO and 4000 DMO talk groups"}},
+    "zones": {"count": 250, "source": {"manual": "productPage", "section": "Specifications, 200 TMO and 50 DMO folders"}},
+    "channelsPerZone": {"count": 10000, "source": {"manual": "productPage", "section": "Specifications, talk groups. No smaller limit per folder is given"}}
+  },
+  "bands": [
+    {"minMhz": 380, "maxMhz": 430, "lowPowerWatts": 3, "highPowerWatts": 3, "channelSpacingsKhz": [25], "source": {"manual": "productPage", "section": "Specifications, frequency range and RF power class. The radio chooses one of its five power levels itself"}},
+    {"minMhz": 405, "maxMhz": 475, "lowPowerWatts": 3, "highPowerWatts": 3, "channelSpacingsKhz": [25], "source": {"manual": "productPage", "section": "Specifications, frequency range and RF power class. The radio chooses one of its five power levels itself"}}
+  ],
+  "passwordEntry": {"method": "keypad", "afterWrongPasswords": "puk", "source": {"manual": "userManual", "section": "PIN, p. 5"}},
+  "led": [
+    {"state": "transmitting", "color": "red", "pattern": "solid", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}},
+    {"state": "batteryWarning", "color": "red", "pattern": "slowBlinking", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}},
+    {"state": "receivingCall", "color": "green", "pattern": "solid", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}},
+    {"state": "directModeFree", "color": "green", "pattern": "slowBlinking", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}},
+    {"state": "channelActivity", "color": "orange", "pattern": "solid", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}},
+    {"state": "transmitProhibited", "color": "orange", "pattern": "solid", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}},
+    {"state": "outOfService", "color": "orange", "pattern": "slowBlinking", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}}
+  ],
+  "menu": [
+    {"item": "contacts", "source": {"manual": "userManual", "section": "Individual Call, pp. 5–6"}},
+    {"item": "mode", "source": {"manual": "userManual", "section": "Mode, p. 5"}},
+    {"item": "options", "source": {"manual": "ownersManual", "section": "Options, pp. 31–34"}, "items": [{"item": "zone", "source": {"manual": "ownersManual", "section": "Talk Group, pp. 31–32"}}, {"item": "languages", "source": {"manual": "ownersManual", "section": "Options, pp. 31–34"}}]},
+    {"item": "settings", "source": {"manual": "ownersManual", "section": "Settings, pp. 26–29"}, "items": [{"item": "display", "source": {"manual": "ownersManual", "section": "Display, p. 27"}, "items": [{"item": "nightMode", "source": {"manual": "ownersManual", "section": "Display, p. 27"}}]}, {"item": "keypadLock", "source": {"manual": "ownersManual", "section": "KP Lock, p. 27"}}]},
+    {"item": "others", "source": {"manual": "ownersManual", "section": "Others, p. 30"}, "items": [{"item": "myId", "source": {"manual": "ownersManual", "section": "My Info, p. 30"}}]}
+  ],
+  "shortcuts": [
+    {"shortcut": "individualDial", "source": {"manual": "ownersManual", "section": "Individual call, p. 19"}}
+  ]
+}
