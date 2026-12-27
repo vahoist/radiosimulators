@@ -88,7 +88,7 @@
     <value>Write text in quotes.</value>
   </data>
   <data name="ProblemNumberExpected" xml:space="preserve">
-    <value>Write a number without quotes.</value>
+    <value>Write a number without quotes, for example 12.5.</value>
   </data>
   <data name="ProblemYesOrNoExpected" xml:space="preserve">
     <value>Write true or false, without quotes.</value>
@@ -992,5 +992,116 @@
   </data>
   <data name="RepeaterReadyNow" xml:space="preserve">
     <value>{0} is ready now. Press PTT again.</value>
+  </data>
+  <data name="Programming" xml:space="preserve">
+    <value>Programming</value>
+  </data>
+  <data name="ProgrammingIntro" xml:space="preserve">
+    <value>Read a radio of the lab, change its settings and write them back. The steps and field names follow CPS 2.0.</value>
+  </data>
+  <data name="ProgramThis" xml:space="preserve">
+    <value>Program {0}</value>
+  </data>
+  <data name="Device" xml:space="preserve">
+    <value>Device in the lab</value>
+  </data>
+  <data name="SwitchDeviceOn" xml:space="preserve">
+    <value>“{0}” does not answer. Switch it on in the lab and wait until it has started.</value>
+  </data>
+  <data name="ReadDone" xml:space="preserve">
+    <value>Read from {0}.</value>
+  </data>
+  <data name="WriteDone" xml:space="preserve">
+    <value>Written to {0}. It restarts.</value>
+  </data>
+  <data name="WriteNeedsSource" xml:space="preserve">
+    <value>Write works only with the device that was read. To write these settings to a radio, clone them.</value>
+  </data>
+  <data name="FixProblemsFirst" xml:space="preserve">
+    <value>Fix the problems first. Nothing was written.</value>
+  </data>
+  <data name="CloneTo" xml:space="preserve">
+    <value>Target radio, of the same model</value>
+  </data>
+  <data name="CloneIntro" xml:space="preserve">
+    <value>Clone copies all settings to another radio. Give it its own Radio ID and alias.</value>
+  </data>
+  <data name="CloneExpressIntro" xml:space="preserve">
+    <value>Clone Express copies the settings, and the target keeps its own Radio ID and alias.</value>
+  </data>
+  <data name="NoCloneTarget" xml:space="preserve">
+    <value>The lab has no other radio of the model {0}.</value>
+  </data>
+  <data name="NewSettings" xml:space="preserve">
+    <value>New settings for</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="OpenSettings" xml:space="preserve">
+    <value>Open a settings file</value>
+  </data>
+  <data name="NothingOpen" xml:space="preserve">
+    <value>Nothing is open yet. Read a device, open a file, or start with empty settings.</value>
+  </data>
+  <data name="OpenedFrom" xml:space="preserve">
+    <value>Read from {0} ({1})</value>
+  </data>
+  <data name="EmptySettings" xml:space="preserve">
+    <value>Empty settings</value>
+  </data>
+  <data name="UnwrittenChanges" xml:space="preserve">
+    <value>There are changes that are not written yet.</value>
+  </data>
+  <data name="NoChanges" xml:space="preserve">
+    <value>No changes.</value>
+  </data>
+  <data name="DiscardQuestion" xml:space="preserve">
+    <value>Your changes are not written. Drop them?</value>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>Drop the changes</value>
+  </data>
+  <data name="SettingsGroups" xml:space="preserve">
+    <value>Sets</value>
+  </data>
+  <data name="AddItem" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="RemoveItem" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="EmptyList" xml:space="preserve">
+    <value>The list is empty.</value>
+  </data>
+  <data name="Problems" xml:space="preserve">
+    <value>Check</value>
+  </data>
+  <data name="NoProblems" xml:space="preserve">
+    <value>All values are allowed.</value>
+  </data>
+  <data name="WhoWillHear" xml:space="preserve">
+    <value>Who will hear this channel</value>
+  </data>
+  <data name="WhoWillHearIntro" xml:space="preserve">
+    <value>Each radio of the lab with the channel that fits best, at its place on the map.</value>
+  </data>
+  <data name="NoCallFromChannel" xml:space="preserve">
+    <value>PTT can’t start a call on this channel.</value>
+  </data>
+  <data name="NobodyElse" xml:space="preserve">
+    <value>The lab has no other radios.</value>
+  </data>
+  <data name="StepOf" xml:space="preserve">
+    <value>step {0}</value>
+  </data>
+  <data name="SettingsFor" xml:space="preserve">
+    <value>Settings for the model</value>
   </data>
 </root>

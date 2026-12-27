@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using RadioSimulator.Ui.Files;
 using RadioSimulator.Ui.Labs;
 using RadioSimulator.Ui.Localization;
+using RadioSimulator.Ui.Programming;
 using RadioSimulator.Ui.Radios;
 
 namespace RadioSimulator.Ui;
@@ -15,6 +16,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<TonePlayer>()
             .AddScoped<FileStore>()
             .AddScoped<LabSession>()
+            .AddScoped<ProgrammingSession>()
             .AddScoped<AnnouncementPlayer>()
             .AddSingleton(TimeProvider.System);
 }

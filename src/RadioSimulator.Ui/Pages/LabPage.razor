@@ -1,6 +1,8 @@
 @page "/lab"
 @implements IDisposable
 @inject LabSession Session
+@inject ProgrammingSession Programming
+@inject NavigationManager Navigation
 
 <PageTitle>@Texts["Lab"]</PageTitle>
 
@@ -84,7 +86,7 @@
 </div>
 @foreach (var repeater in Lab.Repeaters)
 {
-    <RepeaterPanel @key="repeater" Lab="Lab" Repeater="repeater" />
+    <RepeaterPanel @key="repeater" Lab="Lab" Repeater="repeater" OnProgram="() => ProgramAsync(repeater)" />
 }
 <TalkShortcut @key="selected.Radio" Radio="selected.Radio" />
 
@@ -130,8 +132,9 @@
         </section>
         <section>
             <h3>@Texts["Settings"]</h3>
+            <p><button type="button" @onclick="() => ProgramAsync(selected)">@Texts["ProgramThis", selected.Name]</button></p>
             <p>@Texts["LoadSettings"]</p>
-            <CodeplugInput @key="selected" Model="selected.Radio.Model" OnRead="file => Program(selected, file.Codeplug)" />
+            <CodeplugInput @key="selected" Model="selected.Radio.Model" OnRead="file => Lab.Program(selected, file.Codeplug)" />
             <details>
                 <summary>@Texts["ProgrammedChannels"]</summary>
                 <ChannelTable Configuration="selected.Radio.Configuration" />
@@ -143,8 +146,6 @@
 <LabFileBox Session="Session" />
 
 @code {
-    private static readonly string[] FirstModels = ["DP4400e", "DP4800e", "R7 with keypad"];
-
     private string _newModel = RadioModels.All[0].Name;
     private LabRadio? _removing;
     private bool _isLoaded;
@@ -154,18 +155,22 @@
     protected override async Task OnInitializedAsync()
     {
         Lab.Changed += OnChanged;
-        await Session.LoadAsync(_ => Array.ForEach(FirstModels, name => Add(name)));
+        await Session.LoadAsync();
         _isLoaded = true;
     }
 
     public void Dispose() => Lab.Changed -= OnChanged;
 
-    private void AddRadio() => Select(Add(_newModel));
+    private void AddRadio() => Select(Session.AddRadio(_newModel));
+
+    private async Task ProgramAsync(ILabStation station)
+    {
+        await Programming.LoadAsync();
+        Programming.Wanted = station;
+        Navigation.NavigateTo("programming");
+    }
 
     private void AddRepeater() => Lab.AddNewRepeater(Texts["RepeaterNumber"]);
-
-    private LabRadio Add(string modelName) =>
-        Lab.AddNewRadio(Texts["RadioNumber"], RadioModels.All.Single(model => model.Name == modelName));
 
     private void Select(LabRadio radio)
     {
@@ -182,13 +187,6 @@
         {
             Lab.Rename(radio, name.Trim());
         }
-    }
-
-    private void Program(LabRadio radio, Codeplug codeplug)
-    {
-        var volume = radio.Radio.Volume;
-        Lab.Program(radio, codeplug);
-        radio.Radio.TurnVolumeKnob(volume);
     }
 
     // The radios' timers also raise this event, so it goes through InvokeAsync.

@@ -88,7 +88,7 @@
     <value>Напишіть текст у лапках.</value>
   </data>
   <data name="ProblemNumberExpected" xml:space="preserve">
-    <value>Напишіть число без лапок.</value>
+    <value>Напишіть число без лапок, наприклад 12.5.</value>
   </data>
   <data name="ProblemYesOrNoExpected" xml:space="preserve">
     <value>Напишіть true або false без лапок.</value>
@@ -992,5 +992,116 @@
   </data>
   <data name="RepeaterReadyNow" xml:space="preserve">
     <value>{0} уже готовий. Натисніть PTT ще раз.</value>
+  </data>
+  <data name="Programming" xml:space="preserve">
+    <value>Програмування</value>
+  </data>
+  <data name="ProgrammingIntro" xml:space="preserve">
+    <value>Зчитайте радіостанцію з лабораторії, змініть її налаштування та запишіть їх назад. Кроки й назви полів – як у CPS 2.0.</value>
+  </data>
+  <data name="ProgramThis" xml:space="preserve">
+    <value>Програмувати «{0}»</value>
+  </data>
+  <data name="Device" xml:space="preserve">
+    <value>Пристрій у лабораторії</value>
+  </data>
+  <data name="SwitchDeviceOn" xml:space="preserve">
+    <value>«{0}» не відповідає. Увімкніть пристрій у лабораторії й дочекайтеся запуску.</value>
+  </data>
+  <data name="ReadDone" xml:space="preserve">
+    <value>Зчитано з «{0}».</value>
+  </data>
+  <data name="WriteDone" xml:space="preserve">
+    <value>Записано в «{0}». Пристрій перезапускається.</value>
+  </data>
+  <data name="WriteNeedsSource" xml:space="preserve">
+    <value>Write працює лише з пристроєм, з якого зчитано налаштування. Щоб записати їх в іншу радіостанцію, використайте Clone.</value>
+  </data>
+  <data name="FixProblemsFirst" xml:space="preserve">
+    <value>Спершу виправте проблеми. Нічого не записано.</value>
+  </data>
+  <data name="CloneTo" xml:space="preserve">
+    <value>Цільова радіостанція тієї самої моделі</value>
+  </data>
+  <data name="CloneIntro" xml:space="preserve">
+    <value>Clone копіює всі налаштування в іншу радіостанцію. Дайте їй власні Radio ID та Radio Alias.</value>
+  </data>
+  <data name="CloneExpressIntro" xml:space="preserve">
+    <value>Clone Express копіює налаштування, а цільова радіостанція зберігає власні Radio ID та Radio Alias.</value>
+  </data>
+  <data name="NoCloneTarget" xml:space="preserve">
+    <value>У лабораторії немає іншої радіостанції моделі {0}.</value>
+  </data>
+  <data name="NewSettings" xml:space="preserve">
+    <value>Нові налаштування для</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Створити</value>
+  </data>
+  <data name="OpenSettings" xml:space="preserve">
+    <value>Відкрити файл налаштувань</value>
+  </data>
+  <data name="NothingOpen" xml:space="preserve">
+    <value>Ще нічого не відкрито. Зчитайте пристрій, відкрийте файл або почніть із порожніх налаштувань.</value>
+  </data>
+  <data name="OpenedFrom" xml:space="preserve">
+    <value>Зчитано з «{0}» ({1})</value>
+  </data>
+  <data name="EmptySettings" xml:space="preserve">
+    <value>Порожні налаштування</value>
+  </data>
+  <data name="UnwrittenChanges" xml:space="preserve">
+    <value>Є зміни, які ще не записано.</value>
+  </data>
+  <data name="NoChanges" xml:space="preserve">
+    <value>Змін немає.</value>
+  </data>
+  <data name="DiscardQuestion" xml:space="preserve">
+    <value>Ваші зміни не записано. Відкинути їх?</value>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>Відкинути зміни</value>
+  </data>
+  <data name="SettingsGroups" xml:space="preserve">
+    <value>Набори налаштувань</value>
+  </data>
+  <data name="AddItem" xml:space="preserve">
+    <value>Додати</value>
+  </data>
+  <data name="RemoveItem" xml:space="preserve">
+    <value>Вилучити «{0}»</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Вище</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Нижче</value>
+  </data>
+  <data name="EmptyList" xml:space="preserve">
+    <value>Список порожній.</value>
+  </data>
+  <data name="Problems" xml:space="preserve">
+    <value>Перевірка</value>
+  </data>
+  <data name="NoProblems" xml:space="preserve">
+    <value>Усі значення допустимі.</value>
+  </data>
+  <data name="WhoWillHear" xml:space="preserve">
+    <value>Хто почує цей канал</value>
+  </data>
+  <data name="WhoWillHearIntro" xml:space="preserve">
+    <value>Кожна радіостанція лабораторії з каналом, який підходить найкраще, на її місці на карті.</value>
+  </data>
+  <data name="NoCallFromChannel" xml:space="preserve">
+    <value>PTT не може почати виклик на цьому каналі.</value>
+  </data>
+  <data name="NobodyElse" xml:space="preserve">
+    <value>У лабораторії немає інших радіостанцій.</value>
+  </data>
+  <data name="StepOf" xml:space="preserve">
+    <value>крок {0}</value>
+  </data>
+  <data name="SettingsFor" xml:space="preserve">
+    <value>Налаштування для моделі</value>
   </data>
 </root>

@@ -238,8 +238,7 @@ public class CallTests
         Assert.Equal(MissReason.DifferentColorCode, receiver.LastResult!.Reception.Miss);
 
         lab.Lab.Program(receiver, TestLab.Codeplug("DP4400e", "student-2.json"));
-        Assert.Equal(RadioState.Off, receiver.Radio.State);
-        receiver.Radio.TurnVolumeKnob(5);
+        Assert.Equal(RadioState.StartingUp, receiver.Radio.State);
         lab.Clock.Advance(Radio.StartUpTime);
 
         Assert.Equal(RadioState.Receiving, receiver.Radio.State);

@@ -21,15 +21,19 @@ public static class Receiver
         }
 
         var best = radio.ListeningChannels
-            .Select(channel => (Reception: Judge(signal, quality, radio, channel), Channel: (Channel?)channel))
+            .Select(channel => (
+                Reception: Judge(signal, quality, new Listener(radio.Configuration, channel, radio.IsMonitoring, radio.UsesRepeater(channel))),
+                Channel: (Channel?)channel))
             // An equal result keeps the first channel, which is the selected one.
             .MaxBy(result => result.Reception.Miss is { } miss ? (int)miss : int.MaxValue);
         var isSending = radio.State is RadioState.Transmitting or RadioState.SendingEmergency or RadioState.WakingRepeater;
         return best.Reception.IsHeard && isSending ? (new(MissReason.Transmitting), null) : best;
     }
 
-    private static Reception Judge(Signal signal, Quality? quality, Radio radio, Channel channel)
+    /// <summary>Decides only by the settings, for a radio that is on and has nothing else to do.</summary>
+    internal static Reception Judge(Signal signal, Quality? quality, Listener listener)
     {
+        var channel = listener.Channel;
         if (signal.FrequencyMhz != channel.RxFrequencyMhz)
         {
             return new(MissReason.DifferentFrequency, null, signal.FrequencyMhz, channel.RxFrequencyMhz);
@@ -46,40 +50,40 @@ public static class Receiver
                 channel.Digital is null ? ChannelType.Analog : ChannelType.Digital);
         }
         return signal.Digital is { } digital
-            ? JudgeDigital(digital, quality.Value, radio, channel, channel.Digital!)
-            : JudgeAnalog(signal.Analog!, quality.Value, radio, channel.Analog!);
+            ? JudgeDigital(digital, quality.Value, listener, channel.Digital!)
+            : JudgeAnalog(signal.Analog!, quality.Value, listener, channel.Analog!);
     }
 
-    private static Reception JudgeDigital(
-        DigitalSignal signal, Quality quality, Radio radio, Channel channel, DigitalSettings settings)
+    private static Reception JudgeDigital(DigitalSignal signal, Quality quality, Listener listener, DigitalSettings settings)
     {
+        var configuration = listener.Configuration;
         // 2.46.1.8
         if (signal.ColorCode != settings.ColorCode)
         {
             return new(MissReason.DifferentColorCode, null, signal.ColorCode, settings.ColorCode);
         }
         // 2.46.1.47: the slot counts only for a repeater. A direct call doesn't have one.
-        if (signal.TimeSlot is { } slot && radio.UsesRepeater(channel) && slot != settings.TimeSlot)
+        if (signal.TimeSlot is { } slot && listener.UsesRepeater && slot != settings.TimeSlot)
         {
             return new(MissReason.DifferentTimeSlot, null, slot, settings.TimeSlot);
         }
-        if (signal.CallType == CallType.Private && signal.CalledId != radio.Configuration.General.RadioId)
+        if (signal.CallType == CallType.Private && signal.CalledId != configuration.General.RadioId)
         {
-            return new(MissReason.AnotherRadio, null, signal.CalledId, radio.Configuration.General.RadioId);
+            return new(MissReason.AnotherRadio, null, signal.CalledId, configuration.General.RadioId);
         }
-        if (signal.CallType == CallType.Group && !GroupsOf(radio, settings).Contains(signal.CalledId))
+        if (signal.CallType == CallType.Group && !GroupsOf(configuration, settings).Contains(signal.CalledId))
         {
             return new(MissReason.AnotherGroup, null, signal.CalledId);
         }
-        return signal.Privacy is { } privacy ? JudgePrivacy(privacy, quality, radio.Configuration.Privacy) : new(null, quality);
+        return signal.Privacy is { } privacy ? JudgePrivacy(privacy, quality, configuration.Privacy) : new(null, quality);
     }
 
     /// <summary>The group of the channel's own contact is always heard, even without a group list (2.46.3.18).</summary>
-    private static IEnumerable<int> GroupsOf(Radio radio, DigitalSettings settings)
+    private static IEnumerable<int> GroupsOf(RadioConfiguration configuration, DigitalSettings settings)
     {
-        var listed = radio.Configuration.RxGroupLists
+        var listed = configuration.RxGroupLists
             .FirstOrDefault(list => list.Name == settings.RxGroupList)?.Contacts ?? [];
-        return radio.Configuration.Contacts
+        return configuration.Contacts
             .Where(contact => contact.CallType == CallType.Group
                 && (contact.Name == settings.Contact || listed.Contains(contact.Name)))
             .Select(contact => contact.CallId);
@@ -107,7 +111,7 @@ public static class Receiver
         return value == sent.Value ? new(null, quality) : new(null, Quality.Bad) { IsScrambled = true };
     }
 
-    private static Reception JudgeAnalog(AnalogSignal signal, Quality quality, Radio radio, AnalogSettings settings)
+    private static Reception JudgeAnalog(AnalogSignal signal, Quality quality, Listener listener, AnalogSettings settings)
     {
         // A real radio may still play a distorted voice. The simulator treats a different bandwidth as not received.
         if (signal.BandwidthKhz != settings.BandwidthKhz)
@@ -115,7 +119,7 @@ public static class Receiver
             return new(MissReason.DifferentBandwidth, null, signal.BandwidthKhz, settings.BandwidthKhz);
         }
         // 2.46.3.2: with CSQ the radio hears everything. The monitor opens the other two as well (2.6.2.1).
-        var isOpen = radio.IsMonitoring || (settings.RxTplHz is null && settings.RxDpl is null);
+        var isOpen = listener.IsMonitoring || (settings.RxTplHz is null && settings.RxDpl is null);
         if (isOpen || (settings.RxTplHz == signal.TplHz && settings.RxDpl == signal.Dpl))
         {
             return new(null, quality);
@@ -123,3 +127,6 @@ public static class Receiver
         return new(MissReason.DifferentTone, null, (object?)signal.TplHz ?? signal.Dpl, (object?)settings.RxTplHz ?? settings.RxDpl);
     }
 }
+
+/// <summary>What decides about a signal on one channel of a radio.</summary>
+internal sealed record Listener(RadioConfiguration Configuration, Channel Channel, bool IsMonitoring, bool UsesRepeater);

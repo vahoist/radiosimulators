@@ -872,3 +872,189 @@ header nav .active {
     border-radius: 0;
     background: #e3f1f3;
 }
+
+.programming {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr) 20rem;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.programming h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+}
+
+@media (max-width: 68rem) {
+    .programming {
+        grid-template-columns: 14rem minmax(0, 1fr);
+    }
+
+    .programming > :last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 40rem) {
+    .programming {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.action-bar button {
+    border: 1px solid #1f4e5f;
+    border-radius: 0.375rem;
+    color: #fff;
+    background: #1f4e5f;
+    cursor: pointer;
+}
+
+.action-bar button:disabled {
+    border-color: #9aa5ad;
+    color: #52606d;
+    background: #e4e7eb;
+    cursor: default;
+}
+
+.dialog,
+.message {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #1f4e5f;
+    border-radius: 0.375rem;
+    background: #e3f1f3;
+}
+
+.settings-tree ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.settings-tree ul ul {
+    padding-left: 1rem;
+}
+
+.settings-tree button {
+    width: 100%;
+    padding: 0.375rem 0.625rem;
+    border: 0;
+    border-radius: 0.25rem;
+    color: inherit;
+    background: none;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.settings-tree button:hover {
+    background: #eef2f4;
+}
+
+.settings-tree button[aria-current] {
+    background: #d5e8eb;
+    font-weight: 600;
+}
+
+.wrong {
+    display: inline-block;
+    width: 1.125rem;
+    border-radius: 50%;
+    color: #fff;
+    background: #b3261e;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.125rem;
+    text-align: center;
+}
+
+.settings-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+    gap: 1rem 1.5rem;
+}
+
+/* Everything besides the fields takes the whole width. */
+.settings-form > :not(.setting) {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.setting > label {
+    display: block;
+    font-weight: 600;
+}
+
+.setting input:not([type="checkbox"]),
+.setting select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #7b8794;
+    border-radius: 0.25rem;
+    font: inherit;
+}
+
+.setting fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.setting legend {
+    padding: 0;
+    font-weight: 600;
+}
+
+.setting fieldset label {
+    display: block;
+}
+
+.setting p {
+    margin: 0.25rem 0 0;
+}
+
+.setting-wrong input:not([type="checkbox"]),
+.setting-wrong select {
+    border-color: #b3261e;
+}
+
+.setting-problem {
+    color: #b3261e;
+}
+
+.settings-list {
+    padding: 0;
+    list-style: none;
+}
+
+.settings-list li {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.settings-list li > button:not(.settings-link) {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1rem;
+}
+
+.settings-link {
+    flex: 1;
+    padding: 0.375rem 0;
+    border: 0;
+    color: #0b5a73;
+    background: none;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.problems .settings-link {
+    display: block;
+    padding: 0;
+    font-weight: 600;
+}

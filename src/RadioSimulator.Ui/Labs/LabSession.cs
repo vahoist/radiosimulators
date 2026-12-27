@@ -1,24 +1,32 @@
-using Microsoft.JSInterop;
+using Microsoft.Extensions.Localization;
 using RadioSimulator.Engine.Labs;
+using RadioSimulator.Engine.Models;
 using RadioSimulator.Ui.Files;
+using RadioSimulator.Ui.Resources;
 
 namespace RadioSimulator.Ui.Labs;
 
 /// <summary>The lab of this visit. It stays alive while the user looks at other pages.</summary>
 /// <remarks>Every change is saved in the browser after a short pause.</remarks>
-public sealed class LabSession(TimeProvider clock, FileStore files)
+public sealed class LabSession
 {
-    private const string StorageKey = "lab";
-    private static readonly TimeSpan SavePause = TimeSpan.FromSeconds(0.5);
+    private static readonly string[] FirstModels = ["DP4400e", "DP4800e", "R7 with keypad"];
 
-    private string? _savedJson;
-    private ITimer? _saveTimer;
+    private readonly IStringLocalizer<InterfaceTexts> _texts;
+    private readonly AutoSave _autoSave;
     private Task? _loading;
 
-    public Lab Lab { get; } = new(clock);
+    public LabSession(TimeProvider clock, FileStore files, IStringLocalizer<InterfaceTexts> texts)
+    {
+        _texts = texts;
+        Lab = new(clock);
+        _autoSave = new(files, clock, "lab", () => LabFile.Of(Lab).ToJson());
+    }
+
+    public Lab Lab { get; }
 
     /// <summary>False when the browser blocks its storage.</summary>
-    public bool IsSaved { get; private set; } = true;
+    public bool IsSaved => _autoSave.IsSaved;
 
     /// <summary>The text of a saved lab that this version can't open, or null. It isn't overwritten without the user's wish.</summary>
     public string? UnreadableJson { get; private set; }
@@ -30,29 +38,23 @@ public sealed class LabSession(TimeProvider clock, FileStore files)
         set;
     }
 
-    /// <summary>Opens the lab of the last visit. Only the first call does something.</summary>
-    /// <param name="fill">Fills the lab when nothing is saved.</param>
-    public Task LoadAsync(Action<Lab> fill) => _loading ??= LoadOnceAsync(fill);
+    /// <summary>Opens the lab of the last visit, or a new one with three radios. Only the first call does something.</summary>
+    public Task LoadAsync() => _loading ??= LoadOnceAsync();
 
-    private async Task LoadOnceAsync(Action<Lab> fill)
+    public LabRadio AddRadio(string modelName) =>
+        Lab.AddNewRadio(_texts["RadioNumber"], RadioModels.All.Single(model => model.Name == modelName));
+
+    private async Task LoadOnceAsync()
     {
-        try
-        {
-            _savedJson = await files.ReadAsync(StorageKey);
-        }
-        catch (JSException)
-        {
-            IsSaved = false;
-        }
-
-        if (_savedJson is not null && LabFile.Read(_savedJson).File is { } file)
+        var json = await _autoSave.LoadAsync();
+        if (json is not null && LabFile.Read(json).File is { } file)
         {
             Lab.Open(file);
         }
         else
         {
-            UnreadableJson = _savedJson;
-            fill(Lab);
+            UnreadableJson = json;
+            Array.ForEach(FirstModels, model => AddRadio(model));
         }
         Lab.Changed += SaveLater;
     }
@@ -60,36 +62,14 @@ public sealed class LabSession(TimeProvider clock, FileStore files)
     public void ForgetUnreadable()
     {
         UnreadableJson = null;
-        SaveLater();
+        _autoSave.Start();
     }
 
     private void SaveLater()
     {
-        if (UnreadableJson is not null)
+        if (UnreadableJson is null)
         {
-            return;
-        }
-        _saveTimer ??= clock.CreateTimer(_ => _ = SaveAsync(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-        _saveTimer.Change(SavePause, Timeout.InfiniteTimeSpan);
-    }
-
-    private async Task SaveAsync()
-    {
-        var json = LabFile.Of(Lab).ToJson();
-        if (json == _savedJson)
-        {
-            return;
-        }
-
-        try
-        {
-            await files.WriteAsync(StorageKey, json);
-            _savedJson = json;
-            IsSaved = true;
-        }
-        catch (JSException)
-        {
-            IsSaved = false;
+            _autoSave.Start();
         }
     }
 }

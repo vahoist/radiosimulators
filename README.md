@@ -26,6 +26,10 @@ These files are only for the interface. Texts that a radio shows or speaks follo
 
 A configuration file holds the settings of one radio. See [the format](docs/configuration-format.md) and the [samples](src/RadioSimulator.Engine/Configuration/Samples).
 
+## Programming window
+
+The fields of the programming window come from two data files: [one for radios](src/RadioSimulator.Engine/Programming/radio-form.json) and [one for the repeater](src/RadioSimulator.Engine/Programming/repeater-form.json). Their help is in [help.json](src/RadioSimulator.Ui/Programming/help.json), in every interface language. The help is written in our own words: the text of the Motorola help must not be copied.
+
 ## Radio models
 
 Each radio model is a data file. See [the format](docs/model-format.md).

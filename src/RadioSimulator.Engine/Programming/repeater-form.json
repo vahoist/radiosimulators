@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "empty": {"formatVersion": 1, "general": {"alias": "Repeater", "inactivityTimerMs": 6000, "groupCallHangTimeMs": 3000, "privateCallHangTimeMs": 4000, "emergencyCallHangTimeMs": 4000}, "channel": {"name": "Class RPT", "rxFrequencyMhz": 446.025, "txFrequencyMhz": 456.025, "colorCode": 1, "power": "high"}},
+  "sets": [
+    {"path": "general", "name": "General Settings", "fields": [
+      {"path": "alias", "label": "Radio Alias", "kind": "text", "section": "2.4.1.2", "maxLength": 16, "required": true},
+      {"path": "inactivityTimerMs", "label": "Subscriber Inactivity Timer (SIT) (ms)", "kind": "number", "section": "2.4.1.1", "min": 1000, "max": 7000, "step": 500, "required": true},
+      {"path": "groupCallHangTimeMs", "label": "Group Call Hang Time (ms)", "kind": "number", "section": "2.4.1.18", "min": 0, "max": 7000, "step": 500, "required": true},
+      {"path": "privateCallHangTimeMs", "label": "Private Call Hang Time (ms)", "kind": "number", "section": "2.4.1.19", "min": 0, "max": 7000, "step": 500, "required": true},
+      {"path": "emergencyCallHangTimeMs", "label": "Emergency Call Hang Time (ms)", "kind": "number", "section": "2.4.1.20", "min": 0, "max": 7000, "step": 500, "required": true}
+    ]},
+    {"path": "channel", "name": "Channel", "fields": [
+      {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true},
+      {"path": "mode", "label": "Repeater Mode", "kind": "fixed", "value": "Digital"},
+      {"path": "rxFrequencyMhz", "label": "RX Frequency (MHz)", "kind": "number", "section": "2.46.3.1", "min": 136, "max": 527, "required": true},
+      {"path": "txFrequencyMhz", "label": "TX Frequency (MHz)", "kind": "number", "section": "2.46.3.24", "min": 136, "max": 527, "required": true},
+      {"path": "colorCode", "label": "Color Code", "kind": "number", "section": "2.46.1.8", "min": 0, "max": 15, "step": 1, "required": true},
+      {"path": "power", "label": "Power Level", "kind": "choice", "section": "2.46.3.36", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}], "default": "high"},
+      {"path": "ipSiteConnect", "label": "IP Site Connect", "kind": "fixed", "value": "None"}
+    ]}
+  ]
+}

@@ -1,0 +1,55 @@
+@* The items of a list, which the user can open, add, remove and move. *@
+<ul class="settings-list">
+    @for (var index = 0; index < Editor.CountOf(ListPath); index++)
+    {
+        var path = $"{ListPath}[{index}]";
+        <li>
+            <button type="button" class="settings-link" @onclick="() => OnSelect.InvokeAsync(path)">@Editor.NameOf(path)</button>
+            <button type="button" aria-label="@($"{Texts["MoveUp"]}: {Editor.NameOf(path)}")" title="@Texts["MoveUp"]" disabled="@(index == 0)" @onclick="() => MoveAsync(path, -1)">↑</button>
+            <button type="button" aria-label="@($"{Texts["MoveDown"]}: {Editor.NameOf(path)}")" title="@Texts["MoveDown"]" disabled="@(index == Editor.CountOf(ListPath) - 1)" @onclick="() => MoveAsync(path, 1)">↓</button>
+            <button type="button" aria-label="@Texts["RemoveItem", Editor.NameOf(path)]" title="@Texts["RemoveItem", Editor.NameOf(path)]" @onclick="() => RemoveAsync(path)">×</button>
+        </li>
+    }
+</ul>
+@if (Editor.CountOf(ListPath) == 0)
+{
+    <p>@Texts["EmptyList"]</p>
+}
+@if (Editor.Form.SetOf($"{ListPath}[0]").MaxItems is not { } max || Editor.CountOf(ListPath) < max)
+{
+    <p class="situations"><button type="button" @onclick="AddAsync">@Texts["AddItem"]</button></p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required SettingsEditor Editor { get; set; }
+
+    /// <summary>For example <c>zones[0].channels</c>.</summary>
+    [Parameter, EditorRequired]
+    public required string ListPath { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnSelect { get; set; }
+
+    [Parameter]
+    public EventCallback OnChange { get; set; }
+
+    private async Task AddAsync()
+    {
+        var path = Editor.Add(ListPath);
+        await OnChange.InvokeAsync();
+        await OnSelect.InvokeAsync(path);
+    }
+
+    private Task MoveAsync(string path, int steps)
+    {
+        Editor.Move(path, steps);
+        return OnChange.InvokeAsync();
+    }
+
+    private Task RemoveAsync(string path)
+    {
+        Editor.Remove(path);
+        return OnChange.InvokeAsync();
+    }
+}
