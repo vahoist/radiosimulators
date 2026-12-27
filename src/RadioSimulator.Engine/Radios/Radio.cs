@@ -40,6 +40,8 @@ public sealed partial class Radio : IDisposable
     {
         Model = model;
         Configuration = configuration;
+        AreTonesOn = configuration.General.AllTonesEnabled;
+        IsVoiceAnnouncementOn = configuration.General.VoiceAnnouncementEnabled;
         _clock = clock;
         ConfigureStates();
     }
@@ -57,6 +59,9 @@ public sealed partial class Radio : IDisposable
         CallEnded,
         OpenMenu,
         CloseMenu,
+        StartEmergency,
+        StopEmergency,
+        EmergencyAcknowledged,
     }
 
     /// <summary>Something that the user can see or hear may have changed.</summary>
@@ -93,7 +98,8 @@ public sealed partial class Radio : IDisposable
     public int EnteredDigits => _enteredPassword.Length;
 
     /// <summary>The radio is on and past its start and its password.</summary>
-    private bool IsReady => State is RadioState.Idle or RadioState.Transmitting or RadioState.Receiving or RadioState.Menu;
+    private bool IsReady =>
+        State is not (RadioState.Off or RadioState.StartingUp or RadioState.EnteringPassword or RadioState.Locked);
 
     /// <summary>Turns the volume knob. The first click switches the radio on, and 0 switches it off (Guide 2.8, 2.10).</summary>
     public void TurnVolumeKnob(int volume)
@@ -113,7 +119,7 @@ public sealed partial class Radio : IDisposable
         if (position != ChannelPosition)
         {
             ChannelPosition = position;
-            LeaveChannel();
+            ChangeChannel();
             OnChanged();
         }
     }
@@ -123,7 +129,7 @@ public sealed partial class Radio : IDisposable
         if (IsReady && Configuration.Zones[index] != Zone)
         {
             Zone = Configuration.Zones[index];
-            LeaveChannel();
+            ChangeChannel();
             OnChanged();
         }
     }
@@ -147,6 +153,10 @@ public sealed partial class Radio : IDisposable
         {
             EnterPasswordDigit(control);
         }
+        else if (IsReady)
+        {
+            PressProgrammableButton(control);
+        }
         OnChanged();
     }
 
@@ -161,6 +171,10 @@ public sealed partial class Radio : IDisposable
         {
             TransmitBlock = null;
             _machine.Fire(Trigger.StopTransmitting);
+        }
+        else
+        {
+            ReleaseProgrammableButton(control);
         }
         OnChanged();
     }
@@ -205,11 +219,16 @@ public sealed partial class Radio : IDisposable
         OnChanged();
     }
 
-    public void Dispose() => StopStateTimer();
+    public void Dispose()
+    {
+        StopStateTimer();
+        StopShowingBattery();
+        ReleaseAllButtons();
+    }
 
     private void PressPtt()
     {
-        if (!IsReady)
+        if (!IsReady || State == RadioState.SendingEmergency)
         {
             return;
         }
@@ -217,7 +236,9 @@ public sealed partial class Radio : IDisposable
         TransmitBlock = FindTransmitBlock();
         if (TransmitBlock is null)
         {
-            Transmission = new(Channel!, Channel!.TxFrequencyMhz, Channel.Power, ContactOf(Channel));
+            // Talkaround transmits with the receive settings (CPS 2.46.1.22).
+            var frequency = IsTalkaround(Channel!) ? Channel!.RxFrequencyMhz : Channel!.TxFrequencyMhz;
+            Transmission = new(Channel, frequency, PowerOf(Channel), ContactOf(Channel));
             _machine.Fire(Trigger.StartTransmitting);
         }
     }
@@ -302,10 +323,16 @@ public sealed partial class Radio : IDisposable
         }
     }
 
-    private void LeaveChannel()
+    private void ChangeChannel()
     {
         ChannelActivity = ChannelActivity.None;
+        IsMonitoring = false;
         _machine.Fire(Trigger.CallEnded);
+        // Guide 5.8.8: the radio says the zone or channel that the user has just selected.
+        if (IsReady && IsVoiceAnnouncementOn)
+        {
+            Announce();
+        }
     }
 
     /// <param name="duration">Null keeps the radio in the state until the user leaves it.</param>
@@ -340,7 +367,13 @@ public sealed partial class Radio : IDisposable
         _machine.OnTransitioned(_ => StopStateTimer());
 
         _machine.Configure(RadioState.Off)
-            .OnEntry(() => ChannelActivity = ChannelActivity.None)
+            .OnEntry(() =>
+            {
+                ChannelActivity = ChannelActivity.None;
+                IsMonitoring = false;
+                StopShowingBattery();
+                ReleaseAllButtons();
+            })
             .Permit(Trigger.SwitchOn, RadioState.StartingUp);
 
         // Turning the radio off and on doesn't shorten the lock. It starts the 15 minutes again (Guide 5.7.22.2).
@@ -376,9 +409,11 @@ public sealed partial class Radio : IDisposable
             .Permit(Trigger.TimeUp, RadioState.EnteringPassword);
 
         _machine.Configure(RadioState.Idle)
+            .OnExit(() => IsMonitoring = false)
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .Permit(Trigger.StartTransmitting, RadioState.Transmitting)
             .Permit(Trigger.CallStarted, RadioState.Receiving)
+            .Permit(Trigger.StartEmergency, RadioState.SendingEmergency)
             .Permit(Trigger.OpenMenu, RadioState.Menu);
 
         _machine.Configure(RadioState.Transmitting)
@@ -392,6 +427,7 @@ public sealed partial class Radio : IDisposable
                 Transmission = null;
             })
             .Permit(Trigger.SwitchOff, RadioState.Off)
+            .Permit(Trigger.StartEmergency, RadioState.SendingEmergency)
             .Permit(Trigger.StopTransmitting, RadioState.Idle)
             .Permit(Trigger.TimeUp, RadioState.Idle);
 
@@ -400,7 +436,16 @@ public sealed partial class Radio : IDisposable
             .PermitReentry(Trigger.CallStarted)
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .Permit(Trigger.CallEnded, RadioState.Idle)
+            .Permit(Trigger.StartEmergency, RadioState.SendingEmergency)
             .Permit(Trigger.StartTransmitting, RadioState.Transmitting);
+
+        // Ex guide, Emergency Operation, pp. 28–32: a regular alarm without a call.
+        _machine.Configure(RadioState.SendingEmergency)
+            .OnEntry(() => StartStateTimer(EmergencyRetryTime))
+            .Permit(Trigger.SwitchOff, RadioState.Off)
+            .Permit(Trigger.StopEmergency, RadioState.Idle)
+            .Permit(Trigger.EmergencyAcknowledged, RadioState.Idle)
+            .Permit(Trigger.TimeUp, RadioState.Idle);
 
         _machine.Configure(RadioState.Menu)
             .OnEntry(() => StartStateTimer(Configuration.Menu.HangTime))
@@ -408,6 +453,7 @@ public sealed partial class Radio : IDisposable
             .Permit(Trigger.CloseMenu, RadioState.Idle)
             .Permit(Trigger.TimeUp, RadioState.Idle)
             .Permit(Trigger.CallStarted, RadioState.Receiving)
+            .Permit(Trigger.StartEmergency, RadioState.SendingEmergency)
             .Permit(Trigger.StartTransmitting, RadioState.Transmitting);
     }
 }

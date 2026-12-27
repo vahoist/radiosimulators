@@ -17,6 +17,9 @@ public enum RadioState
     Transmitting,
     Receiving,
     Menu,
+
+    /// <summary>The radio sends an emergency alarm and waits for an answer.</summary>
+    SendingEmergency,
 }
 
 /// <summary>Why pressing PTT didn't start a transmission.</summary>
@@ -51,3 +54,18 @@ public enum ChannelActivity
     /// <summary>Any other signal.</summary>
     Other,
 }
+
+public enum BatteryLevel { Low, Fair, High }
+
+public enum RadioTone
+{
+    /// <summary>A high tone: a function is on, or an action worked.</summary>
+    Positive,
+
+    /// <summary>A low tone: a function is off, or an action didn't work.</summary>
+    Negative,
+}
+
+/// <summary>What the radio says aloud.</summary>
+/// <param name="Channel">Null when nothing is programmed at this position.</param>
+public sealed record Announcement(Zone Zone, int ChannelPosition, Channel? Channel);
