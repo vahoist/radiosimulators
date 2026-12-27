@@ -182,6 +182,11 @@ public enum MenuItem
     RadioInfo,
     BatteryInfo,
     MyId,
+    Settings,
+    BasicSettings,
+    CallSettings,
+    DeviceInformation,
+    NightMode,
 }
 
 public sealed record KeypadShortcut(Shortcut Shortcut, Source Source);

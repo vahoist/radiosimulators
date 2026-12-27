@@ -375,6 +375,44 @@ td {
     background: #0f6ba8;
 }
 
+.hytera-screen {
+    background: #f3f6f8;
+    font-size: 8cqw;
+}
+
+.hytera-screen.night {
+    color: #fff;
+    background: #0f1c2b;
+}
+
+.hytera-screen .screen-rows li {
+    padding: 2cqw 4cqw;
+}
+
+.hytera-screen time {
+    margin-right: 2cqw;
+    color: #fff;
+    font-size: 7cqw;
+}
+
+.faceplate .hp785-keypad {
+    grid-template-rows: repeat(3, 1fr) repeat(4, 1.15fr);
+}
+
+.keypad .power-sign {
+    width: 0.8rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+.keypad .hold:has(.power-sign) {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    justify-content: center;
+}
+
 .r7-screen {
     background: #cfe2ee;
     font-size: 8cqw;
@@ -496,6 +534,24 @@ td {
     grid-template-columns: 1fr 2.75rem 5.25rem 2.75rem;
     align-items: center;
     text-align: center;
+}
+
+.knob small {
+    display: block;
+    color: #52606d;
+}
+
+.press-knob {
+    padding: 0.5rem;
+    border: 1px solid #1f4e5f;
+    border-radius: 0.375rem;
+    color: #1f4e5f;
+    background: #fff;
+    font: inherit;
+}
+
+.press-knob:active {
+    background: #d5e8eb;
 }
 
 .knob span {

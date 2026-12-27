@@ -92,6 +92,7 @@ public class RadioModelTests
     [InlineData("R7 with keypad", "student-3.json")]
     [InlineData("R7 without keypad", "student-1.json", "student-2.json")]
     [InlineData("PD505", "hytera-pd505.json")]
+    [InlineData("HP785", "hytera-hp785.json")]
     public void Every_model_has_samples_that_suit_it(string model, params string[] samples) =>
         Assert.Equal(samples, SampleConfigurations.Names.Where(name => ModelChecker.Check(
             Configuration(SampleConfigurations.Read(name)), RadioModels.All.Single(item => item.Name == model)).Count == 0));

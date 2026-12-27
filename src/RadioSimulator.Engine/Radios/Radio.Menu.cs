@@ -41,6 +41,9 @@ public sealed partial class Radio
 
     public bool IsKeypadLocked { get; private set; }
 
+    /// <summary>The dark look of the display (HP78X manual 8.1.1). The manual doesn't say how a new radio starts, so this is ours.</summary>
+    public bool IsNightModeOn { get; private set; } = true;
+
     public bool IsLedOn { get; private set; } = true;
 
     public bool IsTalkPermitToneOn { get; private set; } = true;
@@ -368,6 +371,7 @@ public sealed partial class Radio
         MenuItem.TalkPermit => Toggle(entry.Item, IsTalkPermitToneOn, () => IsTalkPermitToneOn = !IsTalkPermitToneOn),
         MenuItem.KeypadTone => Toggle(entry.Item, IsKeypadToneOn, () => IsKeypadToneOn = !IsKeypadToneOn),
         MenuItem.PowerUpTone => Toggle(entry.Item, IsPowerUpToneOn, () => IsPowerUpToneOn = !IsPowerUpToneOn),
+        MenuItem.NightMode => Toggle(entry.Item, IsNightModeOn, () => IsNightModeOn = !IsNightModeOn),
         MenuItem.KeypadLock => new(entry.Item) { Select = SwitchKeypadLock },
         _ => new(entry.Item) { Select = () => Open(ScreenOf(entry)) },
     };
@@ -415,13 +419,32 @@ public sealed partial class Radio
     private IReadOnlyList<MenuRow> ZoneRows() => [.. Configuration.Zones.Select((zone, index) =>
         new MenuRow(zone.Name, zone == Zone)
         {
+            Select = Model.Maker == Maker.Hytera
+                ? () => Open(new(zone.Name, () => ZoneContentRows(zone, index)))
+                : () => ChooseZone(zone, index),
+        })];
+
+    /// <summary>HP78X manual 4.5.1: "Set Default" selects the zone, and a channel selects itself with its zone.</summary>
+    private IReadOnlyList<MenuRow> ZoneContentRows(Zone zone, int index) =>
+    [
+        new(MenuOption.SetDefault) { Select = () => ChooseZone(zone, index) },
+        .. zone.Channels.Select((channel, position) => new MenuRow(channel.Name, ReferenceEquals(channel, Channel))
+        {
             Select = () =>
             {
                 CloseMenu();
                 SelectZone(index);
-                Show(NoticeKind.ZoneSelected, zone.Name);
+                TurnChannelKnob(position + 1);
             },
-        })];
+        }),
+    ];
+
+    private void ChooseZone(Zone zone, int index)
+    {
+        CloseMenu();
+        SelectZone(index);
+        Show(NoticeKind.ZoneSelected, zone.Name);
+    }
 
     /// <summary>The contacts are in alphabetical order (Keypad guide, p. 50; R7 guide, chapter 24).</summary>
     private IReadOnlyList<MenuRow> ContactRows() => [.. Configuration.Contacts

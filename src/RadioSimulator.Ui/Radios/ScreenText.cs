@@ -23,14 +23,14 @@ public static class ScreenTextExtensions
             RadioState.Off => new(""),
             RadioState.StartingUp => new(radio.Model.Name),
             RadioState.EnteringPassword => new(
-                new string('*', radio.EnteredDigits).PadRight(4, '_'), RadioTexts.Name(ScreenWord.Password, language)),
-            RadioState.Locked => new(RadioTexts.Name(ScreenWord.RadioLocked, language)),
-            RadioState.SendingEmergency => new(RadioTexts.Name(ScreenWord.Emergency, language), radio.Zone.Name, radio.Channel?.Name ?? ""),
+                new string('*', radio.EnteredDigits).PadRight(4, '_'), radio.Word(ScreenWord.Password)),
+            RadioState.Locked => new(radio.Word(ScreenWord.RadioLocked)),
+            RadioState.SendingEmergency => new(radio.Word(ScreenWord.Emergency), radio.Zone.Name, radio.Channel?.Name ?? ""),
             RadioState.Transmitting or RadioState.WakingRepeater => WhileTransmitting(radio.Transmission!),
             RadioState.Receiving => WhileReceiving(radio.IncomingCall!, radio),
-            _ when radio.DialedNumber.Length > 0 => new(radio.DialedNumber + "_", RadioTexts.Name(ScreenWord.ChannelNumber, language)),
+            _ when radio.DialedNumber.Length > 0 => new(radio.DialedNumber + "_", radio.Word(ScreenWord.ChannelNumber)),
             // The guides don't give the words for an empty position, so these are ours.
-            _ => new(radio.Channel?.Name ?? RadioTexts.Name(ScreenWord.Unprogrammed, language), radio.Zone.Name),
+            _ => new(radio.Channel?.Name ?? radio.Word(ScreenWord.Unprogrammed), radio.Zone.Name),
         };
     }
 
@@ -52,7 +52,7 @@ public static class ScreenTextExtensions
             Bottom: call.CallType switch
             {
                 CallType.Group => AliasOf(CallType.Group, call.GroupId),
-                CallType.All => RadioTexts.Name(CallType.All, radio.Language),
+                CallType.All => radio.Word(CallType.All),
                 CallType.Private => "",
                 _ => throw new UnreachableException(),
             });

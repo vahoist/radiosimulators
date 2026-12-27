@@ -1,0 +1,20 @@
+@* The twelve number keys. They fill three columns of a keypad with twelve. *@
+@foreach (var (key, sign, letters) in Keys)
+{
+    <HoldButton Radio="Radio" Key="key" Label="@($"{sign} {letters}".TrimEnd())" Class="number-key" Style="grid-column: span 4">
+        <span>@sign</span><small>@letters</small>
+    </HoldButton>
+}
+
+@code {
+    private static readonly IReadOnlyList<(RadioKey Key, string Sign, string Letters)> Keys =
+    [
+        (RadioKey.Digit1, "1", ""), (RadioKey.Digit2, "2", "ABC"), (RadioKey.Digit3, "3", "DEF"),
+        (RadioKey.Digit4, "4", "GHI"), (RadioKey.Digit5, "5", "JKL"), (RadioKey.Digit6, "6", "MNO"),
+        (RadioKey.Digit7, "7", "PQRS"), (RadioKey.Digit8, "8", "TUV"), (RadioKey.Digit9, "9", "WXYZ"),
+        (RadioKey.Star, "*", ""), (RadioKey.Digit0, "0", ""), (RadioKey.Hash, "#", ""),
+    ];
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+}

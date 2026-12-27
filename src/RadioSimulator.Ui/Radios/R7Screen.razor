@@ -11,12 +11,12 @@
         {
             @if (menu.Title is null)
             {
-                <div class="screen-title">@RadioTexts.Name(menu.Rows[menu.SelectedIndex].Label, Radio.Language)</div>
+                <div class="screen-title">@Radio.Word(menu.Rows[menu.SelectedIndex].Label)</div>
                 <ul class="icon-menu">
                     @foreach (var (row, index) in menu.Rows.Select((row, index) => (row, index)))
                     {
                         <li class="@(index == menu.SelectedIndex ? "marked" : "")" aria-current="@(index == menu.SelectedIndex ? "true" : null)">
-                            <svg viewBox="0 0 24 24" role="img" aria-label="@RadioTexts.Name(row.Label, Radio.Language)"><path d="@Icon(row.Label)" /></svg>
+                            <svg viewBox="0 0 24 24" role="img" aria-label="@Radio.Word(row.Label)"><path d="@Icon(row.Label)" /></svg>
                             <small>@(index + 1)</small>
                         </li>
                     }

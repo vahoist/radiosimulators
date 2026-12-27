@@ -1,13 +1,13 @@
 @* A menu as a list. It shows only the rows around the marked one, as a small display does. *@
 @if (Menu.Title is { } title)
 {
-    <div class="screen-title">@(Menu.Search.Length > 0 ? Menu.Search + "_" : RadioTexts.Name(title, Radio.Language))</div>
+    <div class="screen-title">@(Menu.Search.Length > 0 ? Menu.Search + "_" : Radio.Word(title))</div>
 }
 <ul class="screen-rows">
     @foreach (var (row, index) in Menu.Rows.Select((row, index) => (row, index)).Skip(First).Take(VisibleRows))
     {
         <li class="@(index == Menu.SelectedIndex ? "marked" : "")" aria-current="@(index == Menu.SelectedIndex ? "true" : null)">
-            <span>@RadioTexts.Name(row.Label, Radio.Language)</span>
+            <span>@Radio.Word(row.Label)</span>
             @if (row.IsChecked)
             {
                 <span>✓</span>

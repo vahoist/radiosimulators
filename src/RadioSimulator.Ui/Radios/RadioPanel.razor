@@ -15,7 +15,11 @@
     </p>
     @if (radio.State == RadioState.Off)
     {
-        <p>@Texts["TurnOnHint"]</p>
+        <p>@(radio.Model.PowerKey is null ? Texts["TurnOnHint"] : Texts["HoldPowerKeyHint"])</p>
+    }
+    else if (radio.State == RadioState.Locked && radio.Model.PasswordEntry!.AfterWrongPasswords == AfterWrongPasswords.Reprogram)
+    {
+        <p>@Texts["DealerResetHint"]</p>
     }
     else if (radio.State == RadioState.EnteringPassword)
     {
@@ -90,7 +94,7 @@
                         <tr>
                             <th scope="row">@Texts.Name(button)@(control.Label is { } label ? $" ({label})" : "")</th>
                             <td>@Texts.Name(functions.ShortPress)</td>
-                            <td>@Texts.Name(functions.LongPress)</td>
+                            <td>@(control.Kind == radio.Model.PowerKey?.Control ? Texts["PowerOnOff"] : Texts.Name(functions.LongPress))</td>
                         </tr>
                     }
                 }

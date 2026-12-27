@@ -56,6 +56,111 @@ public class HyteraTests
     }
 
     [Fact]
+    public void The_hp785_switches_on_and_off_with_a_long_press_of_its_power_key()
+    {
+        var hp785 = new TestRadio("HP785", "hytera-hp785.json");
+        var radio = hp785.Radio;
+
+        Click(radio, ControlKind.P2);
+        Assert.Equal(RadioState.Off, radio.State);
+        Hold(hp785, ControlKind.P2);
+        Assert.Equal(RadioState.StartingUp, radio.State);
+        hp785.Clock.Advance(Radio.StartUpTime);
+        Assert.Equal(RadioState.Idle, radio.State);
+
+        radio.TurnVolumeKnob(0);
+        Assert.Equal(RadioState.Idle, radio.State);
+        Hold(hp785, ControlKind.P2);
+        Assert.Equal(RadioState.Off, radio.State);
+    }
+
+    [Fact]
+    public void The_smart_knob_changes_channels_for_five_seconds_after_a_press()
+    {
+        var hp785 = new TestRadio("HP785", "hytera-hp785.json");
+        var radio = hp785.Start();
+
+        radio.TurnSmartKnob(1);
+        Assert.Equal((6, 1), (radio.Volume, radio.ChannelPosition));
+
+        Click(radio, ControlKind.SmartKnob);
+        radio.TurnSmartKnob(-1);
+        Assert.Equal((6, 5), (radio.Volume, radio.ChannelPosition));
+        radio.TurnSmartKnob(1);
+        Assert.Equal(1, radio.ChannelPosition);
+
+        hp785.Clock.Advance(Radio.SmartKnobTime);
+        radio.TurnSmartKnob(-1);
+        Assert.Equal((5, 1), (radio.Volume, radio.ChannelPosition));
+    }
+
+    [Fact]
+    public void Up_and_down_work_on_the_home_screen_and_in_the_menu()
+    {
+        var radio = new TestRadio("HP785", "hytera-hp785.json").Start();
+
+        Type(radio, RadioKey.Up);
+        Assert.Equal(2, radio.ChannelPosition);
+        Type(radio, RadioKey.Down);
+        Assert.Equal(1, radio.ChannelPosition);
+
+        Type(radio, RadioKey.MenuOk, RadioKey.Down);
+        Assert.Equal((1, 1), (radio.ChannelPosition, radio.Menu!.SelectedIndex));
+        Click(radio, ControlKind.P2);
+        Assert.Null(radio.Menu);
+    }
+
+    [Fact]
+    public void The_zone_menu_of_the_hp785_opens_the_channels_of_a_zone()
+    {
+        var radio = new TestRadio("HP785", "hytera-hp785.json").Start();
+
+        Type(radio, RadioKey.MenuOk, RadioKey.Down, RadioKey.MenuOk, RadioKey.Down, RadioKey.MenuOk);
+        Assert.Equal([MenuOption.SetDefault, "Class RPT", "Listen only"], radio.Menu!.Rows.Select(row => row.Label));
+
+        Type(radio, RadioKey.Down, RadioKey.Down, RadioKey.MenuOk);
+        Assert.Equal(("Repeater", "Listen only"), (radio.Zone.Name, radio.Channel!.Name));
+    }
+
+    [Fact]
+    public void Only_new_settings_unlock_the_hp785_after_wrong_passwords()
+    {
+        var hp785 = new TestRadio("HP785", "hytera-hp785.json", ("general.password", "\"1234\""));
+        var radio = hp785.Start();
+        for (var digit = 0; digit < 12; digit++)
+        {
+            Type(radio, RadioKey.Digit5);
+        }
+
+        hp785.Clock.Advance(Radio.LockTime * 2);
+        Assert.Equal(RadioState.Locked, radio.State);
+        Hold(hp785, ControlKind.P2);
+        Hold(hp785, ControlKind.P2);
+        hp785.Clock.Advance(Radio.StartUpTime);
+        Assert.Equal(RadioState.Locked, radio.State);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_saved_lab_keeps_the_power_of_a_radio_with_a_power_key(bool isOn)
+    {
+        var lab = new TestLab();
+        var radio = lab.Lab.AddNewRadio("Radio {0}", TestLab.ModelOf("HP785"));
+        radio.Radio.TurnVolumeKnob(0);
+        if (!isOn)
+        {
+            radio.Radio.Press(ControlKind.P2);
+            lab.Clock.Advance(radio.Radio.Configuration.Buttons.LongPress);
+        }
+
+        var other = new TestLab();
+        other.Lab.Open(LabFile.Read(LabFile.Of(lab.Lab).ToJson()).File!);
+
+        Assert.Equal((isOn, 0), (other.Lab.Radios[0].Radio.State != RadioState.Off, other.Lab.Radios[0].Radio.Volume));
+    }
+
+    [Fact]
     public void A_pd505_and_a_motorola_radio_talk_to_each_other()
     {
         var lab = new TestLab();
@@ -67,6 +172,22 @@ public class HyteraTests
         motorola.StopTalking();
         hytera.Talk();
         Assert.Equal(RadioState.Receiving, motorola.Radio.State);
+    }
+
+    private static void Hold(TestRadio radio, ControlKind control)
+    {
+        radio.Radio.Press(control);
+        radio.Clock.Advance(radio.Radio.Configuration.Buttons.LongPress);
+        radio.Radio.Release(control);
+    }
+
+    private static void Type(Radio radio, params RadioKey[] keys)
+    {
+        foreach (var key in keys)
+        {
+            radio.PressKey(key);
+            radio.ReleaseKey(key);
+        }
     }
 
     private static void Click(Radio radio, ControlKind control)

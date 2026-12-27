@@ -107,10 +107,14 @@ public sealed record SettingsField(
     IReadOnlyList<SettingsChoice> Choices,
     IReadOnlyList<SettingsCondition> When)
 {
-    /// <summary>Whether a radio model has this setting. A button that it doesn't have can't be programmed.</summary>
+    /// <summary>
+    /// Whether a radio model has this setting. A button that it doesn't have can't be programmed, and neither can the long
+    /// press of the power key.
+    /// </summary>
     public bool IsFor(RadioModel model) =>
         Kind != SettingsKind.ButtonFunction
-        || model.Controls.Any(control => FieldReader.NameOf(control.Kind) == Path[..Path.IndexOf('.')]);
+        || model.Controls.Any(control => FieldReader.NameOf(control.Kind) == Path[..Path.IndexOf('.')]
+            && !(control.Kind == model.PowerKey?.Control && Path.EndsWith(".longPress", StringComparison.Ordinal)));
 
     /// <summary>What a button of a radio model can do.</summary>
     /// <param name="label">Names a function.</param>
