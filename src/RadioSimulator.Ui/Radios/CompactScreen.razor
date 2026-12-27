@@ -1,0 +1,20 @@
+@* The 132 × 90 display of the DP4800e. The guide gives the icons and the words (pp. 16–18, 22–29); the layout is ours. *@
+@if (Radio.State is not RadioState.Off)
+{
+    <div class="screen-content" lang="@Radio.Language.Code()">
+        <StatusIcons Radio="Radio" />
+        @if (Radio.Menu is { } menu && Radio.Notice is null)
+        {
+            <ScreenMenu Radio="Radio" Menu="menu" VisibleRows="@(menu.Title is null ? 4 : 3)" />
+        }
+        else
+        {
+            <ScreenMessage Text="@Radio.ScreenText()" />
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+}

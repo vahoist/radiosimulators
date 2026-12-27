@@ -1,0 +1,11 @@
+@* What the display shows when no menu is open. *@
+<div class="screen-message">
+    <span>@Text.Top</span>
+    <strong>@Text.Main</strong>
+    <span>@Text.Bottom</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required ScreenText Text { get; set; }
+}

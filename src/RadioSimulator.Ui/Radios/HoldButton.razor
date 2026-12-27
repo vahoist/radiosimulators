@@ -1,4 +1,4 @@
-@* A button that works while it is held, with a mouse, a finger or the keyboard. *@
+@* A button or key of the radio. It works while it is held, with a mouse, a finger or the keyboard. *@
 <button type="button" class="hold @Class" style="@Style" aria-label="@Label" title="@Label"
         @onpointerdown="Press" @onpointerup="Release" @onpointerleave="Release" @onpointercancel="Release"
         @onkeydown="PressKey" @onkeyup="ReleaseKey" @onblur="Release"
@@ -10,8 +10,13 @@
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
 
-    [Parameter, EditorRequired]
+    /// <summary>The button. Not used when <see cref="Key"/> is set.</summary>
+    [Parameter]
     public ControlKind Control { get; set; }
+
+    /// <summary>The key of the keypad.</summary>
+    [Parameter]
+    public RadioKey? Key { get; set; }
 
     [Parameter]
     public string? Label { get; set; }
@@ -25,31 +30,53 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    private static bool IsPressKey(KeyboardEventArgs key) => key.Key is " " or "Enter";
+    private static bool IsPressKey(KeyboardEventArgs input) => input.Key is " " or "Enter";
 
     private void Press(PointerEventArgs pointer)
     {
         if (pointer.Button == 0)
         {
-            Radio.Press(Control);
+            Hold();
         }
     }
 
-    private void PressKey(KeyboardEventArgs key)
+    private void Hold()
     {
-        if (IsPressKey(key))
+        if (Key is { } key)
+        {
+            Radio.PressKey(key);
+        }
+        else
         {
             Radio.Press(Control);
         }
     }
 
-    private void ReleaseKey(KeyboardEventArgs key)
+    private void PressKey(KeyboardEventArgs input)
     {
-        if (IsPressKey(key))
+        if (IsPressKey(input))
+        {
+            Hold();
+        }
+    }
+
+    private void ReleaseKey(KeyboardEventArgs input)
+    {
+        if (IsPressKey(input))
+        {
+            Release();
+        }
+    }
+
+    private void Release()
+    {
+        if (Key is { } key)
+        {
+            Radio.ReleaseKey(key);
+        }
+        else
         {
             Radio.Release(Control);
         }
     }
-
-    private void Release() => Radio.Release(Control);
 }

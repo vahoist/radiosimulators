@@ -1,0 +1,17 @@
+@* The drawing of the radio's own model. *@
+@switch (Radio.Model.Name)
+{
+    case "DP4400e":
+        <Dp4400eFaceplate Radio="Radio" />
+        break;
+    case "DP4800e":
+        <Dp4800eFaceplate Radio="Radio" />
+        break;
+    default:
+        throw new NotSupportedException($"There is no drawing of the {Radio.Model.Name}.");
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+}

@@ -41,6 +41,14 @@ public static class ControlTexts
         _ => throw new UnreachableException(),
     };
 
+    public static string Name(this IStringLocalizer<InterfaceTexts> texts, BatteryLevel level) => level switch
+    {
+        BatteryLevel.High => texts["BatteryFull"],
+        BatteryLevel.Fair => texts["BatteryMedium"],
+        BatteryLevel.Low => texts["BatteryLow"],
+        _ => throw new UnreachableException(),
+    };
+
     public static string Reason(this IStringLocalizer<InterfaceTexts> texts, TransmitBlock block) => block switch
     {
         TransmitBlock.UnprogrammedChannel => texts["BlockUnprogrammedChannel"],
