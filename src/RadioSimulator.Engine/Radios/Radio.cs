@@ -395,13 +395,6 @@ public sealed partial class Radio : IDisposable
         // Turning the radio off and on doesn't shorten the lock. It starts the 15 minutes again (Guide 5.7.22.2).
         _machine.Configure(RadioState.StartingUp)
             .OnEntry(() => StartStateTimer(StartUpTime))
-            .OnExit(transition =>
-            {
-                if (transition.Trigger == Trigger.TimeUp)
-                {
-                    Sound(RadioTone.PowerUp);
-                }
-            })
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .PermitDynamic(Trigger.TimeUp, () =>
                 _isLocked ? RadioState.Locked
@@ -433,6 +426,14 @@ public sealed partial class Radio : IDisposable
             .Permit(Trigger.TimeUp, RadioState.EnteringPassword);
 
         _machine.Configure(RadioState.Idle)
+            .OnEntry(transition =>
+            {
+                // A radio with a password powers up after the correct one (Guide 5.7.22.1).
+                if (transition.Source is RadioState.StartingUp or RadioState.EnteringPassword)
+                {
+                    Sound(RadioTone.PowerUp);
+                }
+            })
             .OnExit(() => IsMonitoring = false)
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .Permit(Trigger.StartTransmitting, RadioState.Transmitting)

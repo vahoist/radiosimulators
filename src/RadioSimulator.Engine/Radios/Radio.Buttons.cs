@@ -187,7 +187,7 @@ public sealed partial class Radio
                 Confirm(IsVoiceAnnouncementOn);
                 break;
             case ButtonFunction.ZoneToggle:
-                Confirm(SwitchToSecondZone());
+                SwitchZone();
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(function));
@@ -234,11 +234,12 @@ public sealed partial class Radio
         Channel is { AllowTalkaround: true } && !_talkaroundChannels.Remove(Channel) && _talkaroundChannels.Add(Channel);
 
     /// <summary>Guide 5.5.1: a positive tone means zone 2, and a negative one zone 1.</summary>
-    private bool SwitchToSecondZone()
+    private void SwitchZone()
     {
         var useSecond = Zone == Configuration.Zones[0] && Configuration.Zones.Count > 1;
+        // The tone comes before the announcement of the new zone.
+        Confirm(useSecond);
         SelectZone(useSecond ? 1 : 0);
-        return useSecond;
     }
 
     /// <summary>The monitor works only on a channel with the Admit Criteria "Always" (CPS 2.6.2.1).</summary>

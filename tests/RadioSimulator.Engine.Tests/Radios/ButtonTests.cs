@@ -53,6 +53,18 @@ public class ButtonTests
         Assert.Equal([RadioTone.Positive, RadioTone.Negative], test.Tones);
     }
 
+    [Fact, Trait(Section, "Guide 5.5.1 and 5.8.8")]
+    public void The_tone_of_a_zone_change_comes_before_the_announcement()
+    {
+        var test = new ButtonTest("zoneToggle");
+        var tonesBeforeAnnouncement = 0;
+        test.Radio.Announced += _ => tonesBeforeAnnouncement = test.Tones.Count;
+
+        test.Click();
+
+        Assert.Equal(1, tonesBeforeAnnouncement);
+    }
+
     [Fact, Trait(Section, "Guide 5.8.6")]
     public void Power_is_low_after_a_positive_tone_and_belongs_to_the_channel()
     {
