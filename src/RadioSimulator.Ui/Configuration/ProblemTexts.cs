@@ -40,6 +40,7 @@ public static class ProblemTexts
         ProblemKind.PrivacyTypeNeeded => texts["ProblemPrivacyTypeNeeded"],
         ProblemKind.HexKeyExpected => texts["ProblemHexKeyExpected"],
         ProblemKind.OctalCodeExpected => texts["ProblemOctalCodeExpected"],
+        ProblemKind.LongerThanInactivityTimer => texts["ProblemLongerThanInactivityTimer", problem.Details],
         ProblemKind.ToneOrCode => texts["ProblemToneOrCode"],
         _ => throw new UnreachableException(),
     };

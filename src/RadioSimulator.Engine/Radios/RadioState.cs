@@ -39,6 +39,9 @@ public enum TransmitBlock
 
     /// <summary>The channel needs a repeater, and no repeater answers.</summary>
     NoRepeater,
+
+    /// <summary>The slot of the repeater carries another call, or is kept for the answer to it.</summary>
+    SlotBusy,
 }
 
 /// <summary>What the repeater of a channel says when a radio wants to transmit.</summary>

@@ -24,6 +24,9 @@ public static class ConfigurationReader
         return new(configuration, problems);
     }
 
+    /// <summary>The limits cover every Motorola model in the plan. The model of the radio narrows them to its own band.</summary>
+    internal static decimal ReadFrequency(FieldReader channel, string field) => channel.Number(field, 136, 527, step: null);
+
     private static RadioConfiguration ReadConfiguration(FieldReader file) => new(
         file.Object("general", ReadGeneral),
         file.Object("buttons", ReadButtons),
@@ -154,9 +157,8 @@ public static class ConfigurationReader
     {
         var name = channel.Text("name", MaxNameLength);
         var type = channel.Choice<ChannelType>("type");
-        // The limits cover every Motorola model in the plan. The radio model narrows them to its own band.
-        var rx = channel.Number("rxFrequencyMhz", 136, 527, step: null);
-        var tx = channel.Number("txFrequencyMhz", 136, 527, step: null);
+        var rx = ReadFrequency(channel, "rxFrequencyMhz");
+        var tx = ReadFrequency(channel, "txFrequencyMhz");
         var rxOnly = channel.YesOrNo("rxOnly", false);
         var isDigital = type == ChannelType.Digital;
         if (isDigital)

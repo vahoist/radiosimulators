@@ -114,6 +114,8 @@ public class RadioTests
         Assert.Equal((RadioState.Idle, block), (radio.State, radio.TransmitBlock));
 
         radio.Release(ControlKind.Ptt);
+        Assert.Equal(block, radio.TransmitBlock);
+        radio.TurnChannelKnob(1);
         Assert.Null(radio.TransmitBlock);
     }
 

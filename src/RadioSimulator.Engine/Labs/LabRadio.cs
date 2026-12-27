@@ -5,7 +5,7 @@ using RadioSimulator.Engine.Radios;
 namespace RadioSimulator.Engine.Labs;
 
 /// <summary>One radio of the lab, with its name and place.</summary>
-public sealed class LabRadio
+public sealed class LabRadio : ILabStation
 {
     internal LabRadio(int id, string name, Position position, Radio radio, Codeplug codeplug)
     {
@@ -16,7 +16,6 @@ public sealed class LabRadio
         Codeplug = codeplug;
     }
 
-    /// <summary>Stays the same as long as the radio is in the lab, even after new settings.</summary>
     public int Id { get; }
 
     public string Name { get; internal set; }

@@ -75,6 +75,9 @@ public enum ProblemKind
     /// <summary>A DPL code has three octal digits.</summary>
     OctalCodeExpected,
 
+    /// <summary>A repeater can't stop transmitting before the hang time of a call ends. Details: Subscriber Inactivity Timer in ms.</summary>
+    LongerThanInactivityTimer,
+
     /// <summary>A channel can use a TPL tone or a DPL code, but not both.</summary>
     ToneOrCode,
 

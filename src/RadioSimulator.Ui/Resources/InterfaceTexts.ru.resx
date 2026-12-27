@@ -870,4 +870,127 @@
   <data name="StartNewLab" xml:space="preserve">
     <value>Начать новую лабораторию</value>
   </data>
+  <data name="BlockSlotBusy" xml:space="preserve">
+    <value>Временной слот ретранслятора занят или зарезервирован для ответа на последний вызов.</value>
+  </data>
+  <data name="ProblemLongerThanInactivityTimer" xml:space="preserve">
+    <value>Hang Time не может быть больше таймера неактивности, то есть {0} мс.</value>
+  </data>
+  <data name="AddRepeater" xml:space="preserve">
+    <value>Добавить ретранслятор</value>
+  </data>
+  <data name="RepeaterNumber" xml:space="preserve">
+    <value>Ретранслятор {0}</value>
+  </data>
+  <data name="RemoveRepeater" xml:space="preserve">
+    <value>Удалить этот ретранслятор</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>Включить</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>Выключить</value>
+  </data>
+  <data name="LightPower" xml:space="preserve">
+    <value>Питание</value>
+  </data>
+  <data name="LightTransmit" xml:space="preserve">
+    <value>Передача, слот {0}</value>
+  </data>
+  <data name="LightReceive" xml:space="preserve">
+    <value>Приём, слот {0}</value>
+  </data>
+  <data name="LightReference" xml:space="preserve">
+    <value>Опорный сигнал</value>
+  </data>
+  <data name="RepeaterOff" xml:space="preserve">
+    <value>Выключен</value>
+  </data>
+  <data name="RepeaterOffMeaning" xml:space="preserve">
+    <value>радиостанции могут говорить только напрямую.</value>
+  </data>
+  <data name="RepeaterStartingUp" xml:space="preserve">
+    <value>Запускается</value>
+  </data>
+  <data name="RepeaterStartingUpMeaning" xml:space="preserve">
+    <value>все индикаторы мигают вместе.</value>
+  </data>
+  <data name="RepeaterAsleep" xml:space="preserve">
+    <value>Спит</value>
+  </data>
+  <data name="RepeaterAsleepMeaning" xml:space="preserve">
+    <value>он не передаёт. Первая радиостанция будит его, поэтому этот вызов начинается немного позже.</value>
+  </data>
+  <data name="RepeaterRepeating" xml:space="preserve">
+    <value>Ретранслирует</value>
+  </data>
+  <data name="RepeaterRepeatingMeaning" xml:space="preserve">
+    <value>он принимает вызов и передаёт его дальше.</value>
+  </data>
+  <data name="RepeaterWaiting" xml:space="preserve">
+    <value>Ожидает</value>
+  </data>
+  <data name="RepeaterWaitingMeaning" xml:space="preserve">
+    <value>он не спит и ждёт следующего вызова. Затем засыпает.</value>
+  </data>
+  <data name="SlotNumber" xml:space="preserve">
+    <value>Слот {0}</value>
+  </data>
+  <data name="SlotCall" xml:space="preserve">
+    <value>Говорит {0}</value>
+  </data>
+  <data name="SlotKeptForGroup" xml:space="preserve">
+    <value>Зарезервирован для ответа группы {0}</value>
+  </data>
+  <data name="SlotKeptForPrivateCall" xml:space="preserve">
+    <value>Зарезервирован для ответа между {0} и {1}</value>
+  </data>
+  <data name="SlotKeptForAllCall" xml:space="preserve">
+    <value>Зарезервирован после вызова всех</value>
+  </data>
+  <data name="SlotFree" xml:space="preserve">
+    <value>Свободен</value>
+  </data>
+  <data name="RepeaterSettings" xml:space="preserve">
+    <value>Настройки ретранслятора</value>
+  </data>
+  <data name="RepeaterReceives" xml:space="preserve">
+    <value>Принимает на (RX)</value>
+  </data>
+  <data name="RepeaterTransmits" xml:space="preserve">
+    <value>Передаёт на (TX)</value>
+  </data>
+  <data name="Power" xml:space="preserve">
+    <value>Уровень мощности</value>
+  </data>
+  <data name="RepeaterHangTimes" xml:space="preserve">
+    <value>Hang Time групповых, индивидуальных и экстренных вызовов, мс</value>
+  </data>
+  <data name="RepeaterInactivityTimer" xml:space="preserve">
+    <value>Таймер неактивности, мс</value>
+  </data>
+  <data name="CannotTalk" xml:space="preserve">
+    <value>Не может говорить</value>
+  </data>
+  <data name="WhyNoRepeaterInLab" xml:space="preserve">
+    <value>У канала две частоты, поэтому ему нужен ретранслятор. Добавьте его или включите прямую связь (talkaround).</value>
+  </data>
+  <data name="WhyRepeaterOff" xml:space="preserve">
+    <value>{0} выключен или ещё запускается.</value>
+  </data>
+  <data name="WhyRepeaterUplink" xml:space="preserve">
+    <value>Радиостанция передаёт на {1} МГц, а {0} принимает на {2} МГц. TX радиостанции должна равняться RX ретранслятора.</value>
+  </data>
+  <data name="WhyRepeaterDownlink" xml:space="preserve">
+    <value>{0} передаёт на {1} МГц, а радиостанция принимает на {2} МГц. RX радиостанции должна равняться TX ретранслятора.</value>
+  </data>
+  <data name="WhyRepeaterOutOfRange" xml:space="preserve">
+    <value>{0} слишком далеко. Уменьшите расстояние или включите высокую мощность.</value>
+  </data>
+  <data name="WhyRepeaterColorCode" xml:space="preserve">
+    <value>{0} имеет Color Code {1}, а канал – {2}. Установите одинаковый Color Code.</value>
+  </data>
+  <data name="RepeaterReadyNow" xml:space="preserve">
+    <value>{0} уже готов. Нажмите PTT ещё раз.</value>
+  </data>
 </root>

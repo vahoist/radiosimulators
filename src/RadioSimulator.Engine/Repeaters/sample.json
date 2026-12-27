@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "general": {
+    "alias": "Repeater",
+    "inactivityTimerMs": 6000,
+    "groupCallHangTimeMs": 3000,
+    "privateCallHangTimeMs": 4000,
+    "emergencyCallHangTimeMs": 4000
+  },
+  "channel": {
+    "name": "Class RPT",
+    "rxFrequencyMhz": 446.025,
+    "txFrequencyMhz": 456.025,
+    "colorCode": 1,
+    "power": "high"
+  }
+}

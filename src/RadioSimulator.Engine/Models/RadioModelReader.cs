@@ -18,8 +18,7 @@ public static class RadioModelReader
 
     private static RadioModel ReadModel(FieldReader file) => new(
         file.Text("name", AnyLength),
-        RequiredList(file, "manuals", manual => new Manual(
-            manual.Text("id", AnyLength), manual.Text("title", AnyLength), manual.Text("link", AnyLength))),
+        ReadManuals(file),
         file.Has("display")
             ? file.Object("display", display => new Display(
                 display.WholeNumber("widthPixels", 1, 10000), display.WholeNumber("heightPixels", 1, 10000), ReadSource(display)))
@@ -32,19 +31,26 @@ public static class RadioModelReader
             limits.Object("channels", ReadLimit),
             limits.Object("zones", ReadLimit),
             limits.Object("channelsPerZone", ReadLimit))),
-        RequiredList(file, "bands", band => new FrequencyBand(
-            band.Number("minMhz", 1, 1000, step: null),
-            band.Number("maxMhz", 1, 1000, step: null),
-            band.Number("lowPowerWatts", 0, 100, step: null),
-            band.Number("highPowerWatts", 0, 100, step: null),
-            band.Numbers("channelSpacingsKhz"),
-            ReadSource(band))),
+        ReadBands(file),
         file.Object("passwordEntry", entry => new PasswordEntry(
             entry.Choice<PasswordMethod>("method"), ReadSource(entry))),
         RequiredList(file, "led", rule => new LedRule(
             rule.Choice<LedState>("state"), rule.Choice<LedColor>("color"), rule.Choice<LedPattern>("pattern"), ReadSource(rule))),
         file.Objects("menu", ReadMenuEntry),
         file.Objects("shortcuts", item => new KeypadShortcut(item.Choice<Shortcut>("shortcut"), ReadSource(item))));
+
+    internal static IReadOnlyList<Manual> ReadManuals(FieldReader file) =>
+        RequiredList(file, "manuals", manual => new Manual(
+            manual.Text("id", AnyLength), manual.Text("title", AnyLength), manual.Text("link", AnyLength)));
+
+    internal static IReadOnlyList<FrequencyBand> ReadBands(FieldReader file) =>
+        RequiredList(file, "bands", band => new FrequencyBand(
+            band.Number("minMhz", 1, 1000, step: null),
+            band.Number("maxMhz", 1, 1000, step: null),
+            band.Number("lowPowerWatts", 0, 100, step: null),
+            band.Number("highPowerWatts", 0, 100, step: null),
+            band.Numbers("channelSpacingsKhz"),
+            ReadSource(band)));
 
     private static IReadOnlyList<T> RequiredList<T>(FieldReader file, string field, Func<FieldReader, T> read)
     {

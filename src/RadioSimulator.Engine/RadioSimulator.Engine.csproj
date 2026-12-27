@@ -8,6 +8,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Samples\*.json" LogicalName="Samples/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Air\quality.json" LogicalName="Air/quality.json" />
+    <EmbeddedResource Include="Repeaters\*.json" LogicalName="Repeaters/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Models\Files\*.json" LogicalName="Models/%(Filename)%(Extension)" />
   </ItemGroup>
 

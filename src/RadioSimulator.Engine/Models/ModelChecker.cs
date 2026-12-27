@@ -71,20 +71,15 @@ public static class ModelChecker
     private static void CheckFrequencies(
         IReadOnlyList<Zone> zones, IReadOnlyList<FrequencyBand> bands, List<ConfigurationProblem> problems)
     {
-        // The first frequency decides which band this radio is made for.
-        var first = zones.SelectMany(zone => zone.Channels).First().RxFrequencyMhz;
-        var band = bands.FirstOrDefault(band => Covers(band, first));
-        var allowed = band is null ? bands : [band];
-        var ranges = string.Join(", ", allowed.Select(band => string.Create(
-            CultureInfo.InvariantCulture, $"{band.MinMhz}–{band.MaxMhz}")));
-
+        var frequencies = new List<(decimal Frequency, string Path)>();
+        var band = BandOf(bands, zones.SelectMany(zone => zone.Channels).First().RxFrequencyMhz);
         foreach (var (zone, zoneIndex) in zones.Select((zone, index) => (zone, index)))
         {
             foreach (var (channel, index) in zone.Channels.Select((channel, index) => (channel, index)))
             {
                 var path = $"zones[{zoneIndex}].channels[{index}]";
-                CheckFrequency(channel.RxFrequencyMhz, $"{path}.rxFrequencyMhz");
-                CheckFrequency(channel.TxFrequencyMhz, $"{path}.txFrequencyMhz");
+                frequencies.Add((channel.RxFrequencyMhz, $"{path}.rxFrequencyMhz"));
+                frequencies.Add((channel.TxFrequencyMhz, $"{path}.txFrequencyMhz"));
                 if (band is not null && channel.Analog is { } analog && !band.ChannelSpacingsKhz.Contains(analog.BandwidthKhz))
                 {
                     problems.Add(new($"{path}.bandwidthKhz", ProblemKind.NotAllowed, FieldReader.ListOf(band.ChannelSpacingsKhz)));
@@ -92,14 +87,24 @@ public static class ModelChecker
             }
         }
 
-        void CheckFrequency(decimal frequency, string path)
-        {
-            if (!allowed.Any(band => Covers(band, frequency)))
-            {
-                problems.Add(new(path, ProblemKind.OutOfBand, ranges));
-            }
-        }
+        CheckFrequencies(bands, frequencies, problems);
     }
+
+    /// <summary>The first frequency decides which band this radio or repeater is made for. The others must be in the same one.</summary>
+    internal static void CheckFrequencies(
+        IReadOnlyList<FrequencyBand> bands, IReadOnlyList<(decimal Frequency, string Path)> frequencies,
+        List<ConfigurationProblem> problems)
+    {
+        var allowed = BandOf(bands, frequencies[0].Frequency) is { } band ? [band] : bands;
+        var ranges = string.Join(", ", allowed.Select(band => string.Create(
+            CultureInfo.InvariantCulture, $"{band.MinMhz}–{band.MaxMhz}")));
+        problems.AddRange(frequencies
+            .Where(item => !allowed.Any(band => Covers(band, item.Frequency)))
+            .Select(item => new ConfigurationProblem(item.Path, ProblemKind.OutOfBand, ranges)));
+    }
+
+    private static FrequencyBand? BandOf(IReadOnlyList<FrequencyBand> bands, decimal frequency) =>
+        bands.FirstOrDefault(band => Covers(band, frequency));
 
     private static bool Covers(FrequencyBand band, decimal frequency) =>
         frequency >= band.MinMhz && frequency <= band.MaxMhz;
