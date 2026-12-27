@@ -14,7 +14,8 @@ public class TetraConfigurationTests
     {
         var configuration = ConfigurationReader.Read(SampleConfigurations.Read(Sample)).Configuration!;
 
-        Assert.Equal(new TetraNetwork(1, 1, "12345678", "Class"), configuration.Tetra);
+        Assert.Equal((1, 1, "12345678", "Class"), (configuration.Tetra!.Mcc, configuration.Tetra.Mnc, configuration.Tetra.Puk, configuration.Tetra.EmergencyContact));
+        Assert.Contains(new StatusMessage("Arrived", 2), configuration.Tetra.StatusMessages);
         Assert.Equal(new TetraSettings(TetraMode.Dmo, "Class"), configuration.Zones[0].Channels[0].Tetra);
         Assert.Equal(415.025m, configuration.Zones[0].Channels[0].TxFrequencyMhz);
         Assert.Equal(new TetraSettings(TetraMode.Tmo, "Class"), configuration.Zones[1].Channels[0].Tetra);
@@ -26,6 +27,8 @@ public class TetraConfigurationTests
     [InlineData("tetra.mnc", "16384", ProblemKind.OutOfRange, 0, 16383)]
     [InlineData("tetra.puk", "\"1234\"", ProblemKind.EightDigitsExpected)]
     [InlineData("tetra.puk", "\"1234567a\"", ProblemKind.EightDigitsExpected)]
+    [InlineData("tetra.statusMessages[1].name", "\"On my way\"", ProblemKind.Duplicate, "On my way")]
+    [InlineData("tetra.statusMessages[1].number", "1", ProblemKind.Duplicate, 1)]
     [InlineData("tetra.emergencyContact", "\"Nobody\"", ProblemKind.NotFound, "Nobody")]
     [InlineData(DirectGroup + ".frequencyMhz", null, ProblemKind.Missing)]
     [InlineData(NetworkGroup + ".frequencyMhz", "415", ProblemKind.DmoOnly)]

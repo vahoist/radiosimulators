@@ -34,6 +34,10 @@
                         <button type="button" @onclick="() => radio.StartReceiving(GroupCall(radio) with { IsEncrypted = true })">@Texts["EncryptedCall"]</button>
                     }
                     <button type="button" @onclick="() => radio.StartReceiving(GroupCall(radio) with { IsEmergency = true })">@Texts["EmergencyCall"]</button>
+                    @if (radio.HasMessages)
+                    {
+                        <button type="button" @onclick="@(() => radio.ReceiveMessage(OtherRadioId, null, Texts["SampleMessage"]))">@Texts["TextMessage"]</button>
+                    }
                     <button type="button" @onclick="() => radio.SetChannelActivity(ChannelActivity.SameColorCode)">@Texts["BusyChannel"]</button>
                     <button type="button" @onclick="() => EndSituation(radio)">@Texts["EndCall"]</button>
                     <button type="button" disabled="@(radio.State != RadioState.SendingEmergency)" @onclick="radio.AcknowledgeEmergency">@Texts["AnswerEmergency"]</button>

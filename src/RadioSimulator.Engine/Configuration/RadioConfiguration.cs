@@ -205,4 +205,9 @@ public enum TetraMode
 /// <param name="Mnc">The code of the network in that country.</param>
 /// <param name="Puk">Unlocks the radio after wrong PINs. The PIN itself is the password of the general settings.</param>
 /// <param name="EmergencyContact">Who gets an emergency call in TMO, or null for the selected talk group (user manual, pp. 6–7).</param>
-public sealed record TetraNetwork(int Mcc, int Mnc, string Puk, string? EmergencyContact);
+public sealed record TetraNetwork(
+    int Mcc, int Mnc, string Puk, string? EmergencyContact, IReadOnlyList<StatusMessage> StatusMessages);
+
+/// <summary>A message that the dealer defines, so that the user sends it without typing (F4 manual, p. 23).</summary>
+/// <param name="Number">What goes through the air. Every radio shows its own name for it.</param>
+public sealed record StatusMessage(string Name, int Number);

@@ -68,7 +68,7 @@ public sealed partial class Radio
                 return null;
             }
             var rows = screen.Rows();
-            return new(screen.Title, rows, Math.Min(screen.SelectedIndex, Math.Max(0, rows.Count - 1)), screen.Search);
+            return new(screen.Title, rows, Math.Min(screen.SelectedIndex, Math.Max(0, rows.Count - 1)), screen.Text is null ? screen.Search : "", screen.Text?.Invoke());
         }
     }
 
@@ -327,6 +327,10 @@ public sealed partial class Radio
         {
             screen.Search = screen.Search.Length == 0 ? "" : screen.Search[..^1];
         }
+        else if (screen.Search.Length == MaxMessageLength)
+        {
+            Confirm(false);
+        }
         else if (key == RadioKey.Hash)
         {
             screen.Search += ' ';
@@ -425,6 +429,15 @@ public sealed partial class Radio
             MenuItem.MenuTimer => new(entry.Item, () => [.. MenuTimes.Select(time =>
                 new MenuRow(time ?? (object)MenuOption.NeverCloses, time == _menuHangTime) { Select = () => ChangeMenuTime(time) })]),
             MenuItem.BatteryInfo => new(entry.Item, () => [new(Battery)]),
+            MenuItem.NewMessage or MenuItem.UserMessage => RecipientScreen(entry.Item, OpenTextEditor),
+            MenuItem.StatusMessage => StatusScreen(entry.Item),
+            MenuItem.Inbox => MessageListScreen(entry.Item, _inbox),
+            MenuItem.Outbox => MessageListScreen(entry.Item, _outbox),
+            MenuItem.Conversations => ConversationsScreen(entry.Item),
+            MenuItem.CallLog => CallLogScreen(entry.Item, null),
+            MenuItem.DialedCalls => CallLogScreen(entry.Item, CallDirection.Dialed),
+            MenuItem.ReceivedCalls => CallLogScreen(entry.Item, CallDirection.Received),
+            MenuItem.MissedCalls => CallLogScreen(entry.Item, CallDirection.Missed),
             MenuItem.Mode => new(entry.Item, () => [.. Enum.GetValues<TetraMode>().Select(mode =>
                 new MenuRow(mode, Channel?.Tetra?.Mode == mode)
                 {
@@ -551,6 +564,9 @@ public sealed partial class Radio
 
         /// <summary>The user can type letters to find a name.</summary>
         public bool IsSearchable { get; init; }
+
+        /// <summary>A message above the rows, or null. While the user writes it, it is what the letters have typed.</summary>
+        public Func<string>? Text { get; init; }
 
         public int SelectedIndex { get; set; }
 

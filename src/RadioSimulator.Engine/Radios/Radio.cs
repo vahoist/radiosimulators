@@ -335,6 +335,7 @@ public sealed partial class Radio : IDisposable
             IncomingCall = call;
             Notice = null;
             TransmitBlock = null;
+            LogIncomingCall(call);
             SetReply(call);
             if (call.IsEmergency)
             {
@@ -455,6 +456,7 @@ public sealed partial class Radio : IDisposable
             var channel = ActiveChannel!;
             Transmission = new(channel, TransmitFrequencyOf(channel), PowerOf(channel), CalledContact(channel));
             Dial("");
+            LogOutgoingCall(Transmission.Contact);
             var mustWake = UsesRepeater(channel) && AskRepeater?.Invoke(channel, Transmission.Contact!) == RepeaterAnswer.Asleep;
             _machine.Fire(mustWake ? Trigger.WakeRepeater : Trigger.StartTransmitting);
         }
@@ -512,6 +514,7 @@ public sealed partial class Radio : IDisposable
         _replyTimer?.Dispose();
         _replyTimer = _clock.CreateTimer(_ =>
         {
+            MissUnansweredCall();
             ForgetReply();
             OnChanged();
         }, null, time, Timeout.InfiniteTimeSpan);
@@ -674,6 +677,7 @@ public sealed partial class Radio : IDisposable
     {
         ChannelActivity = ChannelActivity.None;
         IsMonitoring = false;
+        MissUnansweredCall();
         ForgetReply();
         TransmitBlock = null;
         _machine.Fire(Trigger.CallEnded);

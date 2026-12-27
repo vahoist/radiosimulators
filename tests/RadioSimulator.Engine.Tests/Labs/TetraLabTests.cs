@@ -277,6 +277,78 @@ public class TetraLabTests
         Assert.Equal("general.mnc", Assert.Single(BaseStationCodeplug.Read(json).Problems).Path);
     }
 
+    [Fact]
+    public void Messages_reach_a_group_and_one_radio()
+    {
+        var (one, two, far) = (Add(1), Add(2, 1), Add(3, 7));
+
+        // Message, New Msg, Status Msg, "On my way", Class
+        Choose(one, 1, 0, 0, 0, 0);
+        Assert.Equal((1, "Class"), (Assert.Single(two.Radio.Inbox).Status, two.Radio.Inbox[0].Group!.Name));
+        Assert.Empty(far.Radio.Inbox);
+        Assert.Equal(NoticeKind.MessageSent, one.Radio.Notice!.Kind);
+
+        // The same to Student 2, and then to Student 1, which isn't there.
+        Choose(one, 1, 0, 0, 0, 3);
+        Assert.Null(two.Radio.Inbox[0].Group);
+        Choose(two, 1, 0, 0, 0, 2);
+        Assert.Single(one.Radio.Inbox);
+        _lab.Lab.Remove(one);
+        Choose(two, 1, 0, 0, 0, 2);
+        Assert.Equal(NoticeKind.MessageNotSent, two.Radio.Notice!.Kind);
+    }
+
+    [Fact]
+    public void Messages_in_tmo_need_the_network()
+    {
+        var (one, two) = (AddInTmo(1), AddInTmo(2, 1));
+        Choose(one, 1, 0, 0, 0, 0);
+        Assert.Equal(NoticeKind.MessageNotSent, one.Radio.Notice!.Kind);
+
+        AddStation();
+        Pass(Lab.RegistrationTime);
+        Choose(one, 1, 0, 0, 0, 0);
+
+        Assert.Single(two.Radio.Inbox);
+    }
+
+    [Fact]
+    public void Hp785_radios_send_messages_through_a_repeater()
+    {
+        var (one, two) = (_lab.Add("HP785", "hytera-hp785.json", 1), _lab.Add("HP785", "hytera-hp785.json", 2, 1));
+        one.Radio.SelectZone(1);
+        two.Radio.SelectZone(1);
+        Send();
+        Assert.Equal(NoticeKind.MessageNotSent, one.Radio.Notice!.Kind);
+
+        _lab.Lab.AddNewRepeater("Repeater {0}");
+        Pass(RadioSimulator.Engine.Repeaters.Repeater.StartUpTime);
+        Send();
+        Assert.Equal("G", Assert.Single(two.Radio.Inbox).Text);
+
+        void Send()
+        {
+            Choose(one, 3, 0, 0);
+            Type(one, RadioKey.Digit4, RadioKey.MenuOk);
+        }
+    }
+
+    /// <summary>Opens the menu and selects one row after another.</summary>
+    private static void Choose(LabRadio radio, params int[] path)
+    {
+        radio.Radio.CloseMenu();
+        Type(radio, [RadioKey.MenuOk, .. path.SelectMany(index => Enumerable.Repeat(RadioKey.Down, index).Append(RadioKey.MenuOk))]);
+    }
+
+    private static void Type(LabRadio radio, params RadioKey[] keys)
+    {
+        foreach (var key in keys)
+        {
+            radio.Radio.PressKey(key);
+            radio.Radio.ReleaseKey(key);
+        }
+    }
+
     private LabBaseStation AddStation(double kilometres = 0, double y = 0)
     {
         var station = _lab.Lab.AddBaseStation("Base", new(kilometres, y), BaseStationCodeplug.Sample, isOn: true);

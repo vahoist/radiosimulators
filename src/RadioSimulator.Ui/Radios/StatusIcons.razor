@@ -41,6 +41,18 @@
     {
         @Icon(Texts["IconTonesOff"], "M2 6v4h3l4 4V2L5 6zM11 6l4 4M15 6l-4 4")
     }
+    @if (Radio.IsInboxFull)
+    {
+        @Icon(Texts["IconInboxFull"], "M1 4h14v9H1zM1 4l7 5 7-5M5 13l6-4")
+    }
+    else if (Radio.HasUnreadMessages)
+    {
+        @Icon(Texts["IconUnread"], "M1 4h14v9H1zM1 4l7 5 7-5")
+    }
+    @if (Radio.HasMissedCalls && Radio.HasMessages)
+    {
+        @Icon(Texts["IconMissedCall"], "M2 12c3-4 9-4 12 0M4 3l4 4 4-4M4 3v3M4 3h3")
+    }
     @if (Radio.IsKeypadLocked)
     {
         @Icon(Texts["IconKeypadLocked"], "M4 1h8v7H4zM7 8v4M7 15h2")

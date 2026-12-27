@@ -76,7 +76,9 @@ public static class ConfigurationReader
 
     /// <summary>The codes have 10 and 14 bits in the TETRA standard, and a country code has three digits.</summary>
     private static TetraNetwork ReadTetra(FieldReader tetra) => new(
-        ReadMcc(tetra), ReadMnc(tetra), ReadPuk(tetra), tetra.OptionalText("emergencyContact", MaxNameLength));
+        ReadMcc(tetra), ReadMnc(tetra), ReadPuk(tetra), tetra.OptionalText("emergencyContact", MaxNameLength),
+        tetra.Objects("statusMessages", status => new StatusMessage(
+            status.Text("name", MaxNameLength), status.WholeNumber("number", 1, 65535))));
 
     internal static int ReadMcc(FieldReader network) => network.WholeNumber("mcc", 1, 999);
 
