@@ -113,6 +113,11 @@ public sealed class ProgrammingSession
     public void ChangeModel(string modelName)
     {
         ModelName = modelName;
+        if (FormOf(modelName) is var form && form != Editor!.Form)
+        {
+            // Another maker has other names for the same settings.
+            Editor = new(form, Editor.ToJson());
+        }
         Check();
     }
 
@@ -162,7 +167,7 @@ public sealed class ProgrammingSession
     }
 
     private static SettingsForm FormOf(string modelName) =>
-        RepeaterModel.All.Any(model => model.Name == modelName) ? SettingsForm.Repeater : SettingsForm.Radio;
+        RadioModels.All.FirstOrDefault(model => model.Name == modelName) is { } model ? SettingsForm.Of(model) : SettingsForm.Repeater;
 
     private static (Codeplug? Codeplug, IReadOnlyList<ConfigurationProblem> Problems) Check(string json, string modelName) =>
         RadioModels.All.FirstOrDefault(model => model.Name == modelName) is { } model

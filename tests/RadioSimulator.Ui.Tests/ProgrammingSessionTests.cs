@@ -83,6 +83,20 @@ public class ProgrammingSessionTests
     }
 
     [Fact]
+    public async Task Another_maker_brings_its_own_names_and_keeps_the_settings()
+    {
+        var (session, _) = await StartAsync();
+        session.CreateNew("DP4400e");
+        ChangeAlias(session, "New name");
+
+        session.ChangeModel("PD505");
+
+        Assert.Same(SettingsForm.HyteraRadio, session.Editor!.Form);
+        Assert.Contains("New name", session.Editor.ToJson());
+        Assert.Empty(session.Problems);
+    }
+
+    [Fact]
     public async Task A_file_opens_with_a_model_that_suits_it()
     {
         var (session, _) = await StartAsync();

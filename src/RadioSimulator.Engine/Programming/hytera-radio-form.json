@@ -1,0 +1,82 @@
+{
+  "formatVersion": 1,
+  "empty": {"formatVersion": 1, "general": {"radioId": 1, "radioAlias": "Radio 1"}, "zones": [{"name": "Zone 1", "channels": [{"name": "Channel 1", "type": "digital", "rxFrequencyMhz": 446.025, "txFrequencyMhz": 446.025, "colorCode": 1}]}]},
+  "sets": [
+    {"path": "general", "name": "General Settings", "fields": [
+      {"path": "radioAlias", "label": "Radio Alias", "kind": "text", "maxLength": 16, "required": true},
+      {"path": "radioId", "label": "Radio ID", "kind": "number", "min": 1, "max": 16776415, "step": 1, "required": true, "section": "HP78X user manual 8.1.4"},
+      {"path": "language", "label": "Language", "kind": "choice", "choices": [{"value": "en", "label": "English"}, {"value": "ru", "label": "Russian"}, {"value": "uk", "label": "Ukrainian"}], "default": "en", "section": "HP78X user manual 8.1.1"},
+      {"path": "password", "label": "Power on Password", "kind": "text", "maxLength": 4, "section": "HP78X user manual 8.1.3"},
+      {"path": "allTones", "label": "Radio Tone", "kind": "yesNo", "default": true, "section": "HP78X user manual 8.3.2"},
+      {"path": "talkPermitTone", "label": "Talk Permit Tone", "kind": "choice", "choices": [{"value": "none", "label": "None"}, {"value": "analog", "label": "Analog"}, {"value": "digital", "label": "Digital"}, {"value": "analogAndDigital", "label": "Analog and Digital"}], "default": "analogAndDigital"},
+      {"path": "voiceAnnouncement", "label": "Channel Notify", "kind": "yesNo", "default": true, "section": "PD505LF owner's manual p. 6"},
+      {"path": "groupCallHangTimeMs", "label": "Group Call Hold Time (ms)", "kind": "number", "min": 0, "max": 7000, "step": 500, "default": 3000, "section": "PD505LF owner's manual p. 7"},
+      {"path": "privateCallHangTimeMs", "label": "Private Call Hold Time (ms)", "kind": "number", "min": 0, "max": 7000, "step": 500, "default": 3000, "section": "PD505LF owner's manual p. 7"}
+    ]},
+    {"path": "buttons", "name": "Programmable Keys", "fields": [
+      {"path": "longPressMs", "label": "Long Press Duration (ms)", "kind": "number", "min": 1000, "max": 3750, "step": 250, "default": 1500},
+      {"path": "emergencyShortPressMs", "label": "Emergency Press Duration (ms)", "kind": "number", "min": 50, "max": 750, "step": 50, "default": 50},
+      {"path": "emergency.shortPress", "label": "TK Short Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "emergency.longPress", "label": "TK Long Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "side1.shortPress", "label": "SK1 Short Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "side1.longPress", "label": "SK1 Long Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "side2.shortPress", "label": "SK2 Short Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "side2.longPress", "label": "SK2 Long Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "side3.shortPress", "label": "SK3 Short Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "side3.longPress", "label": "SK3 Long Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "p1.shortPress", "label": "P1/Answer Short Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "p1.longPress", "label": "P1/Answer Long Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "p2.shortPress", "label": "On-Off/P2/End Short Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "p2.longPress", "label": "On-Off/P2/End Long Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "up.shortPress", "label": "Up Short Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "up.longPress", "label": "Up Long Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "down.shortPress", "label": "Down Short Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"},
+      {"path": "down.longPress", "label": "Down Long Press", "kind": "buttonFunction", "section": "HP78X user manual 2.2", "default": "unassigned"}
+    ]},
+    {"path": "menu", "name": "Menu", "needsDisplay": true, "fields": [
+      {"path": "hangTimeSeconds", "label": "Menu Hang Time (s)", "kind": "choice", "choices": [{"value": 5, "label": "5"}, {"value": 10, "label": "10"}, {"value": 15, "label": "15"}, {"value": 20, "label": "20"}, {"value": 25, "label": "25"}, {"value": 30, "label": "30"}, {"value": 60, "label": "60"}, {"value": 120, "label": "120"}, {"value": "infinite", "label": "Infinite"}], "default": 10},
+      {"path": "items", "label": "Menu Items", "kind": "flags", "choices": [{"value": "contacts", "label": "Contact"}, {"value": "zone", "label": "Zone"}, {"value": "scan", "label": "Scan"}]}
+    ]},
+    {"path": "contacts[]", "name": "Contact", "itemName": "Contact {0}", "new": {"name": "", "callType": "group", "callId": 1}, "fields": [
+      {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true},
+      {"path": "callType", "label": "Call Type", "kind": "choice", "choices": [{"value": "group", "label": "Group Call"}, {"value": "private", "label": "Private Call"}, {"value": "all", "label": "All Call"}], "required": true},
+      {"path": "callId", "label": "Call ID", "kind": "number", "min": 1, "max": 16776415, "step": 1, "required": true, "initial": 1, "when": [{"field": "callType", "is": ["group", "private"]}]}
+    ]},
+    {"path": "rxGroupLists[]", "name": "RX Group List", "itemName": "Group List {0}", "new": {"name": "", "contacts": []}, "fields": [
+      {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true},
+      {"path": "contacts", "label": "Members", "kind": "groups", "refersTo": "contacts[]"}
+    ]},
+    {"path": "scanLists[]", "name": "Scan List", "itemName": "Scan List {0}", "new": {"name": "", "channels": []}, "fields": [
+      {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true},
+      {"path": "hangTimeMs", "label": "Hang Time (ms)", "kind": "number", "min": 500, "max": 10000, "step": 500, "default": 2000},
+      {"path": "channels", "label": "Members", "kind": "channels", "refersTo": "zones[].channels[]"}
+    ]},
+    {"path": "zones[]", "name": "Zones", "itemName": "Zone {0}", "new": {"name": "", "channels": []}, "fields": [
+      {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true}
+    ]},
+    {"path": "zones[].channels[]", "name": "Channels", "itemName": "Channel {0}", "new": {"name": "", "type": "digital", "rxFrequencyMhz": 446.025, "txFrequencyMhz": 446.025, "colorCode": 1}, "fields": [
+      {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true},
+      {"path": "type", "label": "Channel Type", "kind": "choice", "choices": [{"value": "digital", "label": "Digital"}, {"value": "analog", "label": "Analog"}], "required": true},
+      {"path": "rxFrequencyMhz", "label": "RX Frequency (MHz)", "kind": "number", "min": 136, "max": 527, "required": true},
+      {"path": "txFrequencyMhz", "label": "TX Frequency (MHz)", "kind": "number", "min": 136, "max": 527, "required": true},
+      {"path": "colorCode", "label": "Color Code", "kind": "number", "min": 0, "max": 15, "step": 1, "required": true, "initial": 1, "when": [{"field": "type", "is": ["digital"]}]},
+      {"path": "timeSlot", "label": "Time Slot", "kind": "choice", "choices": [{"value": 1, "label": "1"}, {"value": 2, "label": "2"}], "default": 1, "when": [{"field": "type", "is": ["digital"]}]},
+      {"path": "contact", "label": "TX Contact", "kind": "reference", "refersTo": "contacts[]", "when": [{"field": "type", "is": ["digital"]}]},
+      {"path": "rxGroupList", "label": "RX Group List", "kind": "reference", "refersTo": "rxGroupLists[]", "when": [{"field": "type", "is": ["digital"]}]},
+      {"path": "bandwidthKhz", "label": "Channel Spacing (kHz)", "kind": "choice", "choices": [{"value": 12.5, "label": "12.5"}, {"value": 20, "label": "20"}, {"value": 25, "label": "25"}], "default": 12.5, "when": [{"field": "type", "is": ["analog"]}]},
+      {"path": "squelch", "label": "Squelch", "kind": "choice", "choices": [{"value": "normal", "label": "Normal"}, {"value": "tight", "label": "Tight"}], "default": "normal", "when": [{"field": "type", "is": ["analog"]}], "section": "HP78X user manual 8.1.2"},
+      {"path": "rxTplHz", "label": "RX CTCSS (Hz)", "kind": "number", "min": 67, "max": 255, "step": 0.1, "when": [{"field": "type", "is": ["analog"]}]},
+      {"path": "rxDpl", "label": "RX CDCSS Code", "kind": "text", "maxLength": 3, "when": [{"field": "type", "is": ["analog"]}]},
+      {"path": "txTplHz", "label": "TX CTCSS (Hz)", "kind": "number", "min": 67, "max": 255, "step": 0.1, "when": [{"field": "type", "is": ["analog"]}]},
+      {"path": "txDpl", "label": "TX CDCSS Code", "kind": "text", "maxLength": 3, "when": [{"field": "type", "is": ["analog"]}]},
+      {"path": "power", "label": "Power Level", "kind": "choice", "choices": [{"value": "high", "label": "High Power"}, {"value": "low", "label": "Low Power"}], "default": "high", "section": "HP78X user manual 8.1.2"},
+      {"path": "admitCriteria", "label": "TX Admit", "kind": "choice", "choices": [{"value": "always", "label": "Always"}, {"value": "channelFree", "label": "Channel Free"}, {"value": "colorCodeFree", "label": "Color Code Free", "when": [{"field": "type", "is": ["digital"]}]}, {"value": "correctPl", "label": "Correct CTCSS/CDCSS", "when": [{"field": "type", "is": ["analog"]}]}], "default": "always"},
+      {"path": "inCallCriteria", "label": "TX Admit in a Call", "kind": "choice", "choices": [{"value": "always", "label": "Always"}, {"value": "followAdmitCriteria", "label": "Follow TX Admit"}], "default": "followAdmitCriteria", "when": [{"field": "type", "is": ["digital"]}]},
+      {"path": "timeOutTimerSeconds", "label": "TOT (s)", "kind": "number", "min": 15, "max": 495, "step": 15, "default": 60, "choices": [{"value": "infinite", "label": "Infinite", "when": [{"field": "type", "is": ["analog"]}]}], "section": "PD505LF owner's manual p. 8"},
+      {"path": "rekeyDelaySeconds", "label": "TOT Rekey Time (s)", "kind": "number", "min": 0, "max": 255, "step": 1, "default": 0},
+      {"path": "rxOnly", "label": "RX Only", "kind": "yesNo", "default": false},
+      {"path": "allowTalkaround", "label": "Talk Around", "kind": "yesNo", "default": false, "section": "HP78X user manual 8.1.2"},
+      {"path": "scanList", "label": "Scan List", "kind": "reference", "refersTo": "scanLists[]", "section": "HP78X user manual 8.4"}
+    ]}
+  ]
+}
