@@ -1,6 +1,6 @@
 # Radio model format, version 1
 
-A model file says what one radio model has and how it shows its state. To add a radio, add a file to [`Models/Files`](../src/RadioSimulator.Engine/Models/Files). No code changes are needed.
+A model file says what one radio model has and how it shows its state. To add a radio, add a file to [`Models/Files`](../src/RadioSimulator.Engine/Models/Files), and give it a drawing in [`Faceplate.razor`](../src/RadioSimulator.Ui/Radios/Faceplate.razor). The engine needs no changes.
 
 Every rule has a `source`: `{ "manual": "<id from manuals>", "section": "<section and page>" }`. A file with a rule without a source doesn't load.
 

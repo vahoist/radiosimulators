@@ -1,4 +1,4 @@
-@* The parts follow the R7 user guide (chapter 4 Radio Overview, pp. 31–35). *@
+@* The parts follow the R7 user guide (chapter 4 Radio Overview, pp. 31–35). One of the two versions has no display and no keypad. *@
 <RadioBody Radio="Radio" Name="R7" Height="@Height">
     <Drawing>
         @* The guide names the side buttons after their dots. *@
@@ -7,23 +7,38 @@
             <circle cx="24" cy="426" r="2" />
             <circle cx="24" cy="470" r="2" /><circle cx="24" cy="478" r="2" />
         </g>
-        <rect x="47" y="228" width="204" height="262" rx="8" fill="#15191c" />
         <g fill="#15191c">
-            <rect x="75" y="818" width="148" height="7" rx="3" />
-            <rect x="75" y="831" width="148" height="7" rx="3" />
+            @if (HasDisplay)
+            {
+                <rect x="47" y="228" width="204" height="262" rx="8" />
+                <rect x="75" y="818" width="148" height="7" rx="3" />
+                <rect x="75" y="831" width="148" height="7" rx="3" />
+            }
+            else
+            {
+                @for (var y = 420; y <= 570; y += 30)
+                {
+                    <rect x="69" y="@y" width="160" height="12" rx="6" />
+                }
+            }
         </g>
     </Drawing>
     <Front>
-        <div class="screen" style="@FaceplateArea.Style(Height, 55, 236, 188, 246)">
-            <R7Screen Radio="Radio" />
-        </div>
-        <Keypad Radio="Radio" Style="@FaceplateArea.Style(Height, 44, 502, 210, 300)" />
+        @if (HasDisplay)
+        {
+            <div class="screen" style="@FaceplateArea.Style(Height, 55, 236, 188, 246)">
+                <R7Screen Radio="Radio" />
+            </div>
+            <Keypad Radio="Radio" Style="@FaceplateArea.Style(Height, 44, 502, 210, 300)" />
+        }
     </Front>
 </RadioBody>
 
 @code {
-    private const int Height = 860;
-
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
+
+    private bool HasDisplay => Radio.Model.Display is not null;
+
+    private int Height => HasDisplay ? 860 : 640;
 }

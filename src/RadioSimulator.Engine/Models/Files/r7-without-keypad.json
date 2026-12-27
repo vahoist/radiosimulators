@@ -1,0 +1,68 @@
+{
+  "formatVersion": 1,
+  "name": "R7 without keypad",
+  "manuals": [
+    {"id": "userGuide", "title": "MOTOTRBO R7 Portable Radio User Guide, MN007848A01-AL, June 2025", "link": "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Portables/MN007848A01-AL_multilingual_MOTOTRBO_R7_Series_Portable_Two_Way_Radios_User_Guide.pdf"},
+    {"id": "dataSheet", "title": "MOTOTRBO R7 Data Sheet EMEA, December 2025", "link": "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Portables/r7-datasheet-emea-eng.pdf"},
+    {"id": "cpsHelp", "title": "MOTOTRBO CPS 2.0 Online Help, MN006055A01-AB, July 2019", "link": "https://manuals.plus/m/080a063911cab0c339a5a48624a98d83fee9623d391072531259aa81520773d3"}
+  ],
+  "controls": [
+    {"kind": "volumeKnob", "source": {"manual": "userGuide", "section": "Chapter 4 Radio Overview, Table 6, pp. 32–33"}},
+    {"kind": "channelKnob", "source": {"manual": "userGuide", "section": "Chapter 4 Radio Overview, Table 6, pp. 32–33"}},
+    {"kind": "ptt", "source": {"manual": "userGuide", "section": "Chapter 4 Radio Overview, Table 6, pp. 32–33"}},
+    {"kind": "side1", "label": "3-Dot", "source": {"manual": "userGuide", "section": "Chapter 4 Radio Overview, Table 6, pp. 32–33"}},
+    {"kind": "side2", "label": "1-Dot", "source": {"manual": "userGuide", "section": "Chapter 4 Radio Overview, Table 6, pp. 32–33"}},
+    {"kind": "side3", "label": "2-Dot", "source": {"manual": "userGuide", "section": "Chapter 4 Radio Overview, Table 6, pp. 32–33"}},
+    {"kind": "emergency", "source": {"manual": "userGuide", "section": "Chapter 4 Radio Overview, Table 6, pp. 32–33"}}
+  ],
+  "functions": [
+    {"function": "allAlertTones", "source": {"manual": "userGuide", "section": "4.2 Programmable Buttons, Table 8, pp. 35–38"}},
+    {"function": "batteryIndicator", "source": {"manual": "userGuide", "section": "4.2 Programmable Buttons, Table 8, pp. 35–38"}},
+    {"function": "channelAnnouncement", "source": {"manual": "userGuide", "section": "4.2 Programmable Buttons, Table 8, pp. 35–38"}},
+    {"function": "emergencyOff", "source": {"manual": "userGuide", "section": "4.2 Programmable Buttons, Table 8, pp. 35–38"}},
+    {"function": "emergencyOn", "source": {"manual": "userGuide", "section": "4.2 Programmable Buttons, Table 8, pp. 35–38"}},
+    {"function": "highLowPower", "source": {"manual": "userGuide", "section": "4.2 Programmable Buttons, Table 8, pp. 35–38"}},
+    {"function": "monitor", "source": {"manual": "userGuide", "section": "4.2 Programmable Buttons, Table 8, pp. 35–38"}},
+    {"function": "repeaterTalkaround", "source": {"manual": "userGuide", "section": "4.2 Programmable Buttons, Table 8, pp. 35–38"}},
+    {"function": "scan", "source": {"manual": "userGuide", "section": "4.2 Programmable Buttons, Table 8, pp. 35–38"}},
+    {"function": "voiceAnnouncement", "source": {"manual": "userGuide", "section": "4.2 Programmable Buttons, Table 8, pp. 35–38"}},
+    {"function": "zoneToggle", "source": {"manual": "userGuide", "section": "4.2 Programmable Buttons, Table 8, pp. 35–38"}}
+  ],
+  "limits": {
+    "channels": {"count": 64, "source": {"manual": "userGuide", "section": "10.3 Zone and Channel Selections, p. 63"}},
+    "zones": {"count": 4, "source": {"manual": "userGuide", "section": "10.3 Zone and Channel Selections, p. 63"}},
+    "channelsPerZone": {"count": 16, "source": {"manual": "userGuide", "section": "10.3 Zone and Channel Selections, p. 63"}}
+  },
+  "bands": [
+    {"minMhz": 136, "maxMhz": 174, "lowPowerWatts": 1, "highPowerWatts": 5, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}},
+    {"minMhz": 350, "maxMhz": 400, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}},
+    {"minMhz": 400, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}}
+  ],
+  "passwordEntry": {"method": "knobAndSideButtons", "source": {"manual": "cpsHelp", "section": "2.4.15.2"}},
+  "led": [
+    {"state": "poweringUp", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "transmitting", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "sendingAlertOrEmergency", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "receivingCall", "color": "green", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "channelActivity", "color": "green", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "receivingEncryptedCall", "color": "green", "pattern": "doubleBlinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "bluetoothDiscoverable", "color": "yellow", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "monitoring", "color": "yellow", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "callAlertUnanswered", "color": "yellow", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "scanning", "color": "yellow", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "flexibleReceiveList", "color": "yellow", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "searchingSite", "color": "yellow", "pattern": "doubleBlinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "groupCallAlertUnanswered", "color": "yellow", "pattern": "doubleBlinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "locked", "color": "yellow", "pattern": "doubleBlinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "batteryMismatch", "color": "red", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "selfTestFailed", "color": "red", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "receivingEmergency", "color": "red", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "transmittingOnLowBattery", "color": "red", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "outOfRange", "color": "red", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "muteMode", "color": "red", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
+    {"state": "batteryHigh", "color": "green", "pattern": "solid", "source": {"manual": "cpsHelp", "section": "2.6.2.1 Battery Indicator"}},
+    {"state": "batteryFair", "color": "yellow", "pattern": "solid", "source": {"manual": "cpsHelp", "section": "2.6.2.1 Battery Indicator"}},
+    {"state": "batteryLow", "color": "red", "pattern": "blinking", "source": {"manual": "cpsHelp", "section": "2.6.2.1 Battery Indicator"}}
+  ],
+  "menu": []
+}
