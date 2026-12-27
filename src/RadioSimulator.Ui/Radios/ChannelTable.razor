@@ -1,0 +1,37 @@
+@* What is programmed into the radio. *@
+<div class="wide-table">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">@Texts["Zone"]</th>
+                <th scope="col">@Texts["Channel"]</th>
+                <th scope="col">@Texts["Name"]</th>
+                <th scope="col">@Texts["Calls"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var (zone, zoneIndex) in Configuration.Zones.Select((zone, index) => (zone, index)))
+            {
+                @foreach (var (channel, index) in zone.Channels.Select((channel, index) => (channel, index)))
+                {
+                    <tr>
+                        <td>@(zoneIndex + 1) (@zone.Name)</td>
+                        <td>@(index + 1)</td>
+                        <td>@channel.Name</td>
+                        <td>@CallsOf(channel)</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required RadioConfiguration Configuration { get; set; }
+
+    private string CallsOf(Channel channel) =>
+        channel.RxOnly ? Texts["ReceiveOnly"]
+        : channel.Digital is null ? Texts["EverybodyOnFrequency"]
+        : channel.Digital.Contact ?? Texts["Nobody"];
+}

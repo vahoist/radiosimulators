@@ -10,5 +10,7 @@ public static class ServiceCollectionExtensions
         services
             .AddLocalization()
             .AddScoped<LanguagePreference>()
-            .AddScoped<TonePlayer>();
+            .AddScoped<TonePlayer>()
+            .AddScoped<AnnouncementPlayer>()
+            .AddSingleton(TimeProvider.System);
 }

@@ -1,5 +1,4 @@
-<span class="led @(Rule is null ? "led-off" : $"led-{Rule.Color.ToString().ToLowerInvariant()} led-{Rule.Pattern.ToString().ToLowerInvariant()}")"
-      aria-hidden="true"></span>
+<span class="led @Signals.CssClass(Rule)" aria-hidden="true"></span>
 
 @code {
     /// <summary>What to show, or null for a dark light. Put its name in words next to it.</summary>

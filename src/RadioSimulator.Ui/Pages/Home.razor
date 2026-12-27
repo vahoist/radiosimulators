@@ -4,6 +4,12 @@
 
 <h1>@Texts["AppName"]</h1>
 <p>@Texts["HomeIntro"]</p>
-<p>@Texts["HomeNoRadios"]</p>
+<h2>@Texts["ChooseRadio"]</h2>
+<ul>
+    @foreach (var model in RadioModels.All)
+    {
+        <li><a href="@($"radios/{model.Name}")">@model.Name</a></li>
+    }
+</ul>
 <p><a href="lights-and-tones">@Texts["LightsAndTones"]</a></p>
 <p><a href="check-configuration">@Texts["CheckConfiguration"]</a></p>

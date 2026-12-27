@@ -1,0 +1,27 @@
+<div class="knob" role="group" aria-label="@Label">
+    <span>@Label</span>
+    <button type="button" aria-label="@Texts["TurnDown", Label]" disabled="@(Value <= Min)" @onclick="() => OnTurn.InvokeAsync(Value - 1)">−</button>
+    <output>@Text</output>
+    <button type="button" aria-label="@Texts["TurnUp", Label]" disabled="@(Value >= Max)" @onclick="() => OnTurn.InvokeAsync(Value + 1)">+</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Label { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Value { get; set; }
+
+    /// <summary>The position in words.</summary>
+    [Parameter, EditorRequired]
+    public required string Text { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Min { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Max { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnTurn { get; set; }
+}

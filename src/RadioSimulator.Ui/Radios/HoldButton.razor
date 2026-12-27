@@ -1,0 +1,55 @@
+@* A button that works while it is held, with a mouse, a finger or the keyboard. *@
+<button type="button" class="hold @Class" style="@Style" aria-label="@Label" title="@Label"
+        @onpointerdown="Press" @onpointerup="Release" @onpointerleave="Release" @onpointercancel="Release"
+        @onkeydown="PressKey" @onkeyup="ReleaseKey" @onblur="Release"
+        @oncontextmenu="() => { }" @oncontextmenu:preventDefault>
+    @ChildContent
+</button>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    [Parameter, EditorRequired]
+    public ControlKind Control { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter]
+    public string? Style { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private static bool IsPressKey(KeyboardEventArgs key) => key.Key is " " or "Enter";
+
+    private void Press(PointerEventArgs pointer)
+    {
+        if (pointer.Button == 0)
+        {
+            Radio.Press(Control);
+        }
+    }
+
+    private void PressKey(KeyboardEventArgs key)
+    {
+        if (IsPressKey(key))
+        {
+            Radio.Press(Control);
+        }
+    }
+
+    private void ReleaseKey(KeyboardEventArgs key)
+    {
+        if (IsPressKey(key))
+        {
+            Radio.Release(Control);
+        }
+    }
+
+    private void Release() => Radio.Release(Control);
+}
