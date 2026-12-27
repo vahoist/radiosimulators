@@ -7,7 +7,7 @@ using RadioSimulator.Engine.Repeaters;
 namespace RadioSimulator.Engine.Labs;
 
 /// <summary>Several radios that share the air. After every change it decides again who hears whom.</summary>
-public sealed class Lab(TimeProvider clock) : IDisposable
+public sealed partial class Lab(TimeProvider clock) : IDisposable
 {
     /// <summary>How long an alarm sounds before the first radio that hears it confirms it. The time is ours.</summary>
     public static readonly TimeSpan AlarmTime = TimeSpan.FromSeconds(3);
@@ -43,8 +43,8 @@ public sealed class Lab(TimeProvider clock) : IDisposable
 
     public IReadOnlyList<LabRepeater> Repeaters => _repeaters;
 
-    /// <summary>The radios and the repeaters.</summary>
-    public IEnumerable<ILabStation> Stations => [.. _radios, .. _repeaters];
+    /// <summary>The radios, the repeaters and the base stations.</summary>
+    public IEnumerable<ILabStation> Stations => [.. _radios, .. _repeaters, .. _baseStations];
 
     /// <summary>The newest transmission, which can already be over, or null.</summary>
     public LabCall? LastCall { get; private set; }
@@ -77,6 +77,10 @@ public sealed class Lab(TimeProvider clock) : IDisposable
         {
             Remove(repeater);
         }
+        foreach (var station in _baseStations.ToList())
+        {
+            Remove(station);
+        }
         foreach (var saved in file.Radios)
         {
             AddRadio(saved);
@@ -84,6 +88,10 @@ public sealed class Lab(TimeProvider clock) : IDisposable
         foreach (var saved in file.Repeaters)
         {
             AddRepeater(saved.Name, saved.Position, saved.Model, saved.Codeplug, saved.IsOn);
+        }
+        foreach (var saved in file.BaseStations)
+        {
+            AddBaseStation(saved.Name, saved.Position, saved.Codeplug, saved.IsOn);
         }
     }
 
@@ -189,28 +197,36 @@ public sealed class Lab(TimeProvider clock) : IDisposable
 
     public void Rename(ILabStation station, string name)
     {
-        if (station is LabRadio radio)
+        switch (station)
         {
-            radio.Name = name;
-        }
-        else
-        {
-            ((LabRepeater)station).Name = name;
+            case LabRadio radio:
+                radio.Name = name;
+                break;
+            case LabRepeater repeater:
+                repeater.Name = name;
+                break;
+            case LabBaseStation baseStation:
+                baseStation.Name = name;
+                break;
         }
         Changed?.Invoke();
     }
 
-    /// <summary>Moves a radio or a repeater. It can't leave the map.</summary>
+    /// <summary>Moves a radio or another station. It can't leave the map.</summary>
     public void Move(ILabStation station, Position position)
     {
         position = new(Math.Clamp(position.X, 0, MapSize.X), Math.Clamp(position.Y, 0, MapSize.Y));
-        if (station is LabRadio radio)
+        switch (station)
         {
-            radio.Position = position;
-        }
-        else
-        {
-            ((LabRepeater)station).Position = position;
+            case LabRadio radio:
+                radio.Position = position;
+                break;
+            case LabRepeater repeater:
+                repeater.Position = position;
+                break;
+            case LabBaseStation baseStation:
+                baseStation.Position = position;
+                break;
         }
         Update();
     }
@@ -231,6 +247,10 @@ public sealed class Lab(TimeProvider clock) : IDisposable
         }
 
         var signal = Signal.For(radio, channel, contact);
+        if (channel.Tetra?.Mode == TetraMode.Tmo)
+        {
+            return ExpectInNetwork(caller, codeplug.Configuration, channel, signal);
+        }
         var repeater = radio.UsesRepeater(channel) ? FindRepeater(caller, channel, signal.Power) : null;
         if (radio.UsesRepeater(channel) && repeater is not { Miss: null })
         {
@@ -263,13 +283,19 @@ public sealed class Lab(TimeProvider clock) : IDisposable
             Disconnect(repeater);
         }
         _repeaters.Clear();
+        foreach (var station in _baseStations)
+        {
+            Disconnect(station);
+        }
+        _baseStations.Clear();
     }
 
     private void Connect(LabRadio radio)
     {
         radio.Radio.Changed += Update;
-        radio.Radio.AskRepeater = (channel, contact) => AskRepeater(radio, channel, contact);
-        // There are no TETRA base stations in the lab yet.
+        radio.Radio.AskRepeater = (channel, contact) => channel.Tetra is null
+            ? AskRepeater(radio, channel, contact) : AskNetwork(radio, channel, contact);
+        // A radio has to register before it can use TMO.
         radio.Radio.SetNetwork(false);
     }
 
@@ -285,6 +311,8 @@ public sealed class Lab(TimeProvider clock) : IDisposable
         radio.Radio.Changed -= Update;
         radio.Radio.Dispose();
         radio.Call = null;
+        radio.BaseStation = null;
+        StopRegistration(radio);
         EndCall(radio);
     }
 
@@ -303,9 +331,16 @@ public sealed class Lab(TimeProvider clock) : IDisposable
             do
             {
                 _mustRepeat = false;
+                UpdateNetwork();
                 UpdateCalls();
                 UpdateRepeaters();
-                var broadcasts = _calls.Values.Select(FromRadio).Concat(_repeaters.SelectMany(repeater => repeater.Calls.Select(call => FromRepeater(repeater, call)))).ToList();
+                UpdateBaseStations();
+                IReadOnlyList<Broadcast> broadcasts =
+                [
+                    .. _calls.Values.Where(call => call.Signal.Tetra?.Mode != TetraMode.Tmo).Select(FromRadio),
+                    .. _repeaters.SelectMany(repeater => repeater.Calls.Select(call => FromRepeater(repeater, call))),
+                    .. _baseStations.SelectMany(station => station.Calls.Select(call => FromBaseStation(station, call))),
+                ];
                 foreach (var radio in _radios)
                 {
                     UpdateReceiver(radio, broadcasts);
@@ -464,7 +499,7 @@ public sealed class Lab(TimeProvider clock) : IDisposable
         // One call can arrive twice, for example from a radio and from its repeater. The better result counts.
         var results = broadcasts
             .Where(broadcast => broadcast.Call.Caller != radio)
-            .Select(broadcast => new Arrival(broadcast, Receiver.Judge(broadcast.Signal, broadcast.QualityAt(radio.Position), radio.Radio)))
+            .Select(broadcast => Receive(radio, broadcast))
             .GroupBy(arrival => arrival.Broadcast.Call)
             .Select(arrivals => arrivals.MaxBy(arrival => Rank(arrival.Reception))!)
             .ToList();
@@ -477,8 +512,15 @@ public sealed class Lab(TimeProvider clock) : IDisposable
             result.Broadcast.Call.Record(
                 radio, result.Reception.IsHeard && result != played ? new(MissReason.InAnotherCall) : result.Reception);
         }
-        SetActivity(radio.Radio, played is null ? results : []);
+        // In TMO, the other calls of the network have their own slots.
+        SetActivity(radio.Radio, played is null ? [.. results.Where(result => result.Broadcast.Station is null)] : []);
         Play(radio, played);
+    }
+
+    private static Arrival Receive(LabRadio radio, Broadcast broadcast)
+    {
+        var (reception, channel) = Receiver.Judge(broadcast.Signal, broadcast.QualityAt(radio.Position), radio.Radio);
+        return new(broadcast, (CheckRegistration(radio, broadcast, reception), channel));
     }
 
     private static void Play(LabRadio radio, Arrival? played)
@@ -544,14 +586,14 @@ public sealed class Lab(TimeProvider clock) : IDisposable
     private static int Rank(Reception reception) => reception.Miss is { } miss ? (int)miss : 100 + (int)reception.Quality!.Value;
 
     /// <summary>A signal at the place where it leaves an antenna.</summary>
-    private sealed record Broadcast(LabCall Call, Signal Signal, Func<Position, Quality?> QualityAt);
+    /// <param name="Station">The TETRA base station that sends it, or null.</param>
+    private sealed record Broadcast(LabCall Call, Signal Signal, Func<Position, Quality?> QualityAt, LabBaseStation? Station = null);
 
     private sealed record Arrival(Broadcast Broadcast, (Reception Reception, Channel? Channel) Result)
     {
         public Reception Reception => Result.Reception;
 
         public Channel? Channel => Result.Channel;
-
     }
 }
 

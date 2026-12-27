@@ -29,6 +29,9 @@ public enum MissReason
     /// <summary>One uses the network (TMO), and the other talks directly (DMO).</summary>
     DifferentTetraMode,
 
+    /// <summary>In TMO, the radio isn't registered at a base station that sends the call.</summary>
+    NotRegistered,
+
     DifferentFrequency,
     OutOfRange,
 

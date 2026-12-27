@@ -46,8 +46,22 @@ public static class CallTexts
     };
 
     public static string Details(this IStringLocalizer<InterfaceTexts> texts, Signal signal) =>
-        signal.Tetra is { } tetra ? texts["TetraCallDetails", signal.FrequencyMhz, NameOf(tetra.Mode)]
+        signal.Tetra?.Mode == TetraMode.Tmo ? texts["TmoCallDetails"]
+        : signal.Tetra is not null ? texts["DmoCallDetails", signal.FrequencyMhz]
         : texts["CallDetails", signal.FrequencyMhz, signal.Power == PowerLevel.High ? texts["HighPower"].Value : texts["LowPower"].Value];
+
+    /// <summary>Why a radio in TMO gets no network, and what the user can do.</summary>
+    /// <param name="check">Null when the lab has no base station.</param>
+    public static string Explain(this IStringLocalizer<InterfaceTexts> texts, BaseStationCheck? check) => check switch
+    {
+        null => texts["WhyNoBaseStationInLab"],
+        { Miss: BaseStationMiss.Off } => texts["WhyBaseStationOff", check.Station.Name],
+        { Miss: BaseStationMiss.AnotherNetwork } => texts["WhyAnotherNetwork", check.Station.Name, check.StationNetwork, check.RadioNetwork],
+        { Miss: BaseStationMiss.OutOfRange } => texts["WhyBaseStationOutOfRange", check.Station.Name],
+        // The radio registers now, or the cause has gone since the user pressed PTT.
+        { Miss: null } => texts["BaseStationReadyNow", check.Station.Name],
+        _ => throw new UnreachableException(),
+    };
 
     private static string NameOf(object? mode) => mode is TetraMode.Tmo ? "TMO" : "DMO";
 
@@ -75,6 +89,7 @@ public static class CallTexts
         { Miss: MissReason.UnprogrammedChannel } => texts["MissUnprogrammedChannel"],
         { Miss: MissReason.DifferentTechnology } => texts["MissDifferentTechnology"],
         { Miss: MissReason.DifferentTetraMode } => texts["MissDifferentTetraMode"],
+        { Miss: MissReason.NotRegistered } => texts["MissNotRegistered"],
         { Miss: MissReason.DifferentFrequency } => texts["MissDifferentFrequency"],
         { Miss: MissReason.OutOfRange } => texts["MissOutOfRange"],
         { Miss: MissReason.DifferentMode } => texts["MissDifferentMode"],
@@ -102,6 +117,7 @@ public static class CallTexts
             MissReason.UnprogrammedChannel => texts["WhyUnprogrammedChannel"],
             MissReason.DifferentTechnology => texts["WhyDifferentTechnology", Technology(sent), Technology(expected)],
             MissReason.DifferentTetraMode => texts["WhyDifferentTetraMode", NameOf(sent), NameOf(expected)],
+            MissReason.NotRegistered => texts["WhyNotRegistered", sent!, expected!],
             MissReason.DifferentFrequency => texts["WhyDifferentFrequency", Megahertz(sent), Megahertz(expected)],
             MissReason.OutOfRange => texts["WhyOutOfRange"],
             MissReason.DifferentMode => texts["WhyDifferentMode", Mode(sent), Mode(expected)],

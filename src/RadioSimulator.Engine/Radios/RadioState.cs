@@ -51,6 +51,9 @@ public enum TransmitBlock
 
     /// <summary>In TMO, the radio has no base station.</summary>
     NoNetwork,
+
+    /// <summary>All slots of the base station carry other calls.</summary>
+    NetworkBusy,
 }
 
 /// <summary>What the repeater of a channel says when a radio wants to transmit.</summary>

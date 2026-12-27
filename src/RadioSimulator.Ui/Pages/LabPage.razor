@@ -41,6 +41,10 @@
     {
         <button type="button" @onclick="AddRepeater">@Texts["AddRepeater"]</button>
     }
+    @if (Lab.BaseStations.Count < Lab.MaxBaseStations)
+    {
+        <button type="button" @onclick="@(() => Lab.AddNewBaseStation(Texts["BaseStationNumber"]))">@Texts["AddBaseStation"]</button>
+    }
 </div>
 
 @if (Session.Selected is not { } selected)
@@ -92,6 +96,10 @@
 @foreach (var repeater in Lab.Repeaters)
 {
     <RepeaterPanel @key="repeater" Lab="Lab" Repeater="repeater" OnProgram="() => ProgramAsync(repeater)" />
+}
+@foreach (var station in Lab.BaseStations)
+{
+    <BaseStationPanel @key="station" Lab="Lab" Station="station" OnProgram="() => ProgramAsync(station)" />
 }
 <TalkShortcut @key="selected.Radio" Radio="selected.Radio" />
 

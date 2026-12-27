@@ -16,7 +16,7 @@
     }
     @foreach (var station in Lab.Stations)
     {
-        <button type="button" @key="station" class="marker @(station == Selected ? "marker-selected" : station is LabRepeater ? "marker-repeater" : "")"
+        <button type="button" @key="station" class="marker @(station == Selected ? "marker-selected" : station is not LabRadio ? "marker-repeater" : "")"
                 data-id="@station.Id" aria-pressed="@(station == Selected ? "true" : "false")"
                 style="left: @Percent(station.Position.X / Lab.MapSize.X); top: @Percent(station.Position.Y / Lab.MapSize.Y)"
                 @onclick="() => SelectAsync(station)">

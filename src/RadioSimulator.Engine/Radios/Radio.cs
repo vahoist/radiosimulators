@@ -138,7 +138,7 @@ public sealed partial class Radio : IDisposable
         : !IsScanning ? [active]
         : [active, .. ScannedChannels().Where(channel => !ReferenceEquals(channel, active))];
 
-    /// <summary>Asks the repeater of a channel. Null means that nothing around the radio is simulated, so it can always transmit.</summary>
+    /// <summary>Asks the repeater of a channel, or the network of a talk group. Null means that nothing around the radio is simulated, so it can always transmit.</summary>
     public Func<Channel, Contact, RepeaterAnswer>? AskRepeater { get; set; }
 
     /// <summary>The current transmission, or null.</summary>
@@ -358,6 +358,16 @@ public sealed partial class Radio : IDisposable
         OnChanged();
     }
 
+    /// <summary>The network ends the call of this radio. The user must release PTT.</summary>
+    public void StopTransmission()
+    {
+        if (State is RadioState.Transmitting or RadioState.SendingEmergency)
+        {
+            _machine.Fire(Trigger.TimeUp);
+            OnChanged();
+        }
+    }
+
     /// <summary>Tells the radio whether a base station of its network answers.</summary>
     public void SetNetwork(bool hasNetwork)
     {
@@ -553,7 +563,10 @@ public sealed partial class Radio : IDisposable
             RepeaterAnswer.None => Radios.TransmitBlock.NoRepeater,
             RepeaterAnswer.SlotBusy => Radios.TransmitBlock.SlotBusy,
             _ => null,
-        } : null;
+        }
+        : channel.Tetra?.Mode == TetraMode.Tmo && AskRepeater?.Invoke(channel, CalledContact(channel)!) == RepeaterAnswer.SlotBusy
+            ? Radios.TransmitBlock.NetworkBusy
+            : null;
     }
 
     /// <summary>CPS 2.46.3.39</summary>

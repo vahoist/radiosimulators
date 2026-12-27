@@ -28,9 +28,20 @@ public class CallTextsTests
         var repeater = lab.AddNewRepeater("Repeater {0}");
 
         RepeaterMiss?[] misses = [null, .. Enum.GetValues<RepeaterMiss>()];
-        Assert.All(misses, miss => Assert.Contains("Repeater 1", TestTexts.Localizer.Explain(new(repeater, miss, null, 1, 2))));
-        Assert.NotEmpty(TestTexts.Localizer.Explain(null));
+        Assert.All(misses, miss => Assert.Contains("Repeater 1", TestTexts.Localizer.Explain(new RepeaterCheck(repeater, miss, null, 1, 2))));
+        Assert.NotEmpty(TestTexts.Localizer.Explain((RepeaterCheck?)null));
         lab.Dispose();
+    }
+
+    [Fact]
+    public void Every_base_station_problem_has_an_explanation()
+    {
+        using var lab = new Lab(TimeProvider.System);
+        var station = lab.AddNewBaseStation("Base {0}");
+
+        BaseStationMiss?[] misses = [null, .. Enum.GetValues<BaseStationMiss>()];
+        Assert.All(misses, miss => Assert.Contains("Base 1", TestTexts.Localizer.Explain(new BaseStationCheck(station, miss, null, "1-1", "1-2"))));
+        Assert.NotEmpty(TestTexts.Localizer.Explain((BaseStationCheck?)null));
     }
 
     private static void AssertTexts(Reception reception)

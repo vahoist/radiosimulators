@@ -103,7 +103,7 @@ public sealed class Repeater(RepeaterModel model, RepeaterConfiguration configur
 
     private RepeaterSlot SlotOf(Signal call) => Slots[call.Digital!.TimeSlot!.Value - 1];
 
-    private static bool IsSameCall(Signal last, Signal next)
+    internal static bool IsSameCall(Signal last, Signal next)
     {
         var (one, two) = (last.Target!, next.Target!);
         return one.CallType == two.CallType && (one.CallType == CallType.Private
@@ -140,7 +140,7 @@ public sealed class Repeater(RepeaterModel model, RepeaterConfiguration configur
     }
 }
 
-/// <summary>One of the two time slots of a repeater.</summary>
+/// <summary>A time slot of a repeater or a TETRA base station, which carries one call.</summary>
 public sealed class RepeaterSlot(int number)
 {
     private ITimer? _hangTimer;

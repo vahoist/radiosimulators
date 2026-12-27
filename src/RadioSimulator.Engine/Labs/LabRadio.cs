@@ -28,6 +28,9 @@ public sealed class LabRadio : ILabStation
     /// <summary>The settings that the radio works with.</summary>
     public Codeplug Codeplug { get; internal set; }
 
+    /// <summary>The TETRA base station where this radio is registered, or null.</summary>
+    public LabBaseStation? BaseStation { get; internal set; }
+
     /// <summary>The call that this radio plays, or null.</summary>
     public LabCall? Call { get; internal set; }
 

@@ -718,7 +718,10 @@
     <value>The radio gets no answer from a repeater.</value>
   </data>
   <data name="BlockNoNetwork" xml:space="preserve">
-    <value>In TMO, the radio needs a base station, and none answers. Change to DMO to talk directly to other radios.</value>
+    <value>In TMO, the radio needs a base station, and none answers. DMO works without one.</value>
+  </data>
+  <data name="BlockNetworkBusy" xml:space="preserve">
+    <value>All three call slots of the base station are busy. Wait until a call ends.</value>
   </data>
   <data name="CallInLab" xml:space="preserve">
     <value>For calls between radios, open the lab.</value>
@@ -900,14 +903,35 @@
   <data name="WhyDifferentTetraMode" xml:space="preserve">
     <value>The call uses {0}, and this radio is in {1}. Change the mode in the menu of one radio.</value>
   </data>
+  <data name="TmoCallDetails" xml:space="preserve">
+    <value>TETRA TMO, through the base station</value>
+  </data>
+  <data name="DmoCallDetails" xml:space="preserve">
+    <value>{0} MHz, TETRA DMO</value>
+  </data>
+  <data name="MissNotRegistered" xml:space="preserve">
+    <value>The radio isn’t in this network</value>
+  </data>
+  <data name="WhyNotRegistered" xml:space="preserve">
+    <value>The call goes through the network {0} (MCC-MNC), and this radio is set to {1}. The codes must be the same, and a base station must be near enough.</value>
+  </data>
+  <data name="WhyNoBaseStationInLab" xml:space="preserve">
+    <value>The lab has no TETRA base station. Add one, or use DMO.</value>
+  </data>
+  <data name="WhyBaseStationOff" xml:space="preserve">
+    <value>{0} is off or still starting. Switch it on and wait.</value>
+  </data>
+  <data name="WhyAnotherNetwork" xml:space="preserve">
+    <value>{0} belongs to the network {1} (MCC-MNC), and the radio is set to {2}. Make the codes the same.</value>
+  </data>
+  <data name="WhyBaseStationOutOfRange" xml:space="preserve">
+    <value>{0} is too far away. Move the radio or the base station on the map.</value>
+  </data>
+  <data name="BaseStationReadyNow" xml:space="preserve">
+    <value>{0} answers now. Release PTT and press it again.</value>
+  </data>
   <data name="DmrOrAnalogue" xml:space="preserve">
     <value>DMR or analogue</value>
-  </data>
-  <data name="TetraCallDetails" xml:space="preserve">
-    <value>{0} MHz, TETRA {1}</value>
-  </data>
-  <data name="TmoNeedsBaseStation" xml:space="preserve">
-    <value>In TMO, calls go through a base station.</value>
   </data>
   <data name="WhyDifferentMode" xml:space="preserve">
     <value>The call is {0}, and this channel is {1}.</value>
@@ -1028,6 +1052,51 @@
   </data>
   <data name="RemoveRepeater" xml:space="preserve">
     <value>Remove this repeater</value>
+  </data>
+  <data name="AddBaseStation" xml:space="preserve">
+    <value>Add a TETRA base station</value>
+  </data>
+  <data name="BaseStationNumber" xml:space="preserve">
+    <value>Base station {0}</value>
+  </data>
+  <data name="RemoveBaseStation" xml:space="preserve">
+    <value>Remove this base station</value>
+  </data>
+  <data name="BaseStationReady" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="BaseStationReadyMeaning" xml:space="preserve">
+    <value>Radios in TMO with the same MCC and MNC can use it</value>
+  </data>
+  <data name="BaseStationOffMeaning" xml:space="preserve">
+    <value>Radios in TMO have no network, unless another base station answers</value>
+  </data>
+  <data name="BaseStationStartingUpMeaning" xml:space="preserve">
+    <value>Radios can register after it has started</value>
+  </data>
+  <data name="ControlSlot" xml:space="preserve">
+    <value>Controls the network</value>
+  </data>
+  <data name="SlotEmergencyCall" xml:space="preserve">
+    <value>Emergency call from {0}</value>
+  </data>
+  <data name="RegisteredRadios" xml:space="preserve">
+    <value>Registered radios</value>
+  </data>
+  <data name="NoRegisteredRadios" xml:space="preserve">
+    <value>None. Put a TETRA radio in TMO.</value>
+  </data>
+  <data name="BaseStationOurOwn" xml:space="preserve">
+    <value>This is a general base station of our own, not a model of any manufacturer.</value>
+  </data>
+  <data name="BaseStationSettings" xml:space="preserve">
+    <value>Settings of this base station</value>
+  </data>
+  <data name="NetworkCode" xml:space="preserve">
+    <value>Network (MCC-MNC)</value>
+  </data>
+  <data name="BaseStationHangTime" xml:space="preserve">
+    <value>Slot kept for an answer (ms)</value>
   </data>
   <data name="SwitchOn" xml:space="preserve">
     <value>Switch on</value>

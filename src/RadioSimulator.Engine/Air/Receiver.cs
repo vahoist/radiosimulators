@@ -46,7 +46,8 @@ public static class Receiver
         {
             return new(MissReason.DifferentTetraMode, null, signal.Tetra!.Mode, channel.Tetra!.Mode);
         }
-        if (signal.FrequencyMhz != channel.RxFrequencyMhz)
+        // In TMO, the network and the radio choose the frequency themselves.
+        if (signal.Tetra is not { Mode: TetraMode.Tmo } && signal.FrequencyMhz != channel.RxFrequencyMhz)
         {
             return new(MissReason.DifferentFrequency, null, signal.FrequencyMhz, channel.RxFrequencyMhz);
         }
