@@ -138,4 +138,22 @@
   <data name="ProblemNotOnReceiveOnly" xml:space="preserve">
     <value>Цей канал працює лише на прийом. Видаліть це налаштування або вкажіть для rxOnly значення false.</value>
   </data>
+  <data name="ProblemNotOnThisModel" xml:space="preserve">
+    <value>Ця радіостанція не має такої кнопки або функції. Видаліть її.</value>
+  </data>
+  <data name="ProblemTooMany" xml:space="preserve">
+    <value>Ця радіостанція може використовувати не більше ніж {0}. Видаліть зайві.</value>
+  </data>
+  <data name="ProblemOutOfBand" xml:space="preserve">
+    <value>Ця радіостанція працює лише на частотах {0} МГц.</value>
+  </data>
+  <data name="ProblemSideButtonDigitsExpected" xml:space="preserve">
+    <value>Після першої цифри використовуйте лише 1, 2 та 3. Ця радіостанція не має клавіатури, тому ці цифри вводять бічними кнопками.</value>
+  </data>
+  <data name="SuitsModel" xml:space="preserve">
+    <value>Він підходить для {0}.</value>
+  </data>
+  <data name="DoesNotSuitModel" xml:space="preserve">
+    <value>Щоб використати його для {0}, виправте:</value>
+  </data>
 </root>

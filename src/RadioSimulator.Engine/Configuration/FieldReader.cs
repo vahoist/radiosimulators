@@ -110,7 +110,7 @@ internal sealed class FieldReader(JsonElement element, string path, List<Configu
         {
             return number;
         }
-        Report(field, ProblemKind.NotAllowed, string.Join(", ", allowed.Select(number => number.ToString(CultureInfo.InvariantCulture))));
+        Report(field, ProblemKind.NotAllowed, ListOf(allowed));
         return allowed[0];
     }
 
@@ -118,6 +118,23 @@ internal sealed class FieldReader(JsonElement element, string path, List<Configu
         Has(field)
             ? Items(field).Select(item => ParseChoice<T>(item.Element, item.Path)).OfType<T>().ToList()
             : fallback;
+
+    public IReadOnlyList<decimal> Numbers(string field)
+    {
+        var numbers = new List<decimal>();
+        foreach (var (item, itemPath) in Items(field))
+        {
+            if (item.ValueKind == JsonValueKind.Number && item.TryGetDecimal(out var number))
+            {
+                numbers.Add(number);
+            }
+            else
+            {
+                problems.Add(new ConfigurationProblem(itemPath, ProblemKind.NumberExpected));
+            }
+        }
+        return numbers;
+    }
 
     public IReadOnlyList<string> Texts(string field)
     {
@@ -210,7 +227,12 @@ internal sealed class FieldReader(JsonElement element, string path, List<Configu
         return null;
     }
 
-    private static string NameOf<T>(T choice) where T : struct, Enum =>
+    /// <summary>The numbers as the file writes them.</summary>
+    public static string ListOf(IEnumerable<decimal> numbers) =>
+        string.Join(", ", numbers.Select(number => number.ToString(CultureInfo.InvariantCulture)));
+
+    /// <summary>The word that the file uses for a choice.</summary>
+    public static string NameOf<T>(T choice) where T : struct, Enum =>
         JsonNamingPolicy.CamelCase.ConvertName(choice.ToString());
 
     private bool TryGet(string field, out JsonElement value)

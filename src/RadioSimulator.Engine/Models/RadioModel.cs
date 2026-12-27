@@ -1,0 +1,113 @@
+using RadioSimulator.Engine.Configuration;
+
+namespace RadioSimulator.Engine.Models;
+
+/// <summary>
+/// What one radio model has and how it shows its state. Every rule names the manual that it comes from,
+/// so that a trainer can check it.
+/// </summary>
+/// <param name="Display">Null when the model has no display.</param>
+/// <param name="Menu">Empty when the model has no menu.</param>
+public sealed record RadioModel(
+    string Name,
+    IReadOnlyList<Manual> Manuals,
+    Display? Display,
+    IReadOnlyList<Control> Controls,
+    IReadOnlyList<SupportedFunction> Functions,
+    ChannelLimits Limits,
+    IReadOnlyList<FrequencyBand> Bands,
+    PasswordEntry PasswordEntry,
+    IReadOnlyList<LedRule> Led,
+    IReadOnlyList<MenuEntry> Menu)
+{
+    /// <summary>The version of the file format that this program reads.</summary>
+    public const int FormatVersion = 1;
+
+    public bool Has(ControlKind control) => Controls.Any(item => item.Kind == control);
+
+    /// <summary>How the LED shows a state, or null when this model's manuals don't list the state.</summary>
+    public LedRule? LedFor(LedState state) => Led.FirstOrDefault(rule => rule.State == state);
+}
+
+/// <param name="Id">The short name that <see cref="Source.Manual"/> refers to.</param>
+/// <param name="Link">Where the manual can be read.</param>
+public sealed record Manual(string Id, string Title, string Link);
+
+/// <summary>Where a rule comes from.</summary>
+public sealed record Source(string Manual, string Section);
+
+public sealed record Display(int WidthPixels, int HeightPixels, Source Source);
+
+public sealed record Control(ControlKind Kind, Source Source);
+
+public enum ControlKind
+{
+    VolumeKnob,
+    ChannelKnob,
+    Ptt,
+    Side1,
+    Side2,
+    Side3,
+    Emergency,
+    P1,
+    P2,
+    MenuKeys,
+    Keypad,
+}
+
+public sealed record SupportedFunction(ButtonFunction Function, Source Source);
+
+/// <param name="Zones">How many zones the user can select.</param>
+/// <param name="ChannelsPerZone">For a knob without a display, the number of its positions.</param>
+public sealed record ChannelLimits(Limit Channels, Limit Zones, Limit ChannelsPerZone);
+
+public sealed record Limit(int Count, Source Source);
+
+/// <summary>One radio works in only one of its model's bands.</summary>
+public sealed record FrequencyBand(
+    decimal MinMhz, decimal MaxMhz, decimal LowPowerWatts, decimal HighPowerWatts,
+    IReadOnlyList<decimal> ChannelSpacingsKhz, Source Source);
+
+public sealed record PasswordEntry(PasswordMethod Method, Source Source);
+
+public enum PasswordMethod
+{
+    /// <summary>The channel knob gives the first digit, and side buttons 1–3 give the other three.</summary>
+    KnobAndSideButtons,
+
+    Keypad,
+}
+
+public sealed record LedRule(LedState State, LedColor Color, LedPattern Pattern, Source Source);
+
+/// <summary>What the LED can tell the user.</summary>
+public enum LedState
+{
+    PoweringUp,
+    Transmitting,
+    SendingAlertOrEmergency,
+    BatteryHigh,
+    BatteryFair,
+    BatteryLow,
+    ReceivingCall,
+    ChannelActivity,
+    ReceivingEncryptedCall,
+    Monitoring,
+    BluetoothDiscoverable,
+    Scanning,
+    CallAlertUnanswered,
+    SearchingSite,
+    GroupCallAlertUnanswered,
+    Locked,
+    SelfTestFailed,
+    ReceivingEmergency,
+    TransmittingOnLowBattery,
+    OutOfRange,
+    MuteMode,
+}
+
+public enum LedColor { Green, Yellow, Red }
+
+public enum LedPattern { Solid, Blinking, DoubleBlinking }
+
+public sealed record MenuEntry(MenuItem Item, IReadOnlyList<MenuEntry> Items, Source Source);

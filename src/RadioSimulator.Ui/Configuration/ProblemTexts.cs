@@ -31,6 +31,10 @@ public static class ProblemTexts
         ProblemKind.AnalogOnly => texts["ProblemAnalogOnly"],
         ProblemKind.TalkaroundNeedsTwoFrequencies => texts["ProblemTalkaroundNeedsTwoFrequencies"],
         ProblemKind.NotOnReceiveOnly => texts["ProblemNotOnReceiveOnly"],
+        ProblemKind.NotOnThisModel => texts["ProblemNotOnThisModel"],
+        ProblemKind.TooMany => texts["ProblemTooMany", problem.Details],
+        ProblemKind.OutOfBand => texts["ProblemOutOfBand", problem.Details],
+        ProblemKind.SideButtonDigitsExpected => texts["ProblemSideButtonDigitsExpected"],
         _ => throw new UnreachableException(),
     };
 }

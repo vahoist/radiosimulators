@@ -1,0 +1,90 @@
+using RadioSimulator.Engine.Configuration;
+using RadioSimulator.Engine.Models;
+
+namespace RadioSimulator.Engine.Tests.Models;
+
+public class RadioModelTests
+{
+    private const string Dp4400e = "dp4400e.json";
+
+    public static TheoryData<string> FileNames => new(RadioModels.FileNames);
+
+    [Theory]
+    [MemberData(nameof(FileNames))]
+    public void Every_model_file_loads(string fileName) =>
+        Assert.Empty(RadioModelReader.Read(RadioModels.Read(fileName)).Problems);
+
+    [Fact]
+    public void The_dp4400e_has_no_display_and_no_menu()
+    {
+        var model = Load();
+
+        Assert.Equal("DP4400e", model.Name);
+        Assert.Null(model.Display);
+        Assert.Empty(model.Menu);
+        Assert.False(model.Has(ControlKind.Keypad));
+        Assert.True(model.Has(ControlKind.Side3));
+    }
+
+    [Theory]
+    [InlineData("controls[0].source", null, "controls[0].source.manual", ProblemKind.Missing)]
+    [InlineData("led[3].source", """{ "manual": "userGuide" }""", "led[3].source.section", ProblemKind.Missing)]
+    [InlineData("led[3].source.manual", "\"rumour\"", "led[3].source.manual", ProblemKind.NotFound)]
+    [InlineData("limits.zones.source.manual", "\"rumour\"", "limits.zones.source.manual", ProblemKind.NotFound)]
+    [InlineData("led[1].state", "\"poweringUp\"", "led[1].state", ProblemKind.Duplicate)]
+    [InlineData("led[1].color", "\"blue\"", "led[1].color", ProblemKind.NotAllowed)]
+    [InlineData("led", null, "led", ProblemKind.Missing)]
+    [InlineData("menu", """[{ "item": "zone", "items": [{ "item": "contacts", "source": { "manual": "x", "section": "1" } }], "source": { "manual": "userGuide", "section": "1" } }]""",
+        "menu[0].items[0].source.manual", ProblemKind.NotFound)]
+    public void A_wrong_rule_is_reported_at_its_place(string path, string? value, string problemPath, ProblemKind kind)
+    {
+        var result = RadioModelReader.Read(JsonEditor.Change(RadioModels.Read(Dp4400e), path, value));
+
+        Assert.Null(result.Model);
+        Assert.Contains(result.Problems, problem => problem.Path == problemPath && problem.Kind == kind);
+    }
+
+    [Fact]
+    public void The_samples_suit_the_dp4400e() =>
+        Assert.All(SampleConfigurations.Names, name => Assert.Empty(Check(SampleConfigurations.Read(name))));
+
+    [Theory]
+    [InlineData("buttons.p1", """{ "shortPress": "scan" }""", "buttons.p1", ProblemKind.NotOnThisModel)]
+    [InlineData("general.password", "\"5124\"", "general.password", ProblemKind.SideButtonDigitsExpected)]
+    [InlineData("zones[0].channels[4].txFrequencyMhz", "150", "zones[0].channels[4].txFrequencyMhz", ProblemKind.OutOfBand)]
+    public void Settings_that_the_model_lacks_are_reported(string path, string value, string problemPath, ProblemKind kind)
+    {
+        var problem = Assert.Single(Check(JsonEditor.Change(SampleConfigurations.Read("student-1.json"), path, value)));
+
+        Assert.Equal((problemPath, kind), (problem.Path, problem.Kind));
+    }
+
+    [Fact]
+    public void A_password_that_side_buttons_can_enter_is_accepted() =>
+        Assert.Empty(Check(JsonEditor.Change(SampleConfigurations.Read("student-1.json"), "general.password", "\"0123\"")));
+
+    [Fact]
+    public void Too_many_zones_and_channels_are_reported()
+    {
+        var configuration = Configuration(SampleConfigurations.Read("student-1.json"));
+        var zone = configuration.Zones[0] with { Channels = Enumerable.Repeat(configuration.Zones[0].Channels[0], 33).ToList() };
+
+        var problems = ModelChecker.Check(configuration with { Zones = [zone, zone, zone] }, Load());
+
+        Assert.Equal(
+            [
+                new("zones", ProblemKind.TooMany, 2),
+                new("zones[].channels", ProblemKind.TooMany, 64),
+                new("zones[0].channels", ProblemKind.TooMany, 16),
+                new("zones[1].channels", ProblemKind.TooMany, 16),
+                new("zones[2].channels", ProblemKind.TooMany, 16),
+            ],
+            problems);
+    }
+
+    private static IReadOnlyList<ConfigurationProblem> Check(string json) => ModelChecker.Check(Configuration(json), Load());
+
+    private static RadioConfiguration Configuration(string json) => ConfigurationReader.Read(json).Configuration!;
+
+    private static RadioModel Load() => RadioModelReader.Read(RadioModels.Read(Dp4400e)).Model!;
+}
