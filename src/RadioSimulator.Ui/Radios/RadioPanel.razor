@@ -25,13 +25,21 @@
     {
         <p>@(radio.Model.Has(ControlKind.Keypad) ? Texts["KeypadPasswordHint", radio.EnteredDigits] : Texts["PasswordHint", radio.EnteredDigits])</p>
     }
+    else if (radio.State == RadioState.EnteringPuk)
+    {
+        <p>@Texts["PukHint", radio.EnteredDigits]</p>
+    }
+    else if (radio.State == RadioState.ChoosingPassword)
+    {
+        <p>@Texts["NewPinHint", radio.EnteredDigits]</p>
+    }
     else if (radio.TransmitBlock is { } block)
     {
         <p>@Texts.Reason(block)</p>
     }
     else if (radio.Model.Has(ControlKind.MenuKeys))
     {
-        <p>@Texts["KeypadHint"]</p>
+        <p>@(radio.Model.Has(Shortcut.IndividualDial) ? Texts["IndividualDialHint"] : Texts["KeypadHint"])</p>
     }
     <p class="keyboard-hint">@Texts["TalkKeyHint"]</p>
 </section>

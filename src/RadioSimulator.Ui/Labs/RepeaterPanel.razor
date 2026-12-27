@@ -82,8 +82,8 @@
     };
 
     private string Describe(RepeaterSlot slot) =>
-        slot.Call is { } call ? Texts["SlotCall", NameOf(call.Digital!.CallerId)]
-        : slot.LastCall is { Digital: { } last } ? last.CallType switch
+        slot.Call is { } call ? Texts["SlotCall", NameOf(call.Target!.CallerId)]
+        : slot.LastCall is { Target: { } last } ? last.CallType switch
         {
             CallType.Private => Texts["SlotKeptForPrivateCall", NameOf(last.CallerId), NameOf(last.CalledId)],
             CallType.All => Texts["SlotKeptForAllCall"],

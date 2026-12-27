@@ -270,6 +270,9 @@ td {
     min-width: 0;
     color: #fff;
     background: #15191c;
+}
+
+.keypad .hold {
     font: 600 0.8rem/1 system-ui, sans-serif;
 }
 
@@ -397,6 +400,37 @@ td {
 
 .faceplate .hp785-keypad {
     grid-template-rows: repeat(3, 1fr) repeat(4, 1.15fr);
+}
+
+.faceplate .pt580-keypad {
+    grid-template-rows: repeat(2, 1fr) repeat(4, 0.95fr);
+}
+
+.nav-pad {
+    display: grid;
+    grid-area: 1 / 5 / 3 / 9;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+    border-radius: 0.75rem;
+    background: #15191c;
+}
+
+.keypad .text-key {
+    font-size: 0.7rem;
+}
+
+.inert-key {
+    display: grid;
+    place-items: center;
+    border-radius: 0.375rem;
+    background: #15191c;
+}
+
+.tetra-mode {
+    display: flex;
+    gap: 1cqw;
+    align-items: center;
+    color: #fff;
+    font-size: 7cqw;
 }
 
 .keypad .power-sign {

@@ -53,6 +53,7 @@ public class SettingsEditorTests
         {
             (SettingsForm.Radio, SampleConfigurations.Read("student-1.json"), text => ConfigurationReader.Read(text).Problems),
             (SettingsForm.HyteraRadio, SampleConfigurations.Read("hytera-hp785.json"), text => ConfigurationReader.Read(text).Problems),
+            (SettingsForm.TetraRadio, SampleConfigurations.Read("hytera-pt580h-plus.json"), text => ConfigurationReader.Read(text).Problems),
             (SettingsForm.Repeater, SettingsForm.Repeater.EmptyJson, text => RepeaterCodeplug.Read(text, RepeaterModel.Slr5500).Problems),
         })
         {

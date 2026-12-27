@@ -65,6 +65,10 @@ public static class SignalTexts
         LedState.BatteryMismatch => texts["StateBatteryMismatch"],
         LedState.FlexibleReceiveList => texts["StateFlexibleReceiveList"],
         LedState.CallHangTime => texts["StateCallHangTime"],
+        LedState.DirectModeFree => texts["StateDirectModeFree"],
+        LedState.OutOfService => texts["StateOutOfService"],
+        LedState.TransmitProhibited => texts["StateTransmitProhibited"],
+        LedState.BatteryWarning => texts["StateBatteryWarning"],
         _ => throw new UnreachableException(),
     };
 

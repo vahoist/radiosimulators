@@ -225,7 +225,7 @@ public sealed class Lab(TimeProvider clock) : IDisposable
         using var radio = new Radio(caller.Radio.Model, codeplug.Configuration, clock);
         var channel = codeplug.Configuration.Zones[zoneIndex].Channels[channelIndex];
         var contact = radio.ContactOf(channel);
-        if (channel.RxOnly || (channel.Digital is not null && contact is null))
+        if (channel.RxOnly || (channel.Analog is null && contact is null))
         {
             return [];
         }
@@ -269,6 +269,8 @@ public sealed class Lab(TimeProvider clock) : IDisposable
     {
         radio.Radio.Changed += Update;
         radio.Radio.AskRepeater = (channel, contact) => AskRepeater(radio, channel, contact);
+        // There are no TETRA base stations in the lab yet.
+        radio.Radio.SetNetwork(false);
     }
 
     private void Disconnect(LabRepeater repeater)
@@ -496,13 +498,13 @@ public sealed class Lab(TimeProvider clock) : IDisposable
     private static IncomingCall CallOf(Arrival arrival, Radio radio)
     {
         var channel = ReferenceEquals(arrival.Channel, radio.Channel) ? null : arrival.Channel;
-        return arrival.Broadcast.Signal is { Digital: { } digital } signal
+        return arrival.Broadcast.Signal is { Target: { } target } signal
             ? new(
-                digital.CallType,
-                digital.CallerId,
-                IsEncrypted: digital.Privacy is not null,
+                target.CallType,
+                target.CallerId,
+                IsEncrypted: signal.Digital?.Privacy is not null,
                 IsEmergency: signal.IsEmergency,
-                GroupId: digital.CallType == CallType.Group ? digital.CalledId : null,
+                GroupId: target.CallType == CallType.Group ? target.CalledId : null,
                 Channel: channel)
             : new(null, null, Channel: channel);
     }

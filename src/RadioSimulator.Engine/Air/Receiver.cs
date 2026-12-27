@@ -1,4 +1,5 @@
 using RadioSimulator.Engine.Configuration;
+using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Radios;
 
 namespace RadioSimulator.Engine.Air;
@@ -11,7 +12,7 @@ public static class Receiver
     /// <returns>The result, and the channel that hears the signal. While the radio scans, it can be any channel of the scan list.</returns>
     public static (Reception Reception, Channel? Channel) Judge(Signal signal, Quality? quality, Radio radio)
     {
-        if (radio.State is RadioState.Off or RadioState.StartingUp or RadioState.EnteringPassword or RadioState.Locked)
+        if (!radio.IsReady)
         {
             return (new(MissReason.RadioOff), null);
         }
@@ -34,6 +35,17 @@ public static class Receiver
     internal static Reception Judge(Signal signal, Quality? quality, Listener listener)
     {
         var channel = listener.Channel;
+        if ((signal.Tetra is null) != (channel.Tetra is null))
+        {
+            return new(
+                MissReason.DifferentTechnology, null,
+                signal.Tetra is null ? Technology.Dmr : Technology.Tetra,
+                channel.Tetra is null ? Technology.Dmr : Technology.Tetra);
+        }
+        if (signal.Tetra?.Mode != channel.Tetra?.Mode)
+        {
+            return new(MissReason.DifferentTetraMode, null, signal.Tetra!.Mode, channel.Tetra!.Mode);
+        }
         if (signal.FrequencyMhz != channel.RxFrequencyMhz)
         {
             return new(MissReason.DifferentFrequency, null, signal.FrequencyMhz, channel.RxFrequencyMhz);
@@ -41,6 +53,10 @@ public static class Receiver
         if (quality is null)
         {
             return new(MissReason.OutOfRange);
+        }
+        if (signal.Tetra is { } tetra)
+        {
+            return JudgeTetra(tetra.Target, quality.Value, listener);
         }
         if ((signal.Digital is null) != (channel.Digital is null))
         {
@@ -67,16 +83,29 @@ public static class Receiver
         {
             return new(MissReason.DifferentTimeSlot, null, slot, settings.TimeSlot);
         }
-        if (signal.CallType == CallType.Private && signal.CalledId != configuration.General.RadioId)
+        if (JudgeTarget(signal.Target, configuration, GroupsOf(configuration, settings)) is { } miss)
         {
-            return new(MissReason.AnotherRadio, null, signal.CalledId, configuration.General.RadioId);
-        }
-        if (signal.CallType == CallType.Group && !GroupsOf(configuration, settings).Contains(signal.CalledId))
-        {
-            return new(MissReason.AnotherGroup, null, signal.CalledId);
+            return miss;
         }
         return signal.Privacy is { } privacy ? JudgePrivacy(privacy, quality, configuration.Privacy) : new(null, quality);
     }
+
+    /// <summary>A TETRA radio hears its selected talk group and the calls to itself (PT580H Plus user manual, p. 6).</summary>
+    private static Reception JudgeTetra(CallTarget target, Quality quality, Listener listener)
+    {
+        var configuration = listener.Configuration;
+        var group = configuration.Contacts.First(contact => contact.Name == listener.Channel.Tetra!.Contact).CallId;
+        return JudgeTarget(target, configuration, [group]) ?? new(null, quality);
+    }
+
+    /// <returns>Null when the call is for this radio.</returns>
+    private static Reception? JudgeTarget(CallTarget target, RadioConfiguration configuration, IEnumerable<int> groups) => target.CallType switch
+    {
+        CallType.Private when target.CalledId != configuration.General.RadioId =>
+            new(MissReason.AnotherRadio, null, target.CalledId, configuration.General.RadioId),
+        CallType.Group when !groups.Contains(target.CalledId) => new(MissReason.AnotherGroup, null, target.CalledId),
+        _ => null,
+    };
 
     /// <summary>The group of the channel's own contact is always heard, even without a group list (2.46.3.18).</summary>
     private static IEnumerable<int> GroupsOf(RadioConfiguration configuration, DigitalSettings settings)

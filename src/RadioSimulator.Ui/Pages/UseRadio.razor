@@ -29,12 +29,19 @@
                 <p class="situations">
                     <button type="button" @onclick="() => radio.StartReceiving(GroupCall(radio))">@Texts["GroupCall"]</button>
                     <button type="button" @onclick="() => radio.StartReceiving(new(CallType.Private, OtherRadioId))">@Texts["PrivateCall"]</button>
-                    <button type="button" @onclick="() => radio.StartReceiving(GroupCall(radio) with { IsEncrypted = true })">@Texts["EncryptedCall"]</button>
+                    @if (_model.Technology == Technology.Dmr)
+                    {
+                        <button type="button" @onclick="() => radio.StartReceiving(GroupCall(radio) with { IsEncrypted = true })">@Texts["EncryptedCall"]</button>
+                    }
                     <button type="button" @onclick="() => radio.StartReceiving(GroupCall(radio) with { IsEmergency = true })">@Texts["EmergencyCall"]</button>
                     <button type="button" @onclick="() => radio.SetChannelActivity(ChannelActivity.SameColorCode)">@Texts["BusyChannel"]</button>
                     <button type="button" @onclick="() => EndSituation(radio)">@Texts["EndCall"]</button>
                     <button type="button" disabled="@(radio.State != RadioState.SendingEmergency)" @onclick="radio.AcknowledgeEmergency">@Texts["AnswerEmergency"]</button>
                 </p>
+                @if (radio.Channel?.Tetra?.Mode == TetraMode.Tmo)
+                {
+                    <p><label><input type="checkbox" checked="@radio.HasNetwork" @onchange="@(change => radio.SetNetwork((bool)change.Value!))" /> @Texts["BaseStationAnswers"]</label></p>
+                }
                 <BatterySelect Radio="radio" />
             </section>
         </div>
@@ -102,7 +109,7 @@
     private static IncomingCall GroupCall(Radio radio)
     {
         var groups = radio.Configuration.Contacts.Where(contact => contact.CallType == CallType.Group).ToList();
-        var group = groups.Find(contact => contact.Name == radio.Channel?.Digital?.Contact) ?? groups.FirstOrDefault();
+        var group = groups.Find(contact => contact.Name == (radio.Channel?.Digital?.Contact ?? radio.Channel?.Tetra?.Contact)) ?? groups.FirstOrDefault();
         return new(CallType.Group, OtherRadioId, GroupId: group?.CallId);
     }
 

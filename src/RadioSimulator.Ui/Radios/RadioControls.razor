@@ -9,7 +9,7 @@ else
 {
     <KnobControl Label="@Texts["VolumeKnob"]" Value="Radio.Volume" Min="0" Max="Radio.MaxVolume"
                  Text="@(Radio.Volume == 0 ? Texts["LightOff"] : Radio.Volume.ToString())" OnTurn="Radio.TurnVolumeKnob" />
-    <KnobControl Label="@Texts["ChannelKnob"]" Value="Radio.ChannelPosition" Min="1" Max="Radio.KnobPositions" IsEndless="Radio.Model.Display is not null"
+    <KnobControl Label="@(Radio.Model.Controls.First(control => control.Kind == ControlKind.ChannelKnob).Label ?? Texts["ChannelKnob"])" Value="Radio.ChannelPosition" Min="1" Max="Radio.KnobPositions" IsEndless="Radio.Model.Display is not null"
                  Text="@Radio.ChannelPosition.ToString()" OnTurn="Radio.TurnChannelKnob" />
 }
 

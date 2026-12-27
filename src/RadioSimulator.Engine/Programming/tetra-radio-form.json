@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "empty": {"formatVersion": 1, "general": {"radioId": 1, "radioAlias": "Radio 1"}, "tetra": {"mcc": 1, "mnc": 1}, "contacts": [{"name": "Group 1", "callType": "group", "callId": 1}], "zones": [{"name": "Folder 1", "channels": [{"name": "Group 1", "type": "tetra", "mode": "dmo", "frequencyMhz": 415.025, "contact": "Group 1"}]}]},
+  "sets": [
+    {"path": "general", "name": "General Settings", "fields": [
+      {"path": "radioAlias", "label": "Radio Alias", "kind": "text", "maxLength": 16, "required": true},
+      {"path": "radioId", "label": "ISSI", "kind": "number", "min": 1, "max": 16776415, "step": 1, "required": true, "section": "PT580H Plus F4 owner's manual p. 30"},
+      {"path": "language", "label": "Language", "kind": "choice", "choices": [{"value": "en", "label": "English"}, {"value": "ru", "label": "Russian"}, {"value": "uk", "label": "Ukrainian"}], "default": "en", "section": "PT580H Plus F4 owner's manual p. 33"},
+      {"path": "password", "label": "PIN Code", "kind": "text", "maxLength": 4, "section": "PT580H Plus user manual p. 5"},
+      {"path": "allTones", "label": "Radio Tone", "kind": "yesNo", "default": true}
+    ]},
+    {"path": "tetra", "name": "Network", "fields": [
+      {"path": "mcc", "label": "MCC", "kind": "number", "min": 1, "max": 999, "step": 1, "required": true, "section": "PT580H Plus F4 owner's manual p. 30"},
+      {"path": "mnc", "label": "MNC", "kind": "number", "min": 0, "max": 16383, "step": 1, "required": true, "section": "PT580H Plus F4 owner's manual p. 30"},
+      {"path": "puk", "label": "PUK Code", "kind": "text", "maxLength": 8, "default": "12345678", "section": "PT580H Plus user manual p. 5"},
+      {"path": "emergencyContact", "label": "Emergency Call Contact", "kind": "reference", "refersTo": "contacts[]", "section": "PT580H Plus user manual p. 6"}
+    ]},
+    {"path": "buttons", "name": "Programmable Keys", "fields": [
+      {"path": "longPressMs", "label": "Long Press Duration (ms)", "kind": "number", "min": 1000, "max": 3750, "step": 250, "default": 1500},
+      {"path": "emergencyShortPressMs", "label": "Emergency Press Duration (ms)", "kind": "number", "min": 50, "max": 750, "step": 50, "default": 50},
+      {"path": "emergency.shortPress", "label": "Emergency Key Short Press", "kind": "buttonFunction", "section": "PT580H Plus user manual p. 6", "default": "unassigned"},
+      {"path": "emergency.longPress", "label": "Emergency Key Long Press", "kind": "buttonFunction", "section": "PT580H Plus user manual p. 6", "default": "unassigned"},
+      {"path": "side1.shortPress", "label": "SK1 Short Press", "kind": "buttonFunction", "section": "PT580H Plus F4 owner's manual p. 9", "default": "unassigned"},
+      {"path": "side1.longPress", "label": "SK1 Long Press", "kind": "buttonFunction", "section": "PT580H Plus F4 owner's manual p. 9", "default": "unassigned"},
+      {"path": "side2.shortPress", "label": "SK2 Short Press", "kind": "buttonFunction", "section": "PT580H Plus F4 owner's manual p. 9", "default": "unassigned"},
+      {"path": "side2.longPress", "label": "SK2 Long Press", "kind": "buttonFunction", "section": "PT580H Plus F4 owner's manual p. 9", "default": "unassigned"}
+    ]},
+    {"path": "menu", "name": "Menu", "needsDisplay": true, "fields": [
+      {"path": "hangTimeSeconds", "label": "Menu Hang Time (s)", "kind": "choice", "choices": [{"value": 5, "label": "5"}, {"value": 10, "label": "10"}, {"value": 15, "label": "15"}, {"value": 20, "label": "20"}, {"value": 25, "label": "25"}, {"value": 30, "label": "30"}, {"value": 60, "label": "60"}, {"value": 120, "label": "120"}, {"value": "infinite", "label": "Infinite"}], "default": 10},
+      {"path": "items", "label": "Menu Items", "kind": "flags", "choices": [{"value": "contacts", "label": "PhoneBook"}]}
+    ]},
+    {"path": "contacts[]", "name": "PhoneBook and Groups", "itemName": "Contact {0}", "new": {"name": "", "callType": "group", "callId": 1}, "fields": [
+      {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true},
+      {"path": "callType", "label": "Type", "kind": "choice", "choices": [{"value": "group", "label": "Talk Group"}, {"value": "private", "label": "Private No."}], "required": true},
+      {"path": "callId", "label": "Number (GSSI or ISSI)", "kind": "number", "min": 1, "max": 16776415, "step": 1, "required": true, "initial": 1}
+    ]},
+    {"path": "zones[]", "name": "Folders", "itemName": "Folder {0}", "new": {"name": "", "channels": []}, "fields": [
+      {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true}
+    ]},
+    {"path": "zones[].channels[]", "name": "Talk Groups", "itemName": "Group {0}", "new": {"name": "", "type": "tetra", "mode": "tmo", "contact": ""}, "fields": [
+      {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true},
+      {"path": "type", "label": "System", "kind": "choice", "choices": [{"value": "tetra", "label": "TETRA"}], "required": true},
+      {"path": "mode", "label": "Mode", "kind": "choice", "choices": [{"value": "tmo", "label": "TMO"}, {"value": "dmo", "label": "DMO"}], "required": true, "section": "PT580H Plus user manual p. 5"},
+      {"path": "frequencyMhz", "label": "DMO Frequency (MHz)", "kind": "number", "min": 136, "max": 527, "required": true, "initial": 415.025, "when": [{"field": "mode", "is": ["dmo"]}]},
+      {"path": "contact", "label": "Talk Group", "kind": "reference", "refersTo": "contacts[]", "required": true, "section": "PT580H Plus user manual p. 6"},
+      {"path": "timeOutTimerSeconds", "label": "TOT (s)", "kind": "number", "min": 15, "max": 495, "step": 15, "default": 60},
+      {"path": "rxOnly", "label": "RX Only", "kind": "yesNo", "default": false}
+    ]}
+  ]
+}

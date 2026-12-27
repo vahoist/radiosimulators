@@ -16,18 +16,18 @@ public static class CallTexts
         {
             return texts["EmergencyAlarm"];
         }
-        return call.Signal.Digital switch
+        return call.Signal.Target switch
         {
             null => texts["AnalogueCall"],
-            { CallType: CallType.Group } digital => texts["GroupCallTo", NameOf(digital)],
-            { CallType: CallType.Private } digital => texts["PrivateCallTo", NameOf(digital)],
+            { CallType: CallType.Group } target => texts["GroupCallTo", NameOf(target)],
+            { CallType: CallType.Private } target => texts["PrivateCallTo", NameOf(target)],
             { CallType: CallType.All } => texts["AllCallTo"],
             _ => throw new UnreachableException(),
         };
 
         // The name that the caller has programmed for the ID.
-        string NameOf(DigitalSignal digital) => call.Caller.Radio.Configuration.Contacts.FirstOrDefault(contact =>
-            contact.CallType == digital.CallType && contact.CallId == digital.CalledId)?.Name ?? $"ID {digital.CalledId}";
+        string NameOf(CallTarget target) => call.Caller.Radio.Configuration.Contacts.FirstOrDefault(contact =>
+            contact.CallType == target.CallType && contact.CallId == target.CalledId)?.Name ?? $"ID {target.CalledId}";
     }
 
     /// <summary>Why a radio gets no repeater, and what the user can do.</summary>
@@ -46,7 +46,10 @@ public static class CallTexts
     };
 
     public static string Details(this IStringLocalizer<InterfaceTexts> texts, Signal signal) =>
-        texts["CallDetails", signal.FrequencyMhz, signal.Power == PowerLevel.High ? texts["HighPower"].Value : texts["LowPower"].Value];
+        signal.Tetra is { } tetra ? texts["TetraCallDetails", signal.FrequencyMhz, NameOf(tetra.Mode)]
+        : texts["CallDetails", signal.FrequencyMhz, signal.Power == PowerLevel.High ? texts["HighPower"].Value : texts["LowPower"].Value];
+
+    private static string NameOf(object? mode) => mode is TetraMode.Tmo ? "TMO" : "DMO";
 
     /// <summary>One word for the result.</summary>
     public static string Result(this IStringLocalizer<InterfaceTexts> texts, Reception reception) => reception.Quality switch
@@ -70,6 +73,8 @@ public static class CallTexts
         { Quality: Quality.Bad } => texts["HearsBad"],
         { Miss: MissReason.RadioOff } => texts["MissRadioOff"],
         { Miss: MissReason.UnprogrammedChannel } => texts["MissUnprogrammedChannel"],
+        { Miss: MissReason.DifferentTechnology } => texts["MissDifferentTechnology"],
+        { Miss: MissReason.DifferentTetraMode } => texts["MissDifferentTetraMode"],
         { Miss: MissReason.DifferentFrequency } => texts["MissDifferentFrequency"],
         { Miss: MissReason.OutOfRange } => texts["MissOutOfRange"],
         { Miss: MissReason.DifferentMode } => texts["MissDifferentMode"],
@@ -95,6 +100,8 @@ public static class CallTexts
             null => texts["WhyQuality"],
             MissReason.RadioOff => texts["WhyRadioOff"],
             MissReason.UnprogrammedChannel => texts["WhyUnprogrammedChannel"],
+            MissReason.DifferentTechnology => texts["WhyDifferentTechnology", Technology(sent), Technology(expected)],
+            MissReason.DifferentTetraMode => texts["WhyDifferentTetraMode", NameOf(sent), NameOf(expected)],
             MissReason.DifferentFrequency => texts["WhyDifferentFrequency", Megahertz(sent), Megahertz(expected)],
             MissReason.OutOfRange => texts["WhyOutOfRange"],
             MissReason.DifferentMode => texts["WhyDifferentMode", Mode(sent), Mode(expected)],
@@ -109,6 +116,8 @@ public static class CallTexts
             MissReason.InAnotherCall => texts["WhyInAnotherCall"],
             _ => throw new UnreachableException(),
         };
+
+        string Technology(object? value) => value is Engine.Models.Technology.Tetra ? "TETRA" : texts["DmrOrAnalogue"];
 
         string Megahertz(object? value) => texts["Megahertz", value!];
 

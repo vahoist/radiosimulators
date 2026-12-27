@@ -14,6 +14,9 @@ public enum RadioKey
     Down,
     Left,
     Right,
+
+    /// <summary>The red key of a radio that has its own.</summary>
+    End,
 }
 
 /// <summary>What the menu shows now.</summary>
@@ -41,4 +44,4 @@ public enum MenuOption { Enabled, TurnOn, TurnOff, NeverCloses, SetDefault }
 /// <param name="Name">The name in the message, such as the selected zone.</param>
 public sealed record Notice(NoticeKind Kind, string? Name = null);
 
-public enum NoticeKind { ZoneSelected, ScanOn, ScanOff, WrongPassword, CallEnded, KeypadLocked }
+public enum NoticeKind { ZoneSelected, ScanOn, ScanOff, WrongPassword, WrongPuk, CallEnded, KeypadLocked }

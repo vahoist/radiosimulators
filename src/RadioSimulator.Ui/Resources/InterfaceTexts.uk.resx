@@ -453,6 +453,9 @@
   <data name="EncryptedCall" xml:space="preserve">
     <value>Зашифрований виклик</value>
   </data>
+  <data name="BaseStationAnswers" xml:space="preserve">
+    <value>Базова станція відповідає</value>
+  </data>
   <data name="EmergencyCall" xml:space="preserve">
     <value>Виклик тривоги</value>
   </data>
@@ -603,6 +606,18 @@
   <data name="StateCallHangTime" xml:space="preserve">
     <value>Виклик щойно закінчився, і PTT ще відповідає на нього</value>
   </data>
+  <data name="StateDirectModeFree" xml:space="preserve">
+    <value>DMO: на цій частоті ніхто не говорить</value>
+  </data>
+  <data name="StateOutOfService" xml:space="preserve">
+    <value>TMO: жодна базова станція не відповідає</value>
+  </data>
+  <data name="StateTransmitProhibited" xml:space="preserve">
+    <value>У цій розмовній групі говорити не можна</value>
+  </data>
+  <data name="StateBatteryWarning" xml:space="preserve">
+    <value>Акумулятор майже розряджений</value>
+  </data>
   <data name="KeyUp" xml:space="preserve">
     <value>Вгору</value>
   </data>
@@ -620,6 +635,15 @@
   </data>
   <data name="KeyBack" xml:space="preserve">
     <value>Назад, утримуйте для головного екрана</value>
+  </data>
+  <data name="KeyEnd" xml:space="preserve">
+    <value>Завершення</value>
+  </data>
+  <data name="CallKeyLater" xml:space="preserve">
+    <value>Відповідь/виклик: дуплексних викликів у симуляторі ще немає</value>
+  </data>
+  <data name="IconNetwork" xml:space="preserve">
+    <value>З’єднано з базовою станцією</value>
   </data>
   <data name="IconTransmitting" xml:space="preserve">
     <value>Передача</value>
@@ -657,6 +681,15 @@
   <data name="KeypadPasswordHint" xml:space="preserve">
     <value>Введіть чотиризначний пароль на клавіатурі. Введено: {0} з 4.</value>
   </data>
+  <data name="PukHint" xml:space="preserve">
+    <value>Три неправильні PIN. Введіть PUK із восьми цифр. У зразках налаштувань це 12345678. Введено: {0} з 8.</value>
+  </data>
+  <data name="NewPinHint" xml:space="preserve">
+    <value>Тепер виберіть новий PIN із чотирьох цифр. Введено: {0} з 4.</value>
+  </data>
+  <data name="IndividualDialHint" xml:space="preserve">
+    <value>Натисніть Func/OK, щоб відкрити меню. Щоб викликати одну радіостанцію, введіть її номер або позначте її в телефонній книзі та утримуйте PTT.</value>
+  </data>
   <data name="KeypadHint" xml:space="preserve">
     <value>Натисніть «Меню/OK», щоб відкрити меню. Виділіть контакт і утримуйте PTT, щоб викликати його.</value>
   </data>
@@ -683,6 +716,9 @@
   </data>
   <data name="BlockNoRepeater" xml:space="preserve">
     <value>Радіостанція не отримує відповіді від ретранслятора.</value>
+  </data>
+  <data name="BlockNoNetwork" xml:space="preserve">
+    <value>У TMO радіостанції потрібна базова станція, але жодна не відповідає. Перейдіть на DMO, щоб говорити з іншими радіостанціями напряму.</value>
   </data>
   <data name="CallInLab" xml:space="preserve">
     <value>Для викликів між радіостанціями відкрийте лабораторію.</value>
@@ -851,6 +887,27 @@
   </data>
   <data name="MissDifferentMode" xml:space="preserve">
     <value>Одна радіостанція цифрова, а інша аналогова</value>
+  </data>
+  <data name="MissDifferentTechnology" xml:space="preserve">
+    <value>Одна радіостанція – TETRA, а інша – ні</value>
+  </data>
+  <data name="WhyDifferentTechnology" xml:space="preserve">
+    <value>Виклик – {0}, а ця радіостанція – {1}. Вони ніколи не почують одна одну.</value>
+  </data>
+  <data name="MissDifferentTetraMode" xml:space="preserve">
+    <value>Одна радіостанція працює в TMO, а інша – у DMO</value>
+  </data>
+  <data name="WhyDifferentTetraMode" xml:space="preserve">
+    <value>Виклик іде через {0}, а ця радіостанція працює в {1}. Змініть режим у меню однієї з радіостанцій.</value>
+  </data>
+  <data name="DmrOrAnalogue" xml:space="preserve">
+    <value>DMR або аналогова</value>
+  </data>
+  <data name="TetraCallDetails" xml:space="preserve">
+    <value>{0} МГц, TETRA {1}</value>
+  </data>
+  <data name="TmoNeedsBaseStation" xml:space="preserve">
+    <value>У TMO виклики йдуть через базову станцію.</value>
   </data>
   <data name="WhyDifferentMode" xml:space="preserve">
     <value>Виклик {0}, а цей канал {1}.</value>

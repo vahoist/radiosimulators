@@ -33,10 +33,11 @@ public class LabTests
     }
 
     [Fact]
-    public void New_radios_of_every_model_hear_each_other()
+    public void New_radios_of_every_dmr_model_hear_each_other()
     {
         var lab = new TestLab();
-        var radios = RadioModels.All.Select(model => lab.Lab.AddNewRadio("Radio {0}", model)).ToList();
+        var radios = RadioModels.All.Where(model => model.Technology == Technology.Dmr)
+            .Select(model => lab.Lab.AddNewRadio("Radio {0}", model)).ToList();
         lab.Clock.Advance(Radio.StartUpTime);
 
         radios[0].Talk();

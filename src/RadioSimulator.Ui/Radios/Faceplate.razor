@@ -16,6 +16,9 @@
     case "PD505":
         <Pd505Faceplate Radio="Radio" />
         break;
+    case "PT580H Plus":
+        <Pt580hPlusFaceplate Radio="Radio" />
+        break;
     default:
         throw new NotSupportedException($"There is no drawing of the {Radio.Model.Name}.");
 }

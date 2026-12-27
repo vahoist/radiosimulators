@@ -18,9 +18,16 @@ public sealed record SettingsForm(string EmptyJson, IReadOnlyList<SettingsSet> S
 
     public static SettingsForm HyteraRadio { get; } = Load("hytera-radio-form.json");
 
+    public static SettingsForm TetraRadio { get; } = Load("tetra-radio-form.json");
+
     public static SettingsForm Repeater { get; } = Load("repeater-form.json");
 
-    public static SettingsForm Of(RadioModel model) => model.Maker == Maker.Hytera ? HyteraRadio : Radio;
+    public static SettingsForm Of(RadioModel model) => model switch
+    {
+        { Technology: Technology.Tetra } => TetraRadio,
+        { Maker: Maker.Hytera } => HyteraRadio,
+        _ => Radio,
+    };
 
     public SettingsSet SetOf(string itemPath) => Sets.Single(set => set.Path == SettingsPath.PatternOf(itemPath));
 
