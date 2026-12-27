@@ -11,7 +11,7 @@
   "display": {"widthPixels": 160, "heightPixels": 128, "source": {"manual": "productPage", "section": "Specifications, display"}},
   "controls": [
     {"kind": "volumeKnob", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
-    {"kind": "channelKnob", "label": "Group Selector Knob", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
+    {"kind": "channelKnob", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
     {"kind": "ptt", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
     {"kind": "side1", "label": "SK1", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
     {"kind": "side2", "label": "SK2", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},

@@ -35,7 +35,7 @@
         <select @bind="_newModel">
             @foreach (var name in ProgrammingSession.Models)
             {
-                <option value="@name">@name</option>
+                <option value="@name">@NameOf(name)</option>
             }
         </select>
     </label>
@@ -160,6 +160,9 @@
 @code {
     private bool _isLoaded;
     private int _deviceId;
+    /// <summary>The base station is a general one, so its name is a description that has to be translated.</summary>
+    private string NameOf(string model) => model == BaseStationCodeplug.ModelName ? Texts["TetraBaseStation"] : model;
+
     private string _newModel = ProgrammingSession.Models[0];
     private string? _message;
     private string _rejectedFileName = "";
@@ -175,9 +178,9 @@
 
     private string Title => Session switch
     {
-        { Source: { } source } => Texts["OpenedFrom", source.Name, Session.ModelName],
-        { FileName: { } name } => $"{name} ({Session.ModelName})",
-        _ => $"{Texts["SettingsWithoutDevice"]} ({Session.ModelName})",
+        { Source: { } source } => Texts["OpenedFrom", source.Name, NameOf(Session.ModelName)],
+        { FileName: { } name } => $"{name} ({NameOf(Session.ModelName)})",
+        _ => $"{Texts["SettingsWithoutDevice"]} ({NameOf(Session.ModelName)})",
     };
 
     protected override async Task OnInitializedAsync()

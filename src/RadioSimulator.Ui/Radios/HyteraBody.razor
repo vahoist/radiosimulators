@@ -65,9 +65,12 @@
     [Parameter]
     public RenderFragment? Front { get; set; }
 
-    /// <summary>The name in the manual, which is the same in every language.</summary>
-    private string LabelOf(ControlKind control) =>
-        Radio.Model.Controls.Single(item => item.Kind == control).Label ?? Texts["Ptt"];
+    /// <summary>The name in the manual is the same in every language.</summary>
+    private string LabelOf(ControlKind control)
+    {
+        var label = Radio.Model.Controls.Single(item => item.Kind == control).Label;
+        return control == ControlKind.Emergency ? $"{Texts["EmergencyButton"]} ({label})" : label ?? Texts["Ptt"];
+    }
 
     private string Area(double x, double y, double width, double height) => FaceplateArea.Style(Height, x, y, width, height);
 
