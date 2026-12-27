@@ -45,7 +45,7 @@ public class RadioModelTests
         Assert.Null(model.Display);
         Assert.Empty(model.Menu);
         Assert.Equal((64, 4, 16), (model.Limits.Channels.Count, model.Limits.Zones.Count, model.Limits.ChannelsPerZone.Count));
-        Assert.Equal(PasswordMethod.KnobAndSideButtons, model.PasswordEntry.Method);
+        Assert.Equal(PasswordMethod.KnobAndSideButtons, model.PasswordEntry!.Method);
     }
 
     [Theory]
@@ -56,6 +56,8 @@ public class RadioModelTests
     [InlineData("led[1].state", "\"poweringUp\"", "led[1].state", ProblemKind.Duplicate)]
     [InlineData("led[1].color", "\"blue\"", "led[1].color", ProblemKind.NotAllowed)]
     [InlineData("led", null, "led", ProblemKind.Missing)]
+    [InlineData("maker", null, "maker", ProblemKind.Missing)]
+    [InlineData("powerKey", """{ "control": "p2", "source": { "manual": "rumour", "section": "1" } }""", "powerKey.source.manual", ProblemKind.NotFound)]
     [InlineData("menu", """[{ "item": "zone", "items": [{ "item": "contacts", "source": { "manual": "x", "section": "1" } }], "source": { "manual": "userGuide", "section": "1" } }]""",
         "menu[0].items[0].source.manual", ProblemKind.NotFound)]
     public void A_wrong_rule_is_reported_at_its_place(string path, string? value, string problemPath, ProblemKind kind)
@@ -82,7 +84,7 @@ public class RadioModelTests
 
         Assert.Equal((132, 90), (model.Display!.WidthPixels, model.Display.HeightPixels));
         Assert.True(model.Has(ControlKind.Keypad));
-        Assert.Equal(PasswordMethod.Keypad, model.PasswordEntry.Method);
+        Assert.Equal(PasswordMethod.Keypad, model.PasswordEntry!.Method);
         Assert.Equal((1000, 250, 160), (model.Limits.Channels.Count, model.Limits.Zones.Count, model.Limits.ChannelsPerZone.Count));
         Assert.Equal([MenuItem.Zone, MenuItem.Contacts, MenuItem.Scan, MenuItem.Utilities], model.Menu.Select(entry => entry.Item));
     }
@@ -96,6 +98,27 @@ public class RadioModelTests
         var problem = Assert.Single(Check(JsonEditor.Change(SampleConfigurations.Read("student-1.json"), path, value)));
 
         Assert.Equal((problemPath, kind), (problem.Path, problem.Kind));
+    }
+
+    [Fact]
+    public void A_model_without_a_password_refuses_one()
+    {
+        var configuration = Configuration(JsonEditor.Change(SampleConfigurations.Read("student-1.json"), "general.password", "\"0123\""));
+
+        Assert.Equal(
+            new ConfigurationProblem("general.password", ProblemKind.NotOnThisModel),
+            Assert.Single(ModelChecker.Check(configuration, Load() with { PasswordEntry = null })));
+    }
+
+    [Fact]
+    public void The_power_key_has_no_function_for_a_long_press()
+    {
+        var configuration = Configuration(SampleConfigurations.Read("student-1.json"));
+        var model = Load() with { PowerKey = new(ControlKind.Side1, Load().Controls[0].Source) };
+
+        Assert.Equal(
+            new ConfigurationProblem("buttons.side1.longPress", ProblemKind.NotOnThisModel),
+            Assert.Single(ModelChecker.Check(configuration, model)));
     }
 
     [Fact]

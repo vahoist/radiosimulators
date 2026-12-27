@@ -103,6 +103,10 @@ public sealed partial class Radio
         {
             PressMenuKey(key);
         }
+        else if (ButtonOf(key) is { } button)
+        {
+            PressProgrammableButton(button);
+        }
         else if (State == RadioState.Idle)
         {
             PressHomeKey(key);
@@ -113,11 +117,24 @@ public sealed partial class Radio
     public void ReleaseKey(RadioKey key)
     {
         _pressedKeys.Remove(key);
+        if (ButtonOf(key) is { } button)
+        {
+            ReleaseProgrammableButton(button);
+            OnChanged();
+        }
         if (key == RadioKey.Back)
         {
             _backTimer?.Dispose();
         }
     }
+
+    /// <summary>On some radios, Up and Down do what is programmed when no menu is open.</summary>
+    private ControlKind? ButtonOf(RadioKey key) => key switch
+    {
+        RadioKey.Up when Model.Has(ControlKind.Up) => ControlKind.Up,
+        RadioKey.Down when Model.Has(ControlKind.Down) => ControlKind.Down,
+        _ => null,
+    };
 
     /// <summary>Menu/OK and then * unlock the keypad (R7 guide 11.7).</summary>
     private void PressLockedKey(RadioKey key)
@@ -152,7 +169,7 @@ public sealed partial class Radio
     /// <summary>Keypad guide, pp. 91–92; R7 guide 11.11.1</summary>
     private void EnterPasswordKey(RadioKey key)
     {
-        if (Model.PasswordEntry.Method != PasswordMethod.Keypad)
+        if (Model.PasswordEntry?.Method != PasswordMethod.Keypad)
         {
             return;
         }

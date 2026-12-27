@@ -1,6 +1,7 @@
 {
   "formatVersion": 1,
   "name": "DP4800e",
+  "maker": "motorola",
   "manuals": [
     {"id": "keypadGuide", "title": "MOTOTRBO DP4801 Ex Full Keypad Portable Radio User Guide", "link": "https://www.alphatronmarine.com/files/secured/docuware_documents/342-DMR+Motorola+DP4801Ex+User+Manual++20-2-2013.pdf"},
     {"id": "dataSheet", "title": "MOTOTRBO DP4000e Series Data Sheet, July 2023", "link": "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Portables/dp4000e_datasheet_eng.pdf"},
@@ -45,7 +46,7 @@
     {"minMhz": 300, "maxMhz": 360, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}},
     {"minMhz": 403, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}}
   ],
-  "passwordEntry": {"method": "keypad", "source": {"manual": "keypadGuide", "section": "Password Lock Features, pp. 91–92"}},
+  "passwordEntry": {"method": "keypad", "afterWrongPasswords": "wait", "source": {"manual": "keypadGuide", "section": "Password Lock Features, pp. 91–92"}},
   "led": [
     {"state": "poweringUp", "color": "green", "pattern": "solid", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
     {"state": "transmitting", "color": "green", "pattern": "solid", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},

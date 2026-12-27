@@ -30,7 +30,7 @@ internal sealed class TestLab
         var radio = Lab.AddRadio(
             $"Radio {radioId}", new(kilometres, 0), ModelOf(model),
             Codeplug(model, sample, [("general.radioId", radioId.ToString()), .. changes]));
-        radio.Radio.TurnVolumeKnob(5);
+        radio.Radio.SwitchOn(5);
         Clock.Advance(Radio.StartUpTime);
         return radio;
     }

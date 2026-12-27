@@ -17,6 +17,8 @@ public static class ControlTexts
         ProgrammableButton.Emergency => texts["EmergencyButton"],
         ProgrammableButton.P1 => texts["FrontButton1"],
         ProgrammableButton.P2 => texts["FrontButton2"],
+        ProgrammableButton.Up => texts["KeyUp"],
+        ProgrammableButton.Down => texts["KeyDown"],
         _ => throw new UnreachableException(),
     };
 
@@ -26,6 +28,8 @@ public static class ControlTexts
         ButtonFunction.AllAlertTones => texts["FunctionAllAlertTones"],
         ButtonFunction.BatteryIndicator => texts["FunctionBatteryIndicator"],
         ButtonFunction.ChannelAnnouncement => texts["FunctionChannelAnnouncement"],
+        ButtonFunction.ChannelDown => texts["FunctionChannelDown"],
+        ButtonFunction.ChannelUp => texts["FunctionChannelUp"],
         ButtonFunction.Contacts => texts["FunctionContacts"],
         ButtonFunction.EmergencyOff => texts["FunctionEmergencyOff"],
         ButtonFunction.EmergencyOn => texts["FunctionEmergencyOn"],
@@ -36,8 +40,10 @@ public static class ControlTexts
         ButtonFunction.Scan => texts["FunctionScan"],
         ButtonFunction.TightNormalSquelch => texts["FunctionTightNormalSquelch"],
         ButtonFunction.VoiceAnnouncement => texts["FunctionVoiceAnnouncement"],
+        ButtonFunction.ZoneDown => texts["FunctionZoneDown"],
         ButtonFunction.ZoneSelection => texts["FunctionZoneSelection"],
         ButtonFunction.ZoneToggle => texts["FunctionZoneToggle"],
+        ButtonFunction.ZoneUp => texts["FunctionZoneUp"],
         _ => throw new UnreachableException(),
     };
 

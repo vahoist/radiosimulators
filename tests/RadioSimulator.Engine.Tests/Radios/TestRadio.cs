@@ -37,7 +37,7 @@ internal sealed class TestRadio
 
     public Radio Start()
     {
-        Radio.TurnVolumeKnob(5);
+        Radio.SwitchOn(5);
         Clock.Advance(Radio.StartUpTime);
         return Radio;
     }

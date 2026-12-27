@@ -11,6 +11,7 @@ namespace RadioSimulator.Engine.Radios;
 /// <remarks>
 /// "CPS" is the CPS 2.0 Online Help, MN006055A01-AB. "Guide" is the DP4400e user guide, 68012007022-GP.
 /// "Keypad guide" is the DP4801 Ex full keypad user guide. "R7 guide" is the R7 user guide, MN007848A01-AL.
+/// "HP78X manual" is the HP78X user manual R2.0 of Hytera. What a Hytera radio does differently is in its model file.
 /// </remarks>
 public sealed partial class Radio : IDisposable
 {
@@ -26,6 +27,10 @@ public sealed partial class Radio : IDisposable
     /// <summary>The manuals don't say how long a repeater takes to wake up, so this time is ours.</summary>
     public static readonly TimeSpan RepeaterWakeTime = TimeSpan.FromSeconds(0.5);
 
+    /// <summary>How long a press of the Smart Knob switches it to the channels (HP78X manual 4.5.1).</summary>
+    public static readonly TimeSpan SmartKnobTime = TimeSpan.FromSeconds(5);
+
+    /// <summary>The Hytera manuals don't give a number, so it is the same for every radio.</summary>
     private const int PasswordAttempts = 3;
 
     private readonly TimeProvider _clock;
@@ -45,6 +50,9 @@ public sealed partial class Radio : IDisposable
 
     private ITimer? _replyTimer;
 
+    private ITimer? _powerTimer;
+    private ITimer? _smartKnobTimer;
+
     /// <summary>PTT is held, but the radio doesn't transmit.</summary>
     private bool _isPttRefused;
 
@@ -60,6 +68,8 @@ public sealed partial class Radio : IDisposable
         Language = configuration.General.Language;
         _menuHangTime = configuration.Menu.HangTime;
         _clock = clock;
+        // A radio with a volume knob gets its volume when the knob switches it on.
+        Volume = model.PowerKey is null ? 0 : MaxVolume / 2;
         Zone = configuration.Zones[zoneIndex];
         ArgumentOutOfRangeException.ThrowIfGreaterThan(channelPosition, KnobPositions);
         ChannelPosition = channelPosition;
@@ -145,14 +155,55 @@ public sealed partial class Radio : IDisposable
     private bool IsReady =>
         State is not (RadioState.Off or RadioState.StartingUp or RadioState.EnteringPassword or RadioState.Locked);
 
-    /// <summary>Turns the volume knob. The first click switches the radio on, and 0 switches it off (Guide 2.8, 2.10).</summary>
+    /// <summary>The Smart Knob was pressed, so it changes the channel now, and not the volume.</summary>
+    public bool IsSmartKnobOnChannels { get; private set; }
+
+    /// <summary>Switches the radio on in the way that its model has.</summary>
+    /// <param name="volume">For a radio that a knob switches on, more than 0.</param>
+    public void SwitchOn(int volume)
+    {
+        TurnVolumeKnob(volume);
+        if (Model.PowerKey is not null)
+        {
+            _machine.Fire(Trigger.SwitchOn);
+            OnChanged();
+        }
+    }
+
+    /// <summary>
+    /// Changes the volume. On a radio without a power key, the first click switches it on, and 0 switches it off
+    /// (Guide 2.8, 2.10).
+    /// </summary>
     public void TurnVolumeKnob(int volume)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(volume);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(volume, MaxVolume);
         Volume = volume;
-        _machine.Fire(volume == 0 ? Trigger.SwitchOff : Trigger.SwitchOn);
+        if (Model.PowerKey is null)
+        {
+            _machine.Fire(volume == 0 ? Trigger.SwitchOff : Trigger.SwitchOn);
+        }
         OnChanged();
+    }
+
+    /// <summary>Turns the Smart Knob by one click (HP78X manual 4.2 and 4.5.1).</summary>
+    /// <param name="step">1 to the right, and -1 to the left.</param>
+    public void TurnSmartKnob(int step)
+    {
+        if (!IsReady)
+        {
+            return;
+        }
+        if (IsSmartKnobOnChannels)
+        {
+            // The manual doesn't say what a turn does to the 5 seconds. Here they start again.
+            StartSmartKnobTime();
+            StepChannel(step);
+        }
+        else
+        {
+            TurnVolumeKnob(Math.Clamp(Volume + step, 0, MaxVolume));
+        }
     }
 
     /// <summary>Turns the channel knob (Guide 5.5). The knob can turn at any time, even when the radio is off.</summary>
@@ -191,6 +242,13 @@ public sealed partial class Radio : IDisposable
             return;
         }
 
+        if (control == Model.PowerKey?.Control)
+        {
+            // The manuals say "long press" without a time, so it is the one of the other keys.
+            _powerTimer = _clock.CreateTimer(
+                _ => SwitchPower(), null, Configuration.Buttons.LongPress, Timeout.InfiniteTimeSpan);
+        }
+
         if (control == ControlKind.Ptt)
         {
             PressPtt();
@@ -198,6 +256,18 @@ public sealed partial class Radio : IDisposable
         else if (State == RadioState.EnteringPassword)
         {
             EnterPasswordDigit(control);
+        }
+        else if (control == ControlKind.SmartKnob)
+        {
+            if (IsReady)
+            {
+                StartSmartKnobTime();
+            }
+        }
+        else if (State == RadioState.Menu && control == Model.PowerKey?.Control)
+        {
+            // HP78X manual 2.1: this key is also the End key.
+            CloseMenu();
         }
         else if (IsReady)
         {
@@ -213,6 +283,10 @@ public sealed partial class Radio : IDisposable
             return;
         }
 
+        if (control == Model.PowerKey?.Control)
+        {
+            _powerTimer?.Dispose();
+        }
         if (control == ControlKind.Ptt)
         {
             _isPttRefused = false;
@@ -286,7 +360,41 @@ public sealed partial class Radio : IDisposable
         StopShowingBattery();
         ReleaseAllButtons();
         StopKeys();
+        StopSmartKnobTime();
         ForgetReply();
+        _powerTimer?.Dispose();
+    }
+
+    private void SwitchPower()
+    {
+        _machine.Fire(State == RadioState.Off ? Trigger.SwitchOn : Trigger.SwitchOff);
+        OnChanged();
+    }
+
+    private void StartSmartKnobTime()
+    {
+        StopSmartKnobTime();
+        IsSmartKnobOnChannels = true;
+        _smartKnobTimer = _clock.CreateTimer(_ =>
+        {
+            StopSmartKnobTime();
+            OnChanged();
+        }, null, SmartKnobTime, Timeout.InfiniteTimeSpan);
+    }
+
+    private void StopSmartKnobTime()
+    {
+        _smartKnobTimer?.Dispose();
+        IsSmartKnobOnChannels = false;
+    }
+
+    /// <summary>After the last channel comes the first one.</summary>
+    private void StepChannel(int step) => TurnChannelKnob((ChannelPosition - 1 + step + KnobPositions) % KnobPositions + 1);
+
+    private void StepZone(int step)
+    {
+        var count = Configuration.Zones.Count;
+        SelectZone((Configuration.Zones.ToList().IndexOf(Zone) + step + count) % count);
     }
 
     private void PressPtt()
@@ -434,7 +542,7 @@ public sealed partial class Radio : IDisposable
     /// <summary>The knob gives the first digit, and side buttons 1–3 the other three (Guide 5.7.22, CPS 2.4.15.2).</summary>
     private void EnterPasswordDigit(ControlKind control)
     {
-        if (Model.PasswordEntry.Method != PasswordMethod.KnobAndSideButtons
+        if (Model.PasswordEntry?.Method != PasswordMethod.KnobAndSideButtons
             || control is not (ControlKind.Side1 or ControlKind.Side2 or ControlKind.Side3))
         {
             return;
@@ -530,6 +638,7 @@ public sealed partial class Radio : IDisposable
                 StopShowingBattery();
                 ReleaseAllButtons();
                 StopKeys();
+                StopSmartKnobTime();
                 ForgetReply();
                 _isPttRefused = false;
                 TransmitBlock = null;
@@ -564,7 +673,7 @@ public sealed partial class Radio : IDisposable
             {
                 _isLocked = true;
                 Sound(RadioTone.Alert);
-                StartStateTimer(LockTime);
+                StartStateTimer(Model.PasswordEntry!.AfterWrongPasswords == AfterWrongPasswords.Wait ? LockTime : null);
             })
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .Permit(Trigger.TimeUp, RadioState.EnteringPassword);

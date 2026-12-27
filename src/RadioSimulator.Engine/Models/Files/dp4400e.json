@@ -1,6 +1,7 @@
 {
   "formatVersion": 1,
   "name": "DP4400e",
+  "maker": "motorola",
   "manuals": [
     {"id": "userGuide", "title": "MOTOTRBO DP4400/DP4400e/DP4401/DP4401e Non-Keypad Portable Radio User Guide, 68012007022-GP, February 2021", "link": "https://www.sflmobileradio.co.uk/wp-content/uploads/2021/07/68012007022-GP_enus_MOTOTRBO_DP4400_DP4400e_DP4401_DP4401e_NON_KEYPAD_PORTABLE_RADIO_USER_GUIDE_compressed-1.pdf"},
     {"id": "dp4401ExGuide", "title": "MOTOTRBO DP4401 Ex Portable Radio User Guide", "link": "https://www.alphatronmarine.com/files/secured/docuware_documents/342-DMR+Motorola+DP4401Ex+User+Manual++20-2-2013.pdf"},
@@ -40,7 +41,7 @@
     {"minMhz": 300, "maxMhz": 360, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}},
     {"minMhz": 403, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}}
   ],
-  "passwordEntry": {"method": "knobAndSideButtons", "source": {"manual": "dp4401ExGuide", "section": "Password Lock Features, pp. 35–36"}},
+  "passwordEntry": {"method": "knobAndSideButtons", "afterWrongPasswords": "wait", "source": {"manual": "dp4401ExGuide", "section": "Password Lock Features, pp. 35–36"}},
   "led": [
     {"state": "poweringUp", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "5.3.1 LED Indicator, pp. 37–38"}},
     {"state": "transmitting", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "5.3.1 LED Indicator, pp. 37–38"}},

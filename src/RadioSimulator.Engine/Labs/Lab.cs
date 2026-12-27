@@ -52,17 +52,14 @@ public sealed class Lab(TimeProvider clock) : IDisposable
     public QualityRules Rules { get; } = QualityRules.Default;
 
     public LabRadio AddRadio(string name, Position position, RadioModel model, Codeplug codeplug) =>
-        AddRadio(new(name, model, position, Volume: 0, ZoneIndex: 0, ChannelPosition: 1, codeplug));
+        AddRadio(new(name, model, position, IsOn: false, Volume: 0, ZoneIndex: 0, ChannelPosition: 1, codeplug));
 
     private LabRadio AddRadio(SavedRadio saved)
     {
         var radio = new LabRadio(
             ++_lastId, saved.Name, saved.Position,
             new Radio(saved.Model, saved.Codeplug.Configuration, clock, saved.ZoneIndex, saved.ChannelPosition), saved.Codeplug);
-        if (saved.Volume > 0)
-        {
-            radio.Radio.TurnVolumeKnob(saved.Volume);
-        }
+        SetPower(radio.Radio, saved.IsOn, saved.Volume);
         _radios.Add(radio);
         Connect(radio);
         Update();
@@ -139,8 +136,20 @@ public sealed class Lab(TimeProvider clock) : IDisposable
         var number = Enumerable.Range(1, int.MaxValue).First(
             number => !names.Contains(NameOf(namePattern, number)) && !ids.Contains(number));
         var radio = AddRadio(NameOf(namePattern, number), FreePlace(RadioPlaces), model, Codeplug.ForNewRadio(model, number));
-        radio.Radio.TurnVolumeKnob(Radio.MaxVolume / 2);
+        radio.Radio.SwitchOn(Radio.MaxVolume / 2);
         return radio;
+    }
+
+    private static void SetPower(Radio radio, bool isOn, int volume)
+    {
+        if (isOn)
+        {
+            radio.SwitchOn(volume);
+        }
+        else
+        {
+            radio.TurnVolumeKnob(volume);
+        }
     }
 
     /// <summary>The first place without another station near it.</summary>
@@ -156,16 +165,13 @@ public sealed class Lab(TimeProvider clock) : IDisposable
     /// <summary>Writes new settings into a radio. It keeps its place and volume, and restarts.</summary>
     public void Program(LabRadio radio, Codeplug codeplug)
     {
-        var volume = radio.Radio.Volume;
+        var (isOn, volume) = (radio.Radio.State != RadioState.Off, radio.Radio.Volume);
         Disconnect(radio);
         radio.Radio = new Radio(radio.Radio.Model, codeplug.Configuration, clock);
         radio.Codeplug = codeplug;
         radio.LastResult = null;
         Connect(radio);
-        if (volume > 0)
-        {
-            radio.Radio.TurnVolumeKnob(volume);
-        }
+        SetPower(radio.Radio, isOn, volume);
         Update();
     }
 

@@ -166,6 +166,12 @@ public sealed partial class Radio
             case ButtonFunction.ChannelAnnouncement:
                 Announce();
                 break;
+            case ButtonFunction.ChannelDown:
+                StepChannel(-1);
+                break;
+            case ButtonFunction.ChannelUp:
+                StepChannel(1);
+                break;
             case ButtonFunction.Contacts:
                 OpenFeature(MenuItem.Contacts);
                 break;
@@ -202,11 +208,17 @@ public sealed partial class Radio
                 IsVoiceAnnouncementOn = !IsVoiceAnnouncementOn;
                 Confirm(IsVoiceAnnouncementOn);
                 break;
+            case ButtonFunction.ZoneDown:
+                StepZone(-1);
+                break;
             case ButtonFunction.ZoneSelection:
                 OpenFeature(MenuItem.Zone);
                 break;
             case ButtonFunction.ZoneToggle:
                 SwitchZone();
+                break;
+            case ButtonFunction.ZoneUp:
+                StepZone(1);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(function));
