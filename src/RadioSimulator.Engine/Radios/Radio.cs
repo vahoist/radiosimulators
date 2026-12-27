@@ -23,6 +23,9 @@ public sealed partial class Radio : IDisposable
     /// <summary>Guide 5.7.22, CPS 2.4.15.1.</summary>
     public static readonly TimeSpan LockTime = TimeSpan.FromMinutes(15);
 
+    /// <summary>The manuals don't say how long a repeater takes to wake up, so this time is ours.</summary>
+    public static readonly TimeSpan RepeaterWakeTime = TimeSpan.FromSeconds(0.5);
+
     private const int PasswordAttempts = 3;
 
     private readonly TimeProvider _clock;
@@ -36,6 +39,11 @@ public sealed partial class Radio : IDisposable
     private string _enteredPassword = "";
     private int _wrongPasswords;
     private bool _isLocked;
+
+    /// <summary>The last call, which PTT answers during its hang time, or null.</summary>
+    private Reply? _reply;
+
+    private ITimer? _replyTimer;
 
     /// <summary>PTT is held, but the radio doesn't transmit.</summary>
     private bool _isPttRefused;
@@ -60,6 +68,7 @@ public sealed partial class Radio : IDisposable
         PasswordAccepted,
         PasswordsUsedUp,
         StartTransmitting,
+        WakeRepeater,
         StopTransmitting,
         CallStarted,
         CallEnded,
@@ -94,6 +103,20 @@ public sealed partial class Radio : IDisposable
 
     /// <summary>The selected channel, or null when nothing is programmed at this knob position.</summary>
     public Channel? Channel => Zone.Channels.ElementAtOrDefault(ChannelPosition - 1);
+
+    /// <summary>The channel that the radio uses now. A call that the scan found keeps its channel until its hang time ends.</summary>
+    public Channel? ActiveChannel => _reply?.Channel ?? Channel;
+
+    /// <summary>
+    /// The channels where the radio can hear a call. While it scans, they are the selected channel and those of its scan
+    /// list (CPS 2.49).
+    /// </summary>
+    public IReadOnlyList<Channel> ListeningChannels => ActiveChannel is not { } active ? []
+        : !IsScanning ? [active]
+        : [active, .. ScannedChannels().Where(channel => !ReferenceEquals(channel, active))];
+
+    /// <summary>Asks the repeater of a channel. Null means that nothing around the radio is simulated, so it can always transmit.</summary>
+    public Func<Channel, RepeaterAnswer>? AskRepeater { get; set; }
 
     /// <summary>The current transmission, or null.</summary>
     public Transmission? Transmission { get; private set; }
@@ -202,6 +225,7 @@ public sealed partial class Radio : IDisposable
             _machine.Fire(Trigger.CallStarted);
             IncomingCall = call;
             Notice = null;
+            SetReply(call);
             if (call.IsEmergency)
             {
                 ToneSounded?.Invoke(RadioTone.EmergencyReceived);
@@ -213,6 +237,7 @@ public sealed partial class Radio : IDisposable
     public void StopReceiving()
     {
         var wasPrivate = IncomingCall is { CallType: CallType.Private };
+        StartReplyTime(isScanned: IncomingCall?.Channel is not null);
         _machine.Fire(Trigger.CallEnded);
         if (wasPrivate)
         {
@@ -252,6 +277,7 @@ public sealed partial class Radio : IDisposable
         StopShowingBattery();
         ReleaseAllButtons();
         StopKeys();
+        ForgetReply();
     }
 
     private void PressPtt()
@@ -265,31 +291,92 @@ public sealed partial class Radio : IDisposable
         _isPttRefused = TransmitBlock is not null;
         if (TransmitBlock is null)
         {
-            // Talkaround transmits with the receive settings (CPS 2.46.1.22).
-            var frequency = IsTalkaround(Channel!) ? Channel!.RxFrequencyMhz : Channel!.TxFrequencyMhz;
-            Transmission = new(Channel, frequency, PowerOf(Channel), CalledContact(Channel));
-            _machine.Fire(Trigger.StartTransmitting);
-            if (HasTalkPermitTone(Channel))
-            {
-                Sound(RadioTone.TalkPermit);
-            }
+            var channel = ActiveChannel!;
+            Transmission = new(channel, TransmitFrequencyOf(channel), PowerOf(channel), CalledContact(channel));
+            var mustWake = UsesRepeater(channel) && AskRepeater?.Invoke(channel) == RepeaterAnswer.Asleep;
+            _machine.Fire(mustWake ? Trigger.WakeRepeater : Trigger.StartTransmitting);
         }
     }
+
+    /// <summary>The repeater had time to wake up. If it still doesn't answer, the user can't talk.</summary>
+    private RadioState StateAfterWaking() =>
+        AskRepeater?.Invoke(Transmission!.Channel) == RepeaterAnswer.Ready ? RadioState.Transmitting : RadioState.Idle;
+
+    /// <summary>Talkaround transmits with the receive settings (CPS 2.46.1.22).</summary>
+    internal decimal TransmitFrequencyOf(Channel channel) =>
+        IsTalkaround(channel) ? channel.RxFrequencyMhz : channel.TxFrequencyMhz;
+
+    /// <summary>A digital channel with two frequencies expects a repeater (CPS 2.46.1.22 and 2.46.1.47).</summary>
+    internal bool UsesRepeater(Channel channel) =>
+        channel.Digital is not null && channel.RxFrequencyMhz != channel.TxFrequencyMhz && !IsTalkaround(channel);
+
+    private IEnumerable<Channel> ScannedChannels() =>
+        (Configuration.ScanLists.FirstOrDefault(list => list.Name == Channel?.ScanList)?.Channels ?? [])
+            .Select(member => Configuration.Zones.First(zone => zone.Name == member.Zone)
+                .Channels.First(channel => channel.Name == member.Channel));
+
+    /// <summary>PTT answers the caller of a private call and the group of a group call (CPS 2.4.1.21 and 2.4.1.22).</summary>
+    private void SetReply(IncomingCall call)
+    {
+        ForgetReply();
+        var channel = call.Channel ?? Channel!;
+        Contact? contact = call switch
+        {
+            { CallType: CallType.Group, GroupId: { } id } => ContactWith(CallType.Group, id),
+            { CallType: CallType.Private, CallerId: { } id } => ContactWith(CallType.Private, id),
+            _ => null,
+        };
+        if (contact is not null || call.Channel is not null)
+        {
+            _reply = new(channel, contact);
+        }
+    }
+
+    private Contact ContactWith(CallType type, int id) =>
+        Configuration.Contacts.FirstOrDefault(contact => contact.CallType == type && contact.CallId == id)
+        ?? new(id.ToString(), type, id);
+
+    /// <summary>The hang time of a scanned call is the one of the scan list (CPS 2.49.1.1).</summary>
+    private void StartReplyTime(bool isScanned)
+    {
+        if (_reply is null)
+        {
+            return;
+        }
+        var scanTime = Configuration.ScanLists.FirstOrDefault(list => list.Name == Channel?.ScanList)?.HangTime;
+        var time = isScanned && scanTime is { } hangTime ? hangTime
+            : _reply.Contact?.CallType == CallType.Private ? Configuration.General.PrivateCallHangTime
+            : Configuration.General.GroupCallHangTime;
+        _replyTimer?.Dispose();
+        _replyTimer = _clock.CreateTimer(_ =>
+        {
+            ForgetReply();
+            OnChanged();
+        }, null, time, Timeout.InfiniteTimeSpan);
+    }
+
+    private void ForgetReply()
+    {
+        _replyTimer?.Dispose();
+        _reply = null;
+    }
+
+    private sealed record Reply(Channel Channel, Contact? Contact);
 
     private TransmitBlock? FindTransmitBlock()
     {
         // Guide 5.5.2: the radio doesn't operate on an unprogrammed channel.
-        if (Channel is null)
+        if (ActiveChannel is not { } channel)
         {
             return Radios.TransmitBlock.UnprogrammedChannel;
         }
         // CPS 2.46.1.39
-        if (Channel.RxOnly)
+        if (channel.RxOnly)
         {
             return Radios.TransmitBlock.ReceiveOnlyChannel;
         }
         // CPS 2.46.3.46
-        if (Channel.Digital is not null && CalledContact(Channel) is null)
+        if (channel.Digital is not null && CalledContact(channel) is null)
         {
             return Radios.TransmitBlock.NoContact;
         }
@@ -298,7 +385,18 @@ public sealed partial class Radio : IDisposable
         {
             return Radios.TransmitBlock.RekeyDelay;
         }
-        return IsAdmitted(Channel.AdmitCriteria) ? null : Radios.TransmitBlock.ChannelBusy;
+        // CPS 2.46.3.50: this criterion replaces the other one during a call that the radio plays.
+        var isAllowedInCall = IncomingCall is not null && channel.Digital?.InCallCriteria == InCallCriteria.Always;
+        if (!isAllowedInCall && !IsAdmitted(channel.AdmitCriteria))
+        {
+            return Radios.TransmitBlock.ChannelBusy;
+        }
+        return UsesRepeater(channel) ? AskRepeater?.Invoke(channel) switch
+        {
+            RepeaterAnswer.None => Radios.TransmitBlock.NoRepeater,
+            RepeaterAnswer.SlotBusy => Radios.TransmitBlock.ChannelBusy,
+            _ => null,
+        } : null;
     }
 
     /// <summary>CPS 2.46.3.39</summary>
@@ -314,11 +412,14 @@ public sealed partial class Radio : IDisposable
         _ => throw new ArgumentOutOfRangeException(nameof(criteria)),
     };
 
-    /// <summary>PTT calls the contact that is marked in the menu, or the contact of the channel (Keypad guide, p. 50).</summary>
+    /// <summary>
+    /// PTT calls the contact that is marked in the menu (Keypad guide, p. 50). Otherwise it answers the last call during its
+    /// hang time, and then it calls the contact of the channel.
+    /// </summary>
     private Contact? CalledContact(Channel channel) =>
-        (channel.Digital is null ? null : SelectedContact) ?? ContactOf(channel);
+        (channel.Digital is null ? null : SelectedContact ?? _reply?.Contact) ?? ContactOf(channel);
 
-    private Contact? ContactOf(Channel channel) =>
+    internal Contact? ContactOf(Channel channel) =>
         Configuration.Contacts.FirstOrDefault(contact => contact.Name == channel.Digital?.Contact);
 
     /// <summary>The knob gives the first digit, and side buttons 1–3 the other three (Guide 5.7.22, CPS 2.4.15.2).</summary>
@@ -372,6 +473,7 @@ public sealed partial class Radio : IDisposable
     {
         ChannelActivity = ChannelActivity.None;
         IsMonitoring = false;
+        ForgetReply();
         _machine.Fire(Trigger.CallEnded);
         // Guide 5.8.8: the radio says the zone or channel that the user has just selected.
         if (IsReady && IsVoiceAnnouncementOn)
@@ -419,6 +521,7 @@ public sealed partial class Radio : IDisposable
                 StopShowingBattery();
                 ReleaseAllButtons();
                 StopKeys();
+                ForgetReply();
                 _isPttRefused = false;
                 TransmitBlock = null;
             })
@@ -466,21 +569,57 @@ public sealed partial class Radio : IDisposable
                     Sound(RadioTone.PowerUp);
                 }
             })
-            .OnExit(() => IsMonitoring = false)
+            // The monitor stays on while the radio plays what it hears.
+            .OnExit(transition => IsMonitoring &= transition.Destination == RadioState.Receiving)
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .Permit(Trigger.StartTransmitting, RadioState.Transmitting)
+            .Permit(Trigger.WakeRepeater, RadioState.WakingRepeater)
             .Permit(Trigger.CallStarted, RadioState.Receiving)
             .Permit(Trigger.StartEmergency, RadioState.SendingEmergency)
             .Permit(Trigger.OpenMenu, RadioState.Menu);
 
+        _machine.Configure(RadioState.WakingRepeater)
+            .OnEntry(() => StartStateTimer(RepeaterWakeTime))
+            .OnExit(transition =>
+            {
+                if (transition.Destination == RadioState.Transmitting)
+                {
+                    return;
+                }
+                Transmission = null;
+                if (transition.Trigger == Trigger.TimeUp)
+                {
+                    TransmitBlock = Radios.TransmitBlock.NoRepeater;
+                    _isPttRefused = true;
+                }
+            })
+            .Permit(Trigger.SwitchOff, RadioState.Off)
+            .Permit(Trigger.StopTransmitting, RadioState.Idle)
+            .Permit(Trigger.StartEmergency, RadioState.SendingEmergency)
+            .PermitDynamic(Trigger.TimeUp, StateAfterWaking);
+
         _machine.Configure(RadioState.Transmitting)
-            .OnEntry(() => StartStateTimer(Transmission!.Channel.TimeOutTimer))
+            .OnEntry(() =>
+            {
+                StartStateTimer(Transmission!.Channel.TimeOutTimer);
+                if (HasTalkPermitTone(Transmission.Channel))
+                {
+                    Sound(RadioTone.TalkPermit);
+                }
+            })
             .OnExit(transition =>
             {
                 if (transition.Trigger == Trigger.TimeUp)
                 {
                     _rekeyAllowedAt = _clock.GetUtcNow() + Transmission!.Channel.RekeyDelay;
                     _isPttRefused = true;
+                }
+                // During the hang time, PTT continues the same call (CPS 2.4.1.21 and 2.4.1.22).
+                if (Transmission!.Contact is { CallType: not CallType.All } contact)
+                {
+                    ForgetReply();
+                    _reply = new(Transmission.Channel, contact);
+                    StartReplyTime(isScanned: false);
                 }
                 Transmission = null;
             })
@@ -490,11 +629,16 @@ public sealed partial class Radio : IDisposable
             .Permit(Trigger.TimeUp, RadioState.Idle);
 
         _machine.Configure(RadioState.Receiving)
-            .OnExit(() => IncomingCall = null)
+            .OnExit(transition =>
+            {
+                IncomingCall = null;
+                IsMonitoring &= transition.Destination is RadioState.Idle or RadioState.Receiving;
+            })
             .PermitReentry(Trigger.CallStarted)
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .Permit(Trigger.CallEnded, RadioState.Idle)
             .Permit(Trigger.StartEmergency, RadioState.SendingEmergency)
+            .Permit(Trigger.WakeRepeater, RadioState.WakingRepeater)
             .Permit(Trigger.StartTransmitting, RadioState.Transmitting);
 
         // Ex guide, Emergency Operation, pp. 28–32: a regular alarm without a call.
@@ -525,6 +669,7 @@ public sealed partial class Radio : IDisposable
             .Permit(Trigger.TimeUp, RadioState.Idle)
             .Permit(Trigger.CallStarted, RadioState.Receiving)
             .Permit(Trigger.StartEmergency, RadioState.SendingEmergency)
+            .Permit(Trigger.WakeRepeater, RadioState.WakingRepeater)
             .Permit(Trigger.StartTransmitting, RadioState.Transmitting);
     }
 }

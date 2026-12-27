@@ -60,6 +60,24 @@ public enum ProblemKind
     /// <summary>The setting works only on an analogue channel.</summary>
     AnalogOnly,
 
+    /// <summary>The setting works only with Basic Privacy.</summary>
+    BasicPrivacyOnly,
+
+    /// <summary>The setting works only with Enhanced Privacy.</summary>
+    EnhancedPrivacyOnly,
+
+    /// <summary>A channel uses privacy, but the radio's Privacy Type is None.</summary>
+    PrivacyTypeNeeded,
+
+    /// <summary>A key value has up to ten hexadecimal digits, from 1 to FFFFFFFFFE.</summary>
+    HexKeyExpected,
+
+    /// <summary>A DPL code has three octal digits.</summary>
+    OctalCodeExpected,
+
+    /// <summary>A channel can use a TPL tone or a DPL code, but not both.</summary>
+    ToneOrCode,
+
     /// <summary>Talkaround needs different receive and transmit frequencies.</summary>
     TalkaroundNeedsTwoFrequencies,
 

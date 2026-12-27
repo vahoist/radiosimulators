@@ -56,6 +56,7 @@ public static class ControlTexts
         TransmitBlock.NoContact => texts["BlockNoContact"],
         TransmitBlock.RekeyDelay => texts["BlockRekeyDelay"],
         TransmitBlock.ChannelBusy => texts["BlockChannelBusy"],
+        TransmitBlock.NoRepeater => texts["BlockNoRepeater"],
         _ => throw new UnreachableException(),
     };
 }

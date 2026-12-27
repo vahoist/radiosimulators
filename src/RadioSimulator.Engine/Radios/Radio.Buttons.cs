@@ -47,7 +47,7 @@ public sealed partial class Radio
     /// The radio scans the scan list of its channel. A transmission, a call or an open menu interrupts it
     /// (Ex guide, Scan, pp. 25–26; CPS 2.9.1.2).
     /// </summary>
-    public bool IsScanning => _scanSwitchedOn && State == RadioState.Idle && !IsMonitoring && Channel?.ScanList is not null;
+    public bool IsScanning => _scanSwitchedOn && _reply is null && State == RadioState.Idle && !IsMonitoring && Channel?.ScanList is not null;
 
     public PowerLevel PowerOf(Channel channel) => _changedPower.GetValueOrDefault(channel, channel.Power);
 

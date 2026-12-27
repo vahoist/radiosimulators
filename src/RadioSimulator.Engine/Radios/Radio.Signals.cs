@@ -27,7 +27,8 @@ public sealed partial class Radio
         RadioState.Locked => Models.LedState.Locked,
         RadioState.SendingEmergency => Models.LedState.SendingAlertOrEmergency,
         RadioState.Transmitting when Battery == BatteryLevel.Low => Models.LedState.TransmittingOnLowBattery,
-        RadioState.Transmitting => Models.LedState.Transmitting,
+        // The radio already transmits when it wakes a repeater.
+        RadioState.Transmitting or RadioState.WakingRepeater => Models.LedState.Transmitting,
         RadioState.Receiving when IncomingCall is { IsEmergency: true } => Models.LedState.ReceivingEmergency,
         RadioState.Receiving when IncomingCall is { IsEncrypted: true } => Models.LedState.ReceivingEncryptedCall,
         RadioState.Receiving => Models.LedState.ReceivingCall,

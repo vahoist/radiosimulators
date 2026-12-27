@@ -121,6 +121,8 @@ public class ButtonTests
         test.Radio.Press(ControlKind.Ptt);
         Assert.False(test.Radio.IsScanning);
         test.Radio.Release(ControlKind.Ptt);
+        Assert.False(test.Radio.IsScanning);
+        test.Clock.Advance(test.Radio.Configuration.General.GroupCallHangTime);
         Assert.True(test.Radio.IsScanning);
 
         test.Click();
