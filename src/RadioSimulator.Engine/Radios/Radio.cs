@@ -48,7 +48,10 @@ public sealed partial class Radio : IDisposable
     /// <summary>PTT is held, but the radio doesn't transmit.</summary>
     private bool _isPttRefused;
 
-    public Radio(RadioModel model, RadioConfiguration configuration, TimeProvider clock)
+    /// <param name="zoneIndex">The zone that is selected at the start.</param>
+    /// <param name="channelPosition">The position of the channel knob at the start.</param>
+    public Radio(
+        RadioModel model, RadioConfiguration configuration, TimeProvider clock, int zoneIndex = 0, int channelPosition = 1)
     {
         Model = model;
         Configuration = configuration;
@@ -57,6 +60,9 @@ public sealed partial class Radio : IDisposable
         Language = configuration.General.Language;
         _menuHangTime = configuration.Menu.HangTime;
         _clock = clock;
+        Zone = configuration.Zones[zoneIndex];
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(channelPosition, KnobPositions);
+        ChannelPosition = channelPosition;
         ConfigureStates();
     }
 
@@ -90,13 +96,16 @@ public sealed partial class Radio : IDisposable
 
     public int Volume { get; private set; }
 
-    public Zone Zone { get; private set; } = null!;
+    public Zone Zone { get; private set; }
 
     /// <summary>
     /// How many channels the knob goes through. Without a display they are the positions of the knob, and with one
     /// they are the channels of the zone.
     /// </summary>
-    public int KnobPositions => Model.Display is null ? Model.Limits.ChannelsPerZone.Count : Math.Max(1, Zone.Channels.Count);
+    public int KnobPositions => KnobPositionsOf(Model, Zone);
+
+    public static int KnobPositionsOf(RadioModel model, Zone zone) =>
+        model.Display is null ? model.Limits.ChannelsPerZone.Count : Math.Max(1, zone.Channels.Count);
 
     /// <summary>The position of the channel knob, starting at 1.</summary>
     public int ChannelPosition { get; private set; } = 1;
@@ -507,7 +516,6 @@ public sealed partial class Radio : IDisposable
 
     private void ConfigureStates()
     {
-        Zone = Configuration.Zones[0];
 
         // Many controls do nothing in some states, as on the real radio.
         _machine.OnUnhandledTrigger((_, _) => { });

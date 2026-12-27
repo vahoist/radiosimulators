@@ -170,6 +170,9 @@ internal sealed class FieldReader(JsonElement element, string path, List<Configu
             ? ReadObject(value, PathOf(field), read)
             : read(new FieldReader(EmptyObject, PathOf(field), problems));
 
+    /// <summary>The text of a nested object that has its own format, or null when it is missing.</summary>
+    public string? NestedJson(string field) => TryGetRequired(field, optional: false, out var value) ? value.GetRawText() : null;
+
     /// <summary>Reports fields that the format doesn't have. Call this after reading all the others.</summary>
     public void ReportUnknownFields()
     {

@@ -1,0 +1,104 @@
+@* Saves the lab as a file, shares it, and opens another one. *@
+@implements IAsyncDisposable
+@inject FileStore Files
+@inject TimeProvider Clock
+
+<section>
+    <h2>@Texts["LabFile"]</h2>
+    <p>@(Session.IsSaved ? Texts["LabFileIntro"] : Texts["LabNotSaved"])</p>
+    @if (Session.UnreadableJson is { } unreadable)
+    {
+        <div role="alert">
+            <p>@Texts["SavedLabUnreadable"]</p>
+            <p class="situations">
+                <button type="button" @onclick="() => Files.DownloadAsync(FileName, unreadable)">@Texts["SaveLab"]</button>
+                <button type="button" @onclick="Session.ForgetUnreadable">@Texts["StartNewLab"]</button>
+            </p>
+        </div>
+    }
+    <p class="situations">
+        <button type="button" @onclick="() => Files.DownloadAsync(FileName, CurrentJson)">@Texts["SaveLab"]</button>
+        @if (_canShare)
+        {
+            <button type="button" @onclick="() => Files.ShareAsync(FileName, CurrentJson)">@Texts["ShareLab"]</button>
+        }
+    </p>
+    <ConfigurationFileInput Label="@Texts["OpenLab"]" Accept="@($"{LabFile.Extension},.json,.txt")" OnRead="file => Check(file.Name, file.Json)" />
+    @if (_file is not null)
+    {
+        <div role="alert">
+            <p>@Texts["LabFileContains", ListOf(_file.Radios.Select(radio => $"{radio.Name} ({radio.Model.Name})"))]</p>
+            <p>@Texts["OpenLabQuestion", _fileName, ListOf(Session.Lab.Radios.Select(radio => radio.Name))]</p>
+            <p class="situations">
+                <button type="button" @onclick="Open">@Texts["Open"]</button>
+                <button type="button" @onclick="() => _file = null">@Texts["Cancel"]</button>
+            </p>
+        </div>
+    }
+    @if (_problems.Count > 0)
+    {
+        <div role="alert">
+            <p>@Texts["LabFileNotOpened", _fileName]</p>
+            <ProblemList Problems="_problems" />
+        </div>
+    }
+</section>
+
+@code {
+    private bool _canShare;
+    private string _fileName = "";
+    private LabFile? _file;
+    private IReadOnlyList<ConfigurationProblem> _problems = [];
+    private DotNetObjectReference<LabFileBox>? _self;
+    private IJSObjectReference? _drops;
+
+    [Parameter, EditorRequired]
+    public required LabSession Session { get; set; }
+
+    private string FileName => $"lab-{Clock.GetLocalNow():yyyy-MM-dd}{LabFile.Extension}";
+
+    private string CurrentJson => LabFile.Of(Session.Lab).ToJson();
+
+    [JSInvokable]
+    public void ReceiveDrop(string fileName, string json)
+    {
+        Check(fileName, json);
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _self = DotNetObjectReference.Create(this);
+            _drops = await Files.ListenForDropsAsync(_self);
+            _canShare = await Files.CanShareAsync();
+            StateHasChanged();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_drops is not null)
+        {
+            await _drops.InvokeVoidAsync("stop");
+            await _drops.DisposeAsync();
+        }
+        _self?.Dispose();
+    }
+
+    private void Check(string fileName, string json)
+    {
+        _fileName = fileName;
+        (_file, _problems) = LabFile.Read(json);
+    }
+
+    private void Open()
+    {
+        var file = _file!;
+        _file = null;
+        Session.Lab.Open(file);
+    }
+
+    private string ListOf(IEnumerable<string> names) => names.Any() ? string.Join(", ", names) : Texts["NothingInside"];
+}

@@ -7,6 +7,11 @@
 <h1>@Texts["Lab"]</h1>
 <p>@Texts["LabIntro"]</p>
 
+@if (!_isLoaded)
+{
+    return;
+}
+
 <div class="toolbar">
     @if (Lab.Radios.Count < Lab.MaxRadios)
     {
@@ -30,6 +35,7 @@
 @if (Session.Selected is not { } selected)
 {
     <p>@Texts["LabIsEmpty"]</p>
+    <LabFileBox Session="Session" />
     return;
 }
 
@@ -122,24 +128,22 @@
     </div>
 </div>
 
+<LabFileBox Session="Session" />
+
 @code {
     private static readonly string[] FirstModels = ["DP4400e", "DP4800e", "R7 with keypad"];
 
     private string _newModel = RadioModels.All[0].Name;
     private LabRadio? _removing;
+    private bool _isLoaded;
 
     private Lab Lab => Session.Lab;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        if (Lab.Radios.Count == 0)
-        {
-            foreach (var name in FirstModels)
-            {
-                Add(name);
-            }
-        }
         Lab.Changed += OnChanged;
+        await Session.LoadAsync(_ => Array.ForEach(FirstModels, name => Add(name)));
+        _isLoaded = true;
     }
 
     public void Dispose() => Lab.Changed -= OnChanged;
