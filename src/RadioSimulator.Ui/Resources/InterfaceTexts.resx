@@ -516,4 +516,64 @@
   <data name="StateFlexibleReceiveList" xml:space="preserve">
     <value>Flexible Receive List is on</value>
   </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="KeyMenuOk" xml:space="preserve">
+    <value>Menu/OK</value>
+  </data>
+  <data name="KeyBack" xml:space="preserve">
+    <value>Back, or hold for the home screen</value>
+  </data>
+  <data name="IconTransmitting" xml:space="preserve">
+    <value>Transmitting</value>
+  </data>
+  <data name="IconReceiving" xml:space="preserve">
+    <value>Receiving</value>
+  </data>
+  <data name="IconEmergency" xml:space="preserve">
+    <value>Emergency</value>
+  </data>
+  <data name="IconSecure" xml:space="preserve">
+    <value>Encrypted</value>
+  </data>
+  <data name="IconMonitor" xml:space="preserve">
+    <value>Monitoring</value>
+  </data>
+  <data name="IconScan" xml:space="preserve">
+    <value>Scan is on</value>
+  </data>
+  <data name="IconTalkaround" xml:space="preserve">
+    <value>Direct mode, without the repeater</value>
+  </data>
+  <data name="IconLowPower" xml:space="preserve">
+    <value>Low power</value>
+  </data>
+  <data name="IconTonesOff" xml:space="preserve">
+    <value>Tones are off</value>
+  </data>
+  <data name="IconKeypadLocked" xml:space="preserve">
+    <value>The keypad is locked</value>
+  </data>
+  <data name="PrivateCall" xml:space="preserve">
+    <value>Private call</value>
+  </data>
+  <data name="KeypadPasswordHint" xml:space="preserve">
+    <value>Enter the four-digit password on the keypad. Entered: {0} of 4.</value>
+  </data>
+  <data name="KeypadHint" xml:space="preserve">
+    <value>Press Menu/OK to open the menu. Mark a contact and hold PTT to call it.</value>
+  </data>
+  <data name="TalkKeyHint" xml:space="preserve">
+    <value>On a keyboard, hold T to talk.</value>
+  </data>
 </root>

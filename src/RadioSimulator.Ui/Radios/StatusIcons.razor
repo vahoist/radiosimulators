@@ -1,0 +1,62 @@
+@* The status bar. The meanings come from the DP4801 Ex user guide, pp. 16–18, and the R7 user guide, 8.1.1. The pictures are our own. *@
+<div class="status-icons">
+    @if (Radio.State is RadioState.Transmitting or RadioState.SendingEmergency)
+    {
+        @Icon(Texts["IconTransmitting"], "M8 14V3M3 8l5-5 5 5")
+    }
+    @if (Radio.State == RadioState.Receiving)
+    {
+        @Icon(Texts["IconReceiving"], "M8 2v11M3 8l5 5 5-5")
+    }
+    @if (Radio.State == RadioState.SendingEmergency || Radio.IncomingCall is { IsEmergency: true })
+    {
+        @Icon(Texts["IconEmergency"], "M8 2l7 12H1zM8 6v4M8 12v1")
+    }
+    @if (Radio.IncomingCall is { IsEncrypted: true })
+    {
+        @Icon(Texts["IconSecure"], "M3 7h10v7H3zM5 7V5a3 3 0 0 1 6 0v2")
+    }
+    @if (Radio.IsMonitoring)
+    {
+        @Icon(Texts["IconMonitor"], "M2 6v4h3l4 4V2L5 6zM12 5v6")
+    }
+    @if (Radio.IsScanning)
+    {
+        @Icon(Texts["IconScan"], "M12 4H6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H4")
+    }
+    @if (Radio.Channel is { } channel)
+    {
+        if (Radio.IsTalkaround(channel))
+        {
+            @Icon(Texts["IconTalkaround"], "M2 8h12M5 5L2 8l3 3M11 5l3 3-3 3")
+        }
+        if (Radio.PowerOf(channel) == PowerLevel.Low)
+        {
+            @Icon(Texts["IconLowPower"], "M4 3v10h7")
+        }
+    }
+    @if (!Radio.AreTonesOn)
+    {
+        @Icon(Texts["IconTonesOff"], "M2 6v4h3l4 4V2L5 6zM11 6l4 4M15 6l-4 4")
+    }
+    @if (Radio.IsKeypadLocked)
+    {
+        @Icon(Texts["IconKeypadLocked"], "M4 1h8v7H4zM7 8v4M7 15h2")
+    }
+    <span class="battery-icon">
+        @Icon(Texts.Name(Radio.Battery), Radio.Battery switch
+        {
+            BatteryLevel.High => "M1 4h12v8H1zM14 6v4M4 6v4M7 6v4M10 6v4",
+            BatteryLevel.Fair => "M1 4h12v8H1zM14 6v4M4 6v4M7 6v4",
+            _ => "M1 4h12v8H1zM14 6v4",
+        })
+    </span>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    private static RenderFragment Icon(string label, string path) =>
+        @<svg viewBox="0 0 16 16" role="img" aria-label="@label"><title>@label</title><path d="@path" /></svg>;
+}

@@ -516,4 +516,64 @@
   <data name="StateFlexibleReceiveList" xml:space="preserve">
     <value>Включён гибкий список приёма</value>
   </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>Вверх</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>Вниз</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>Влево</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>Вправо</value>
+  </data>
+  <data name="KeyMenuOk" xml:space="preserve">
+    <value>Меню/OK</value>
+  </data>
+  <data name="KeyBack" xml:space="preserve">
+    <value>Назад, удерживайте для главного экрана</value>
+  </data>
+  <data name="IconTransmitting" xml:space="preserve">
+    <value>Передача</value>
+  </data>
+  <data name="IconReceiving" xml:space="preserve">
+    <value>Приём</value>
+  </data>
+  <data name="IconEmergency" xml:space="preserve">
+    <value>Авария</value>
+  </data>
+  <data name="IconSecure" xml:space="preserve">
+    <value>Зашифровано</value>
+  </data>
+  <data name="IconMonitor" xml:space="preserve">
+    <value>Мониторинг</value>
+  </data>
+  <data name="IconScan" xml:space="preserve">
+    <value>Сканирование включено</value>
+  </data>
+  <data name="IconTalkaround" xml:space="preserve">
+    <value>Прямая связь, без ретранслятора</value>
+  </data>
+  <data name="IconLowPower" xml:space="preserve">
+    <value>Низкая мощность</value>
+  </data>
+  <data name="IconTonesOff" xml:space="preserve">
+    <value>Звуковые сигналы выключены</value>
+  </data>
+  <data name="IconKeypadLocked" xml:space="preserve">
+    <value>Клавиатура заблокирована</value>
+  </data>
+  <data name="PrivateCall" xml:space="preserve">
+    <value>Частный вызов</value>
+  </data>
+  <data name="KeypadPasswordHint" xml:space="preserve">
+    <value>Введите четырёхзначный пароль на клавиатуре. Введено: {0} из 4.</value>
+  </data>
+  <data name="KeypadHint" xml:space="preserve">
+    <value>Нажмите «Меню/OK», чтобы открыть меню. Выделите контакт и удерживайте PTT, чтобы вызвать его.</value>
+  </data>
+  <data name="TalkKeyHint" xml:space="preserve">
+    <value>На клавиатуре удерживайте T, чтобы говорить.</value>
+  </data>
 </root>

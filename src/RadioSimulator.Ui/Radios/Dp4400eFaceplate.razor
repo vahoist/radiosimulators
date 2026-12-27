@@ -1,42 +1,14 @@
-@* Our own simplified drawing. The parts follow the user guide (3 Radio Controls, p. 32); shapes and exact places are ours. *@
-<div class="faceplate">
-    <svg viewBox="0 0 280 640" aria-hidden="true">
-        <g fill="#15191c">
-            <rect x="214" y="0" width="32" height="200" rx="10" />
-            <rect x="46" y="134" width="48" height="66" rx="6" />
-            <rect x="112" y="116" width="46" height="84" rx="6" />
-            <rect x="12" y="250" width="24" height="40" rx="6" />
-            <rect x="12" y="406" width="24" height="40" rx="6" />
-            <rect x="12" y="454" width="24" height="40" rx="6" />
-            <rect x="262" y="260" width="14" height="110" rx="5" />
-        </g>
-        <g stroke="#343c42" stroke-width="3">
-            @foreach (var x in new[] { 56, 65, 74, 83, 121, 130, 139, 148 })
-            {
-                <line x1="@x" x2="@x" y1="146" y2="190" />
-            }
-        </g>
-        <rect x="12" y="300" width="24" height="96" rx="6" fill="#4a555e" />
-        <rect x="168" y="174" width="34" height="30" rx="6" fill="#e2571c" />
-        <rect x="30" y="190" width="238" height="446" rx="26" fill="#2b3136" stroke="#15191c" stroke-width="2" />
-        <rect class="led-lamp @Signals.CssClass(Radio.Led)" x="52" y="204" width="34" height="11" rx="5.5" />
-        <text x="149" y="215" fill="#d5dbe0" font-size="14" font-weight="600" text-anchor="middle">DP4400e</text>
-        <circle cx="236" cy="210" r="4" fill="#15191c" />
+@* The parts follow the user guide (3 Radio Controls, p. 32). *@
+<RadioBody Radio="Radio" Name="DP4400e" Height="640">
+    <Drawing>
         <g fill="#15191c">
             @for (var y = 262; y <= 438; y += 44)
             {
                 <rect x="59" y="@y" width="180" height="18" rx="9" />
             }
         </g>
-        <text x="135" y="108" fill="currentColor" font-size="20" font-weight="700" text-anchor="middle">@Radio.ChannelPosition</text>
-    </svg>
-
-    <HoldButton Radio="Radio" Control="ControlKind.Side1" Label="@Texts["Side1"]" Style="top: 37.5%; height: 9%" Class="hold-side" />
-    <HoldButton Radio="Radio" Control="ControlKind.Ptt" Label="@Texts["Ptt"]" Style="top: 46.9%; height: 15%" Class="hold-side" />
-    <HoldButton Radio="Radio" Control="ControlKind.Side2" Label="@Texts["Side2"]" Style="top: 62.8%; height: 7.4%" Class="hold-side" />
-    <HoldButton Radio="Radio" Control="ControlKind.Side3" Label="@Texts["Side3"]" Style="top: 70.3%; height: 7.4%" Class="hold-side" />
-    <HoldButton Radio="Radio" Control="ControlKind.Emergency" Label="@Texts["EmergencyButton"]" Style="top: 25.5%; height: 7%; left: 58%; width: 16%" />
-</div>
+    </Drawing>
+</RadioBody>
 
 @code {
     [Parameter, EditorRequired]

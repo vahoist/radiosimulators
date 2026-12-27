@@ -1,0 +1,25 @@
+@* The parts follow the DP4801 Ex user guide (Radio Controls, p. 6). *@
+<RadioBody Radio="Radio" Name="DP4800e" Height="@Height">
+    <Drawing>
+        <g fill="#15191c">
+            @foreach (var y in new[] { 228, 241, 254 })
+            {
+                <rect x="55" y="@y" width="188" height="7" rx="3" />
+            }
+            <rect x="45" y="270" width="208" height="146" rx="8" />
+        </g>
+    </Drawing>
+    <Front>
+        <div class="screen compact-screen" style="@FaceplateArea.Style(Height, 55, 279, 188, 128)">
+            <CompactScreen Radio="Radio" />
+        </div>
+        <Keypad Radio="Radio" Style="@FaceplateArea.Style(Height, 44, 428, 210, 300)" />
+    </Front>
+</RadioBody>
+
+@code {
+    private const int Height = 760;
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+}

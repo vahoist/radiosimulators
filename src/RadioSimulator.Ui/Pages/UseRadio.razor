@@ -18,11 +18,12 @@
 {
     <div class="workbench">
         <section class="radio-column" aria-label="@_model.Name">
-            <Dp4400eFaceplate Radio="radio" />
+            <Faceplate Radio="radio" />
+            <TalkShortcut @key="radio" Radio="radio" />
             <HoldButton Radio="radio" Control="ControlKind.Ptt" Class="hold-talk">@Texts["HoldToTalk"]</HoldButton>
             <KnobControl Label="@Texts["VolumeKnob"]" Value="radio.Volume" Min="0" Max="Radio.MaxVolume"
                          Text="@(radio.Volume == 0 ? Texts["LightOff"] : radio.Volume.ToString())" OnTurn="radio.TurnVolumeKnob" />
-            <KnobControl Label="@Texts["ChannelKnob"]" Value="radio.ChannelPosition" Min="1" Max="_model.Limits.ChannelsPerZone.Count"
+            <KnobControl Label="@Texts["ChannelKnob"]" Value="radio.ChannelPosition" Min="1" Max="radio.KnobPositions" IsEndless="_model.Display is not null"
                          Text="@radio.ChannelPosition.ToString()" OnTurn="radio.TurnChannelKnob" />
         </section>
 
@@ -39,12 +40,17 @@
                 }
                 else if (radio.State == RadioState.EnteringPassword)
                 {
-                    <p>@Texts["PasswordHint", radio.EnteredDigits]</p>
+                    <p>@(_model.Has(ControlKind.Keypad) ? Texts["KeypadPasswordHint", radio.EnteredDigits] : Texts["PasswordHint", radio.EnteredDigits])</p>
                 }
                 else if (radio.TransmitBlock is { } block)
                 {
                     <p>@Texts.Reason(block)</p>
                 }
+                else if (_model.Has(ControlKind.MenuKeys))
+                {
+                    <p>@Texts["KeypadHint"]</p>
+                }
+                <p class="keyboard-hint">@Texts["TalkKeyHint"]</p>
             </section>
 
             <section>
@@ -118,9 +124,10 @@
                 <h2>@Texts["Situations"]</h2>
                 <p>@Texts["SituationsIntro"]</p>
                 <p class="situations">
-                    <button type="button" @onclick="() => radio.StartReceiving(new(CallType.Group, OtherRadioId))">@Texts["GroupCall"]</button>
-                    <button type="button" @onclick="() => radio.StartReceiving(new(CallType.Group, OtherRadioId, IsEncrypted: true))">@Texts["EncryptedCall"]</button>
-                    <button type="button" @onclick="() => radio.StartReceiving(new(CallType.Group, OtherRadioId, IsEmergency: true))">@Texts["EmergencyCall"]</button>
+                    <button type="button" @onclick="() => radio.StartReceiving(GroupCall(radio))">@Texts["GroupCall"]</button>
+                    <button type="button" @onclick="() => radio.StartReceiving(new(CallType.Private, OtherRadioId))">@Texts["PrivateCall"]</button>
+                    <button type="button" @onclick="() => radio.StartReceiving(GroupCall(radio) with { IsEncrypted = true })">@Texts["EncryptedCall"]</button>
+                    <button type="button" @onclick="() => radio.StartReceiving(GroupCall(radio) with { IsEmergency = true })">@Texts["EmergencyCall"]</button>
                     <button type="button" @onclick="() => radio.SetChannelActivity(ChannelActivity.SameColorCode)">@Texts["BusyChannel"]</button>
                     <button type="button" @onclick="() => EndSituation(radio)">@Texts["EndCall"]</button>
                     <button type="button" disabled="@(radio.State != RadioState.SendingEmergency)" @onclick="radio.AcknowledgeEmergency">@Texts["AnswerEmergency"]</button>
@@ -129,9 +136,10 @@
                     <label>
                         @Texts["Battery"]
                         <select value="@radio.Battery" @onchange="change => radio.SetBattery(Enum.Parse<BatteryLevel>((string)change.Value!))">
-                            <option value="@BatteryLevel.High">@Texts["BatteryFull"]</option>
-                            <option value="@BatteryLevel.Fair">@Texts["BatteryMedium"]</option>
-                            <option value="@BatteryLevel.Low">@Texts["BatteryLow"]</option>
+                            @foreach (var level in Enum.GetValues<BatteryLevel>().Reverse())
+                            {
+                                <option value="@level">@Texts.Name(level)</option>
+                            }
                         </select>
                     </label>
                 </p>
@@ -143,7 +151,7 @@
         <h2>@Texts["Settings"]</h2>
         <p>@Texts["LoadedConfiguration", _fileName, radio.Configuration.General.RadioAlias]</p>
         <p class="situations">
-            @foreach (var name in SampleConfigurations.Names)
+            @foreach (var name in SuitableSamples(_model))
             {
                 <button type="button" @onclick="() => LoadAsync(new(name, SampleConfigurations.Read(name)))">@name</button>
             }
@@ -186,8 +194,11 @@
         if (model != _model)
         {
             _model = model;
-            var sample = SampleConfigurations.Names[0];
-            await LoadAsync(new(sample, SampleConfigurations.Read(sample)));
+            if (model is not null)
+            {
+                var sample = SuitableSamples(model).First();
+                await LoadAsync(new(sample, SampleConfigurations.Read(sample)));
+            }
         }
     }
 
@@ -282,6 +293,18 @@
             _heard.RemoveAt(HeardSounds);
         }
         StateHasChanged();
+    }
+
+    private static IEnumerable<string> SuitableSamples(RadioModel model) => SampleConfigurations.Names.Where(name =>
+        ConfigurationReader.Read(SampleConfigurations.Read(name)).Configuration is { } configuration
+        && ModelChecker.Check(configuration, model).Count == 0);
+
+    /// <summary>A call to the group of the channel, or to the first group that is programmed.</summary>
+    private static IncomingCall GroupCall(Radio radio)
+    {
+        var groups = radio.Configuration.Contacts.Where(contact => contact.CallType == CallType.Group).ToList();
+        var group = groups.Find(contact => contact.Name == radio.Channel?.Digital?.Contact) ?? groups.FirstOrDefault();
+        return new(CallType.Group, OtherRadioId, GroupId: group?.CallId);
     }
 
     private static void EndSituation(Radio radio)

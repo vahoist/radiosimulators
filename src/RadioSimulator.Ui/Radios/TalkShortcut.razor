@@ -1,0 +1,37 @@
+@* While T is held on the keyboard, PTT is held. *@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+@code {
+    private DotNetObjectReference<TalkShortcut>? _self;
+    private IJSObjectReference? _module;
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    [JSInvokable]
+    public void Press() => Radio.Press(ControlKind.Ptt);
+
+    [JSInvokable]
+    public void Release() => Radio.Release(ControlKind.Ptt);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _self = DotNetObjectReference.Create(this);
+            _module = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/RadioSimulator.Ui/talk.js");
+            await _module.InvokeVoidAsync("listen", _self);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is not null)
+        {
+            await _module.InvokeVoidAsync("stop");
+            await _module.DisposeAsync();
+        }
+        _self?.Dispose();
+    }
+}
