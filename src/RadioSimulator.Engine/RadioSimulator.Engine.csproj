@@ -10,4 +10,8 @@
     <EmbeddedResource Include="Models\Files\*.json" LogicalName="Models/%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Stateless" Version="5.21.0" />
+  </ItemGroup>
+
 </Project>

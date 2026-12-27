@@ -1,0 +1,413 @@
+using RadioSimulator.Engine.Configuration;
+using RadioSimulator.Engine.Models;
+using Stateless;
+
+namespace RadioSimulator.Engine.Radios;
+
+/// <summary>
+/// One simulated radio. It behaves the same for every model: the model file says what the radio has,
+/// and the configuration says how it is set up.
+/// </summary>
+/// <remarks>
+/// "CPS" is the CPS 2.0 Online Help, MN006055A01-AB. "Guide" is the DP4400e user guide, 68012007022-GP.
+/// </remarks>
+public sealed partial class Radio : IDisposable
+{
+    /// <summary>The volume knob clicks to off at 0. The manuals don't give a number of steps, so this one is ours.</summary>
+    public const int MaxVolume = 10;
+
+    /// <summary>The manuals don't say how long the start takes, so this time is ours.</summary>
+    public static readonly TimeSpan StartUpTime = TimeSpan.FromSeconds(2);
+
+    /// <summary>Guide 5.7.22, CPS 2.4.15.1.</summary>
+    public static readonly TimeSpan LockTime = TimeSpan.FromMinutes(15);
+
+    private const int PasswordAttempts = 3;
+
+    private readonly TimeProvider _clock;
+    private readonly StateMachine<RadioState, Trigger> _machine = new(RadioState.Off);
+    private readonly HashSet<ControlKind> _pressed = [];
+
+    /// <summary>Ends the current state. Only some states have one, and leaving the state stops it.</summary>
+    private ITimer? _stateTimer;
+
+    private DateTimeOffset _rekeyAllowedAt = DateTimeOffset.MinValue;
+    private string _enteredPassword = "";
+    private int _wrongPasswords;
+    private bool _isLocked;
+
+    public Radio(RadioModel model, RadioConfiguration configuration, TimeProvider clock)
+    {
+        Model = model;
+        Configuration = configuration;
+        _clock = clock;
+        ConfigureStates();
+    }
+
+    private enum Trigger
+    {
+        SwitchOn,
+        SwitchOff,
+        TimeUp,
+        PasswordAccepted,
+        PasswordsUsedUp,
+        StartTransmitting,
+        StopTransmitting,
+        CallStarted,
+        CallEnded,
+        OpenMenu,
+        CloseMenu,
+    }
+
+    /// <summary>Something that the user can see or hear may have changed.</summary>
+    public event Action? Changed;
+
+    public RadioModel Model { get; }
+
+    public RadioConfiguration Configuration { get; }
+
+    public RadioState State => _machine.State;
+
+    public int Volume { get; private set; }
+
+    public Zone Zone { get; private set; } = null!;
+
+    /// <summary>The position of the channel knob, starting at 1.</summary>
+    public int ChannelPosition { get; private set; } = 1;
+
+    /// <summary>The selected channel, or null when nothing is programmed at this knob position.</summary>
+    public Channel? Channel => Zone.Channels.ElementAtOrDefault(ChannelPosition - 1);
+
+    /// <summary>The current transmission, or null.</summary>
+    public Transmission? Transmission { get; private set; }
+
+    /// <summary>Why the last press of PTT was refused, or null.</summary>
+    public TransmitBlock? TransmitBlock { get; private set; }
+
+    /// <summary>The call that the radio plays, or null.</summary>
+    public IncomingCall? IncomingCall { get; private set; }
+
+    public ChannelActivity ChannelActivity { get; private set; }
+
+    /// <summary>How many digits of the password are entered.</summary>
+    public int EnteredDigits => _enteredPassword.Length;
+
+    /// <summary>The radio is on and past its start and its password.</summary>
+    private bool IsReady => State is RadioState.Idle or RadioState.Transmitting or RadioState.Receiving or RadioState.Menu;
+
+    /// <summary>Turns the volume knob. The first click switches the radio on, and 0 switches it off (Guide 2.8, 2.10).</summary>
+    public void TurnVolumeKnob(int volume)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(volume);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(volume, MaxVolume);
+        Volume = volume;
+        _machine.Fire(volume == 0 ? Trigger.SwitchOff : Trigger.SwitchOn);
+        OnChanged();
+    }
+
+    /// <summary>Turns the channel knob (Guide 5.5). The knob can turn at any time, even when the radio is off.</summary>
+    public void TurnChannelKnob(int position)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(position, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(position, Model.Limits.ChannelsPerZone.Count);
+        if (position != ChannelPosition)
+        {
+            ChannelPosition = position;
+            LeaveChannel();
+            OnChanged();
+        }
+    }
+
+    public void SelectZone(int index)
+    {
+        if (IsReady && Configuration.Zones[index] != Zone)
+        {
+            Zone = Configuration.Zones[index];
+            LeaveChannel();
+            OnChanged();
+        }
+    }
+
+    public void Press(ControlKind control)
+    {
+        if (!Model.Has(control))
+        {
+            throw new ArgumentException($"The {Model.Name} has no {control}.", nameof(control));
+        }
+        if (!_pressed.Add(control))
+        {
+            return;
+        }
+
+        if (control == ControlKind.Ptt)
+        {
+            PressPtt();
+        }
+        else if (State == RadioState.EnteringPassword)
+        {
+            EnterPasswordDigit(control);
+        }
+        OnChanged();
+    }
+
+    public void Release(ControlKind control)
+    {
+        if (!_pressed.Remove(control))
+        {
+            return;
+        }
+
+        if (control == ControlKind.Ptt)
+        {
+            TransmitBlock = null;
+            _machine.Fire(Trigger.StopTransmitting);
+        }
+        OnChanged();
+    }
+
+    /// <summary>A call for this radio starts. The caller decides whether the radio can hear it.</summary>
+    public void StartReceiving(IncomingCall call)
+    {
+        if (_machine.CanFire(Trigger.CallStarted))
+        {
+            _machine.Fire(Trigger.CallStarted);
+            IncomingCall = call;
+            OnChanged();
+        }
+    }
+
+    public void StopReceiving()
+    {
+        _machine.Fire(Trigger.CallEnded);
+        OnChanged();
+    }
+
+    /// <summary>Tells the radio about a signal that it detects but doesn't play.</summary>
+    public void SetChannelActivity(ChannelActivity activity)
+    {
+        ChannelActivity = activity;
+        OnChanged();
+    }
+
+    /// <summary>Opens the menu of a model that has one. It closes by itself after the menu hang time (CPS 2.9.1.2).</summary>
+    public void OpenMenu()
+    {
+        if (Model.Menu.Count > 0)
+        {
+            _machine.Fire(Trigger.OpenMenu);
+            OnChanged();
+        }
+    }
+
+    public void CloseMenu()
+    {
+        _machine.Fire(Trigger.CloseMenu);
+        OnChanged();
+    }
+
+    public void Dispose() => StopStateTimer();
+
+    private void PressPtt()
+    {
+        if (!IsReady)
+        {
+            return;
+        }
+
+        TransmitBlock = FindTransmitBlock();
+        if (TransmitBlock is null)
+        {
+            Transmission = new(Channel!, Channel!.TxFrequencyMhz, Channel.Power, ContactOf(Channel));
+            _machine.Fire(Trigger.StartTransmitting);
+        }
+    }
+
+    private TransmitBlock? FindTransmitBlock()
+    {
+        // Guide 5.5.2: the radio doesn't operate on an unprogrammed channel.
+        if (Channel is null)
+        {
+            return Radios.TransmitBlock.UnprogrammedChannel;
+        }
+        // CPS 2.46.1.39
+        if (Channel.RxOnly)
+        {
+            return Radios.TransmitBlock.ReceiveOnlyChannel;
+        }
+        // CPS 2.46.3.46
+        if (Channel.Digital is not null && ContactOf(Channel) is null)
+        {
+            return Radios.TransmitBlock.NoContact;
+        }
+        // CPS 2.46.3.38
+        if (_clock.GetUtcNow() < _rekeyAllowedAt)
+        {
+            return Radios.TransmitBlock.RekeyDelay;
+        }
+        return IsAdmitted(Channel.AdmitCriteria) ? null : Radios.TransmitBlock.ChannelBusy;
+    }
+
+    /// <summary>CPS 2.46.3.39</summary>
+    private bool IsAdmitted(AdmitCriteria criteria) => criteria switch
+    {
+        AdmitCriteria.Always => true,
+        AdmitCriteria.ChannelFree => IncomingCall is null && ChannelActivity == ChannelActivity.None,
+        // A group call that is already in progress doesn't stop the user from talking.
+        AdmitCriteria.ColorCodeFree => IncomingCall is null or { CallType: CallType.Group }
+            && ChannelActivity != ChannelActivity.SameColorCode,
+        // The radio plays only calls with the correct PL, so they don't stop the user either.
+        AdmitCriteria.CorrectPl => ChannelActivity == ChannelActivity.None,
+        _ => throw new ArgumentOutOfRangeException(nameof(criteria)),
+    };
+
+    private Contact? ContactOf(Channel channel) =>
+        Configuration.Contacts.FirstOrDefault(contact => contact.Name == channel.Digital?.Contact);
+
+    /// <summary>The knob gives the first digit, and side buttons 1–3 the other three (Guide 5.7.22, CPS 2.4.15.2).</summary>
+    private void EnterPasswordDigit(ControlKind control)
+    {
+        if (control is not (ControlKind.Side1 or ControlKind.Side2 or ControlKind.Side3))
+        {
+            return;
+        }
+        if (_enteredPassword.Length == 0)
+        {
+            // Position 10 is 0. Higher positions aren't digits.
+            if (ChannelPosition > 10)
+            {
+                return;
+            }
+            _enteredPassword = (ChannelPosition % 10).ToString();
+        }
+
+        _enteredPassword += control - ControlKind.Side1 + 1;
+        if (_enteredPassword.Length == 4)
+        {
+            CheckPassword();
+        }
+    }
+
+    private void CheckPassword()
+    {
+        var isCorrect = _enteredPassword == Configuration.General.Password;
+        _enteredPassword = "";
+        if (isCorrect)
+        {
+            _wrongPasswords = 0;
+            _machine.Fire(Trigger.PasswordAccepted);
+        }
+        else if (++_wrongPasswords == PasswordAttempts)
+        {
+            _machine.Fire(Trigger.PasswordsUsedUp);
+        }
+    }
+
+    private void LeaveChannel()
+    {
+        ChannelActivity = ChannelActivity.None;
+        _machine.Fire(Trigger.CallEnded);
+    }
+
+    /// <param name="duration">Null keeps the radio in the state until the user leaves it.</param>
+    private void StartStateTimer(TimeSpan? duration)
+    {
+        if (duration is { } time)
+        {
+            _stateTimer = _clock.CreateTimer(_ => OnTimeUp(), null, time, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    private void StopStateTimer()
+    {
+        _stateTimer?.Dispose();
+        _stateTimer = null;
+    }
+
+    private void OnTimeUp()
+    {
+        _machine.Fire(Trigger.TimeUp);
+        OnChanged();
+    }
+
+    private void OnChanged() => Changed?.Invoke();
+
+    private void ConfigureStates()
+    {
+        Zone = Configuration.Zones[0];
+
+        // Many controls do nothing in some states, as on the real radio.
+        _machine.OnUnhandledTrigger((_, _) => { });
+        _machine.OnTransitioned(_ => StopStateTimer());
+
+        _machine.Configure(RadioState.Off)
+            .OnEntry(() => ChannelActivity = ChannelActivity.None)
+            .Permit(Trigger.SwitchOn, RadioState.StartingUp);
+
+        // Turning the radio off and on doesn't shorten the lock. It starts the 15 minutes again (Guide 5.7.22.2).
+        _machine.Configure(RadioState.StartingUp)
+            .OnEntry(() => StartStateTimer(StartUpTime))
+            .Permit(Trigger.SwitchOff, RadioState.Off)
+            .PermitDynamic(Trigger.TimeUp, () =>
+                _isLocked ? RadioState.Locked
+                : Configuration.General.Password is null ? RadioState.Idle
+                : RadioState.EnteringPassword);
+
+        _machine.Configure(RadioState.EnteringPassword)
+            .OnEntry(transition =>
+            {
+                _enteredPassword = "";
+                if (transition.Source == RadioState.Locked)
+                {
+                    _isLocked = false;
+                    _wrongPasswords = 0;
+                }
+            })
+            .Permit(Trigger.SwitchOff, RadioState.Off)
+            .Permit(Trigger.PasswordAccepted, RadioState.Idle)
+            .Permit(Trigger.PasswordsUsedUp, RadioState.Locked);
+
+        _machine.Configure(RadioState.Locked)
+            .OnEntry(() =>
+            {
+                _isLocked = true;
+                StartStateTimer(LockTime);
+            })
+            .Permit(Trigger.SwitchOff, RadioState.Off)
+            .Permit(Trigger.TimeUp, RadioState.EnteringPassword);
+
+        _machine.Configure(RadioState.Idle)
+            .Permit(Trigger.SwitchOff, RadioState.Off)
+            .Permit(Trigger.StartTransmitting, RadioState.Transmitting)
+            .Permit(Trigger.CallStarted, RadioState.Receiving)
+            .Permit(Trigger.OpenMenu, RadioState.Menu);
+
+        _machine.Configure(RadioState.Transmitting)
+            .OnEntry(() => StartStateTimer(Transmission!.Channel.TimeOutTimer))
+            .OnExit(transition =>
+            {
+                if (transition.Trigger == Trigger.TimeUp)
+                {
+                    _rekeyAllowedAt = _clock.GetUtcNow() + Transmission!.Channel.RekeyDelay;
+                }
+                Transmission = null;
+            })
+            .Permit(Trigger.SwitchOff, RadioState.Off)
+            .Permit(Trigger.StopTransmitting, RadioState.Idle)
+            .Permit(Trigger.TimeUp, RadioState.Idle);
+
+        _machine.Configure(RadioState.Receiving)
+            .OnExit(() => IncomingCall = null)
+            .PermitReentry(Trigger.CallStarted)
+            .Permit(Trigger.SwitchOff, RadioState.Off)
+            .Permit(Trigger.CallEnded, RadioState.Idle)
+            .Permit(Trigger.StartTransmitting, RadioState.Transmitting);
+
+        _machine.Configure(RadioState.Menu)
+            .OnEntry(() => StartStateTimer(Configuration.Menu.HangTime))
+            .Permit(Trigger.SwitchOff, RadioState.Off)
+            .Permit(Trigger.CloseMenu, RadioState.Idle)
+            .Permit(Trigger.TimeUp, RadioState.Idle)
+            .Permit(Trigger.CallStarted, RadioState.Receiving)
+            .Permit(Trigger.StartTransmitting, RadioState.Transmitting);
+    }
+}
