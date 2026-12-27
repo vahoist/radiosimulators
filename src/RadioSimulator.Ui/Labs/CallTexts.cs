@@ -58,6 +58,10 @@ public static class CallTexts
         _ => throw new UnreachableException(),
     };
 
+    public static string Reason(this IStringLocalizer<InterfaceTexts> texts, LabCall call, Reception reception) =>
+        // An alarm has no voice.
+        call.Signal.IsEmergency && reception.Quality is not null ? texts["HearsAlarm"] : texts.Reason(reception);
+
     public static string Reason(this IStringLocalizer<InterfaceTexts> texts, Reception reception) => reception switch
     {
         { IsScrambled: true } => texts["HearsScrambled"],

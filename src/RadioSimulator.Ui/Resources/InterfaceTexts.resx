@@ -121,7 +121,7 @@
     <value>“{0}” isn't a group call. An RX group list can hold only group calls.</value>
   </data>
   <data name="ProblemFourDigitsExpected" xml:space="preserve">
-    <value>Use exactly four digits, in quotes.</value>
+    <value>Use exactly four digits. In a file, put them in quotes.</value>
   </data>
   <data name="ProblemDigitalOnly" xml:space="preserve">
     <value>This works only on a digital channel. Remove it or change the channel type.</value>
@@ -1047,8 +1047,8 @@
   <data name="OpenedFrom" xml:space="preserve">
     <value>Read from {0} ({1})</value>
   </data>
-  <data name="EmptySettings" xml:space="preserve">
-    <value>Empty settings</value>
+  <data name="SettingsWithoutDevice" xml:space="preserve">
+    <value>Settings without a device</value>
   </data>
   <data name="UnwrittenChanges" xml:space="preserve">
     <value>There are changes that are not written yet.</value>
@@ -1103,5 +1103,8 @@
   </data>
   <data name="SettingsFor" xml:space="preserve">
     <value>Settings for the model</value>
+  </data>
+  <data name="HearsAlarm" xml:space="preserve">
+    <value>The alarm arrives</value>
   </data>
 </root>

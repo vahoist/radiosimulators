@@ -1,3 +1,5 @@
+using RadioSimulator.Engine.Air;
+using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Labs;
 using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Radios;
@@ -6,6 +8,30 @@ namespace RadioSimulator.Engine.Tests.Labs;
 
 public class LabTests
 {
+    [Fact]
+    public void New_stations_keep_apart_and_the_first_radios_hear_each_other_well()
+    {
+        var lab = new TestLab();
+        for (var count = 0; count < Lab.MaxRadios; count++)
+        {
+            lab.Lab.AddNewRadio("Radio {0}", RadioModels.All[0]);
+        }
+        for (var count = 0; count < Lab.MaxRepeaters; count++)
+        {
+            lab.Lab.AddNewRepeater("Repeater {0}");
+        }
+
+        var places = lab.Lab.Stations.Select(station => station.Position).ToList();
+        Assert.All(places, place => Assert.All(places.Where(other => other != place), other =>
+            Assert.True(Math.Abs(other.X - place.X) >= 2.5 || Math.Abs(other.Y - place.Y) >= 1.5)));
+        Assert.Equal(places.Count, places.Distinct().Count());
+        var good = lab.Lab.Rules.LimitsOf(Link.RadioToRadio, PowerLevel.High).Good;
+        Assert.All(places.Take(3), place => Assert.All(places.Take(3), other => Assert.True(place.DistanceTo(other) <= good)));
+
+        lab.Lab.Remove(lab.Lab.Radios[4]);
+        Assert.Equal(places[4], lab.Lab.AddNewRadio("Radio {0}", RadioModels.All[0]).Position);
+    }
+
     [Fact]
     public void New_radios_of_every_model_hear_each_other()
     {

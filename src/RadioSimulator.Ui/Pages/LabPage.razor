@@ -78,7 +78,7 @@
                 else if (radio.LastResult is { } result && result.Call == Lab.LastCall)
                 {
                     <ResultBadge Reception="result.Reception" />
-                    @Texts.Reason(result.Reception)
+                    @Texts.Reason(result.Call, result.Reception)
                 }
             </p>
         </section>

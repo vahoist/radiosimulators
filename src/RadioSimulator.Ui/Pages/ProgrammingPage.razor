@@ -172,7 +172,7 @@
     {
         { Source: { } source } => Texts["OpenedFrom", source.Name, Session.ModelName],
         { FileName: { } name } => $"{name} ({Session.ModelName})",
-        _ => $"{Texts["EmptySettings"]} ({Session.ModelName})",
+        _ => $"{Texts["SettingsWithoutDevice"]} ({Session.ModelName})",
     };
 
     protected override async Task OnInitializedAsync()
