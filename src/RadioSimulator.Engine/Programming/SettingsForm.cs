@@ -5,8 +5,9 @@ using RadioSimulator.Engine.Models;
 namespace RadioSimulator.Engine.Programming;
 
 /// <summary>
-/// The sets and fields of the programming window, for one kind of device. They come from a data file. The names are those
-/// of CPS 2.0, and the section numbers are from its help, MN006055A01-AB.
+/// The sets and fields of the programming window, for one kind of device. They come from a data file. The names for Motorola
+/// devices are those of CPS 2.0, and the section numbers are from its help, MN006055A01-AB. Hytera's program has no public
+/// manual. So the names for its radios come from the user manuals, and the others are usual words of radio technology.
 /// </summary>
 /// <param name="EmptyJson">The smallest correct configuration.</param>
 public sealed record SettingsForm(string EmptyJson, IReadOnlyList<SettingsSet> Sets)
@@ -15,7 +16,11 @@ public sealed record SettingsForm(string EmptyJson, IReadOnlyList<SettingsSet> S
 
     public static SettingsForm Radio { get; } = Load("radio-form.json");
 
+    public static SettingsForm HyteraRadio { get; } = Load("hytera-radio-form.json");
+
     public static SettingsForm Repeater { get; } = Load("repeater-form.json");
+
+    public static SettingsForm Of(RadioModel model) => model.Maker == Maker.Hytera ? HyteraRadio : Radio;
 
     public SettingsSet SetOf(string itemPath) => Sets.Single(set => set.Path == SettingsPath.PatternOf(itemPath));
 
@@ -109,11 +114,11 @@ public sealed record SettingsField(
 {
     /// <summary>
     /// Whether a radio model has this setting. A button that it doesn't have can't be programmed, and neither can the long
-    /// press of the power key.
+    /// press of the power key. Not every radio has a password.
     /// </summary>
     public bool IsFor(RadioModel model) =>
-        Kind != SettingsKind.ButtonFunction
-        || model.Controls.Any(control => FieldReader.NameOf(control.Kind) == Path[..Path.IndexOf('.')]
+        Kind != SettingsKind.ButtonFunction ? Path != "password" || model.PasswordEntry is not null
+        : model.Controls.Any(control => FieldReader.NameOf(control.Kind) == Path[..Path.IndexOf('.')]
             && !(control.Kind == model.PowerKey?.Control && Path.EndsWith(".longPress", StringComparison.Ordinal)));
 
     /// <summary>What a button of a radio model can do.</summary>

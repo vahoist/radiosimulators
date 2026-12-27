@@ -1066,7 +1066,7 @@
     <value>Programming</value>
   </data>
   <data name="ProgrammingIntro" xml:space="preserve">
-    <value>Read a radio of the lab, change its settings and write them back. The steps and field names follow CPS 2.0.</value>
+    <value>Read a radio of the lab, change its settings and write them back. The steps and field names follow CPS 2.0. For Hytera radios, the names come from their user manuals.</value>
   </data>
   <data name="ProgramThis" xml:space="preserve">
     <value>Program {0}</value>

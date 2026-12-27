@@ -20,7 +20,7 @@ public class SettingsEditorTests
     [Fact]
     public void The_empty_configurations_are_correct()
     {
-        Assert.All(RadioModels.All, model => Assert.Empty(Codeplug.Read(SettingsForm.Radio.EmptyJson, model).Problems));
+        Assert.All(RadioModels.All, model => Assert.Empty(Codeplug.Read(SettingsForm.Of(model).EmptyJson, model).Problems));
         Assert.Empty(RepeaterCodeplug.Read(SettingsForm.Repeater.EmptyJson, RepeaterModel.Slr5500).Problems);
     }
 
@@ -52,6 +52,7 @@ public class SettingsEditorTests
         foreach (var (form, json, read) in new (SettingsForm, string, Func<string, IReadOnlyList<ConfigurationProblem>>)[]
         {
             (SettingsForm.Radio, SampleConfigurations.Read("student-1.json"), text => ConfigurationReader.Read(text).Problems),
+            (SettingsForm.HyteraRadio, SampleConfigurations.Read("hytera-hp785.json"), text => ConfigurationReader.Read(text).Problems),
             (SettingsForm.Repeater, SettingsForm.Repeater.EmptyJson, text => RepeaterCodeplug.Read(text, RepeaterModel.Slr5500).Problems),
         })
         {
@@ -211,6 +212,27 @@ public class SettingsEditorTests
         }
     }
 
+    [Fact]
+    public void Every_button_of_a_hytera_radio_is_in_its_form()
+    {
+        var model = RadioModels.All.Single(model => model.Name == "HP785");
+        var labels = SettingsForm.Of(model).SetOf("buttons").Fields.Where(field => field.IsFor(model)).Select(field => field.Label).ToList();
+
+        Assert.Contains("On-Off/P2/End Short Press", labels);
+        Assert.DoesNotContain("On-Off/P2/End Long Press", labels);
+        Assert.Contains("Up Long Press", labels);
+    }
+
+    [Theory]
+    [InlineData("PD505", false)]
+    [InlineData("HP785", true)]
+    public void Only_a_radio_with_a_password_has_the_field(string name, bool hasPassword)
+    {
+        var model = RadioModels.All.Single(model => model.Name == name);
+
+        Assert.Equal(hasPassword, SettingsForm.Of(model).SetOf("general").Fields.Single(field => field.Path == "password").IsFor(model));
+    }
+
     private SettingsField Field(string item, string path) => _editor.Form.SetOf(item).Fields.Single(field => field.Path == path);
 
     private void Set(string item, string path, System.Text.Json.Nodes.JsonNode value) => _editor.Set(item, Field(item, path), value);
@@ -220,8 +242,9 @@ public class SettingsEditorTests
     {
         Assert.All(RadioModels.All, model =>
         {
-            var editor = new SettingsEditor(SettingsForm.Radio, SettingsForm.Radio.EmptyJson);
-            var buttons = SettingsForm.Radio.SetOf("buttons").Fields
+            var form = SettingsForm.Of(model);
+            var editor = new SettingsEditor(form, form.EmptyJson);
+            var buttons = form.SetOf("buttons").Fields
                 .Where(field => field.Kind == SettingsKind.ButtonFunction && field.IsFor(model)).ToList();
             Assert.NotEmpty(buttons);
 
