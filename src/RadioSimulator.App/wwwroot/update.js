@@ -6,21 +6,31 @@
 
     const registration = await navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' });
 
+    const activate = worker => {
+        navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+        worker.postMessage('activate-update');
+    };
+
     // The notice is part of the app's layout, so it appears only once the app has started.
     const findNotice = async () => {
-        let notice;
-        while (!(notice = document.getElementById('update-notice'))) {
+        for (let attempt = 0; attempt < 75; attempt++) {
+            const notice = document.getElementById('update-notice');
+            if (notice) {
+                return notice;
+            }
             await new Promise(resolve => setTimeout(resolve, 200));
         }
-        return notice;
+        return null;
     };
 
     const offerUpdate = async worker => {
         const notice = await findNotice();
-        notice.querySelector('button').onclick = () => {
-            navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-            worker.postMessage('activate-update');
-        };
+        if (!notice) {
+            // The current version can't start, so there is no work to lose and the new one may fix it.
+            activate(worker);
+            return;
+        }
+        notice.querySelector('button').onclick = () => activate(worker);
         notice.hidden = false;
     };
 
