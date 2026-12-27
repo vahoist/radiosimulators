@@ -54,21 +54,25 @@ public enum ButtonFunction
     AllAlertTones,
     BatteryIndicator,
     ChannelAnnouncement,
+    Contacts,
     EmergencyOff,
     EmergencyOn,
     HighLowPower,
+    KeypadLock,
     Monitor,
     RepeaterTalkaround,
     Scan,
     TightNormalSquelch,
     VoiceAnnouncement,
+    ZoneSelection,
     ZoneToggle,
 }
 
 /// <param name="HangTime">2.9.1.2. Null means that the menu never closes by itself.</param>
-public sealed record MenuSettings(TimeSpan? HangTime, IReadOnlyList<MenuItem> Items);
+public sealed record MenuSettings(TimeSpan? HangTime, IReadOnlyList<MenuFeature> Items);
 
-public enum MenuItem { Zone, Contacts, Utilities }
+/// <summary>The parts of the menu that a configuration can hide.</summary>
+public enum MenuFeature { Zone, Contacts, Scan, Utilities }
 
 /// <param name="CallType">2.42.5.1</param>
 /// <param name="CallId">2.42.5.3</param>

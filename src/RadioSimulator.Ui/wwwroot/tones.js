@@ -7,6 +7,7 @@ const tones = {
     negative: [[400, 220]],
     alert: [[1000, 250]],
     talkPermit: [[1200, 60], [0, 40], [1200, 60], [0, 40], [1200, 60]],
+    key: [[1100, 40]],
     talkProhibit: [[350, 300]],
     passwordPrompt: [[900, 300]],
     emergencyAcknowledged: [[1000, 150], [1400, 150], [1000, 150], [1400, 150]],

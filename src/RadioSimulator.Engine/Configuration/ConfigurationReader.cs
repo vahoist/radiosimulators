@@ -73,7 +73,7 @@ public static class ConfigurationReader
         menu.IsInfinite("hangTimeSeconds")
             ? null
             : Seconds(menu.NumberChoice("hangTimeSeconds", MenuHangTimes, fallback: 10)),
-        menu.Choices("items", Enum.GetValues<MenuItem>()));
+        menu.Choices("items", Enum.GetValues<MenuFeature>()));
 
     private static Contact ReadContact(FieldReader contact)
     {

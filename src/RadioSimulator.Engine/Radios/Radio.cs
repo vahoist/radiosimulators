@@ -10,6 +10,7 @@ namespace RadioSimulator.Engine.Radios;
 /// </summary>
 /// <remarks>
 /// "CPS" is the CPS 2.0 Online Help, MN006055A01-AB. "Guide" is the DP4400e user guide, 68012007022-GP.
+/// "Keypad guide" is the DP4801 Ex full keypad user guide. "R7 guide" is the R7 user guide, MN007848A01-AL.
 /// </remarks>
 public sealed partial class Radio : IDisposable
 {
@@ -45,6 +46,8 @@ public sealed partial class Radio : IDisposable
         Configuration = configuration;
         AreTonesOn = configuration.General.AllTonesEnabled;
         IsVoiceAnnouncementOn = configuration.General.VoiceAnnouncementEnabled;
+        Language = configuration.General.Language;
+        _menuHangTime = configuration.Menu.HangTime;
         _clock = clock;
         ConfigureStates();
     }
@@ -79,6 +82,12 @@ public sealed partial class Radio : IDisposable
     public int Volume { get; private set; }
 
     public Zone Zone { get; private set; } = null!;
+
+    /// <summary>
+    /// How many channels the knob goes through. Without a display they are the positions of the knob, and with one
+    /// they are the channels of the zone.
+    /// </summary>
+    public int KnobPositions => Model.Display is null ? Model.Limits.ChannelsPerZone.Count : Math.Max(1, Zone.Channels.Count);
 
     /// <summary>The position of the channel knob, starting at 1.</summary>
     public int ChannelPosition { get; private set; } = 1;
@@ -118,7 +127,7 @@ public sealed partial class Radio : IDisposable
     public void TurnChannelKnob(int position)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(position, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(position, Model.Limits.ChannelsPerZone.Count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(position, KnobPositions);
         if (position != ChannelPosition)
         {
             ChannelPosition = position;
@@ -132,6 +141,8 @@ public sealed partial class Radio : IDisposable
         if (IsReady && Configuration.Zones[index] != Zone)
         {
             Zone = Configuration.Zones[index];
+            // The manuals don't say which channel comes first in a zone that is shorter, so this choice is ours.
+            ChannelPosition = Math.Min(ChannelPosition, KnobPositions);
             ChangeChannel();
             OnChanged();
         }
@@ -190,6 +201,7 @@ public sealed partial class Radio : IDisposable
         {
             _machine.Fire(Trigger.CallStarted);
             IncomingCall = call;
+            Notice = null;
             if (call.IsEmergency)
             {
                 ToneSounded?.Invoke(RadioTone.EmergencyReceived);
@@ -200,7 +212,14 @@ public sealed partial class Radio : IDisposable
 
     public void StopReceiving()
     {
+        var wasPrivate = IncomingCall is { CallType: CallType.Private };
         _machine.Fire(Trigger.CallEnded);
+        if (wasPrivate)
+        {
+            // Keypad guide, p. 25: a short tone sounds, and the display shows "Call Ended".
+            Sound(RadioTone.Alert);
+            Show(NoticeKind.CallEnded);
+        }
         OnChanged();
     }
 
@@ -214,9 +233,9 @@ public sealed partial class Radio : IDisposable
     /// <summary>Opens the menu of a model that has one. It closes by itself after the menu hang time (CPS 2.9.1.2).</summary>
     public void OpenMenu()
     {
-        if (Model.Menu.Count > 0)
+        if (VisibleMenu.Count > 0)
         {
-            _machine.Fire(Trigger.OpenMenu);
+            Open(MainMenu());
             OnChanged();
         }
     }
@@ -232,6 +251,7 @@ public sealed partial class Radio : IDisposable
         StopStateTimer();
         StopShowingBattery();
         ReleaseAllButtons();
+        StopKeys();
     }
 
     private void PressPtt()
@@ -247,7 +267,7 @@ public sealed partial class Radio : IDisposable
         {
             // Talkaround transmits with the receive settings (CPS 2.46.1.22).
             var frequency = IsTalkaround(Channel!) ? Channel!.RxFrequencyMhz : Channel!.TxFrequencyMhz;
-            Transmission = new(Channel, frequency, PowerOf(Channel), ContactOf(Channel));
+            Transmission = new(Channel, frequency, PowerOf(Channel), CalledContact(Channel));
             _machine.Fire(Trigger.StartTransmitting);
             if (HasTalkPermitTone(Channel))
             {
@@ -269,7 +289,7 @@ public sealed partial class Radio : IDisposable
             return Radios.TransmitBlock.ReceiveOnlyChannel;
         }
         // CPS 2.46.3.46
-        if (Channel.Digital is not null && ContactOf(Channel) is null)
+        if (Channel.Digital is not null && CalledContact(Channel) is null)
         {
             return Radios.TransmitBlock.NoContact;
         }
@@ -294,13 +314,18 @@ public sealed partial class Radio : IDisposable
         _ => throw new ArgumentOutOfRangeException(nameof(criteria)),
     };
 
+    /// <summary>PTT calls the contact that is marked in the menu, or the contact of the channel (Keypad guide, p. 50).</summary>
+    private Contact? CalledContact(Channel channel) =>
+        (channel.Digital is null ? null : SelectedContact) ?? ContactOf(channel);
+
     private Contact? ContactOf(Channel channel) =>
         Configuration.Contacts.FirstOrDefault(contact => contact.Name == channel.Digital?.Contact);
 
     /// <summary>The knob gives the first digit, and side buttons 1–3 the other three (Guide 5.7.22, CPS 2.4.15.2).</summary>
     private void EnterPasswordDigit(ControlKind control)
     {
-        if (control is not (ControlKind.Side1 or ControlKind.Side2 or ControlKind.Side3))
+        if (Model.PasswordEntry.Method != PasswordMethod.KnobAndSideButtons
+            || control is not (ControlKind.Side1 or ControlKind.Side2 or ControlKind.Side3))
         {
             return;
         }
@@ -334,6 +359,12 @@ public sealed partial class Radio : IDisposable
         else if (++_wrongPasswords == PasswordAttempts)
         {
             _machine.Fire(Trigger.PasswordsUsedUp);
+        }
+        else if (Model.Display is not null)
+        {
+            // R7 guide 11.11.1
+            Sound(RadioTone.Negative);
+            Show(NoticeKind.WrongPassword);
         }
     }
 
@@ -387,6 +418,7 @@ public sealed partial class Radio : IDisposable
                 IsMonitoring = false;
                 StopShowingBattery();
                 ReleaseAllButtons();
+                StopKeys();
                 _isPttRefused = false;
                 TransmitBlock = null;
             })
@@ -429,7 +461,7 @@ public sealed partial class Radio : IDisposable
             .OnEntry(transition =>
             {
                 // A radio with a password powers up after the correct one (Guide 5.7.22.1).
-                if (transition.Source is RadioState.StartingUp or RadioState.EnteringPassword)
+                if (IsPowerUpToneOn && transition.Source is (RadioState.StartingUp or RadioState.EnteringPassword))
                 {
                     Sound(RadioTone.PowerUp);
                 }
@@ -486,7 +518,8 @@ public sealed partial class Radio : IDisposable
             .Permit(Trigger.TimeUp, RadioState.Idle);
 
         _machine.Configure(RadioState.Menu)
-            .OnEntry(() => StartStateTimer(Configuration.Menu.HangTime))
+            .OnEntry(() => StartStateTimer(_menuHangTime))
+            .OnExit(_screens.Clear)
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .Permit(Trigger.CloseMenu, RadioState.Idle)
             .Permit(Trigger.TimeUp, RadioState.Idle)

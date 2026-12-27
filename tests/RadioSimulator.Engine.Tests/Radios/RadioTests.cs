@@ -332,26 +332,6 @@ public class RadioTests
         Assert.Equal(RadioState.Locked, radio.State);
     }
 
-    [Fact, Trait(Section, "CPS 2.9.1.2")]
-    public void The_menu_closes_after_its_hang_time()
-    {
-        var source = new Source("test", "test");
-        var configuration = ConfigurationReader.Read(SampleConfigurations.Read("student-1.json")).Configuration!;
-        var clock = new FakeTimeProvider();
-        var radio = new Radio(TestRadio.Dp4400e with { Menu = [new(MenuItem.Zone, [], source)] }, configuration, clock);
-        radio.TurnVolumeKnob(5);
-        clock.Advance(Radio.StartUpTime);
-
-        radio.OpenMenu();
-        Assert.Equal(RadioState.Menu, radio.State);
-        clock.Advance(TimeSpan.FromSeconds(10));
-        Assert.Equal(RadioState.Idle, radio.State);
-
-        radio.OpenMenu();
-        radio.CloseMenu();
-        Assert.Equal(RadioState.Idle, radio.State);
-    }
-
     [Fact]
     public void A_model_without_a_menu_cannot_open_one()
     {

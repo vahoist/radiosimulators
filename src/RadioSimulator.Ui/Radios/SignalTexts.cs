@@ -50,6 +50,9 @@ public static class SignalTexts
         LedState.TransmittingOnLowBattery => texts["StateTransmittingOnLowBattery"],
         LedState.OutOfRange => texts["StateOutOfRange"],
         LedState.MuteMode => texts["StateMuteMode"],
+        LedState.WrongPassword => texts["StateWrongPassword"],
+        LedState.BatteryMismatch => texts["StateBatteryMismatch"],
+        LedState.FlexibleReceiveList => texts["StateFlexibleReceiveList"],
         _ => throw new UnreachableException(),
     };
 
@@ -60,6 +63,7 @@ public static class SignalTexts
         RadioTone.Negative => texts["ToneNegative"],
         RadioTone.Alert => texts["ToneAlert"],
         RadioTone.TalkPermit => texts["ToneTalkPermit"],
+        RadioTone.Key => texts["ToneKey"],
         RadioTone.TalkProhibit => texts["ToneTalkProhibit"],
         RadioTone.PasswordPrompt => texts["TonePasswordPrompt"],
         RadioTone.EmergencyAcknowledged => texts["ToneEmergencyAcknowledged"],

@@ -495,4 +495,25 @@
   <data name="FunctionZoneToggle" xml:space="preserve">
     <value>Change the zone</value>
   </data>
+  <data name="FunctionContacts" xml:space="preserve">
+    <value>Open the contacts</value>
+  </data>
+  <data name="FunctionKeypadLock" xml:space="preserve">
+    <value>Lock/unlock the keypad</value>
+  </data>
+  <data name="FunctionZoneSelection" xml:space="preserve">
+    <value>Open the list of zones</value>
+  </data>
+  <data name="ToneKey" xml:space="preserve">
+    <value>Key tone</value>
+  </data>
+  <data name="StateWrongPassword" xml:space="preserve">
+    <value>Wrong password</value>
+  </data>
+  <data name="StateBatteryMismatch" xml:space="preserve">
+    <value>The battery doesn’t suit the radio</value>
+  </data>
+  <data name="StateFlexibleReceiveList" xml:space="preserve">
+    <value>Flexible Receive List is on</value>
+  </data>
 </root>

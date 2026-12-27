@@ -79,10 +79,20 @@ public sealed partial class Radio
             return;
         }
 
+        // P1 and P2 belong to the keypad. A lock that covers them too is our choice.
+        if (IsKeypadLocked && control is (ControlKind.P1 or ControlKind.P2) && !UnlocksKeypad(functions))
+        {
+            Show(NoticeKind.KeypadLocked);
+            return;
+        }
+
         var timer = _clock.CreateTimer(
             _ => OnLongPress(control), null, Configuration.Buttons.LongPress, Timeout.InfiniteTimeSpan);
         _holds[control] = new(functions, _clock.GetTimestamp(), timer);
     }
+
+    private static bool UnlocksKeypad(ButtonFunctions functions) =>
+        functions.ShortPress == ButtonFunction.KeypadLock || functions.LongPress == ButtonFunction.KeypadLock;
 
     private void OnLongPress(ControlKind control)
     {
@@ -137,7 +147,8 @@ public sealed partial class Radio
     {
         // The manuals don't describe the other functions during a transmission, so the radio ignores them.
         var isEmergency = function is ButtonFunction.EmergencyOn or ButtonFunction.EmergencyOff;
-        if (function == ButtonFunction.Unassigned || !(isEmergency || State is RadioState.Idle or RadioState.Receiving))
+        if (function == ButtonFunction.Unassigned
+            || !(isEmergency || State is RadioState.Idle or RadioState.Receiving or RadioState.Menu))
         {
             return;
         }
@@ -155,6 +166,9 @@ public sealed partial class Radio
             case ButtonFunction.ChannelAnnouncement:
                 Announce();
                 break;
+            case ButtonFunction.Contacts:
+                OpenFeature(MenuItem.Contacts);
+                break;
             case ButtonFunction.EmergencyOff:
                 _machine.Fire(Trigger.StopEmergency);
                 break;
@@ -163,6 +177,9 @@ public sealed partial class Radio
                 break;
             case ButtonFunction.HighLowPower:
                 Confirm(SwitchToLowPower());
+                break;
+            case ButtonFunction.KeypadLock:
+                SwitchKeypadLock();
                 break;
             case ButtonFunction.Monitor:
                 // Ex guide, Permanent Monitor, p. 23: the same tone sounds for on and off.
@@ -176,8 +193,7 @@ public sealed partial class Radio
                 Confirm(SwitchToTalkaround());
                 break;
             case ButtonFunction.Scan:
-                _scanSwitchedOn = !_scanSwitchedOn && Channel?.ScanList is not null;
-                Confirm(_scanSwitchedOn);
+                SwitchScan();
                 break;
             case ButtonFunction.TightNormalSquelch:
                 Confirm(SwitchToTightSquelch());
@@ -185,6 +201,9 @@ public sealed partial class Radio
             case ButtonFunction.VoiceAnnouncement:
                 IsVoiceAnnouncementOn = !IsVoiceAnnouncementOn;
                 Confirm(IsVoiceAnnouncementOn);
+                break;
+            case ButtonFunction.ZoneSelection:
+                OpenFeature(MenuItem.Zone);
                 break;
             case ButtonFunction.ZoneToggle:
                 SwitchZone();
@@ -203,6 +222,14 @@ public sealed partial class Radio
         {
             ToneSounded?.Invoke(tone);
         }
+    }
+
+    /// <summary>Keypad guide, p. 48; R7 guide, chapter 27.</summary>
+    private void SwitchScan()
+    {
+        _scanSwitchedOn = !_scanSwitchedOn && Channel?.ScanList is not null;
+        Confirm(_scanSwitchedOn);
+        Show(_scanSwitchedOn ? NoticeKind.ScanOn : NoticeKind.ScanOff);
     }
 
     /// <summary>Guide 5.8.6: a positive tone means low power, and a negative one high power.</summary>

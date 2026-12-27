@@ -16,4 +16,5 @@ Every rule has a `source`: `{ "manual": "<id from manuals>", "section": "<sectio
 | `bands` | List of `minMhz`, `maxMhz`, `lowPowerWatts`, `highPowerWatts`, `channelSpacingsKhz`. One radio works in one band |
 | `passwordEntry` | `method`: `knobAndSideButtons` or `keypad` |
 | `led` | List of `state`, `color` (`green`, `yellow`, `red`), `pattern` (`solid`, `blinking`, `doubleBlinking`). The states are in [`RadioModel.cs`](../src/RadioSimulator.Engine/Models/RadioModel.cs) |
-| `menu` | List of `item`, with an optional list of `items` inside it. Empty for a model without a menu |
+| `menu` | List of `item`, with an optional list of `items` inside it. Empty for a model without a menu. The names are in [`RadioModel.cs`](../src/RadioSimulator.Engine/Models/RadioModel.cs), and an item without `items` must be one that the engine knows |
+| `shortcuts` | Optional list of `shortcut`: `iconNumbers` (the main menu is a grid of icons that number keys open), `directChannelDial` (a number and Menu/OK select a channel) |

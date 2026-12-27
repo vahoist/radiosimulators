@@ -8,6 +8,7 @@ namespace RadioSimulator.Engine.Models;
 /// </summary>
 /// <param name="Display">Null when the model has no display.</param>
 /// <param name="Menu">Empty when the model has no menu.</param>
+/// <param name="Shortcuts">What the number keys do besides entering text.</param>
 public sealed record RadioModel(
     string Name,
     IReadOnlyList<Manual> Manuals,
@@ -18,10 +19,13 @@ public sealed record RadioModel(
     IReadOnlyList<FrequencyBand> Bands,
     PasswordEntry PasswordEntry,
     IReadOnlyList<LedRule> Led,
-    IReadOnlyList<MenuEntry> Menu)
+    IReadOnlyList<MenuEntry> Menu,
+    IReadOnlyList<KeypadShortcut> Shortcuts)
 {
     /// <summary>The version of the file format that this program reads.</summary>
     public const int FormatVersion = 1;
+
+    public bool Has(Shortcut shortcut) => Shortcuts.Any(item => item.Shortcut == shortcut);
 
     public bool Has(ControlKind control) => Controls.Any(item => item.Kind == control);
 
@@ -104,6 +108,9 @@ public enum LedState
     TransmittingOnLowBattery,
     OutOfRange,
     MuteMode,
+    WrongPassword,
+    BatteryMismatch,
+    FlexibleReceiveList,
 }
 
 public enum LedColor { Green, Yellow, Red }
@@ -111,3 +118,45 @@ public enum LedColor { Green, Yellow, Red }
 public enum LedPattern { Solid, Blinking, DoubleBlinking }
 
 public sealed record MenuEntry(MenuItem Item, IReadOnlyList<MenuEntry> Items, Source Source);
+
+/// <summary>What a menu can contain. Items that the simulator doesn't support yet are left out.</summary>
+public enum MenuItem
+{
+    Zone,
+    Contacts,
+    Scan,
+
+    /// <summary>The setting that switches the scan on and off.</summary>
+    ScanState,
+
+    Utilities,
+    RadioSettings,
+    Talkaround,
+    TonesAlerts,
+    AllTones,
+    TalkPermit,
+    KeypadTone,
+    PowerUpTone,
+    Power,
+    Display,
+    MenuTimer,
+    Squelch,
+    KeypadLock,
+    Languages,
+    LedIndicator,
+    VoiceAnnouncement,
+    RadioInfo,
+    BatteryInfo,
+    MyId,
+}
+
+public sealed record KeypadShortcut(Shortcut Shortcut, Source Source);
+
+public enum Shortcut
+{
+    /// <summary>The main menu is a grid of icons, and each number key opens one of them.</summary>
+    IconNumbers,
+
+    /// <summary>A number and Menu/OK on the home screen select the channel with this number.</summary>
+    DirectChannelDial,
+}
