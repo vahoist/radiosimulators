@@ -39,6 +39,8 @@ async function onActivate(event) {
     await Promise.all(cacheKeys
         .filter(key => key.startsWith(cacheNamePrefix) && key !== cacheName)
         .map(key => caches.delete(key)));
+    // Without this, the page of the first visit would work offline only after a reload.
+    await self.clients.claim();
 }
 
 async function onFetch(event) {

@@ -1575,4 +1575,49 @@
   <data name="AnswerKeyP1" xml:space="preserve">
     <value>P1/Відповідь</value>
   </data>
+  <data name="UpdateLater" xml:space="preserve">
+    <value>Пізніше</value>
+  </data>
+  <data name="OfflineUse" xml:space="preserve">
+    <value>Робота без інтернету</value>
+  </data>
+  <data name="OfflineReady" xml:space="preserve">
+    <value>Готово. Усі функції працюють без інтернету на цьому пристрої.</value>
+  </data>
+  <data name="OfflinePreparing" xml:space="preserve">
+    <value>Застосунок завантажується для роботи без інтернету. Не вимикайте інтернет ще мить.</value>
+  </data>
+  <data name="OfflineFailed" xml:space="preserve">
+    <value>Завантаження перервалося, тому застосунку поки що потрібен інтернет.</value>
+  </data>
+  <data name="OfflineInsecure" xml:space="preserve">
+    <value>Ця адреса не може працювати без інтернету. Збережіть лабораторію у файл, потім відкрийте захищену адресу й завантажте файл там:</value>
+  </data>
+  <data name="OfflineUnsupported" xml:space="preserve">
+    <value>Цей браузер не може зберегти застосунок для роботи без інтернету. Причиною може бути й приватне вікно.</value>
+  </data>
+  <data name="InstallApp" xml:space="preserve">
+    <value>Установити застосунок</value>
+  </data>
+  <data name="InstallByHand" xml:space="preserve">
+    <value>Щоб установити застосунок, скористайтеся меню браузера. На iPhone або iPad виберіть «Поширити», потім «На початковий екран». Після цього один раз відкрийте застосунок з увімкненим інтернетом.</value>
+  </data>
+  <data name="CheckForUpdates" xml:space="preserve">
+    <value>Перевірити оновлення</value>
+  </data>
+  <data name="CheckingForUpdates" xml:space="preserve">
+    <value>Перевірка…</value>
+  </data>
+  <data name="UpdateFound" xml:space="preserve">
+    <value>Завантажується нова версія. Коли вона буде готова, з'явиться повідомлення.</value>
+  </data>
+  <data name="NoUpdate" xml:space="preserve">
+    <value>У вас найновіша версія.</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Зараз не вдалося перевірити. Спробуйте ще раз, коли буде інтернет.</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Спробувати ще раз</value>
+  </data>
 </root>

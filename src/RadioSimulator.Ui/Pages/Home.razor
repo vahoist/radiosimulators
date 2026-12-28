@@ -4,6 +4,7 @@
 
 <h1>@Texts["AppName"]</h1>
 <p>@Texts["HomeIntro"]</p>
+<OfflineStatus />
 <h2>@Texts["ChooseRadio"]</h2>
 @foreach (var maker in RadioModels.All.GroupBy(model => model.Maker))
 {

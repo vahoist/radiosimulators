@@ -1575,4 +1575,49 @@
   <data name="AnswerKeyP1" xml:space="preserve">
     <value>P1/Answer</value>
   </data>
+  <data name="UpdateLater" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="OfflineUse" xml:space="preserve">
+    <value>Work without internet</value>
+  </data>
+  <data name="OfflineReady" xml:space="preserve">
+    <value>Ready. All functions work without internet on this device.</value>
+  </data>
+  <data name="OfflinePreparing" xml:space="preserve">
+    <value>Downloading the app for use without internet. Stay online for a moment.</value>
+  </data>
+  <data name="OfflineFailed" xml:space="preserve">
+    <value>The download was interrupted, so the app needs internet for now.</value>
+  </data>
+  <data name="OfflineInsecure" xml:space="preserve">
+    <value>This address can't work without internet. Save your lab to a file, then open the secure address and load the file there:</value>
+  </data>
+  <data name="OfflineUnsupported" xml:space="preserve">
+    <value>This browser can't keep the app for use without internet. A private window can also be the reason.</value>
+  </data>
+  <data name="InstallApp" xml:space="preserve">
+    <value>Install the app</value>
+  </data>
+  <data name="InstallByHand" xml:space="preserve">
+    <value>To install the app, use the browser's menu. On an iPhone or iPad, choose Share, then Add to Home Screen. Then open the app once while you are online.</value>
+  </data>
+  <data name="CheckForUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="CheckingForUpdates" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="UpdateFound" xml:space="preserve">
+    <value>A new version is downloading. A message will appear when it is ready.</value>
+  </data>
+  <data name="NoUpdate" xml:space="preserve">
+    <value>You have the newest version.</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Can't check now. Try again when you are online.</value>
+  </data>
+  <data name="TryAgain" xml:space="preserve">
+    <value>Try again</value>
+  </data>
 </root>

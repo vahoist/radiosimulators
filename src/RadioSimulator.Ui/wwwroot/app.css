@@ -43,13 +43,41 @@ footer p {
     background: #fff3c4;
 }
 
-#update-notice {
+#update-notice:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
     position: fixed;
+    z-index: 12;
     inset: auto 1rem 1rem auto;
+    max-width: calc(100vw - 4rem);
     padding: 0.75rem 1rem;
     border-radius: 0.5rem;
     color: #fff;
     background: #1f4e5f;
+}
+
+.offline-status {
+    max-width: 40rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #cbd2d9;
+    border-radius: 0.5rem;
+}
+
+.offline-status h2,
+.offline-status p {
+    margin: 0 0 0.5rem;
+}
+
+.offline-status button {
+    margin: 0 0.5rem 0.5rem 0;
+}
+
+#update-notice button {
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    font: inherit;
 }
 
 .site-header {

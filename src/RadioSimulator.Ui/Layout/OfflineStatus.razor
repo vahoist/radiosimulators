@@ -1,0 +1,102 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+@inject NavigationManager Navigation
+
+@* Says if the app works without internet, and helps to install it. The web app's update.js knows the state. *@
+@if (_state is { } state)
+{
+    <section class="offline-status" aria-labelledby="offline-status-title">
+        <h2 id="offline-status-title">@Texts["OfflineUse"]</h2>
+        <p role="status">@StatusText(state)</p>
+        @if (state.Offline == "insecure")
+        {
+            <p><a href="@SecureAddress">@SecureAddress</a></p>
+        }
+        else if (state.Offline == "ready")
+        {
+            @if (state.CanInstall)
+            {
+                <button type="button" @onclick="InstallAsync">@Texts["InstallApp"]</button>
+            }
+            <button type="button" disabled="@_isChecking" @onclick="CheckAsync">@Texts["CheckForUpdates"]</button>
+            <span role="status">@CheckText</span>
+            @if (!state.CanInstall && !state.Installed)
+            {
+                <p>@Texts["InstallByHand"]</p>
+            }
+        }
+        else if (state.Offline == "failed")
+        {
+            <button type="button" disabled="@_isChecking" @onclick="CheckAsync">@Texts["TryAgain"]</button>
+        }
+    </section>
+}
+
+@code {
+    private OfflineState? _state;
+    private DotNetObjectReference<OfflineStatus>? _receiver;
+    private bool _isChecking;
+    private string? _checkResult;
+
+    private string SecureAddress => Navigation.BaseUri.Replace("http:", "https:");
+
+    private string CheckText => _isChecking ? Texts["CheckingForUpdates"] : _checkResult switch
+    {
+        "found" => Texts["UpdateFound"],
+        "none" => Texts["NoUpdate"],
+        "failed" => Texts["UpdateCheckFailed"],
+        _ => "",
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        _receiver = DotNetObjectReference.Create(this);
+        try
+        {
+            ShowOfflineState(await Js.InvokeAsync<OfflineState>("offlineUse.watch", _receiver));
+        }
+        catch (JSException)
+        {
+            // This app has no update.js, so there is nothing to show.
+        }
+    }
+
+    [JSInvokable]
+    public void ShowOfflineState(OfflineState state)
+    {
+        _state = state;
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_state is not null)
+        {
+            await Js.InvokeVoidAsync("offlineUse.unwatch", _receiver);
+        }
+        _receiver?.Dispose();
+    }
+
+    private string StatusText(OfflineState state) => state.Offline switch
+    {
+        "ready" => Texts["OfflineReady"],
+        "preparing" => Texts["OfflinePreparing"],
+        "failed" => Texts["OfflineFailed"],
+        "insecure" => Texts["OfflineInsecure"],
+        _ => Texts["OfflineUnsupported"],
+    };
+
+    private async Task InstallAsync() => await Js.InvokeVoidAsync("offlineUse.install");
+
+    private async Task CheckAsync()
+    {
+        _isChecking = true;
+        _checkResult = await Js.InvokeAsync<string>("offlineUse.check");
+        _isChecking = false;
+    }
+}
