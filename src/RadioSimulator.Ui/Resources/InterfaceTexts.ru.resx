@@ -198,6 +198,42 @@
   <data name="SoundOn" xml:space="preserve">
     <value>Звук включён</value>
   </data>
+  <data name="RadioStatus" xml:space="preserve">
+    <value>Радиостанция</value>
+  </data>
+  <data name="RadioIsOff" xml:space="preserve">
+    <value>Выключена</value>
+  </data>
+  <data name="RadioIsReady" xml:space="preserve">
+    <value>Включена, готова к работе</value>
+  </data>
+  <data name="RadioShowsMenu" xml:space="preserve">
+    <value>Включена, открыто меню</value>
+  </data>
+  <data name="RadioWaitsForPassword" xml:space="preserve">
+    <value>Включена, ждёт пароль</value>
+  </data>
+  <data name="RadioWaitsForPuk" xml:space="preserve">
+    <value>Включена, ждёт PUK</value>
+  </data>
+  <data name="RadioWaitsForNewPin" xml:space="preserve">
+    <value>Включена, ждёт новый PIN</value>
+  </data>
+  <data name="RadioWakesRepeater" xml:space="preserve">
+    <value>Пробуждает ретранслятор</value>
+  </data>
+  <data name="RadioSendsEmergency" xml:space="preserve">
+    <value>Отправляет сигнал тревоги</value>
+  </data>
+  <data name="LightDark" xml:space="preserve">
+    <value>Не горит</value>
+  </data>
+  <data name="LightHasNothingToShow" xml:space="preserve">
+    <value>это нормально, сейчас не о чем сообщать</value>
+  </data>
+  <data name="LightIsSwitchedOff" xml:space="preserve">
+    <value>он выключен в меню радиостанции</value>
+  </data>
   <data name="LightOff" xml:space="preserve">
     <value>Выключен</value>
   </data>

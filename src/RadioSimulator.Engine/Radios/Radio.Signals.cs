@@ -47,7 +47,7 @@ public sealed partial class Radio
                 break;
             // The radio already transmits when it wakes a repeater.
             case RadioState.Transmitting or RadioState.WakingRepeater:
-                if (Battery == BatteryLevel.Low && State == RadioState.Transmitting)
+                if (Battery == BatteryLevel.Low)
                 {
                     yield return LedState.TransmittingOnLowBattery;
                 }
@@ -74,7 +74,8 @@ public sealed partial class Radio
                         _ => LedState.BatteryLow,
                     };
                 }
-                if (ChannelActivity != ChannelActivity.None)
+                // PT580H manual, LED Indicator, p. 3: only DMO has a light for a busy channel.
+                if (ChannelActivity != ChannelActivity.None && Channel?.Tetra?.Mode != TetraMode.Tmo)
                 {
                     yield return LedState.ChannelActivity;
                 }

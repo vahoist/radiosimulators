@@ -43,6 +43,18 @@ public class RepeaterTests
         Assert.Equal(Quality.Moderate, receiver.LastResult!.Reception.Quality);
     }
 
+    [Fact]
+    public void A_low_battery_already_shows_while_the_radio_wakes_the_repeater()
+    {
+        AddRepeater();
+        var caller = AddRadio(1);
+        caller.Radio.SetBattery(BatteryLevel.Low);
+
+        caller.Talk();
+
+        Assert.Equal((RadioState.WakingRepeater, LedState.TransmittingOnLowBattery), (caller.Radio.State, caller.Radio.Led!.State));
+    }
+
     [Fact, Trait(Section, "2.4.1.1")]
     public void The_first_radio_wakes_the_repeater_and_the_next_one_talks_at_once()
     {

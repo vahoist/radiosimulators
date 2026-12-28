@@ -6,12 +6,29 @@ using RadioSimulator.Ui.Resources;
 
 namespace RadioSimulator.Ui.Radios;
 
-/// <summary>Says in words what the light looks like, and what a light or a tone means.</summary>
+/// <summary>Says in words what the radio does, what the light looks like, and what a light or a tone means.</summary>
 public static class SignalTexts
 {
+    public static string Status(this IStringLocalizer<InterfaceTexts> texts, RadioState state) => state switch
+    {
+        RadioState.Off => texts["RadioIsOff"],
+        RadioState.StartingUp => texts["StatePoweringUp"],
+        RadioState.EnteringPassword => texts["RadioWaitsForPassword"],
+        RadioState.Locked => texts["StateLocked"],
+        RadioState.EnteringPuk => texts["RadioWaitsForPuk"],
+        RadioState.ChoosingPassword => texts["RadioWaitsForNewPin"],
+        RadioState.Idle => texts["RadioIsReady"],
+        RadioState.WakingRepeater => texts["RadioWakesRepeater"],
+        RadioState.Transmitting => texts["StateTransmitting"],
+        RadioState.Receiving => texts["StateReceivingCall"],
+        RadioState.Menu => texts["RadioShowsMenu"],
+        RadioState.SendingEmergency => texts["RadioSendsEmergency"],
+        _ => throw new UnreachableException(),
+    };
+
     /// <param name="rule">What the light shows, or null when it is dark.</param>
     public static string Light(this IStringLocalizer<InterfaceTexts> texts, LedRule? rule) =>
-        rule is null ? texts["LightOff"] : texts.Light(rule.Color, rule.Pattern);
+        rule is null ? texts["LightDark"] : texts.Light(rule.Color, rule.Pattern);
 
     public static string Light(this IStringLocalizer<InterfaceTexts> texts, LedColor color, LedPattern pattern) => (color, pattern) switch
     {

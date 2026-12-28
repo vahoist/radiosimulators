@@ -198,6 +198,42 @@
   <data name="SoundOn" xml:space="preserve">
     <value>Sound on</value>
   </data>
+  <data name="RadioStatus" xml:space="preserve">
+    <value>Radio</value>
+  </data>
+  <data name="RadioIsOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="RadioIsReady" xml:space="preserve">
+    <value>On, ready</value>
+  </data>
+  <data name="RadioShowsMenu" xml:space="preserve">
+    <value>On, the menu is open</value>
+  </data>
+  <data name="RadioWaitsForPassword" xml:space="preserve">
+    <value>On, waits for the password</value>
+  </data>
+  <data name="RadioWaitsForPuk" xml:space="preserve">
+    <value>On, waits for the PUK</value>
+  </data>
+  <data name="RadioWaitsForNewPin" xml:space="preserve">
+    <value>On, waits for a new PIN</value>
+  </data>
+  <data name="RadioWakesRepeater" xml:space="preserve">
+    <value>Waking the repeater</value>
+  </data>
+  <data name="RadioSendsEmergency" xml:space="preserve">
+    <value>Sending an emergency alarm</value>
+  </data>
+  <data name="LightDark" xml:space="preserve">
+    <value>Not lit</value>
+  </data>
+  <data name="LightHasNothingToShow" xml:space="preserve">
+    <value>this is normal, it has nothing to show now</value>
+  </data>
+  <data name="LightIsSwitchedOff" xml:space="preserve">
+    <value>it is switched off in the menu of the radio</value>
+  </data>
   <data name="LightOff" xml:space="preserve">
     <value>Off</value>
   </data>
