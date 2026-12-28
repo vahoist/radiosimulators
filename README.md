@@ -36,7 +36,7 @@ Each radio model is a data file. See [the format](docs/model-format.md).
 
 ## Publishing
 
-Every push to `main` is tested and published to GitHub Pages at https://vhstdomain.pp.ua. The app also works offline after the first visit.
+Every push to `main` is tested and published to GitHub Pages at https://vhstdomain.pp.ua. The app also works offline after the first visit, and can be installed from the browser. When there is internet, it downloads a new version in the background and asks before it switches to it. The browser allows this only on the `https` address.
 
 ## Projects
 
