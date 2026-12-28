@@ -352,7 +352,7 @@ public class MenuTests
     [Fact]
     public void An_unfinished_channel_number_disappears()
     {
-        var test = new TestRadio("R7 with keypad", "student-3.json");
+        var test = new TestRadio("R7", "student-3.json");
         var radio = test.Start();
         Type(radio, Digit1, Digit2, Star);
         Assert.Equal("1", radio.DialedNumber);
@@ -365,7 +365,7 @@ public class MenuTests
     [Fact, Trait(Section, "R7 guide 11.11.1")]
     public void A_wrong_password_lights_the_led_yellow()
     {
-        var radio = new TestRadio("R7 with keypad", "student-3.json", ("general.password", "\"9870\"")).Start();
+        var radio = new TestRadio("R7", "student-3.json", ("general.password", "\"9870\"")).Start();
 
         Type(radio, Digit1, Digit2, Digit3, Digit4);
 
@@ -430,7 +430,7 @@ public class MenuTests
     private static Radio Started(params (string Path, string? Value)[] changes) =>
         new TestRadio("DP4800e", "student-3.json", changes).Start();
 
-    private static Radio StartedR7() => new TestRadio("R7 with keypad", "student-3.json").Start();
+    private static Radio StartedR7() => new TestRadio("R7", "student-3.json").Start();
 
     private static (TestRadio Test, Radio Radio) Test()
     {

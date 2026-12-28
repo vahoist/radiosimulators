@@ -136,11 +136,13 @@ public sealed partial class Radio
         }
     }
 
-    /// <summary>On some radios, Up and Down do what is programmed when no menu is open.</summary>
+    /// <summary>On some radios, the arrow keys do what is programmed when no menu is open.</summary>
     private ControlKind? ButtonOf(RadioKey key) => key switch
     {
         RadioKey.Up when Model.Has(ControlKind.Up) => ControlKind.Up,
         RadioKey.Down when Model.Has(ControlKind.Down) => ControlKind.Down,
+        RadioKey.Left when Model.Has(ControlKind.Left) => ControlKind.Left,
+        RadioKey.Right when Model.Has(ControlKind.Right) => ControlKind.Right,
         _ => null,
     };
 
@@ -198,7 +200,16 @@ public sealed partial class Radio
 
     private void PressHomeKey(RadioKey key)
     {
-        if (key <= RadioKey.Digit9 && DialedNumber.Length < MaxDialedDigits)
+        if (OfferedPosition is not null)
+        {
+            PressKeyWhileChoosing(key);
+        }
+        else if (key is (RadioKey.Up or RadioKey.Down) && Model.Has(ControlKind.ChannelKeys))
+        {
+            // Mobile guide, Table 6
+            StepChannel(key == RadioKey.Up ? 1 : -1);
+        }
+        else if (key <= RadioKey.Digit9 && DialedNumber.Length < MaxDialedDigits)
         {
             Dial(DialedNumber + (int)key);
         }
@@ -225,6 +236,23 @@ public sealed partial class Radio
         else if (key == RadioKey.MenuOk)
         {
             OpenMenu();
+        }
+    }
+
+    /// <summary>Mobile guide 9.3</summary>
+    private void PressKeyWhileChoosing(RadioKey key)
+    {
+        switch (key)
+        {
+            case RadioKey.Up or RadioKey.Down:
+                OfferChannel(key == RadioKey.Up ? 1 : -1);
+                break;
+            case RadioKey.MenuOk:
+                SelectOfferedChannel();
+                break;
+            case RadioKey.Back or RadioKey.End:
+                StopSmartKnobTime();
+                break;
         }
     }
 

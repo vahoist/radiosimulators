@@ -32,7 +32,21 @@
   },
   "bands": [
     {"minMhz": 136, "maxMhz": 174, "lowPowerWatts": 1, "highPowerWatts": 5, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "productPage", "section": "Specifications, transmitter"}},
+    {"minMhz": 350, "maxMhz": 400, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "productPage", "section": "Specifications, frequency range and transmitter"}},
     {"minMhz": 400, "maxMhz": 470, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "productPage", "section": "Specifications, transmitter"}}
+  ],
+  "parameters": [
+    {"parameter": "dimensions", "values": ["115", "54", "27"], "source": {"manual": "productPage", "section": "Specifications, dimensions, 1500 mAh battery"}},
+    {"parameter": "weight", "values": ["260"], "source": {"manual": "productPage", "section": "Specifications, weight, 1500 mAh battery"}},
+    {"parameter": "battery", "values": ["Li-ion", "1500"], "source": {"manual": "productPage", "section": "Specifications, battery"}},
+    {"parameter": "batteryLife", "values": ["16", "11.5"], "source": {"manual": "productPage", "section": "Specifications, battery life, 1500 mAh"}},
+    {"parameter": "supplyVoltage", "values": ["7.4"], "source": {"manual": "productPage", "section": "Specifications, operating voltage"}},
+    {"parameter": "analogSensitivity", "values": ["0.3"], "source": {"manual": "productPage", "section": "Specifications, receiver, 12 dB SINAD"}},
+    {"parameter": "digitalSensitivity", "values": ["0.22"], "source": {"manual": "productPage", "section": "Specifications, receiver, 5% BER"}},
+    {"parameter": "frequencyStability", "values": ["0.5"], "source": {"manual": "productPage", "section": "Specifications, frequency stability"}},
+    {"parameter": "audioPower", "values": ["0.5"], "source": {"manual": "productPage", "section": "Specifications, rated audio power output"}},
+    {"parameter": "operatingTemperature", "values": ["-30", "60"], "source": {"manual": "productPage", "section": "Specifications, operating temperature"}},
+    {"parameter": "protection", "values": ["IP54"], "source": {"manual": "productPage", "section": "Specifications, dust and water protection"}}
   ],
   "led": [
     {"state": "poweringUp", "color": "green", "pattern": "blinking", "source": {"manual": "ownerManual", "section": "LED Indicator, p. 5"}},

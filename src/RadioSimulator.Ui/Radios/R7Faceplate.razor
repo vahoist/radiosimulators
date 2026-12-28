@@ -1,5 +1,5 @@
-@* The parts follow the R7 user guide (chapter 4 Radio Overview, pp. 31–35). One of the two versions has no display and no keypad. *@
-<RadioBody Radio="Radio" Name="R7" Height="@Height">
+@* The parts follow the R7 user guide (chapter 4 Radio Overview, pp. 31–35). The R7a has no display and no keypad. *@
+<RadioBody Radio="Radio" Name="@Radio.Model.Name" Height="@Height">
     <Drawing>
         @* The guide names the side buttons after their dots. *@
         <g fill="#d5dbe0">
@@ -16,7 +16,7 @@
             }
             else
             {
-                @for (var y = 420; y <= 570; y += 30)
+                @for (var y = 250; y <= 400; y += 30)
                 {
                     <rect x="69" y="@y" width="160" height="12" rx="6" />
                 }

@@ -11,6 +11,7 @@ namespace RadioSimulator.Engine.Radios;
 /// <remarks>
 /// "CPS" is the CPS 2.0 Online Help, MN006055A01-AB. "Guide" is the DP4400e user guide, 68012007022-GP.
 /// "Keypad guide" is the DP4801 Ex full keypad user guide. "R7 guide" is the R7 user guide, MN007848A01-AL.
+/// "Mobile guide" is the DM4000/DM4000e user guide, MN008320A01-AC.
 /// "HP78X manual" is the HP78X user manual R2.0 of Hytera, "PT580H manual" the PT580H Plus user manual, and "F4 manual" the
 /// PT580H Plus F4 owner's manual. What a Hytera radio does differently is in its model file.
 /// </remarks>
@@ -54,6 +55,10 @@ public sealed partial class Radio : IDisposable
 
     private ITimer? _powerTimer;
     private ITimer? _smartKnobTimer;
+    private ITimer? _knobHoldTimer;
+
+    /// <summary>The knob is pressed while it offers a channel, so letting it go selects this channel.</summary>
+    private bool _knobSelects;
 
     /// <summary>PTT is held, but the radio doesn't transmit.</summary>
     private bool _isPttRefused;
@@ -66,7 +71,7 @@ public sealed partial class Radio : IDisposable
         Model = model;
         Configuration = configuration;
         AreTonesOn = configuration.General.AllTonesEnabled;
-        IsNightModeOn = model.Technology != Technology.Tetra;
+        IsNightModeOn = model is { Maker: Maker.Hytera, Technology: Technology.Dmr };
         _password = configuration.General.Password;
         IsVoiceAnnouncementOn = configuration.General.VoiceAnnouncementEnabled;
         Language = configuration.General.Language;
@@ -170,6 +175,17 @@ public sealed partial class Radio : IDisposable
     public bool IsSmartKnobOnChannels { get; private set; }
 
     /// <summary>
+    /// The channel position that a knob offers after a hold, or null. The radio stays on its channel until the user
+    /// selects the offered one (Mobile guide 9.3).
+    /// </summary>
+    public int? OfferedPosition { get; private set; }
+
+    /// <summary>What a channel knob or a Smart Knob on the channels shows.</summary>
+    public int KnobPosition => OfferedPosition ?? ChannelPosition;
+
+    private bool OffersChannels => Model.SmartKnob is { ChannelsAfter: KnobPress.Hold };
+
+    /// <summary>
     /// How many clicks the Smart Knob is to the right of its first position. The knob has no end positions,
     /// so it also turns when that changes nothing.
     /// </summary>
@@ -208,12 +224,18 @@ public sealed partial class Radio : IDisposable
     public void TurnSmartKnob(int step)
     {
         SmartKnobClicks += step;
+        _knobHoldTimer?.Dispose();
+        _knobSelects = false;
         if (!IsReady)
         {
             OnChanged();
             return;
         }
-        if (IsSmartKnobOnChannels)
+        if (OfferedPosition is not null)
+        {
+            OfferChannel(step);
+        }
+        else if (IsSmartKnobOnChannels)
         {
             // The manual doesn't say what a turn does to the 5 seconds. Here they start again.
             StartSmartKnobTime();
@@ -306,9 +328,16 @@ public sealed partial class Radio : IDisposable
 
         if (control == Model.PowerKey?.Control)
         {
-            // The manuals say "long press" without a time, so it is the one of the other keys.
-            _powerTimer = _clock.CreateTimer(
-                _ => SwitchPower(), null, Configuration.Buttons.LongPress, Timeout.InfiniteTimeSpan);
+            if (State == RadioState.Off && Model.PowerKey!.SwitchesOn == KeyPress.ShortPress)
+            {
+                SwitchPower();
+            }
+            else
+            {
+                // The manuals say "long press" without a time, so it is the one of the other keys.
+                _powerTimer = _clock.CreateTimer(
+                    _ => SwitchPower(), null, Configuration.Buttons.LongPress, Timeout.InfiniteTimeSpan);
+            }
         }
 
         if (control == ControlKind.Ptt)
@@ -321,12 +350,9 @@ public sealed partial class Radio : IDisposable
         }
         else if (control == ControlKind.SmartKnob)
         {
-            if (IsReady)
-            {
-                StartSmartKnobTime();
-            }
+            PressSmartKnob();
         }
-        else if (State == RadioState.Menu && control == Model.PowerKey?.Control)
+        else if (State == RadioState.Menu && control == ControlKind.P2 && control == Model.PowerKey?.Control)
         {
             // HP78X manual 2.1: this key is also the End key.
             CloseMenu();
@@ -353,6 +379,14 @@ public sealed partial class Radio : IDisposable
         {
             _isPttRefused = false;
             _machine.Fire(Trigger.StopTransmitting);
+        }
+        else if (control == ControlKind.SmartKnob)
+        {
+            _knobHoldTimer?.Dispose();
+            if (_knobSelects)
+            {
+                SelectOfferedChannel();
+            }
         }
         else
         {
@@ -451,6 +485,57 @@ public sealed partial class Radio : IDisposable
         OnChanged();
     }
 
+    private void PressSmartKnob()
+    {
+        if (!OffersChannels)
+        {
+            if (IsReady)
+            {
+                StartSmartKnobTime();
+            }
+        }
+        else if (OfferedPosition is not null)
+        {
+            _knobSelects = true;
+        }
+        else if (State == RadioState.Idle)
+        {
+            _knobHoldTimer = _clock.CreateTimer(_ =>
+            {
+                if (State == RadioState.Idle)
+                {
+                    OfferChannel(0);
+                    OnChanged();
+                }
+            }, null, Configuration.Buttons.LongPress, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    /// <summary>Mobile guide 9.3: the user can take the time of the menu timer to choose.</summary>
+    private void OfferChannel(int step)
+    {
+        var position = ((KnobPosition - 1 + step) % KnobPositions + KnobPositions) % KnobPositions + 1;
+        StopSmartKnobTime();
+        Dial("");
+        IsSmartKnobOnChannels = true;
+        OfferedPosition = position;
+        _smartKnobTimer = _clock.CreateTimer(_ =>
+        {
+            StopSmartKnobTime();
+            OnChanged();
+        }, null, _menuHangTime ?? Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+    }
+
+    private void SelectOfferedChannel()
+    {
+        var position = OfferedPosition;
+        StopSmartKnobTime();
+        if (position is not null)
+        {
+            TurnChannelKnob(position.Value);
+        }
+    }
+
     private void StartSmartKnobTime()
     {
         StopSmartKnobTime();
@@ -465,7 +550,10 @@ public sealed partial class Radio : IDisposable
     private void StopSmartKnobTime()
     {
         _smartKnobTimer?.Dispose();
+        _knobHoldTimer?.Dispose();
+        _knobSelects = false;
         IsSmartKnobOnChannels = false;
+        OfferedPosition = null;
     }
 
     /// <summary>After the last channel comes the first one.</summary>
@@ -715,6 +803,11 @@ public sealed partial class Radio : IDisposable
     {
         ChannelActivity = ChannelActivity.None;
         IsMonitoring = false;
+        if (OffersChannels)
+        {
+            // A button can change the zone or channel in the meantime.
+            StopSmartKnobTime();
+        }
         MissUnansweredCall();
         ForgetReply();
         TransmitBlock = null;
@@ -829,7 +922,14 @@ public sealed partial class Radio : IDisposable
                 }
             })
             // The monitor stays on while the radio plays what it hears.
-            .OnExit(transition => IsMonitoring &= transition.Destination == RadioState.Receiving)
+            .OnExit(transition =>
+            {
+                IsMonitoring &= transition.Destination == RadioState.Receiving;
+                if (OffersChannels)
+                {
+                    StopSmartKnobTime();
+                }
+            })
             .Permit(Trigger.SwitchOff, RadioState.Off)
             .Permit(Trigger.StartTransmitting, RadioState.Transmitting)
             .Permit(Trigger.WakeRepeater, RadioState.WakingRepeater)

@@ -16,6 +16,10 @@
     {"kind": "side1", "label": "SK1", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
     {"kind": "side2", "label": "SK2", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
     {"kind": "emergency", "label": "Emergency", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
+    {"kind": "up", "source": {"manual": "ownersManual", "section": "Programmable functions, pp. 8–9"}},
+    {"kind": "down", "source": {"manual": "ownersManual", "section": "Programmable functions, pp. 8–9"}},
+    {"kind": "left", "source": {"manual": "ownersManual", "section": "Programmable functions, pp. 8–9"}},
+    {"kind": "right", "source": {"manual": "ownersManual", "section": "Programmable functions, pp. 8–9"}},
     {"kind": "menuKeys", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
     {"kind": "keypad", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}}
   ],
@@ -36,6 +40,18 @@
     {"minMhz": 405, "maxMhz": 475, "lowPowerWatts": 3, "highPowerWatts": 3, "channelSpacingsKhz": [25], "source": {"manual": "productPage", "section": "Specifications, frequency range and RF power class. The radio chooses one of its five power levels itself"}}
   ],
   "passwordEntry": {"method": "keypad", "afterWrongPasswords": "puk", "source": {"manual": "userManual", "section": "PIN, p. 5"}},
+  "parameters": [
+    {"parameter": "dimensions", "values": ["127.5", "55", "36.5"], "source": {"manual": "productPage", "section": "Specifications, dimensions"}},
+    {"parameter": "weight", "values": ["374"], "source": {"manual": "productPage", "section": "Specifications, weight, with the standard battery and antenna"}},
+    {"parameter": "battery", "values": ["Li-ion", "1800"], "source": {"manual": "productPage", "section": "Specifications, battery life"}},
+    {"parameter": "batteryLife", "values": ["20"], "source": {"manual": "productPage", "section": "Specifications, battery life, 1800 mAh"}},
+    {"parameter": "staticSensitivity", "values": ["-116"], "source": {"manual": "productPage", "section": "Specifications, receiver, static"}},
+    {"parameter": "dynamicSensitivity", "values": ["-107"], "source": {"manual": "productPage", "section": "Specifications, receiver, dynamic"}},
+    {"parameter": "audioPower", "values": ["2"], "source": {"manual": "productPage", "section": "Specifications, audio power output"}},
+    {"parameter": "gnss", "values": ["some"], "source": {"manual": "productPage", "section": "Specifications, GPS, on the GPS models"}},
+    {"parameter": "operatingTemperature", "values": ["-30", "60"], "source": {"manual": "productPage", "section": "Specifications, operating temperature"}},
+    {"parameter": "protection", "values": ["IP65, IP66, IP67, IP68"], "source": {"manual": "productPage", "section": "Specifications, dust and water"}}
+  ],
   "led": [
     {"state": "transmitting", "color": "red", "pattern": "solid", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}},
     {"state": "batteryWarning", "color": "red", "pattern": "slowBlinking", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}},

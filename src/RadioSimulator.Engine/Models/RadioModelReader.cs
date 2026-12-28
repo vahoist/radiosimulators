@@ -35,7 +35,10 @@ public static class RadioModelReader
             limits.Object("channelsPerZone", ReadLimit))),
         ReadBands(file),
         file.Has("powerKey")
-            ? file.Object("powerKey", key => new PowerKey(key.Choice<ControlKind>("control"), ReadSource(key)))
+            ? file.Object("powerKey", key => new PowerKey(key.Choice<ControlKind>("control"), key.Choice<KeyPress>("switchesOn", KeyPress.LongPress), ReadSource(key)))
+            : null,
+        file.Has("smartKnob")
+            ? file.Object("smartKnob", knob => new SmartKnobRule(knob.Choice<KnobPress>("channelsAfter"), ReadSource(knob)))
             : null,
         file.Has("passwordEntry")
             ? file.Object("passwordEntry", entry => new PasswordEntry(
@@ -43,6 +46,8 @@ public static class RadioModelReader
                 entry.Choice<AfterWrongPasswords>("afterWrongPasswords"),
                 ReadSource(entry)))
             : null,
+        RequiredList(file, "parameters", item => new TechnicalParameter(
+            item.Choice<Parameter>("parameter"), item.Texts("values"), ReadSource(item))),
         RequiredList(file, "led", rule => new LedRule(
             rule.Choice<LedState>("state"), rule.Choice<LedColor>("color"), rule.Choice<LedPattern>("pattern"), ReadSource(rule))),
         file.Objects("menu", ReadMenuEntry),
@@ -84,6 +89,7 @@ public static class RadioModelReader
         FindDuplicates("manuals", "id", model.Manuals.Select(manual => manual.Id));
         FindDuplicates("controls", "kind", model.Controls.Select(control => control.Kind));
         FindDuplicates("functions", "function", model.Functions.Select(item => item.Function));
+        FindDuplicates("parameters", "parameter", model.Parameters.Select(item => item.Parameter));
         FindDuplicates("led", "state", model.Led.Select(rule => rule.State));
 
         var manuals = model.Manuals.Select(manual => manual.Id).ToHashSet();
@@ -113,10 +119,12 @@ public static class RadioModelReader
         return single
             .Concat(model.Display is { } display ? [(display.Source, "display")] : [])
             .Concat(model.PowerKey is { } key ? [(key.Source, "powerKey")] : [])
+            .Concat(model.SmartKnob is { } knob ? [(knob.Source, "smartKnob")] : [])
             .Concat(model.PasswordEntry is { } entry ? [(entry.Source, "passwordEntry")] : [])
             .Concat(model.Controls.Select((control, index) => (control.Source, $"controls[{index}]")))
             .Concat(model.Functions.Select((item, index) => (item.Source, $"functions[{index}]")))
             .Concat(model.Bands.Select((band, index) => (band.Source, $"bands[{index}]")))
+            .Concat(model.Parameters.Select((item, index) => (item.Source, $"parameters[{index}]")))
             .Concat(model.Led.Select((rule, index) => (rule.Source, $"led[{index}]")))
             .Concat(MenuSources(model.Menu, "menu"))
             .Concat(model.Shortcuts.Select((item, index) => (item.Source, $"shortcuts[{index}]")));

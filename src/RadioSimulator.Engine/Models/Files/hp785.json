@@ -41,10 +41,26 @@
   },
   "bands": [
     {"minMhz": 136, "maxMhz": 174, "lowPowerWatts": 1, "highPowerWatts": 5, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "Specifications, transmitter"}},
-    {"minMhz": 350, "maxMhz": 470, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "Specifications, transmitter"}}
+    {"minMhz": 350, "maxMhz": 470, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "Specifications, transmitter"}},
+    {"minMhz": 450, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "productPage", "section": "Specifications, frequency range. The power is the UHF power of the HP782 page"}}
   ],
   "powerKey": {"control": "p2", "source": {"manual": "userManual", "section": "4.1 Turning On or Off the Radio, p. 12"}},
   "passwordEntry": {"method": "keypad", "afterWrongPasswords": "reprogram", "source": {"manual": "userManual", "section": "8.1.3 Security Settings, p. 34"}},
+  "parameters": [
+    {"parameter": "dimensions", "values": ["132", "55", "29.5"], "source": {"manual": "productPage", "section": "Specifications, dimensions, 2400 mAh battery"}},
+    {"parameter": "weight", "values": ["310"], "source": {"manual": "productPage", "section": "Specifications, weight, 2400 mAh battery"}},
+    {"parameter": "battery", "values": ["Li-Po", "2400"], "source": {"manual": "productPage", "section": "Specifications, battery"}},
+    {"parameter": "batteryLife", "values": ["24"], "source": {"manual": "productPage", "section": "Specifications, battery life, 2400 mAh, GNSS off"}},
+    {"parameter": "supplyVoltage", "values": ["7.7"], "source": {"manual": "productPage", "section": "Specifications, operating voltage"}},
+    {"parameter": "analogSensitivity", "values": ["0.18"], "source": {"manual": "dataSheet", "section": "Specifications, receiver, 12 dB SINAD"}},
+    {"parameter": "digitalSensitivity", "values": ["0.18"], "source": {"manual": "dataSheet", "section": "Specifications, receiver, 5% BER"}},
+    {"parameter": "frequencyStability", "values": ["0.5"], "source": {"manual": "dataSheet", "section": "Specifications, frequency stability"}},
+    {"parameter": "audioPower", "values": ["0.5"], "source": {"manual": "dataSheet", "section": "Specifications, rated audio power output"}},
+    {"parameter": "bluetooth", "values": ["5.0"], "source": {"manual": "productPage", "section": "Specifications, BT"}},
+    {"parameter": "gnss", "values": ["some"], "source": {"manual": "dataSheet", "section": "Specifications, GPS, on the GPS models"}},
+    {"parameter": "operatingTemperature", "values": ["-30", "60"], "source": {"manual": "productPage", "section": "Specifications, operating temperature"}},
+    {"parameter": "protection", "values": ["IP66, IP68"], "source": {"manual": "productPage", "section": "Specifications, dust and water protection"}}
+  ],
   "led": [
     {"state": "poweringUp", "color": "green", "pattern": "blinking", "source": {"manual": "userManual", "section": "5.2 LED Indicator, p. 16"}},
     {"state": "transmitting", "color": "red", "pattern": "solid", "source": {"manual": "userManual", "section": "5.2 LED Indicator, p. 16"}},

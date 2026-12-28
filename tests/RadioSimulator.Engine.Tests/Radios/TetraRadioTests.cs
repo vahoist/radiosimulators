@@ -12,6 +12,21 @@ public class TetraRadioTests
 
     private Radio Radio => _test.Radio;
 
+    /// <summary>F4 owner's manual, pp. 8–9</summary>
+    [Fact]
+    public void An_arrow_key_does_what_is_programmed_until_a_menu_is_open()
+    {
+        var radio = new TestRadio("PT580H Plus", "hytera-pt580h-plus.json", ("buttons.left", """{ "shortPress": "contacts" }""")).Start();
+
+        radio.PressKey(RadioKey.Left);
+        radio.ReleaseKey(RadioKey.Left);
+        Assert.Equal(MenuItem.Contacts, radio.Menu!.Title);
+
+        radio.PressKey(RadioKey.Left);
+        radio.ReleaseKey(RadioKey.Left);
+        Assert.Equal(MenuItem.Contacts, radio.Menu!.Title);
+    }
+
     [Fact]
     public void The_light_follows_dmo()
     {

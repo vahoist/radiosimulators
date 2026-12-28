@@ -30,6 +30,10 @@ public static class ScreenTextExtensions
             RadioState.SendingEmergency => new(radio.Word(ScreenWord.Emergency), radio.Zone.Name, radio.Channel?.Name ?? ""),
             RadioState.Transmitting or RadioState.WakingRepeater => WhileTransmitting(radio.Transmission!),
             RadioState.Receiving => WhileReceiving(radio.IncomingCall!, radio),
+            // DM4000 guide 9.3. The guide doesn't give the words, so the layout is ours.
+            _ when radio.OfferedPosition is { } position => new(
+                radio.Zone.Channels.ElementAtOrDefault(position - 1)?.Name ?? radio.Word(ScreenWord.Unprogrammed),
+                $"{radio.Word(ScreenWord.ChannelNumber)}: {position}/{radio.KnobPositions}"),
             _ when radio.DialedNumber.Length > 0 => new(radio.DialedNumber + "_", radio.Word(
                 radio.Model.Has(Shortcut.IndividualDial) ? ScreenWord.RadioNumber : ScreenWord.ChannelNumber)),
             _ when radio.IsOutOfService => new(radio.Word(ScreenWord.NoService), radio.Zone.Name),

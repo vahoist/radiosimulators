@@ -1,0 +1,30 @@
+@* The 160 × 72 display of the DM4600e. The guide gives the icons and the words, and shows the names of P1–P4 in the last line
+   (5 Radio Overview, figure 3). The exact layout is ours. *@
+@if (Radio.State is not RadioState.Off)
+{
+    <div class="screen-content dm4600-screen @(Radio.IsNightModeOn ? "night" : "")" lang="@Radio.Language.Code()">
+        <StatusIcons Radio="Radio" />
+        @if (Radio.Menu is { } menu && Radio.Notice is null)
+        {
+            <ScreenMenu Radio="Radio" Menu="menu" VisibleRows="@(menu.Title is null ? 4 : 3)" />
+        }
+        else
+        {
+            <ScreenMessage Text="@Radio.ScreenText()" />
+            <div class="button-names">
+                @foreach (var button in Buttons)
+                {
+                    <span>@RadioTexts.ShortName(Radio.Configuration.Buttons.Functions[button].ShortPress, Radio.Language)</span>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private static readonly IReadOnlyList<ProgrammableButton> Buttons =
+        [ProgrammableButton.P1, ProgrammableButton.P2, ProgrammableButton.P3, ProgrammableButton.P4];
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+}

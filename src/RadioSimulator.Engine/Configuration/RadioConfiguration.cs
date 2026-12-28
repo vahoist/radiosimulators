@@ -51,7 +51,7 @@ public sealed record ButtonSettings(
     TimeSpan EmergencyShortPress,
     IReadOnlyDictionary<ProgrammableButton, ButtonFunctions> Functions);
 
-public enum ProgrammableButton { Side1, Side2, Side3, Emergency, P1, P2, Up, Down }
+public enum ProgrammableButton { Side1, Side2, Side3, Emergency, P1, P2, P3, P4, Up, Down, Left, Right }
 
 public sealed record ButtonFunctions(ButtonFunction ShortPress, ButtonFunction LongPress);
 

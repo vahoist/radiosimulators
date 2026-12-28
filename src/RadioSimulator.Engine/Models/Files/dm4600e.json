@@ -1,0 +1,95 @@
+{
+  "formatVersion": 1,
+  "name": "DM4600e",
+  "maker": "motorola",
+  "manuals": [
+    {"id": "userGuide", "title": "MOTOTRBO DM4000/DM4000e Series Mobile Radio User Guide, MN008320A01-AC", "link": "https://s3-eu-west-1.amazonaws.com/radiotrade/Manuals/MN008320A01-AC_multilingual_MOTOTRBO_DM4000_DM4000e_Series_Mobile_Radio_User_Guide.pdf"},
+    {"id": "dataSheet", "title": "MOTOTRBO DM4000e Series Data Sheet EMEA", "link": "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Mobiles/dm4000e-series-datasheet-emea-eng.pdf"},
+    {"id": "serviceManual", "title": "MOTOTRBO DM4400e/DM4401e/DM4600e/DM4601e Basic Service Manual, MN002204A01-AE", "link": "https://shop.airadio.de/media/productFiles/DM4401e_MN002204A01_AE_DM4000e_BSM_EMEA.pdf"}
+  ],
+  "display": {"widthPixels": 160, "heightPixels": 72, "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
+  "controls": [
+    {"kind": "power", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
+    {"kind": "smartKnob", "label": "Volume/Channel", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
+    {"kind": "p1", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
+    {"kind": "p2", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
+    {"kind": "p3", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
+    {"kind": "p4", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
+    {"kind": "menuKeys", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
+    {"kind": "channelKeys", "label": "Channel Up/Down", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
+    {"kind": "ptt", "source": {"manual": "userGuide", "section": "11.1 Making Calls on the Radio"}},
+    {"kind": "keypad", "label": "RMN5127 keypad microphone", "source": {"manual": "userGuide", "section": "5.1 Keypad Microphone Overview, p. 25"}}
+  ],
+  "functions": [
+    {"function": "allAlertTones", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "channelAnnouncement", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "channelDown", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "channelUp", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "contacts", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "emergencyOff", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "emergencyOn", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "highLowPower", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "monitor", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "repeaterTalkaround", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "scan", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "voiceAnnouncement", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "zoneSelection", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}},
+    {"function": "zoneToggle", "source": {"manual": "userGuide", "section": "5.2 Programmable Buttons, Table 9, pp. 25–28"}}
+  ],
+  "limits": {"channels": {"count": 1000, "source": {"manual": "serviceManual", "section": "General specifications, channel capacity"}}, "zones": {"count": 250, "source": {"manual": "userGuide", "section": "9 Zone and Channel Selections, Table 19, p. 42"}}, "channelsPerZone": {"count": 160, "source": {"manual": "userGuide", "section": "9 Zone and Channel Selections, Table 19, p. 42"}}},
+  "bands": [
+    {"minMhz": 136, "maxMhz": 174, "lowPowerWatts": 1, "highPowerWatts": 25, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "serviceManual", "section": "Model chart, DM4600e"}},
+    {"minMhz": 136, "maxMhz": 174, "lowPowerWatts": 25, "highPowerWatts": 45, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "serviceManual", "section": "Model chart, DM4600e"}},
+    {"minMhz": 403, "maxMhz": 470, "lowPowerWatts": 1, "highPowerWatts": 25, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "serviceManual", "section": "Model chart, DM4600e"}},
+    {"minMhz": 403, "maxMhz": 470, "lowPowerWatts": 25, "highPowerWatts": 40, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "serviceManual", "section": "Model chart, DM4600e"}},
+    {"minMhz": 450, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 40, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "serviceManual", "section": "Model chart, DM4600e"}}
+  ],
+  "powerKey": {"control": "power", "switchesOn": "shortPress", "source": {"manual": "userGuide", "section": "4.1–4.2, p. 22"}},
+  "smartKnob": {"channelsAfter": "hold", "source": {"manual": "userGuide", "section": "9.3 Selecting Channels, p. 42"}},
+  "passwordEntry": {"method": "keypad", "afterWrongPasswords": "wait", "source": {"manual": "userGuide", "section": "17.10.1, pp. 118–119"}},
+  "parameters": [
+    {"parameter": "dimensions", "values": ["53.3", "175.3", "205.7"], "source": {"manual": "serviceManual", "section": "General specifications"}},
+    {"parameter": "weight", "values": ["1800"], "source": {"manual": "serviceManual", "section": "General specifications"}},
+    {"parameter": "supplyVoltage", "values": ["12"], "source": {"manual": "dataSheet", "section": "General specifications, nominal"}},
+    {"parameter": "transmitCurrent", "values": ["14.5"], "source": {"manual": "serviceManual", "section": "General specifications, at 25–45 W"}},
+    {"parameter": "analogSensitivity", "values": ["0.18"], "source": {"manual": "dataSheet", "section": "Receiver, 12 dB SINAD"}},
+    {"parameter": "digitalSensitivity", "values": ["0.16"], "source": {"manual": "dataSheet", "section": "Receiver, 5% BER"}},
+    {"parameter": "frequencyStability", "values": ["0.5"], "source": {"manual": "dataSheet", "section": "Transmitter"}},
+    {"parameter": "audioPower", "values": ["3"], "source": {"manual": "dataSheet", "section": "Audio, internal speaker"}},
+    {"parameter": "bluetooth", "values": ["no"], "source": {"manual": "dataSheet", "section": "Footnote 2: only the DM4401e and DM4601e"}},
+    {"parameter": "wifi", "values": ["no"], "source": {"manual": "userGuide", "section": "5.3.1 Display Icons, note 7, p. 31"}},
+    {"parameter": "gnss", "values": ["no"], "source": {"manual": "dataSheet", "section": "Footnote 2: only the DM4401e and DM4601e"}},
+    {"parameter": "operatingTemperature", "values": ["-30", "60"], "source": {"manual": "serviceManual", "section": "General specifications"}},
+    {"parameter": "protection", "values": ["IP54"], "source": {"manual": "userGuide", "section": "3 Radio Care, Table 5, p. 21"}}
+  ],
+  "led": [
+    {"state": "poweringUp", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "transmitting", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "sendingAlertOrEmergency", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "receivingCall", "color": "green", "pattern": "blinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "channelActivity", "color": "green", "pattern": "blinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "receivingEncryptedCall", "color": "green", "pattern": "doubleBlinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "monitoring", "color": "yellow", "pattern": "solid", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "callAlertUnanswered", "color": "yellow", "pattern": "blinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "scanning", "color": "yellow", "pattern": "blinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "flexibleReceiveList", "color": "yellow", "pattern": "blinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "searchingSite", "color": "yellow", "pattern": "doubleBlinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "groupCallAlertUnanswered", "color": "yellow", "pattern": "doubleBlinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "locked", "color": "yellow", "pattern": "doubleBlinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "selfTestFailed", "color": "red", "pattern": "blinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "receivingEmergency", "color": "red", "pattern": "blinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "transmittingOnLowBattery", "color": "red", "pattern": "blinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "outOfRange", "color": "red", "pattern": "blinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "muteMode", "color": "red", "pattern": "blinking", "source": {"manual": "userGuide", "section": "5.4 LED Indications, pp. 34–35"}},
+    {"state": "wrongPassword", "color": "yellow", "pattern": "solid", "source": {"manual": "userGuide", "section": "17.10.1, p. 119"}}
+  ],
+  "menu": [
+    {"item": "zone", "source": {"manual": "userGuide", "section": "9.1 Selecting Zones, p. 42"}},
+    {"item": "contacts", "source": {"manual": "userGuide", "section": "16.8 Contacts Settings, p. 67"}},
+    {"item": "scan", "source": {"manual": "userGuide", "section": "16.24.1–16.24.2, p. 89"}, "items": [{"item": "scanState", "source": {"manual": "userGuide", "section": "16.24.1–16.24.2, p. 89"}}]},
+    {"item": "utilities", "source": {"manual": "userGuide", "section": "17 Utilities, pp. 115–121"}, "items": [{"item": "radioSettings", "source": {"manual": "userGuide", "section": "17 Utilities, pp. 115–121"}, "items": [{"item": "talkaround", "source": {"manual": "userGuide", "section": "17.1.1, p. 115"}}, {"item": "tonesAlerts", "source": {"manual": "userGuide", "section": "17.4, p. 116"}, "items": [{"item": "allTones", "source": {"manual": "userGuide", "section": "17.4, p. 116"}}, {"item": "talkPermit", "source": {"manual": "userGuide", "section": "17.4, p. 116"}}, {"item": "keypadTone", "source": {"manual": "userGuide", "section": "17.4, p. 116"}}, {"item": "powerUpTone", "source": {"manual": "userGuide", "section": "17.4, p. 116"}}]}, {"item": "power", "source": {"manual": "userGuide", "section": "17.5, p. 116"}}, {"item": "display", "source": {"manual": "userGuide", "section": "17.6, p. 117"}, "items": [{"item": "nightMode", "source": {"manual": "userGuide", "section": "17.6, p. 117"}}, {"item": "menuTimer", "source": {"manual": "userGuide", "section": "17.6, p. 117"}}]}, {"item": "squelch", "source": {"manual": "userGuide", "section": "17.7, p. 117"}}, {"item": "languages", "source": {"manual": "userGuide", "section": "17.8, p. 117"}}, {"item": "ledIndicator", "source": {"manual": "userGuide", "section": "17.9, p. 118"}}, {"item": "voiceAnnouncement", "source": {"manual": "userGuide", "section": "17.11.1, p. 120"}}]}, {"item": "radioInfo", "source": {"manual": "userGuide", "section": "17.31 Accessing the Radio Information"}, "items": [{"item": "myId", "source": {"manual": "userGuide", "section": "17 Utilities, Accessing the Radio Information"}}]}]}
+  ],
+  "shortcuts": [
+    {"shortcut": "directChannelDial", "source": {"manual": "userGuide", "section": "9.4, p. 43"}}
+  ]
+}
