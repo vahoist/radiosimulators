@@ -9,6 +9,15 @@ public sealed partial class Radio
     /// <summary>What the LED shows now, or null when it is dark. The model file gives its colour and pattern.</summary>
     public LedRule? Led => IsLedOn ? LedStates().Select(Model.LedFor).FirstOrDefault(rule => rule is not null) : null;
 
+    /// <summary>The tones that a radio of this model can make.</summary>
+    public static IReadOnlyList<RadioTone> TonesOf(RadioModel model) =>
+        [.. Enum.GetValues<RadioTone>().Where(tone => tone switch
+        {
+            RadioTone.Key => model.Has(ControlKind.MenuKeys) || model.Has(ControlKind.Keypad),
+            RadioTone.PasswordPrompt => model.PasswordEntry is not null,
+            _ => true,
+        })];
+
     /// <summary>A tone that sounds until the situation changes, or null.</summary>
     public RadioTone? ContinuousTone => !AreTonesOn ? null : State switch
     {

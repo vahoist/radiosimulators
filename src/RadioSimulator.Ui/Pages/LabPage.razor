@@ -17,20 +17,7 @@
 <div class="toolbar">
     @if (Lab.Radios.Count < Lab.MaxRadios)
     {
-        <label>
-            @Texts["RadioModel"]
-            <select @bind="_newModel">
-                @foreach (var maker in RadioModels.All.GroupBy(model => model.Maker))
-                {
-                    <optgroup label="@maker.Key">
-                        @foreach (var model in maker)
-                        {
-                            <option value="@model.Name">@model.Name</option>
-                        }
-                    </optgroup>
-                }
-            </select>
-        </label>
+        <ModelSelect @bind-Value="_newModel" />
         <button type="button" @onclick="AddRadio">@Texts["AddRadio"]</button>
     }
     else

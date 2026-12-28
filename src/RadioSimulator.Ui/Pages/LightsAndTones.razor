@@ -6,38 +6,40 @@
 <h1>@Texts["LightsAndTones"]</h1>
 <p>@Texts["LightsAndTonesIntro"]</p>
 
-@foreach (var model in RadioModels.All)
-{
-    <h2>@Texts["Lights", model.Name]</h2>
-    <div class="wide-table">
-        <table>
-            <thead>
-                <tr>
-                    <th scope="col">@Texts["Light"]</th>
-                    <th scope="col">@Texts["Meaning"]</th>
-                    <th scope="col">@Texts["SourceColumn"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var rule in model.Led)
-                {
-                    var manual = model.Manuals.Single(manual => manual.Id == rule.Source.Manual);
-                    <tr>
-                        <td class="light-cell"><LedLight Rule="rule" /> @Texts.Light(rule)</td>
-                        <td>@Texts.Meaning(rule.State)</td>
-                        <td><a href="@manual.Link" title="@manual.Title" lang="en">@rule.Source.Section</a></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+@{
+    var model = RadioModels.All.Single(model => model.Name == _model);
 }
+<ModelSelect @bind-Value="_model" />
 
-<h2>@Texts["Tones"]</h2>
+<h2>@Texts["Lights", model.Name]</h2>
+<div class="wide-table">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">@Texts["Light"]</th>
+                <th scope="col">@Texts["Meaning"]</th>
+                <th scope="col">@Texts["SourceColumn"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var rule in model.Led)
+            {
+                var manual = model.Manuals.Single(manual => manual.Id == rule.Source.Manual);
+                <tr>
+                    <td class="light-cell"><LedLight Rule="rule" /> @Texts.Light(rule)</td>
+                    <td>@Texts.Meaning(rule.State)</td>
+                    <td><a href="@manual.Link" title="@manual.Title" lang="en">@rule.Source.Section</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2>@Texts["Tones", model.Name]</h2>
 <p>@Texts["TonesNote"]</p>
 <p><SoundSwitch /></p>
 <ul class="tones">
-    @foreach (var tone in Enum.GetValues<RadioTone>())
+    @foreach (var tone in Radio.TonesOf(model))
     {
         <li>
             <button type="button" aria-label="@Texts["PlayTone", Texts.Meaning(tone)]" @onclick="() => Player.PlayAsync(tone)">▶</button>
@@ -45,3 +47,7 @@
         </li>
     }
 </ul>
+
+@code {
+    private string _model = RadioModels.All[0].Name;
+}

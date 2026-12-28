@@ -172,7 +172,7 @@
     <value>Lights and tones</value>
   </data>
   <data name="LightsAndTonesIntro" xml:space="preserve">
-    <value>The radio has no display, so its light and tones tell you what it is doing.</value>
+    <value>The light and the tones of a radio tell you what it is doing. Choose a radio to see and hear its signals.</value>
   </data>
   <data name="Lights" xml:space="preserve">
     <value>Lights of the {0}</value>
@@ -187,7 +187,7 @@
     <value>Source</value>
   </data>
   <data name="Tones" xml:space="preserve">
-    <value>Tones</value>
+    <value>Tones of the {0}</value>
   </data>
   <data name="TonesNote" xml:space="preserve">
     <value>The manuals describe the tones, but give no exact sound. These sounds are ours.</value>
