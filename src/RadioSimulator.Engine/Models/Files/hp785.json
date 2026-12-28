@@ -70,6 +70,13 @@
     {"state": "sendingAlertOrEmergency", "color": "orange", "pattern": "fastBlinking", "source": {"manual": "userManual", "section": "5.2 LED Indicator, p. 16"}},
     {"state": "receivingEmergency", "color": "orange", "pattern": "fastBlinking", "source": {"manual": "userManual", "section": "5.2 LED Indicator, p. 16"}}
   ],
+  "charger": [
+    {"state": "empty", "color": "red", "pattern": "slowBlinking", "source": {"manual": "userManual", "section": "3.1 Charging the Battery, p. 8"}},
+    {"state": "charging", "color": "red", "pattern": "solid", "source": {"manual": "userManual", "section": "3.1 Charging the Battery, p. 8"}},
+    {"state": "chargedTo90", "color": "orange", "pattern": "solid", "source": {"manual": "userManual", "section": "3.1 Charging the Battery, p. 8"}},
+    {"state": "charged", "color": "green", "pattern": "solid", "source": {"manual": "userManual", "section": "3.1 Charging the Battery, p. 8"}},
+    {"state": "failed", "color": "red", "pattern": "fastBlinking", "source": {"manual": "userManual", "section": "3.1 Charging the Battery, p. 8"}}
+  ],
   "menu": [
     {"item": "contacts", "source": {"manual": "userManual", "section": "8.2 Contact, pp. 38–39"}},
     {"item": "zone", "source": {"manual": "userManual", "section": "4.5.1 Conventional Mode, p. 13"}},

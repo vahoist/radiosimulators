@@ -60,5 +60,13 @@
     {"state": "batteryFair", "color": "orange", "pattern": "solid", "source": {"manual": "ownerManual", "section": "Battery Power Indicator, p. 5"}},
     {"state": "batteryLow", "color": "red", "pattern": "solid", "source": {"manual": "ownerManual", "section": "Battery Power Indicator, p. 5"}}
   ],
+  "charger": [
+    {"state": "empty", "color": "red", "pattern": "slowBlinking", "source": {"manual": "ownerManual", "section": "Charging the Battery, p. 4"}},
+    {"state": "charging", "color": "red", "pattern": "solid", "source": {"manual": "ownerManual", "section": "Charging the Battery, p. 4"}},
+    {"state": "chargedTo90", "color": "orange", "pattern": "solid", "source": {"manual": "ownerManual", "section": "Charging the Battery, p. 4"}},
+    {"state": "chargingSlowly", "color": "orange", "pattern": "slowBlinking", "source": {"manual": "ownerManual", "section": "Charging the Battery, p. 4"}},
+    {"state": "charged", "color": "green", "pattern": "solid", "source": {"manual": "ownerManual", "section": "Charging the Battery, p. 4"}},
+    {"state": "failed", "color": "red", "pattern": "fastBlinking", "source": {"manual": "ownerManual", "section": "Charging the Battery, p. 4"}}
+  ],
   "menu": []
 }

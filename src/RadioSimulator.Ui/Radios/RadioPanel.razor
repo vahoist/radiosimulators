@@ -16,6 +16,10 @@
             <strong>@Texts.Light(radio.Led)</strong>@(LightMeaning is { } meaning ? $" – {meaning}" : "")
         </p>
     </div>
+    <details>
+        <summary>@Texts["ChargerLight"]</summary>
+        <ChargerSignals Model="radio.Model" />
+    </details>
     @if (radio.State == RadioState.Off)
     {
         <p>@(radio.Model.PowerKey is null ? Texts["TurnOnHint"] : radio.Model.PowerKey.Control == ControlKind.Power ? Texts["PressPowerButtonHint"] : Texts["HoldPowerKeyHint"])</p>
@@ -69,6 +73,10 @@
         }
     </ul>
     <p><SoundSwitch /></p>
+    <details>
+        <summary>@Texts["Tones", radio.Model.Name]</summary>
+        <ToneList Model="radio.Model" />
+    </details>
     <p>
         <label>
             @Texts["AnnouncementLanguage"]
@@ -92,22 +100,28 @@
         <table>
             <thead>
                 <tr>
+                    <th scope="col">@Texts["Number"]</th>
                     <th scope="col">@Texts["Button"]</th>
                     <th scope="col">@Texts["ShortPress"]</th>
                     <th scope="col">@Texts["LongPress", radio.Configuration.Buttons.LongPress.TotalSeconds]</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var (button, functions) in radio.Configuration.Buttons.Functions)
+                @foreach (var row in Texts.RowsOf(radio))
                 {
-                    if (radio.Model.Controls.FirstOrDefault(control => control.Kind.ToString() == button.ToString()) is { } control)
-                    {
-                        <tr>
-                            <th scope="row">@Texts.Name(button)@(control.Label is { } label ? $" ({label})" : "")</th>
-                            <td>@Texts.Name(functions.ShortPress)</td>
-                            <td>@(control.Kind == radio.Model.PowerKey?.Control ? Texts["PowerOnOff"] : Texts.Name(functions.LongPress))</td>
-                        </tr>
-                    }
+                    <tr>
+                        <td><PartNumber Model="radio.Model" Part="row.Part" /></td>
+                        <th scope="row">@row.Name</th>
+                        @if (row.LongPress is { } longPress)
+                        {
+                            <td>@row.ShortPress</td>
+                            <td>@longPress</td>
+                        }
+                        else
+                        {
+                            <td colspan="2">@row.ShortPress</td>
+                        }
+                    </tr>
                 }
             </tbody>
         </table>
@@ -218,7 +232,11 @@
         StateHasChanged();
     }
 
-    private static double Loudness(Radio radio) => (double)radio.Volume / Radio.MaxVolume;
+    private const double QuietestLoudness = 0.3;
+
+    /// <summary>From 0 to 1. The tones can be heard well at every position of the knob except 0.</summary>
+    private static double Loudness(Radio radio) =>
+        radio.Volume == 0 ? 0 : QuietestLoudness + (1 - QuietestLoudness) * radio.Volume / Radio.MaxVolume;
 
     /// <summary>Two equal sounds are still two sounds in the list, so this is a class.</summary>
     /// <param name="language">The language of an announcement, or null for a tone.</param>

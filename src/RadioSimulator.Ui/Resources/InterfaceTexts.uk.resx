@@ -1620,4 +1620,76 @@
   <data name="TryAgain" xml:space="preserve">
     <value>Спробувати ще раз</value>
   </data>
+  <data name="Number" xml:space="preserve">
+    <value>№</value>
+  </data>
+  <data name="ArrowKeys" xml:space="preserve">
+    <value>Клавіші зі стрілками</value>
+  </data>
+  <data name="NumberKeys" xml:space="preserve">
+    <value>Цифрові клавіші</value>
+  </data>
+  <data name="ArrowKeysUse" xml:space="preserve">
+    <value>Переміщення по меню</value>
+  </data>
+  <data name="MenuOkUse" xml:space="preserve">
+    <value>Відкриває меню або вибирає</value>
+  </data>
+  <data name="BackUse" xml:space="preserve">
+    <value>На крок назад</value>
+  </data>
+  <data name="EndUse" xml:space="preserve">
+    <value>Повернення на головний екран</value>
+  </data>
+  <data name="NumberKeysUse" xml:space="preserve">
+    <value>Введення цифр і тексту</value>
+  </data>
+  <data name="ChargerLight" xml:space="preserve">
+    <value>Індикатор зарядного пристрою</value>
+  </data>
+  <data name="ChargerNote" xml:space="preserve">
+    <value>Цей індикатор розташований на зарядному пристрої, а не на радіостанції.</value>
+  </data>
+  <data name="NoCharger" xml:space="preserve">
+    <value>Ця радіостанція живиться від автомобіля, тому зарядного пристрою не має.</value>
+  </data>
+  <data name="LightRedAndGreen" xml:space="preserve">
+    <value>Поперемінно червоний і зелений</value>
+  </data>
+  <data name="LightOrangeAndGreen" xml:space="preserve">
+    <value>Поперемінно помаранчевий і зелений</value>
+  </data>
+  <data name="ChargerPoweringUp" xml:space="preserve">
+    <value>Зарядний пристрій вмикається (близько секунди)</value>
+  </data>
+  <data name="ChargerEmpty" xml:space="preserve">
+    <value>У зарядному пристрої немає акумулятора</value>
+  </data>
+  <data name="ChargerWaiting" xml:space="preserve">
+    <value>Очікування заряджання: акумулятор надто гарячий, холодний або розряджений, чи пристрій надто гарячий</value>
+  </data>
+  <data name="ChargerCharging" xml:space="preserve">
+    <value>Триває заряджання</value>
+  </data>
+  <data name="ChargerAbove" xml:space="preserve">
+    <value>Заряджено на {0}% або більше</value>
+  </data>
+  <data name="ChargerSlow" xml:space="preserve">
+    <value>Заряджання малим струмом</value>
+  </data>
+  <data name="ChargerFull" xml:space="preserve">
+    <value>Повністю заряджено</value>
+  </data>
+  <data name="ChargerCalibrating" xml:space="preserve">
+    <value>Калібрування або відновлення акумулятора</value>
+  </data>
+  <data name="ChargerCalibrationNeeded" xml:space="preserve">
+    <value>Акумулятор потребує калібрування</value>
+  </data>
+  <data name="ChargerBatteryOld" xml:space="preserve">
+    <value>Акумулятор працює, але невдовзі може потребувати заміни</value>
+  </data>
+  <data name="ChargerFailed" xml:space="preserve">
+    <value>Акумулятор не заряджається</value>
+  </data>
 </root>

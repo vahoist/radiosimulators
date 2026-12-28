@@ -21,6 +21,7 @@
     {"kind": "left", "source": {"manual": "ownersManual", "section": "Programmable functions, pp. 8–9"}},
     {"kind": "right", "source": {"manual": "ownersManual", "section": "Programmable functions, pp. 8–9"}},
     {"kind": "menuKeys", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
+    {"kind": "endKey", "label": "End", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}},
     {"kind": "keypad", "source": {"manual": "userManual", "section": "Your Radio, p. 2"}}
   ],
   "functions": [
@@ -60,6 +61,13 @@
     {"state": "channelActivity", "color": "orange", "pattern": "solid", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}},
     {"state": "transmitProhibited", "color": "orange", "pattern": "solid", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}},
     {"state": "outOfService", "color": "orange", "pattern": "slowBlinking", "source": {"manual": "userManual", "section": "LED Indicator, p. 3"}}
+  ],
+  "charger": [
+    {"state": "empty", "color": "red", "pattern": "slowBlinking", "source": {"manual": "ownersManual", "section": "LED Indications and Charging Progress, pp. 10–11"}},
+    {"state": "charging", "color": "red", "pattern": "solid", "source": {"manual": "ownersManual", "section": "LED Indications and Charging Progress, pp. 10–11"}},
+    {"state": "chargedTo85", "color": "orange", "pattern": "solid", "source": {"manual": "ownersManual", "section": "LED Indications and Charging Progress, pp. 10–11"}},
+    {"state": "charged", "color": "green", "pattern": "solid", "source": {"manual": "ownersManual", "section": "LED Indications and Charging Progress, pp. 10–11"}},
+    {"state": "failed", "color": "red", "pattern": "fastBlinking", "source": {"manual": "ownersManual", "section": "LED Indications and Charging Progress, pp. 10–11"}}
   ],
   "menu": [
     {"item": "contacts", "source": {"manual": "userManual", "section": "Individual Call, pp. 5–6"}},

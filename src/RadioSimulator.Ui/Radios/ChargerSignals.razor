@@ -1,0 +1,35 @@
+@* What the light of the charger tells, each signal with its source. *@
+@if (Model.Charger.Count == 0)
+{
+    <p>@Texts["NoCharger"]</p>
+    return;
+}
+
+<p>@Texts["ChargerNote"]</p>
+<div class="wide-table">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">@Texts["Light"]</th>
+                <th scope="col">@Texts["Meaning"]</th>
+                <th scope="col">@Texts["SourceColumn"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var rule in Model.Charger)
+            {
+                var manual = Model.Manuals.Single(manual => manual.Id == rule.Source.Manual);
+                <tr>
+                    <td class="light-cell"><span class="led @Signals.CssClass(rule)" aria-hidden="true"></span> @Texts.Light(rule)</td>
+                    <td>@Texts.Meaning(rule.State)</td>
+                    <td><a href="@manual.Link" title="@manual.Title" lang="en">@rule.Source.Section</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required RadioModel Model { get; set; }
+}

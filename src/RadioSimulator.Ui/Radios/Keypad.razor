@@ -1,13 +1,14 @@
 @* The front keys. The names and functions follow the DP4801 Ex user guide, pp. 6 and 11, and the R7 user guide, pp. 31–35. *@
-<div class="keypad" style="@Style">
-    <HoldButton Radio="Radio" Control="ControlKind.P1" Label="@Texts["FrontButton1"]" Style="grid-area: 1 / 1 / 3 / 5">P1</HoldButton>
+<div class="keypad motorola-keypad" style="@Style">
+    <HoldButton Radio="Radio" Control="ControlKind.P1" Number="corner" Label="@Texts["FrontButton1"]" Style="grid-area: 1 / 1 / 3 / 5">P1</HoldButton>
     <HoldButton Radio="Radio" Key="RadioKey.Up" Label="@Texts["KeyUp"]" Style="grid-area: 1 / 5 / 2 / 9">▲</HoldButton>
-    <HoldButton Radio="Radio" Control="ControlKind.P2" Label="@Texts["FrontButton2"]" Style="grid-area: 1 / 9 / 3 / 13">P2</HoldButton>
+    <HoldButton Radio="Radio" Control="ControlKind.P2" Number="corner" Label="@Texts["FrontButton2"]" Style="grid-area: 1 / 9 / 3 / 13">P2</HoldButton>
     <HoldButton Radio="Radio" Key="RadioKey.Left" Label="@Texts["KeyLeft"]" Style="grid-area: 2 / 5 / 4 / 7">◀</HoldButton>
     <HoldButton Radio="Radio" Key="RadioKey.Right" Label="@Texts["KeyRight"]" Style="grid-area: 2 / 7 / 4 / 9">▶</HoldButton>
-    <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Label="@Texts["KeyMenuOk"]" Style="grid-area: 3 / 1 / 5 / 5">≡ OK</HoldButton>
+    <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Number="corner" Label="@Texts["KeyMenuOk"]" Style="grid-area: 3 / 1 / 5 / 5">≡ OK</HoldButton>
     <HoldButton Radio="Radio" Key="RadioKey.Down" Label="@Texts["KeyDown"]" Style="grid-area: 4 / 5 / 5 / 9">▼</HoldButton>
-    <HoldButton Radio="Radio" Key="RadioKey.Back" Label="@Texts["KeyBack"]" Style="grid-area: 3 / 9 / 5 / 13">↩ ⌂</HoldButton>
+    <HoldButton Radio="Radio" Key="RadioKey.Back" Number="corner" Label="@Texts["KeyBack"]" Style="grid-area: 3 / 9 / 5 / 13">↩ ⌂</HoldButton>
+    <PartNumber Model="Radio.Model" Part="RadioPart.Arrows" Class="part-arrows" />
     <NumberKeys Radio="Radio" />
 </div>
 

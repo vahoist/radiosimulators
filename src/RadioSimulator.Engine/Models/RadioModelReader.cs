@@ -50,6 +50,10 @@ public static class RadioModelReader
             item.Choice<Parameter>("parameter"), item.Texts("values"), ReadSource(item))),
         RequiredList(file, "led", rule => new LedRule(
             rule.Choice<LedState>("state"), rule.Choice<LedColor>("color"), rule.Choice<LedPattern>("pattern"), ReadSource(rule))),
+        file.Objects("charger", rule => new ChargerRule(
+            rule.Choice<ChargerState>("state"), rule.Choice<LedColor>("color"),
+            rule.Has("otherColor") ? rule.Choice<LedColor>("otherColor") : null,
+            rule.Choice<LedPattern>("pattern"), ReadSource(rule))),
         file.Objects("menu", ReadMenuEntry),
         file.Objects("shortcuts", item => new KeypadShortcut(item.Choice<Shortcut>("shortcut"), ReadSource(item))));
 
@@ -91,6 +95,7 @@ public static class RadioModelReader
         FindDuplicates("functions", "function", model.Functions.Select(item => item.Function));
         FindDuplicates("parameters", "parameter", model.Parameters.Select(item => item.Parameter));
         FindDuplicates("led", "state", model.Led.Select(rule => rule.State));
+        FindDuplicates("charger", "state", model.Charger.Select(rule => rule.State));
 
         var manuals = model.Manuals.Select(manual => manual.Id).ToHashSet();
         foreach (var (source, path) in SourcesOf(model).Where(item => !manuals.Contains(item.Source.Manual)))
@@ -126,6 +131,7 @@ public static class RadioModelReader
             .Concat(model.Bands.Select((band, index) => (band.Source, $"bands[{index}]")))
             .Concat(model.Parameters.Select((item, index) => (item.Source, $"parameters[{index}]")))
             .Concat(model.Led.Select((rule, index) => (rule.Source, $"led[{index}]")))
+            .Concat(model.Charger.Select((rule, index) => (rule.Source, $"charger[{index}]")))
             .Concat(MenuSources(model.Menu, "menu"))
             .Concat(model.Shortcuts.Select((item, index) => (item.Source, $"shortcuts[{index}]")));
     }

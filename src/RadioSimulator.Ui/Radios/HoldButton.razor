@@ -5,6 +5,10 @@
         @onkeydown="PressKey" @onkeyup="ReleaseKey" @onblur="Release"
         @oncontextmenu="() => { }" @oncontextmenu:preventDefault>
     @ChildContent
+    @if (Number is { } place)
+    {
+        <PartNumber Model="Radio.Model" Part="@(Key is { } key ? RadioParts.PartOf(key) : RadioParts.PartOf(Control))" Class="@($"part-{place}")" />
+    }
 </button>
 
 @code {
@@ -29,6 +33,10 @@
 
     [Parameter]
     public string? Style { get; set; }
+
+    /// <summary>Where the number of the button stands: "left", "right" or "top" of it, or in its "corner". Null for no number.</summary>
+    [Parameter]
+    public string? Number { get; set; }
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }

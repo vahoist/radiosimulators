@@ -26,6 +26,48 @@ public static class ControlTexts
 
     private static bool IsHeldForChannels(RadioModel model) => model.SmartKnob is { ChannelsAfter: KnobPress.Hold };
 
+    /// <param name="LongPress">Null when a long press does the same as a short one.</param>
+    public sealed record PartRow(RadioPart Part, string Name, string ShortPress, string? LongPress = null);
+
+    /// <summary>What each numbered part of a radio does, with the functions of its settings.</summary>
+    public static IEnumerable<PartRow> RowsOf(this IStringLocalizer<InterfaceTexts> texts, Radio radio) =>
+        RadioParts.Of(radio.Model).SelectMany(part => texts.RowsOf(radio, part));
+
+    private static IEnumerable<PartRow> RowsOf(this IStringLocalizer<InterfaceTexts> texts, Radio radio, RadioPart part)
+    {
+        var model = radio.Model;
+        foreach (var (button, functions) in radio.Configuration.Buttons.Functions)
+        {
+            var kind = Enum.Parse<ControlKind>(button.ToString());
+            if (RadioParts.PartOf(kind) == part && model.Controls.FirstOrDefault(control => control.Kind == kind) is { } control)
+            {
+                yield return new(part, texts.Name(button) + (control.Label is { } label ? $" ({label})" : ""), texts.Name(functions.ShortPress),
+                    kind == model.PowerKey?.Control ? texts["PowerOnOff"] : texts.Name(functions.LongPress));
+            }
+        }
+
+        PartRow? fixedUse = part switch
+        {
+            RadioPart.Power => new(part, texts["PowerButton"], texts["PowerOnOff"]),
+            RadioPart.VolumeKnob => new(part, texts["VolumeKnob"], texts["VolumeKnobHint"]),
+            RadioPart.SmartKnob => new(part, texts.SmartKnob(model), texts.SmartKnobHint(model)),
+            RadioPart.ChannelKnob => new(part, texts.ChannelKnob(model), texts["ChannelKnobHint"]),
+            RadioPart.Ptt => new(part, texts["Ptt"], texts["HoldToTalk"]),
+            RadioPart.MenuOk => new(part, texts["KeyMenuOk"], texts["MenuOkUse"]),
+            RadioPart.Arrows => new(part, texts["ArrowKeys"], texts["ArrowKeysUse"]),
+            RadioPart.Back => new(part, texts["KeyBackOnly"], texts["BackUse"], texts["EndUse"]),
+            RadioPart.End => new(part, IsHomeKey(model) ? texts["KeyHome"] : texts["KeyEnd"], texts["EndUse"]),
+            RadioPart.NumberKeys => new(part, texts["NumberKeys"], texts["NumberKeysUse"]),
+            _ => null,
+        };
+        if (fixedUse is not null)
+        {
+            yield return fixedUse;
+        }
+    }
+
+    private static bool IsHomeKey(RadioModel model) => model.Controls.Any(control => control is { Kind: ControlKind.EndKey, Label: "Home" });
+
     public static string Name(this IStringLocalizer<InterfaceTexts> texts, ProgrammableButton button) => button switch
     {
         ProgrammableButton.Side1 => texts["Side1"],

@@ -45,6 +45,10 @@ public class RadioModelTests
             Assert.StartsWith("Hytera", manual.Title));
 
     [Fact]
+    public void Only_a_mobile_radio_has_no_charger() =>
+        Assert.Equal(["DM4600e"], RadioModels.All.Where(model => model.Charger.Count == 0).Select(model => model.Name));
+
+    [Fact]
     public void The_r7_follows_its_guide()
     {
         var model = RadioModels.All.Single(model => model.Name == "R7");
@@ -73,6 +77,8 @@ public class RadioModelTests
     [InlineData("limits.zones.source.manual", "\"rumour\"", "limits.zones.source.manual", ProblemKind.NotFound)]
     [InlineData("led[1].state", "\"poweringUp\"", "led[1].state", ProblemKind.Duplicate)]
     [InlineData("led[1].color", "\"blue\"", "led[1].color", ProblemKind.NotAllowed)]
+    [InlineData("charger[1].source.manual", "\"rumour\"", "charger[1].source.manual", ProblemKind.NotFound)]
+    [InlineData("charger[1].state", "\"poweringUp\"", "charger[1].state", ProblemKind.Duplicate)]
     [InlineData("led", null, "led", ProblemKind.Missing)]
     [InlineData("maker", null, "maker", ProblemKind.Missing)]
     [InlineData("powerKey", """{ "control": "p2", "source": { "manual": "rumour", "section": "1" } }""", "powerKey.source.manual", ProblemKind.NotFound)]

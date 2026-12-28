@@ -55,6 +55,32 @@ public static class SignalTexts
         _ => throw new UnreachableException(),
     };
 
+    public static string Light(this IStringLocalizer<InterfaceTexts> texts, ChargerRule rule) => (rule.Color, rule.OtherColor) switch
+    {
+        (_, null) => texts.Light(rule.Color, rule.Pattern),
+        (LedColor.Red, LedColor.Green) => texts["LightRedAndGreen"],
+        (LedColor.Orange, LedColor.Green) => texts["LightOrangeAndGreen"],
+        _ => throw new UnreachableException(),
+    };
+
+    public static string Meaning(this IStringLocalizer<InterfaceTexts> texts, ChargerState state) => state switch
+    {
+        ChargerState.PoweringUp => texts["ChargerPoweringUp"],
+        ChargerState.Empty => texts["ChargerEmpty"],
+        ChargerState.WaitingToCharge => texts["ChargerWaiting"],
+        ChargerState.Charging => texts["ChargerCharging"],
+        ChargerState.ChargedTo85 => texts["ChargerAbove", 85],
+        ChargerState.ChargedTo90 => texts["ChargerAbove", 90],
+        ChargerState.ChargedTo95 => texts["ChargerAbove", 95],
+        ChargerState.ChargingSlowly => texts["ChargerSlow"],
+        ChargerState.Charged => texts["ChargerFull"],
+        ChargerState.Calibrating => texts["ChargerCalibrating"],
+        ChargerState.CalibrationNeeded => texts["ChargerCalibrationNeeded"],
+        ChargerState.BatteryIsOld => texts["ChargerBatteryOld"],
+        ChargerState.Failed => texts["ChargerFailed"],
+        _ => throw new UnreachableException(),
+    };
+
     public static string Meaning(this IStringLocalizer<InterfaceTexts> texts, LedState state) => state switch
     {
         LedState.PoweringUp => texts["StatePoweringUp"],
