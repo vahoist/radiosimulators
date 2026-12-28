@@ -66,14 +66,8 @@ public static class CallTexts
     private static string NameOf(object? mode) => mode is TetraMode.Tmo ? "TMO" : "DMO";
 
     /// <summary>One word for the result.</summary>
-    public static string Result(this IStringLocalizer<InterfaceTexts> texts, Reception reception) => reception.Quality switch
-    {
-        null => texts["NotReceived"],
-        Quality.Good => texts["QualityGood"],
-        Quality.Moderate => texts["QualityModerate"],
-        Quality.Bad => texts["QualityBad"],
-        _ => throw new UnreachableException(),
-    };
+    public static string Result(this IStringLocalizer<InterfaceTexts> texts, Reception reception) =>
+        reception.IsHeard ? texts["Received"] : texts["NotReceived"];
 
     /// <summary>The result in one or two words, for the small labels on the map.</summary>
     public static string OnMap(this IStringLocalizer<InterfaceTexts> texts, Reception reception) => reception.Miss switch
@@ -81,6 +75,7 @@ public static class CallTexts
         null => texts.Result(reception),
         MissReason.RadioOff => texts["MapOff"],
         MissReason.OutOfRange => texts["MapTooFar"],
+        MissReason.NotRelayed => texts["NotReceived"],
         MissReason.UnprogrammedChannel or MissReason.DifferentFrequency or MissReason.DifferentTechnology
             or MissReason.DifferentTetraMode or MissReason.DifferentMode => texts["MapOtherChannel"],
         MissReason.AnotherRadio => texts["MapNotCalled"],
@@ -90,14 +85,13 @@ public static class CallTexts
 
     public static string Reason(this IStringLocalizer<InterfaceTexts> texts, LabCall call, Reception reception) =>
         // An alarm has no voice.
-        call.Signal.IsEmergency && reception.Quality is not null ? texts["HearsAlarm"] : texts.Reason(reception);
+        call.Signal.IsEmergency && reception.IsHeard ? texts["HearsAlarm"] : texts.Reason(reception);
 
     public static string Reason(this IStringLocalizer<InterfaceTexts> texts, Reception reception) => reception switch
     {
         { IsScrambled: true } => texts["HearsScrambled"],
-        { Quality: Quality.Good } => texts["HearsGood"],
-        { Quality: Quality.Moderate } => texts["HearsModerate"],
-        { Quality: Quality.Bad } => texts["HearsBad"],
+        { IsHeard: true } => texts["HearsCall"],
+        { Miss: MissReason.NotRelayed } => texts["MissNotRelayed"],
         { Miss: MissReason.RadioOff } => texts["MissRadioOff"],
         { Miss: MissReason.UnprogrammedChannel } => texts["MissUnprogrammedChannel"],
         { Miss: MissReason.DifferentTechnology } => texts["MissDifferentTechnology"],
@@ -125,7 +119,8 @@ public static class CallTexts
         return reception.Miss switch
         {
             null when reception.IsScrambled => texts["WhyScrambled"],
-            null => texts["WhyQuality"],
+            null => texts["WhyReceived"],
+            MissReason.NotRelayed => texts["WhyNotRelayed"],
             MissReason.RadioOff => texts["WhyRadioOff"],
             MissReason.UnprogrammedChannel => texts["WhyUnprogrammedChannel"],
             MissReason.DifferentTechnology => texts["WhyDifferentTechnology", Technology(sent), Technology(expected)],

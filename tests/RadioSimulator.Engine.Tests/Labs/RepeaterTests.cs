@@ -28,19 +28,23 @@ public class RepeaterTests
         Wake(caller);
 
         Assert.Equal(RadioState.Receiving, receiver.Radio.State);
-        Assert.Equal(new Reception(null, Quality.Good), receiver.LastResult!.Reception);
+        Assert.Equal(new Reception(null), receiver.LastResult!.Reception);
         Assert.NotNull(repeater.Repeater.Slots[0].Call);
     }
 
     [Fact]
-    public void The_worse_part_of_the_way_decides_the_quality()
+    public void A_radio_hears_the_repeater_from_far_away_but_does_not_reach_it()
     {
-        AddRepeater(kilometres: 0);
-        var (caller, receiver) = (AddRadio(1, 7), AddRadio(2, 1));
+        AddRepeater(0);
+        var (near, far) = (AddRadio(1), AddRadio(2, 40));
 
-        Wake(caller);
+        Wake(near);
+        Assert.True(far.LastResult!.Reception.IsHeard);
+        near.StopTalking();
+        far.Talk();
 
-        Assert.Equal(Quality.Moderate, receiver.LastResult!.Reception.Quality);
+        Assert.Equal(TransmitBlock.NoRepeater, far.Radio.TransmitBlock);
+        Assert.Equal(RepeaterMiss.OutOfRange, _lab.Lab.CheckRepeater(far)!.Miss);
     }
 
     [Fact]
@@ -104,7 +108,7 @@ public class RepeaterTests
 
         Assert.Equal(1, two.Radio.IncomingCall!.CallerId);
         Assert.Equal(3, four.Radio.IncomingCall!.CallerId);
-        Assert.Equal(new Reception(MissReason.DifferentTimeSlot, null, 2, 1), _lab.Lab.LastCall!.Receptions[two]);
+        Assert.Equal(new Reception(MissReason.DifferentTimeSlot, 2, 1), _lab.Lab.LastCall!.Receptions[two]);
         Assert.All(repeater.Repeater.Slots, slot => Assert.True(slot.IsTransmitting));
     }
 
@@ -182,7 +186,7 @@ public class RepeaterTests
     [InlineData("channel.colorCode", "2", RepeaterMiss.DifferentColorCode, "1", "2")]
     public void One_wrong_setting_gives_its_reason(string path, string value, RepeaterMiss miss, string radio, string repeater)
     {
-        AddRepeater(10, (path, value));
+        AddRepeater(3, (path, value));
         var caller = AddRadio(1);
 
         caller.Talk();
@@ -201,7 +205,7 @@ public class RepeaterTests
         caller.Talk();
         Assert.Null(_lab.Lab.CheckRepeater(caller));
         caller.StopTalking();
-        var repeater = AddRepeater(10, ("channel.power", "\"low\""));
+        var repeater = AddRepeater(3, ("channel.power", "\"low\""));
 
         _lab.Lab.Move(repeater, new(13, 0));
         caller.Talk();
@@ -243,7 +247,7 @@ public class RepeaterTests
     [Fact]
     public void A_saved_repeater_opens_the_same()
     {
-        var repeater = AddRepeater(7, ("channel.colorCode", "5"));
+        var repeater = AddRepeater(4, ("channel.colorCode", "5"));
         repeater.Repeater.Switch(false);
         var json = LabFile.Of(_lab.Lab).ToJson();
 
@@ -274,7 +278,7 @@ public class RepeaterTests
         return codeplug!;
     }
 
-    private LabRepeater AddRepeater(double kilometres = 6, params (string Path, string Value)[] changes)
+    private LabRepeater AddRepeater(double kilometres = 3, params (string Path, string Value)[] changes)
     {
         var repeater = _lab.Lab.AddRepeater("Repeater", new(kilometres, 0), RepeaterModel.Slr5500, Codeplug(changes), isOn: true);
         _lab.Clock.Advance(Repeater.StartUpTime);

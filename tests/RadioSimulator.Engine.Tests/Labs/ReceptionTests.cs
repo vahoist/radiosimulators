@@ -23,7 +23,7 @@ public class ReceptionTests
 
         Assert.Equal(RadioState.Receiving, receiver.Radio.State);
         Assert.Equal(new IncomingCall(CallType.Group, 1, GroupId: 100), receiver.Radio.IncomingCall);
-        Assert.Equal(new Reception(null, Quality.Good), receiver.LastResult!.Reception);
+        Assert.Equal(new Reception(null), receiver.LastResult!.Reception);
 
         caller.StopTalking();
         Assert.Equal(RadioState.Idle, receiver.Radio.State);
@@ -95,21 +95,19 @@ public class ReceptionTests
     public void Only_the_called_radio_hears_a_private_call()
     {
         var lab = new TestLab();
-        var (caller, called, other) = (lab.Add(1), lab.Add(2), lab.Add(3));
-        caller.Radio.TurnChannelKnob(4);
+        var (caller, called, other) = (lab.Add(1, 0, (First + ".contact", "\"Student 2\"")), lab.Add(2), lab.Add(3));
 
         caller.Talk();
 
         Assert.Equal(CallType.Private, called.Radio.IncomingCall!.CallType);
-        Assert.Equal(new Reception(MissReason.AnotherRadio, null, 2, 3), other.LastResult!.Reception);
+        Assert.Equal(new Reception(MissReason.AnotherRadio, 2, 3), other.LastResult!.Reception);
     }
 
     [Fact, Trait(Section, "2.42.5.3")]
     public void Every_radio_hears_an_all_call()
     {
         var lab = new TestLab();
-        var (caller, receiver) = (lab.Add(1), lab.Add(2, 0, (First + ".contact", null), (First + ".rxGroupList", null)));
-        caller.Radio.TurnChannelKnob(3);
+        var (caller, receiver) = (lab.Add(1, 0, (First + ".contact", "\"Everyone\"")), lab.Add(2, 0, (First + ".contact", null), (First + ".rxGroupList", null)));
 
         caller.Talk();
 
@@ -164,35 +162,51 @@ public class ReceptionTests
 
         caller.Talk();
 
-        Assert.Equal(new Reception(MissReason.DifferentBandwidth, null, 12.5m, 25m), receiver.LastResult!.Reception);
+        Assert.Equal(new Reception(MissReason.DifferentBandwidth, 12.5m, 25m), receiver.LastResult!.Reception);
     }
 
     [Theory]
-    [InlineData("high", 3, Quality.Good)]
-    [InlineData("high", 4, Quality.Moderate)]
-    [InlineData("high", 6, Quality.Bad)]
-    [InlineData("high", 6.1, null)]
-    [InlineData("low", 2, Quality.Good)]
-    [InlineData("low", 3, Quality.Moderate)]
-    [InlineData("low", 4, Quality.Bad)]
-    [InlineData("low", 4.1, null)]
-    public void Distance_and_power_decide_the_quality(string power, double kilometres, Quality? quality)
+    [InlineData("high", 4, true)]
+    [InlineData("high", 4.1, false)]
+    [InlineData("low", 1, true)]
+    [InlineData("low", 1.1, false)]
+    public void One_watt_reaches_one_kilometre(string power, double kilometres, bool isHeard)
     {
         var lab = new TestLab();
         var (caller, receiver) = (lab.Add(1, 0, (First + ".power", $"\"{power}\"")), lab.Add(2, kilometres));
 
         caller.Talk();
 
-        Assert.Equal(
-            new Reception(quality is null ? MissReason.OutOfRange : null, quality), receiver.LastResult!.Reception);
+        Assert.Equal(new Reception(isHeard ? null : MissReason.OutOfRange), receiver.LastResult!.Reception);
+    }
+
+    [Fact]
+    public void Each_channel_of_the_sample_has_its_own_listeners()
+    {
+        var lab = new TestLab();
+        var (caller, receiver) = (lab.Add(1), lab.Add(2));
+
+        for (var channel = 1; channel <= TestLab.AnaloguePosition; channel++)
+        {
+            for (var other = 1; other <= TestLab.AnaloguePosition; other++)
+            {
+                caller.Radio.TurnChannelKnob(channel);
+                receiver.Radio.TurnChannelKnob(other);
+                caller.Talk();
+                Assert.Equal(channel == other, receiver.LastResult!.Reception.IsHeard);
+                caller.StopTalking();
+                // No answer stays open.
+                lab.Clock.Advance(TimeSpan.FromSeconds(10));
+            }
+        }
     }
 
     [Theory, Trait(Section, "2.10.3")]
-    [InlineData("""{ "type": "basic", "basicKey": 7 }""", null, Quality.Good)]
-    [InlineData("""{ "type": "basic", "basicKey": 8 }""", null, Quality.Bad)]
-    [InlineData("""{ "type": "none" }""", null, Quality.Bad)]
-    public void Basic_privacy_needs_the_same_key(string privacy, MissReason? miss, Quality quality) =>
-        AssertPrivacy("""{ "type": "basic", "basicKey": 7 }""", null, privacy, new(miss, quality) { IsScrambled = quality == Quality.Bad });
+    [InlineData("""{ "type": "basic", "basicKey": 7 }""", false)]
+    [InlineData("""{ "type": "basic", "basicKey": 8 }""", true)]
+    [InlineData("""{ "type": "none" }""", true)]
+    public void Basic_privacy_needs_the_same_key(string privacy, bool isScrambled) =>
+        AssertPrivacy("""{ "type": "basic", "basicKey": 7 }""", null, privacy, new(null) { IsScrambled = isScrambled });
 
     [Theory, Trait(Section, "2.10.3.5 and 2.10.3.7")]
     [InlineData(1, "AB", null)]
@@ -206,8 +220,8 @@ public class ReceptionTests
             """{ "type": "enhanced", "keys": [{ "id": 1, "name": "Key", "value": "AB" }] }""", "\"Key\"",
             $$"""{ "type": "enhanced", "keys": [{ "id": {{id}}, "name": "Own", "value": "{{value}}" }] }""",
             miss is null
-                ? new(null, isOther ? Quality.Bad : Quality.Good) { IsScrambled = isOther }
-                : new(miss, null, 1));
+                ? new(null) { IsScrambled = isOther }
+                : new(miss, 1));
     }
 
     private static void AssertPrivacy(string sent, string? key, string own, Reception expected)
@@ -270,17 +284,6 @@ public class ReceptionTests
 
         Assert.Equal(RadioState.Idle, receiver.Radio.State);
         Assert.True(receiver.LastResult.Reception.IsHeard);
-    }
-
-    [Theory]
-    [InlineData("""{ "formatVersion": 1 }""", ProblemKind.Missing)]
-    [InlineData("nothing", ProblemKind.NotJson)]
-    public void Wrong_quality_rules_are_reported(string json, ProblemKind kind)
-    {
-        var (rules, problems) = QualityRules.Read(json);
-
-        Assert.Null(rules);
-        Assert.All(problems, problem => Assert.Equal(kind, problem.Kind));
     }
 
     private static string? Text(object? value) => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture);

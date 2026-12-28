@@ -43,8 +43,7 @@ public enum BaseStationMiss
 }
 
 /// <param name="Miss">Null when the radio can use the base station.</param>
-/// <param name="Quality">How well the two hear each other, or null when they don't.</param>
 /// <param name="RadioNetwork">The MCC and MNC of the radio.</param>
 /// <param name="StationNetwork">The MCC and MNC of the base station.</param>
 public sealed record BaseStationCheck(
-    LabBaseStation Station, BaseStationMiss? Miss, Quality? Quality, string RadioNetwork, string StationNetwork);
+    LabBaseStation Station, BaseStationMiss? Miss, string RadioNetwork, string StationNetwork);

@@ -4,16 +4,13 @@ namespace RadioSimulator.Engine.Air;
 /// <param name="Miss">Why the radio doesn't hear it, or null when it does.</param>
 /// <param name="Sent">The value of the signal that decided it, when there is one.</param>
 /// <param name="Expected">The value that the radio is set to.</param>
-public sealed record Reception(MissReason? Miss, Quality? Quality = null, object? Sent = null, object? Expected = null)
+public sealed record Reception(MissReason? Miss, object? Sent = null, object? Expected = null)
 {
     public bool IsHeard => Miss is null;
 
-    /// <summary>The voice is bad because of a different privacy key, not because of the distance.</summary>
+    /// <summary>The radio plays the call, but its privacy key is different, so nobody understands the voice.</summary>
     public bool IsScrambled { get; init; }
 }
-
-/// <summary>Good, moderate or bad voice. The limits are the simulator's own (see quality.json).</summary>
-public enum Quality { Bad, Moderate, Good }
 
 /// <summary>The checks of a signal, in the order that a radio makes them. A later reason is closer to hearing the call.</summary>
 public enum MissReason
@@ -22,6 +19,11 @@ public enum MissReason
     RadioOff,
 
     UnprogrammedChannel,
+
+    /// <summary>The caller has lost its repeater, so nobody sends the call on.</summary>
+    NotRelayed,
+
+    OutOfRange,
 
     /// <summary>One is TETRA, and the other is DMR or analogue. They can't hear each other at all.</summary>
     DifferentTechnology,
@@ -33,7 +35,6 @@ public enum MissReason
     NotRegistered,
 
     DifferentFrequency,
-    OutOfRange,
 
     /// <summary>One is digital and the other analogue.</summary>
     DifferentMode,

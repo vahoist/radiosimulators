@@ -4,11 +4,12 @@ using RadioSimulator.Engine.Radios;
 namespace RadioSimulator.Engine.Air;
 
 /// <summary>What a radio or a repeater sends into the air.</summary>
+/// <param name="Watts">The power of the transmitter, which decides the range.</param>
 /// <param name="Digital">Null on an analogue channel.</param>
 /// <param name="Analog">Null on a digital channel.</param>
 /// <param name="Tetra">Null when the signal isn't TETRA.</param>
 public sealed record Signal(
-    decimal FrequencyMhz, PowerLevel Power, DigitalSignal? Digital, AnalogSignal? Analog, TetraSignal? Tetra, bool IsEmergency = false)
+    decimal FrequencyMhz, PowerLevel Power, decimal Watts, DigitalSignal? Digital, AnalogSignal? Analog, TetraSignal? Tetra, bool IsEmergency = false)
 {
     /// <summary>Who calls whom, or null in an analogue call, which goes to everybody.</summary>
     public CallTarget? Target => Digital?.Target ?? Tetra?.Target;
@@ -30,6 +31,7 @@ public sealed record Signal(
     private static Signal From(Radio radio, Channel channel, decimal frequency, PowerLevel power, Contact? contact) => new(
         frequency,
         power,
+        Range.WattsOf(radio.Model.Bands, frequency, power),
         channel.Digital is { } digital
             ? new(
                 digital.ColorCode,

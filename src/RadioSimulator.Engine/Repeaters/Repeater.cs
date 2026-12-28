@@ -31,6 +31,9 @@ public sealed class Repeater(RepeaterModel model, RepeaterConfiguration configur
 
     public RepeaterConfiguration Configuration { get; } = configuration;
 
+    /// <summary>The power of its transmitter.</summary>
+    public decimal Watts => Air.Range.WattsOf(Model.Bands, Configuration.TxFrequencyMhz, Configuration.Power);
+
     public RepeaterState State { get; private set; }
 
     /// <summary>Slot 1 and slot 2. Each one carries its own call.</summary>

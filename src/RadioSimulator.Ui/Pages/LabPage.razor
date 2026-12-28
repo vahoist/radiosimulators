@@ -30,7 +30,7 @@
     }
     @if (Lab.BaseStations.Count < Lab.MaxBaseStations)
     {
-        <button type="button" @onclick="@(() => Lab.AddNewBaseStation(Texts["BaseStationNumber"]))">@Texts["AddBaseStation"]</button>
+        <button type="button" @onclick="@(() => Select(Lab.AddNewBaseStation(Texts["BaseStationNumber"])))">@Texts["AddBaseStation"]</button>
     }
 </div>
 
@@ -41,11 +41,12 @@
     return;
 }
 
-<div class="radio-picker" role="group" aria-label="@Texts["Radios"]">
-    @foreach (var radio in Lab.Radios)
+<div class="radio-picker" role="group" aria-label="@Texts["Stations"]">
+    @foreach (var station in Lab.Stations)
     {
-        <button type="button" @key="radio" aria-pressed="@(radio == selected ? "true" : "false")" @onclick="() => Select(radio)">
-            @radio.Name
+        <button type="button" @key="station" class="@(station is LabRadio ? "" : "pick-repeater")"
+                aria-pressed="@(station == selected ? "true" : "false")" @onclick="() => Select(station)">
+            @station.Name
         </button>
     }
 </div>
@@ -81,22 +82,20 @@
         </section>
     }
 </div>
-@foreach (var repeater in Lab.Repeaters)
+@if (selected is LabRadio { Radio: var talking })
 {
-    <RepeaterPanel @key="repeater" Lab="Lab" Repeater="repeater" OnProgram="() => ProgramAsync(repeater)" />
+    <TalkShortcut @key="talking" Radio="talking" />
 }
-@foreach (var station in Lab.BaseStations)
-{
-    <BaseStationPanel @key="station" Lab="Lab" Station="station" OnProgram="() => ProgramAsync(station)" />
-}
-<TalkShortcut @key="selected.Radio" Radio="selected.Radio" />
 
 <div class="lab-columns map-columns">
     <section>
         <h2>@Texts["Map"]</h2>
         <LabMap Lab="Lab" Selected="selected" OnSelect="Select" />
-        @* The radios are too tall to see their PTT and the map at once. *@
-        <HoldButton @key="selected.Radio" Radio="selected.Radio" Control="ControlKind.Ptt" Class="hold-talk">@Texts["TalkFrom", selected.Name]</HoldButton>
+        @if (selected is LabRadio { Radio: var caller })
+        {
+            @* The radios are too tall to see their PTT and the map at once. *@
+            <HoldButton @key="caller" Radio="caller" Control="ControlKind.Ptt" Class="hold-talk">@Texts["TalkFrom", selected.Name]</HoldButton>
+        }
     </section>
     <section>
         <h2>@Texts["LastCall"]</h2>
@@ -104,47 +103,58 @@
     </section>
 </div>
 
-<h2>@Texts["SelectedRadio", selected.Name]</h2>
-<div class="lab-columns">
-    <div class="info-column">
-        <RadioPanel Radio="selected.Radio" />
+@if (selected is LabRepeater repeater)
+{
+    <RepeaterPanel @key="repeater" Lab="Lab" Repeater="repeater" OnProgram="() => ProgramAsync(repeater)" />
+}
+else if (selected is LabBaseStation baseStation)
+{
+    <BaseStationPanel @key="baseStation" Lab="Lab" Station="baseStation" OnProgram="() => ProgramAsync(baseStation)" />
+}
+else if (selected is LabRadio current)
+{
+    <h2>@Texts["SelectedRadio", current.Name]</h2>
+    <div class="lab-columns">
+        <div class="info-column">
+            <RadioPanel Radio="current.Radio" />
+        </div>
+        <div class="info-column">
+            <section>
+                <p>
+                    <label>
+                        @Texts["RadioName"]
+                        <input value="@current.Name" maxlength="24" @onchange="change => Rename(current, (string)change.Value!)" />
+                    </label>
+                </p>
+                <BatterySelect Radio="current.Radio" />
+                @if (_removing == current)
+                {
+                    <div role="alert">
+                        <p>@Texts["RemoveRadioQuestion", current.Name]</p>
+                        <p class="situations">
+                            <button type="button" @onclick="() => Lab.Remove(current)">@Texts["Remove"]</button>
+                            <button type="button" @onclick="() => _removing = null">@Texts["Keep"]</button>
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <p class="situations"><button type="button" @onclick="() => _removing = current">@Texts["RemoveRadio"]</button></p>
+                }
+            </section>
+            <section>
+                <h3>@Texts["Settings"]</h3>
+                <p><button type="button" @onclick="() => ProgramAsync(current)">@Texts["ProgramThis", current.Name]</button></p>
+                <p>@Texts["LoadSettings"]</p>
+                <CodeplugInput @key="current" Model="current.Radio.Model" OnRead="file => Lab.Program(current, file.Codeplug)" />
+                <details>
+                    <summary>@Texts["ProgrammedChannels"]</summary>
+                    <ChannelTable Configuration="current.Radio.Configuration" />
+                </details>
+            </section>
+        </div>
     </div>
-    <div class="info-column">
-        <section>
-            <p>
-                <label>
-                    @Texts["RadioName"]
-                    <input value="@selected.Name" maxlength="24" @onchange="change => Rename(selected, (string)change.Value!)" />
-                </label>
-            </p>
-            <BatterySelect Radio="selected.Radio" />
-            @if (_removing == selected)
-            {
-                <div role="alert">
-                    <p>@Texts["RemoveRadioQuestion", selected.Name]</p>
-                    <p class="situations">
-                        <button type="button" @onclick="() => Lab.Remove(selected)">@Texts["Remove"]</button>
-                        <button type="button" @onclick="() => _removing = null">@Texts["Keep"]</button>
-                    </p>
-                </div>
-            }
-            else
-            {
-                <p class="situations"><button type="button" @onclick="() => _removing = selected">@Texts["RemoveRadio"]</button></p>
-            }
-        </section>
-        <section>
-            <h3>@Texts["Settings"]</h3>
-            <p><button type="button" @onclick="() => ProgramAsync(selected)">@Texts["ProgramThis", selected.Name]</button></p>
-            <p>@Texts["LoadSettings"]</p>
-            <CodeplugInput @key="selected" Model="selected.Radio.Model" OnRead="file => Lab.Program(selected, file.Codeplug)" />
-            <details>
-                <summary>@Texts["ProgrammedChannels"]</summary>
-                <ChannelTable Configuration="selected.Radio.Configuration" />
-            </details>
-        </section>
-    </div>
-</div>
+}
 
 <LabFileBox Session="Session" />
 
@@ -173,14 +183,14 @@
         Navigation.NavigateTo("programming");
     }
 
-    private void AddRepeater() => Lab.AddNewRepeater(Texts["RepeaterNumber"]);
+    private void AddRepeater() => Select(Lab.AddNewRepeater(Texts["RepeaterNumber"]));
 
-    private void Select(LabRadio radio)
+    private void Select(ILabStation station)
     {
-        if (radio != Session.Selected)
+        if (station != Session.Selected)
         {
             _removing = null;
-            Session.Selected = radio;
+            Session.Selected = station;
         }
     }
 
