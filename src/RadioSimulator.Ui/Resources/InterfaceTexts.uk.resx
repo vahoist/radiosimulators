@@ -1392,4 +1392,187 @@
   <data name="HearsAlarm" xml:space="preserve">
     <value>Сигнал тривоги надходить</value>
   </data>
+  <data name="FrontButton3" xml:space="preserve">
+    <value>Передня кнопка P3</value>
+  </data>
+  <data name="FrontButton4" xml:space="preserve">
+    <value>Передня кнопка P4</value>
+  </data>
+  <data name="VolumeChannelKnob" xml:space="preserve">
+    <value>Ручка гучності/каналів</value>
+  </data>
+  <data name="VolumeChannelKnobHint" xml:space="preserve">
+    <value>Проведіть праворуч або ліворуч, щоб повернути ручку. Утримуйте її, щоб вибирати канал, а потім торкніться, щоб підтвердити.</value>
+  </data>
+  <data name="VolumeChannelKnobPress" xml:space="preserve">
+    <value>Натиснути ручку: утримуйте для вибору каналу, натисніть для підтвердження</value>
+  </data>
+  <data name="PressPowerButtonHint" xml:space="preserve">
+    <value>Радіостанція вимкнена. Натисніть кнопку живлення, щоб увімкнути її. Щоб вимкнути, утримуйте кнопку.</value>
+  </data>
+  <data name="PowerButton" xml:space="preserve">
+    <value>Кнопка живлення: натиснути – увімкнути, утримувати – вимкнути</value>
+  </data>
+  <data name="ChannelUpKey" xml:space="preserve">
+    <value>Наступний канал</value>
+  </data>
+  <data name="ChannelDownKey" xml:space="preserve">
+    <value>Попередній канал</value>
+  </data>
+  <data name="KeypadMicrophone" xml:space="preserve">
+    <value>Мікрофон із клавіатурою</value>
+  </data>
+  <data name="KeyMenu" xml:space="preserve">
+    <value>Меню</value>
+  </data>
+  <data name="KeyBackOnly" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="KeyHome" xml:space="preserve">
+    <value>Головний екран</value>
+  </data>
+  <data name="TechnicalParameters" xml:space="preserve">
+    <value>Технічні параметри</value>
+  </data>
+  <data name="Parameter" xml:space="preserve">
+    <value>Параметр</value>
+  </data>
+  <data name="ParameterValue" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="FrequencyAndPower" xml:space="preserve">
+    <value>Частота й потужність</value>
+  </data>
+  <data name="FrequencyAndPowerValue" xml:space="preserve">
+    <value>{0}–{1} МГц, {2} Вт</value>
+  </data>
+  <data name="ChannelSpacing" xml:space="preserve">
+    <value>Крок каналів</value>
+  </data>
+  <data name="ChannelSpacingValue" xml:space="preserve">
+    <value>{0} кГц</value>
+  </data>
+  <data name="NumberOfChannels" xml:space="preserve">
+    <value>Кількість каналів</value>
+  </data>
+  <data name="NumberOfZones" xml:space="preserve">
+    <value>Кількість зон</value>
+  </data>
+  <data name="NumberOfTalkGroups" xml:space="preserve">
+    <value>Кількість розмовних груп</value>
+  </data>
+  <data name="NumberOfFolders" xml:space="preserve">
+    <value>Кількість папок</value>
+  </data>
+  <data name="DisplaySize" xml:space="preserve">
+    <value>Дисплей</value>
+  </data>
+  <data name="DisplaySizeValue" xml:space="preserve">
+    <value>{0} × {1} пікселів</value>
+  </data>
+  <data name="ParameterDimensions" xml:space="preserve">
+    <value>Розміри (висота × ширина × глибина)</value>
+  </data>
+  <data name="ParameterDimensionsValue" xml:space="preserve">
+    <value>{0} × {1} × {2} мм</value>
+  </data>
+  <data name="ParameterWeight" xml:space="preserve">
+    <value>Вага</value>
+  </data>
+  <data name="ParameterWeightValue" xml:space="preserve">
+    <value>{0} г</value>
+  </data>
+  <data name="ParameterBattery" xml:space="preserve">
+    <value>Акумулятор</value>
+  </data>
+  <data name="ParameterBatteryValue" xml:space="preserve">
+    <value>{0}, {1} мА·год</value>
+  </data>
+  <data name="ParameterBatteryLife" xml:space="preserve">
+    <value>Час роботи, до</value>
+  </data>
+  <data name="ParameterBatteryLifeValue" xml:space="preserve">
+    <value>{0} год</value>
+  </data>
+  <data name="ParameterBatteryLifeByMode" xml:space="preserve">
+    <value>{0} год цифровий, {1} год аналоговий режим</value>
+  </data>
+  <data name="ParameterSupplyVoltage" xml:space="preserve">
+    <value>Напруга живлення</value>
+  </data>
+  <data name="ParameterSupplyVoltageValue" xml:space="preserve">
+    <value>{0} В</value>
+  </data>
+  <data name="ParameterTransmitCurrent" xml:space="preserve">
+    <value>Струм під час передавання, до</value>
+  </data>
+  <data name="ParameterTransmitCurrentValue" xml:space="preserve">
+    <value>{0} А</value>
+  </data>
+  <data name="ParameterAnalogSensitivity" xml:space="preserve">
+    <value>Чутливість, аналоговий режим</value>
+  </data>
+  <data name="ParameterAnalogSensitivityValue" xml:space="preserve">
+    <value>{0} мкВ</value>
+  </data>
+  <data name="ParameterDigitalSensitivity" xml:space="preserve">
+    <value>Чутливість, цифровий режим</value>
+  </data>
+  <data name="ParameterDigitalSensitivityValue" xml:space="preserve">
+    <value>{0} мкВ</value>
+  </data>
+  <data name="ParameterStaticSensitivity" xml:space="preserve">
+    <value>Статична чутливість</value>
+  </data>
+  <data name="ParameterStaticSensitivityValue" xml:space="preserve">
+    <value>{0} дБм</value>
+  </data>
+  <data name="ParameterDynamicSensitivity" xml:space="preserve">
+    <value>Динамічна чутливість</value>
+  </data>
+  <data name="ParameterDynamicSensitivityValue" xml:space="preserve">
+    <value>{0} дБм</value>
+  </data>
+  <data name="ParameterFrequencyStability" xml:space="preserve">
+    <value>Стабільність частоти</value>
+  </data>
+  <data name="ParameterFrequencyStabilityValue" xml:space="preserve">
+    <value>±{0} ppm</value>
+  </data>
+  <data name="ParameterAudioPower" xml:space="preserve">
+    <value>Потужність звуку</value>
+  </data>
+  <data name="ParameterAudioPowerValue" xml:space="preserve">
+    <value>{0} Вт</value>
+  </data>
+  <data name="ParameterBluetooth" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="ParameterWifi" xml:space="preserve">
+    <value>Wi-Fi</value>
+  </data>
+  <data name="ParameterGnss" xml:space="preserve">
+    <value>Супутникова навігація (GNSS)</value>
+  </data>
+  <data name="ParameterYes" xml:space="preserve">
+    <value>Так</value>
+  </data>
+  <data name="ParameterNo" xml:space="preserve">
+    <value>Ні</value>
+  </data>
+  <data name="ParameterSomeVersions" xml:space="preserve">
+    <value>Лише в деяких версіях</value>
+  </data>
+  <data name="ParameterOperatingTemperature" xml:space="preserve">
+    <value>Робоча температура</value>
+  </data>
+  <data name="ParameterOperatingTemperatureValue" xml:space="preserve">
+    <value>від {0} до {1} °C</value>
+  </data>
+  <data name="ParameterProtection" xml:space="preserve">
+    <value>Захист від пилу й води</value>
+  </data>
+  <data name="AnswerKeyP1" xml:space="preserve">
+    <value>P1/Відповідь</value>
+  </data>
 </root>

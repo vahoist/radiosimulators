@@ -35,6 +35,18 @@ public class LabFileTests
     }
 
     [Theory]
+    [InlineData("R7 with keypad", "R7")]
+    [InlineData("R7 without keypad", "R7a")]
+    public void A_lab_with_the_former_name_of_a_model_opens(string formerName, string name)
+    {
+        var lab = new TestLab();
+        lab.Lab.AddNewRadio("Radio {0}", RadioModels.All.Single(model => model.Name == name));
+        var json = JsonEditor.Change(LabFile.Of(lab.Lab).ToJson(), "radios[0].model", $"\"{formerName}\"");
+
+        Assert.Equal(name, LabFile.Read(json).File!.Radios.Single().Model.Name);
+    }
+
+    [Theory]
     [InlineData("radios[0].name", "\"A name that is much too long for the lab\"", "radios[0].name", ProblemKind.TooLong)]
     [InlineData("radios[0].model", "\"DP9000\"", "radios[0].model", ProblemKind.NotAllowed)]
     [InlineData("radios[0].x", "21", "radios[0].x", ProblemKind.OutOfRange)]

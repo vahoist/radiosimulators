@@ -150,7 +150,7 @@ public static class RadioTexts
         _ => In(language, Words[label]),
     };
 
-    /// <summary>The R7 shows what P1 and P2 do. A button without a function has no name.</summary>
+    /// <summary>The R7 and the DM4600e show what their front buttons do. A button without a function has no name.</summary>
     public static string ShortName(ButtonFunction function, RadioLanguage language) => function switch
     {
         ButtonFunction.Unassigned => "",

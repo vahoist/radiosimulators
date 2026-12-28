@@ -54,6 +54,8 @@
         </div>
     </div>
 
+    <TechnicalParameters Model="_model" />
+
     <section>
         <h2>@Texts["Settings"]</h2>
         <p>@Texts["LoadedConfiguration", _fileName, radio.Configuration.General.RadioAlias]</p>
@@ -77,7 +79,7 @@
 
     protected override void OnParametersSet()
     {
-        var model = RadioModels.All.FirstOrDefault(model => model.Name.Equals(ModelName, StringComparison.OrdinalIgnoreCase));
+        var model = RadioModels.All.FirstOrDefault(model => model.Name.Equals(RadioModels.CurrentName(ModelName), StringComparison.OrdinalIgnoreCase));
         if (model != _model)
         {
             _model = model;

@@ -45,9 +45,9 @@ public class RadioModelTests
             Assert.StartsWith("Hytera", manual.Title));
 
     [Fact]
-    public void The_r7_with_keypad_follows_its_guide()
+    public void The_r7_follows_its_guide()
     {
-        var model = RadioModels.All.Single(model => model.Name == "R7 with keypad");
+        var model = RadioModels.All.Single(model => model.Name == "R7");
 
         Assert.Equal((240, 320), (model.Display!.WidthPixels, model.Display.HeightPixels));
         Assert.Equal((1000, 250, 160), (model.Limits.Channels.Count, model.Limits.Zones.Count, model.Limits.ChannelsPerZone.Count));
@@ -56,9 +56,9 @@ public class RadioModelTests
     }
 
     [Fact]
-    public void The_r7_without_keypad_has_only_buttons_and_knobs()
+    public void The_r7a_has_only_buttons_and_knobs()
     {
-        var model = RadioModels.All.Single(model => model.Name == "R7 without keypad");
+        var model = RadioModels.All.Single(model => model.Name == "R7a");
 
         Assert.Null(model.Display);
         Assert.Empty(model.Menu);
@@ -89,8 +89,9 @@ public class RadioModelTests
     [Theory]
     [InlineData("DP4400e", "student-1.json", "student-2.json")]
     [InlineData("DP4800e", "student-3.json")]
-    [InlineData("R7 with keypad", "student-3.json")]
-    [InlineData("R7 without keypad", "student-1.json", "student-2.json")]
+    [InlineData("R7", "student-3.json")]
+    [InlineData("DM4600e", "student-4-mobile.json")]
+    [InlineData("R7a", "student-1.json", "student-2.json")]
     [InlineData("PD505", "hytera-pd505.json")]
     [InlineData("PT580H Plus", "hytera-pt580h-plus.json")]
     [InlineData("HP785", "hytera-hp785.json")]
@@ -135,7 +136,7 @@ public class RadioModelTests
     public void The_power_key_has_no_function_for_a_long_press()
     {
         var configuration = Configuration(SampleConfigurations.Read("student-1.json"));
-        var model = Load() with { PowerKey = new(ControlKind.Side1, Load().Controls[0].Source) };
+        var model = Load() with { PowerKey = new(ControlKind.Side1, KeyPress.LongPress, Load().Controls[0].Source) };
 
         Assert.Equal(
             new ConfigurationProblem("buttons.side1.longPress", ProblemKind.NotOnThisModel),

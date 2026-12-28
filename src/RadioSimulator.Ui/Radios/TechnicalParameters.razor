@@ -1,0 +1,31 @@
+@* The technical data of a radio model, each with its source. *@
+<section class="technical-parameters">
+    <h2>@Texts["TechnicalParameters"]</h2>
+    <div class="wide-table">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">@Texts["Parameter"]</th>
+                    <th scope="col">@Texts["ParameterValue"]</th>
+                    <th scope="col">@Texts["SourceColumn"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var (name, value, source) in Texts.ParametersOf(Model))
+                {
+                    var manual = Model.Manuals.Single(manual => manual.Id == source.Manual);
+                    <tr>
+                        <th scope="row">@name</th>
+                        <td>@value</td>
+                        <td><a href="@manual.Link" title="@manual.Title" lang="en">@source.Section</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required RadioModel Model { get; set; }
+}

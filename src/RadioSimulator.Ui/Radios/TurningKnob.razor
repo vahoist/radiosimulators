@@ -1,15 +1,15 @@
 @* A knob in the drawing of a radio, with a dial above it. knob.js turns it with a finger, a mouse or the arrow keys.
-   A Smart Knob can also be pressed, and then it changes the channel. *@
+   A Smart Knob can also be pressed or held, and then it changes the channel. *@
 @implements IAsyncDisposable
 @inject IJSRuntime Js
 
 @{
-    var (value, min, max) = IsOnChannels ? (Radio.ChannelPosition, 1, Radio.KnobPositions) : (Radio.Volume, 0, Radio.MaxVolume);
+    var (value, min, max) = IsOnChannels ? (Radio.KnobPosition, 1, Radio.KnobPositions) : (Radio.Volume, 0, Radio.MaxVolume);
     var degrees = DialDegrees * (value - min) / Math.Max(1, max - min);
 }
 <div class="turning-knob" @ref="_knob" role="slider" tabindex="0" title="@Hint"
      aria-label="@Label" aria-valuemin="@min" aria-valuemax="@max" aria-valuenow="@value" aria-valuetext="@ValueText(value, max)"
-     style="@FaceplateArea.Style(DrawingHeight, X - Margin, Y - DialHeight, Width + 2 * Margin, CaseTop - Y + DialHeight)">
+     style="@FaceplateArea.Style(DrawingHeight, X - Margin, Y - DialHeight, Width + 2 * Margin, Bottom - Y + DialHeight)">
     <svg class="knob-dial" viewBox="0 0 56 56" aria-hidden="true">
         <circle class="knob-track" cx="28" cy="28" r="22" pathLength="360" stroke-dasharray="@DialDegrees 360" transform="rotate(135 28 28)" />
         @if (!IsOnChannels)
@@ -36,8 +36,7 @@
     /// <summary>The dial goes from the bottom left to the bottom right.</summary>
     private const int DialDegrees = 270;
 
-    // The sizes in the drawing. The knobs stand on the case.
-    private const int CaseTop = 190;
+    // The sizes in the drawing.
     private const int DialHeight = 60;
     private const int Margin = 6;
 
@@ -66,6 +65,10 @@
     [Parameter, EditorRequired]
     public int Width { get; set; }
 
+    /// <summary>The lower end of the knob in the drawing. On a portable radio it stands on the case.</summary>
+    [Parameter]
+    public int Bottom { get; set; } = 190;
+
     private bool IsOnChannels => Control == ControlKind.ChannelKnob || (Control == ControlKind.SmartKnob && Radio.IsSmartKnobOnChannels);
 
     /// <summary>Only a knob that also switches the radio has an off position.</summary>
@@ -80,14 +83,14 @@
 
     private string Label => Control switch
     {
-        ControlKind.SmartKnob => Texts["SmartKnob"],
+        ControlKind.SmartKnob => Texts.SmartKnob(Radio.Model),
         ControlKind.ChannelKnob => Texts.ChannelKnob(Radio.Model),
         _ => Texts["VolumeKnob"],
     };
 
     private string Hint => Control switch
     {
-        ControlKind.SmartKnob => Texts["SmartKnobHint"],
+        ControlKind.SmartKnob => Texts.SmartKnobHint(Radio.Model),
         ControlKind.ChannelKnob => Texts["ChannelKnobHint"],
         _ => Texts["VolumeKnobHint"],
     };
@@ -120,10 +123,32 @@
         }
     }
 
+    private bool CanBeHeld => Control == ControlKind.SmartKnob && Radio.Model.SmartKnob is { ChannelsAfter: KnobPress.Hold };
+
+    /// <summary>A finger is on the knob. It may still turn it.</summary>
+    [JSInvokable]
+    public void Hold()
+    {
+        if (CanBeHeld)
+        {
+            Radio.Press(ControlKind.SmartKnob);
+        }
+    }
+
+    [JSInvokable]
+    public void Release()
+    {
+        if (CanBeHeld)
+        {
+            Radio.Release(ControlKind.SmartKnob);
+        }
+    }
+
+    /// <summary>A tap without a turn.</summary>
     [JSInvokable]
     public void Press()
     {
-        if (Control == ControlKind.SmartKnob)
+        if (Control == ControlKind.SmartKnob && !CanBeHeld)
         {
             Radio.Press(ControlKind.SmartKnob);
             Radio.Release(ControlKind.SmartKnob);

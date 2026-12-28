@@ -14,6 +14,18 @@ public static class ControlTexts
     public static string ChannelKnob(this IStringLocalizer<InterfaceTexts> texts, RadioModel model) =>
         model.Technology == Technology.Tetra ? texts["TalkGroupKnob"] : texts["ChannelKnob"];
 
+    /// <summary>The name of the one knob for the volume and the channels.</summary>
+    public static string SmartKnob(this IStringLocalizer<InterfaceTexts> texts, RadioModel model) =>
+        IsHeldForChannels(model) ? texts["VolumeChannelKnob"] : texts["SmartKnob"];
+
+    public static string SmartKnobHint(this IStringLocalizer<InterfaceTexts> texts, RadioModel model) =>
+        IsHeldForChannels(model) ? texts["VolumeChannelKnobHint"] : texts["SmartKnobHint"];
+
+    public static string SmartKnobPress(this IStringLocalizer<InterfaceTexts> texts, RadioModel model) =>
+        IsHeldForChannels(model) ? texts["VolumeChannelKnobPress"] : texts["SmartKnobPress"];
+
+    private static bool IsHeldForChannels(RadioModel model) => model.SmartKnob is { ChannelsAfter: KnobPress.Hold };
+
     public static string Name(this IStringLocalizer<InterfaceTexts> texts, ProgrammableButton button) => button switch
     {
         ProgrammableButton.Side1 => texts["Side1"],
@@ -22,8 +34,12 @@ public static class ControlTexts
         ProgrammableButton.Emergency => texts["EmergencyButton"],
         ProgrammableButton.P1 => texts["FrontButton1"],
         ProgrammableButton.P2 => texts["FrontButton2"],
+        ProgrammableButton.P3 => texts["FrontButton3"],
+        ProgrammableButton.P4 => texts["FrontButton4"],
         ProgrammableButton.Up => texts["KeyUp"],
         ProgrammableButton.Down => texts["KeyDown"],
+        ProgrammableButton.Left => texts["KeyLeft"],
+        ProgrammableButton.Right => texts["KeyRight"],
         _ => throw new UnreachableException(),
     };
 

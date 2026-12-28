@@ -101,7 +101,7 @@ public sealed record LabFile(
 
     private static T? ReadModel<T>(FieldReader station, IReadOnlyList<T> models, Func<T, string> nameOf) where T : class
     {
-        var name = station.Text("model", int.MaxValue);
+        var name = RadioModels.CurrentName(station.Text("model", int.MaxValue));
         var model = models.FirstOrDefault(model => nameOf(model) == name);
         if (model is null && name.Length > 0)
         {

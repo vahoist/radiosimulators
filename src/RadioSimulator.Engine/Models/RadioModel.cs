@@ -8,7 +8,9 @@ namespace RadioSimulator.Engine.Models;
 /// </summary>
 /// <param name="Display">Null when the model has no display.</param>
 /// <param name="PowerKey">Null when the volume knob switches the radio on and off.</param>
+/// <param name="SmartKnob">Null when a press of the Smart Knob switches it to the channels, or when there is no such knob.</param>
 /// <param name="PasswordEntry">Null when the model has no power-on password.</param>
+/// <param name="Parameters">Technical data for the user to read. The simulator doesn't use it.</param>
 /// <param name="Menu">Empty when the model has no menu.</param>
 /// <param name="Shortcuts">What the number keys do besides entering text.</param>
 public sealed record RadioModel(
@@ -22,7 +24,9 @@ public sealed record RadioModel(
     ChannelLimits Limits,
     IReadOnlyList<FrequencyBand> Bands,
     PowerKey? PowerKey,
+    SmartKnobRule? SmartKnob,
     PasswordEntry? PasswordEntry,
+    IReadOnlyList<TechnicalParameter> Parameters,
     IReadOnlyList<LedRule> Led,
     IReadOnlyList<MenuEntry> Menu,
     IReadOnlyList<KeypadShortcut> Shortcuts)
@@ -65,7 +69,7 @@ public enum ControlKind
     VolumeKnob,
     ChannelKnob,
 
-    /// <summary>One knob for the volume and, after a press, for the channel.</summary>
+    /// <summary>One knob for the volume and, after a press or a hold, for the channel.</summary>
     SmartKnob,
 
     Ptt,
@@ -75,13 +79,28 @@ public enum ControlKind
     Emergency,
     P1,
     P2,
+    P3,
+    P4,
+
+    /// <summary>A key that only switches the radio on and off.</summary>
+    Power,
+
     MenuKeys,
+
+    /// <summary>Up and Down also change the channel when no menu is open.</summary>
+    ChannelKeys,
 
     /// <summary>The Up key of the menu, when it can also be programmed.</summary>
     Up,
 
     /// <summary>The Down key of the menu, when it can also be programmed.</summary>
     Down,
+
+    /// <summary>The Left key, when it can be programmed.</summary>
+    Left,
+
+    /// <summary>The Right key, when it can be programmed.</summary>
+    Right,
 
     Keypad,
 }
@@ -99,8 +118,79 @@ public sealed record FrequencyBand(
     decimal MinMhz, decimal MaxMhz, decimal LowPowerWatts, decimal HighPowerWatts,
     IReadOnlyList<decimal> ChannelSpacingsKhz, Source Source);
 
-/// <summary>The key that switches the radio on and off when it is held.</summary>
-public sealed record PowerKey(ControlKind Control, Source Source);
+/// <summary>The key that switches the radio off when it is held.</summary>
+/// <param name="SwitchesOn">How the same key switches the radio on.</param>
+public sealed record PowerKey(ControlKind Control, KeyPress SwitchesOn, Source Source);
+
+public enum KeyPress { ShortPress, LongPress }
+
+public sealed record SmartKnobRule(KnobPress ChannelsAfter, Source Source);
+
+public enum KnobPress
+{
+    /// <summary>After a press, the knob changes the channel for some seconds.</summary>
+    Press,
+
+    /// <summary>After a hold, the knob offers channels, and a press selects the offered one.</summary>
+    Hold,
+}
+
+/// <param name="Values">Numbers with a point, or short texts. What each one means depends on the parameter.</param>
+public sealed record TechnicalParameter(Parameter Parameter, IReadOnlyList<string> Values, Source Source);
+
+public enum Parameter
+{
+    /// <summary>Height, width and depth in millimetres.</summary>
+    Dimensions,
+
+    /// <summary>In grams.</summary>
+    Weight,
+
+    /// <summary>The type, and the capacity in mAh.</summary>
+    Battery,
+
+    /// <summary>In hours: one number, or one for digital and one for analogue channels.</summary>
+    BatteryLife,
+
+    /// <summary>In volts.</summary>
+    SupplyVoltage,
+
+    /// <summary>In amperes, at the highest power.</summary>
+    TransmitCurrent,
+
+    /// <summary>In microvolts.</summary>
+    AnalogSensitivity,
+
+    /// <summary>In microvolts.</summary>
+    DigitalSensitivity,
+
+    /// <summary>In dBm.</summary>
+    StaticSensitivity,
+
+    /// <summary>In dBm.</summary>
+    DynamicSensitivity,
+
+    /// <summary>In parts per million, up and down.</summary>
+    FrequencyStability,
+
+    /// <summary>In watts.</summary>
+    AudioPower,
+
+    /// <summary>The version, "yes", "no", or "some" when only some versions of the model have it.</summary>
+    Bluetooth,
+
+    /// <summary>As for Bluetooth.</summary>
+    Wifi,
+
+    /// <summary>As for Bluetooth.</summary>
+    Gnss,
+
+    /// <summary>The lowest and the highest one in °C.</summary>
+    OperatingTemperature,
+
+    /// <summary>The classes of protection from dust and water.</summary>
+    Protection,
+}
 
 public sealed record PasswordEntry(PasswordMethod Method, AfterWrongPasswords AfterWrongPasswords, Source Source);
 

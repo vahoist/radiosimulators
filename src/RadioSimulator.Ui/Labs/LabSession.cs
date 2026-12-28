@@ -10,7 +10,7 @@ namespace RadioSimulator.Ui.Labs;
 /// <remarks>Every change is saved in the browser after a short pause.</remarks>
 public sealed class LabSession
 {
-    private static readonly string[] FirstModels = ["DP4400e", "DP4800e", "R7 with keypad"];
+    private static readonly string[] FirstModels = ["DP4400e", "DP4800e", "R7"];
 
     private readonly IStringLocalizer<InterfaceTexts> _texts;
     private readonly AutoSave _autoSave;

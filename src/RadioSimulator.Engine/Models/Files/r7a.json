@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "name": "R7 without keypad",
+  "name": "R7a",
   "maker": "motorola",
   "manuals": [
     {"id": "userGuide", "title": "MOTOTRBO R7 Portable Radio User Guide, MN007848A01-AL, June 2025", "link": "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Portables/MN007848A01-AL_multilingual_MOTOTRBO_R7_Series_Portable_Two_Way_Radios_User_Guide.pdf"},
@@ -36,10 +36,25 @@
   },
   "bands": [
     {"minMhz": 136, "maxMhz": 174, "lowPowerWatts": 1, "highPowerWatts": 5, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}},
-    {"minMhz": 350, "maxMhz": 400, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}},
     {"minMhz": 400, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}}
   ],
   "passwordEntry": {"method": "knobAndSideButtons", "afterWrongPasswords": "wait", "source": {"manual": "cpsHelp", "section": "2.4.15.2"}},
+  "parameters": [
+    {"parameter": "dimensions", "values": ["131.8", "56", "31.3"], "source": {"manual": "dataSheet", "section": "General specifications, with the 2200 mAh battery PMNN4807"}},
+    {"parameter": "weight", "values": ["289"], "source": {"manual": "dataSheet", "section": "General specifications, with the 2200 mAh battery PMNN4807"}},
+    {"parameter": "battery", "values": ["Li-ion", "2200"], "source": {"manual": "dataSheet", "section": "General specifications, battery PMNN4807"}},
+    {"parameter": "batteryLife", "values": ["20", "15"], "source": {"manual": "dataSheet", "section": "General specifications, battery PMNN4807, duty cycle 5/5/90"}},
+    {"parameter": "supplyVoltage", "values": ["7.5"], "source": {"manual": "dataSheet", "section": "General specifications"}},
+    {"parameter": "analogSensitivity", "values": ["0.16"], "source": {"manual": "dataSheet", "section": "Receiver, 12 dB SINAD"}},
+    {"parameter": "digitalSensitivity", "values": ["0.14"], "source": {"manual": "dataSheet", "section": "Receiver, 5% BER"}},
+    {"parameter": "frequencyStability", "values": ["0.5"], "source": {"manual": "dataSheet", "section": "Transmitter"}},
+    {"parameter": "audioPower", "values": ["1"], "source": {"manual": "dataSheet", "section": "Audio, rated"}},
+    {"parameter": "bluetooth", "values": ["no"], "source": {"manual": "userGuide", "section": "16.2 Bluetooth, note"}},
+    {"parameter": "wifi", "values": ["no"], "source": {"manual": "userGuide", "section": "16.1 Wi-Fi Operation, note"}},
+    {"parameter": "gnss", "values": ["no"], "source": {"manual": "dataSheet", "section": "Feature table, R7a"}},
+    {"parameter": "operatingTemperature", "values": ["-30", "60"], "source": {"manual": "dataSheet", "section": "Environmental specifications, radio alone"}},
+    {"parameter": "protection", "values": ["IP66, IP68"], "source": {"manual": "dataSheet", "section": "Environmental specifications"}}
+  ],
   "led": [
     {"state": "poweringUp", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
     {"state": "transmitting", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
@@ -47,7 +62,6 @@
     {"state": "receivingCall", "color": "green", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
     {"state": "channelActivity", "color": "green", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
     {"state": "receivingEncryptedCall", "color": "green", "pattern": "doubleBlinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
-    {"state": "bluetoothDiscoverable", "color": "yellow", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
     {"state": "monitoring", "color": "yellow", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
     {"state": "callAlertUnanswered", "color": "yellow", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
     {"state": "scanning", "color": "yellow", "pattern": "blinking", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},

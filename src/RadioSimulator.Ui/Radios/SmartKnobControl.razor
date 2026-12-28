@@ -1,14 +1,14 @@
-@* One knob for the volume and, after a press, for the channel. *@
-<div class="knob" role="group" aria-label="@Texts["SmartKnob"]">
-    <span>@Texts["SmartKnob"]</span>
-    <button type="button" aria-label="@Texts["TurnDown", Texts["SmartKnob"]]" @onclick="() => Radio.TurnSmartKnob(-1)">−</button>
+@* One knob for the volume and, after a press or a hold, for the channel. *@
+<div class="knob" role="group" aria-label="@Texts.SmartKnob(Radio.Model)">
+    <span>@Texts.SmartKnob(Radio.Model)</span>
+    <button type="button" aria-label="@Texts["TurnDown", Texts.SmartKnob(Radio.Model)]" @onclick="() => Radio.TurnSmartKnob(-1)">−</button>
     <output>
         <small>@(Radio.IsSmartKnobOnChannels ? Texts["Channel"] : Texts["Volume"])</small>
-        @(Radio.IsSmartKnobOnChannels ? Radio.ChannelPosition : Radio.Volume)
+        @(Radio.IsSmartKnobOnChannels ? Radio.KnobPosition : Radio.Volume)
     </output>
-    <button type="button" aria-label="@Texts["TurnUp", Texts["SmartKnob"]]" @onclick="() => Radio.TurnSmartKnob(1)">+</button>
+    <button type="button" aria-label="@Texts["TurnUp", Texts.SmartKnob(Radio.Model)]" @onclick="() => Radio.TurnSmartKnob(1)">+</button>
 </div>
-<HoldButton Radio="Radio" Control="ControlKind.SmartKnob" Class="press-knob">@Texts["SmartKnobPress"]</HoldButton>
+<HoldButton Radio="Radio" Control="ControlKind.SmartKnob" Class="press-knob">@Texts.SmartKnobPress(Radio.Model)</HoldButton>
 
 @code {
     [Parameter, EditorRequired]

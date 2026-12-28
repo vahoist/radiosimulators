@@ -1392,4 +1392,187 @@
   <data name="HearsAlarm" xml:space="preserve">
     <value>The alarm arrives</value>
   </data>
+  <data name="FrontButton3" xml:space="preserve">
+    <value>Front button P3</value>
+  </data>
+  <data name="FrontButton4" xml:space="preserve">
+    <value>Front button P4</value>
+  </data>
+  <data name="VolumeChannelKnob" xml:space="preserve">
+    <value>Volume/Channel knob</value>
+  </data>
+  <data name="VolumeChannelKnobHint" xml:space="preserve">
+    <value>Swipe right or left to turn the knob. Hold it to choose a channel, then tap it to select the channel.</value>
+  </data>
+  <data name="VolumeChannelKnobPress" xml:space="preserve">
+    <value>Press the knob: hold to choose a channel, press to select it</value>
+  </data>
+  <data name="PressPowerButtonHint" xml:space="preserve">
+    <value>The radio is off. Press the power button to switch it on. Hold it to switch the radio off.</value>
+  </data>
+  <data name="PowerButton" xml:space="preserve">
+    <value>Power button: press for on, hold for off</value>
+  </data>
+  <data name="ChannelUpKey" xml:space="preserve">
+    <value>Channel Up</value>
+  </data>
+  <data name="ChannelDownKey" xml:space="preserve">
+    <value>Channel Down</value>
+  </data>
+  <data name="KeypadMicrophone" xml:space="preserve">
+    <value>Keypad microphone</value>
+  </data>
+  <data name="KeyMenu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="KeyBackOnly" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="KeyHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="TechnicalParameters" xml:space="preserve">
+    <value>Technical parameters</value>
+  </data>
+  <data name="Parameter" xml:space="preserve">
+    <value>Parameter</value>
+  </data>
+  <data name="ParameterValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="FrequencyAndPower" xml:space="preserve">
+    <value>Frequency and power</value>
+  </data>
+  <data name="FrequencyAndPowerValue" xml:space="preserve">
+    <value>{0}–{1} MHz, {2} W</value>
+  </data>
+  <data name="ChannelSpacing" xml:space="preserve">
+    <value>Channel spacing</value>
+  </data>
+  <data name="ChannelSpacingValue" xml:space="preserve">
+    <value>{0} kHz</value>
+  </data>
+  <data name="NumberOfChannels" xml:space="preserve">
+    <value>Number of channels</value>
+  </data>
+  <data name="NumberOfZones" xml:space="preserve">
+    <value>Number of zones</value>
+  </data>
+  <data name="NumberOfTalkGroups" xml:space="preserve">
+    <value>Number of talk groups</value>
+  </data>
+  <data name="NumberOfFolders" xml:space="preserve">
+    <value>Number of folders</value>
+  </data>
+  <data name="DisplaySize" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="DisplaySizeValue" xml:space="preserve">
+    <value>{0} × {1} pixels</value>
+  </data>
+  <data name="ParameterDimensions" xml:space="preserve">
+    <value>Size (height × width × depth)</value>
+  </data>
+  <data name="ParameterDimensionsValue" xml:space="preserve">
+    <value>{0} × {1} × {2} mm</value>
+  </data>
+  <data name="ParameterWeight" xml:space="preserve">
+    <value>Weight</value>
+  </data>
+  <data name="ParameterWeightValue" xml:space="preserve">
+    <value>{0} g</value>
+  </data>
+  <data name="ParameterBattery" xml:space="preserve">
+    <value>Battery</value>
+  </data>
+  <data name="ParameterBatteryValue" xml:space="preserve">
+    <value>{0}, {1} mAh</value>
+  </data>
+  <data name="ParameterBatteryLife" xml:space="preserve">
+    <value>Battery life, up to</value>
+  </data>
+  <data name="ParameterBatteryLifeValue" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="ParameterBatteryLifeByMode" xml:space="preserve">
+    <value>{0} h digital, {1} h analogue</value>
+  </data>
+  <data name="ParameterSupplyVoltage" xml:space="preserve">
+    <value>Supply voltage</value>
+  </data>
+  <data name="ParameterSupplyVoltageValue" xml:space="preserve">
+    <value>{0} V</value>
+  </data>
+  <data name="ParameterTransmitCurrent" xml:space="preserve">
+    <value>Current while transmitting, up to</value>
+  </data>
+  <data name="ParameterTransmitCurrentValue" xml:space="preserve">
+    <value>{0} A</value>
+  </data>
+  <data name="ParameterAnalogSensitivity" xml:space="preserve">
+    <value>Analogue sensitivity</value>
+  </data>
+  <data name="ParameterAnalogSensitivityValue" xml:space="preserve">
+    <value>{0} µV</value>
+  </data>
+  <data name="ParameterDigitalSensitivity" xml:space="preserve">
+    <value>Digital sensitivity</value>
+  </data>
+  <data name="ParameterDigitalSensitivityValue" xml:space="preserve">
+    <value>{0} µV</value>
+  </data>
+  <data name="ParameterStaticSensitivity" xml:space="preserve">
+    <value>Static sensitivity</value>
+  </data>
+  <data name="ParameterStaticSensitivityValue" xml:space="preserve">
+    <value>{0} dBm</value>
+  </data>
+  <data name="ParameterDynamicSensitivity" xml:space="preserve">
+    <value>Dynamic sensitivity</value>
+  </data>
+  <data name="ParameterDynamicSensitivityValue" xml:space="preserve">
+    <value>{0} dBm</value>
+  </data>
+  <data name="ParameterFrequencyStability" xml:space="preserve">
+    <value>Frequency stability</value>
+  </data>
+  <data name="ParameterFrequencyStabilityValue" xml:space="preserve">
+    <value>±{0} ppm</value>
+  </data>
+  <data name="ParameterAudioPower" xml:space="preserve">
+    <value>Audio power</value>
+  </data>
+  <data name="ParameterAudioPowerValue" xml:space="preserve">
+    <value>{0} W</value>
+  </data>
+  <data name="ParameterBluetooth" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="ParameterWifi" xml:space="preserve">
+    <value>Wi-Fi</value>
+  </data>
+  <data name="ParameterGnss" xml:space="preserve">
+    <value>Satellite positioning (GNSS)</value>
+  </data>
+  <data name="ParameterYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="ParameterNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="ParameterSomeVersions" xml:space="preserve">
+    <value>Only in some versions</value>
+  </data>
+  <data name="ParameterOperatingTemperature" xml:space="preserve">
+    <value>Operating temperature</value>
+  </data>
+  <data name="ParameterOperatingTemperatureValue" xml:space="preserve">
+    <value>{0} to {1} °C</value>
+  </data>
+  <data name="ParameterProtection" xml:space="preserve">
+    <value>Dust and water protection</value>
+  </data>
+  <data name="AnswerKeyP1" xml:space="preserve">
+    <value>P1/Answer</value>
+  </data>
 </root>

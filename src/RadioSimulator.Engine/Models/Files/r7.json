@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "name": "R7 with keypad",
+  "name": "R7",
   "maker": "motorola",
   "manuals": [
     {"id": "userGuide", "title": "MOTOTRBO R7 Portable Radio User Guide, MN007848A01-AL, June 2025", "link": "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Portables/MN007848A01-AL_multilingual_MOTOTRBO_R7_Series_Portable_Two_Way_Radios_User_Guide.pdf"},
@@ -46,6 +46,22 @@
     {"minMhz": 400, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}}
   ],
   "passwordEntry": {"method": "keypad", "afterWrongPasswords": "wait", "source": {"manual": "userGuide", "section": "11.11.1 Accessing Radios Using Password, p. 73"}},
+  "parameters": [
+    {"parameter": "dimensions", "values": ["131.8", "56", "34.7"], "source": {"manual": "dataSheet", "section": "General specifications, with the 2200 mAh battery PMNN4807"}},
+    {"parameter": "weight", "values": ["316"], "source": {"manual": "dataSheet", "section": "General specifications, with the 2200 mAh battery PMNN4807"}},
+    {"parameter": "battery", "values": ["Li-ion", "2200"], "source": {"manual": "dataSheet", "section": "General specifications, battery PMNN4807"}},
+    {"parameter": "batteryLife", "values": ["20", "15"], "source": {"manual": "dataSheet", "section": "General specifications, battery PMNN4807, duty cycle 5/5/90"}},
+    {"parameter": "supplyVoltage", "values": ["7.5"], "source": {"manual": "dataSheet", "section": "General specifications"}},
+    {"parameter": "analogSensitivity", "values": ["0.16"], "source": {"manual": "dataSheet", "section": "Receiver, 12 dB SINAD"}},
+    {"parameter": "digitalSensitivity", "values": ["0.14"], "source": {"manual": "dataSheet", "section": "Receiver, 5% BER"}},
+    {"parameter": "frequencyStability", "values": ["0.5"], "source": {"manual": "dataSheet", "section": "Transmitter"}},
+    {"parameter": "audioPower", "values": ["1"], "source": {"manual": "dataSheet", "section": "Audio, rated"}},
+    {"parameter": "bluetooth", "values": ["5.2"], "source": {"manual": "dataSheet", "section": "Bluetooth"}},
+    {"parameter": "wifi", "values": ["yes"], "source": {"manual": "dataSheet", "section": "Wi-Fi"}},
+    {"parameter": "gnss", "values": ["yes"], "source": {"manual": "dataSheet", "section": "GNSS"}},
+    {"parameter": "operatingTemperature", "values": ["-30", "60"], "source": {"manual": "dataSheet", "section": "Environmental specifications, radio alone"}},
+    {"parameter": "protection", "values": ["IP66, IP68"], "source": {"manual": "dataSheet", "section": "Environmental specifications"}}
+  ],
   "led": [
     {"state": "poweringUp", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},
     {"state": "transmitting", "color": "green", "pattern": "solid", "source": {"manual": "userGuide", "section": "8.1.6 LED Indications, pp. 54–55"}},

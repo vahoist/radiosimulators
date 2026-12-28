@@ -47,6 +47,21 @@
     {"minMhz": 403, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "General specifications and transmitter"}}
   ],
   "passwordEntry": {"method": "keypad", "afterWrongPasswords": "wait", "source": {"manual": "keypadGuide", "section": "Password Lock Features, pp. 91–92"}},
+  "parameters": [
+    {"parameter": "dimensions", "values": ["130", "55", "34–36"], "source": {"manual": "dataSheet", "section": "General specifications, with the 2100 mAh battery; VHF and UHF"}},
+    {"parameter": "weight", "values": ["295–330"], "source": {"manual": "dataSheet", "section": "General specifications, with the 2100 mAh battery; VHF and UHF"}},
+    {"parameter": "battery", "values": ["Li-ion", "2100"], "source": {"manual": "dataSheet", "section": "General specifications"}},
+    {"parameter": "batteryLife", "values": ["20", "15"], "source": {"manual": "dataSheet", "section": "General specifications, 2100 mAh battery, duty cycle 5/5/90"}},
+    {"parameter": "analogSensitivity", "values": ["0.16"], "source": {"manual": "dataSheet", "section": "Receiver, 12 dB SINAD"}},
+    {"parameter": "digitalSensitivity", "values": ["0.14"], "source": {"manual": "dataSheet", "section": "Receiver, 5% BER"}},
+    {"parameter": "frequencyStability", "values": ["0.5"], "source": {"manual": "dataSheet", "section": "Transmitter"}},
+    {"parameter": "audioPower", "values": ["0.5"], "source": {"manual": "dataSheet", "section": "Audio, rated"}},
+    {"parameter": "bluetooth", "values": ["no"], "source": {"manual": "dataSheet", "section": "Footnote 1"}},
+    {"parameter": "wifi", "values": ["no"], "source": {"manual": "dataSheet", "section": "Footnote 1"}},
+    {"parameter": "gnss", "values": ["no"], "source": {"manual": "dataSheet", "section": "Footnote 1"}},
+    {"parameter": "operatingTemperature", "values": ["-30", "60"], "source": {"manual": "dataSheet", "section": "Environmental specifications"}},
+    {"parameter": "protection", "values": ["IP68"], "source": {"manual": "dataSheet", "section": "Environmental specifications"}}
+  ],
   "led": [
     {"state": "poweringUp", "color": "green", "pattern": "solid", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},
     {"state": "transmitting", "color": "green", "pattern": "solid", "source": {"manual": "keypadGuide", "section": "LED Indicator, p. 20"}},

@@ -4,11 +4,13 @@ const arrows = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
 export function listen(element, knob, clickPixels) {
     // The finger on the knob: its id, the place of the last click, and whether it has turned the knob.
     let finger;
+    let isKeyHeld = false;
 
     element.addEventListener("pointerdown", event => {
         if (event.button === 0 && !finger) {
             finger = { id: event.pointerId, x: event.clientX, hasTurned: false };
             element.setPointerCapture(event.pointerId);
+            knob.invokeMethodAsync("Hold");
         }
     });
     element.addEventListener("pointermove", event => {
@@ -27,6 +29,7 @@ export function listen(element, knob, clickPixels) {
             if (!finger.hasTurned) {
                 knob.invokeMethodAsync("Press");
             }
+            knob.invokeMethodAsync("Release");
             finger = undefined;
         }
     });
@@ -34,6 +37,7 @@ export function listen(element, knob, clickPixels) {
     for (const end of ["pointercancel", "lostpointercapture"]) {
         element.addEventListener(end, event => {
             if (event.pointerId === finger?.id) {
+                knob.invokeMethodAsync("Release");
                 finger = undefined;
             }
         });
@@ -46,7 +50,17 @@ export function listen(element, knob, clickPixels) {
             knob.invokeMethodAsync("Turn", step);
         } else if ((event.key === "Enter" || event.key === " ") && !event.repeat) {
             event.preventDefault();
+            isKeyHeld = true;
+            knob.invokeMethodAsync("Hold");
             knob.invokeMethodAsync("Press");
         }
     });
+    for (const end of ["keyup", "blur"]) {
+        element.addEventListener(end, () => {
+            if (isKeyHeld) {
+                isKeyHeld = false;
+                knob.invokeMethodAsync("Release");
+            }
+        });
+    }
 }

@@ -1,0 +1,71 @@
+@* The parts follow the DM4000/DM4000e user guide (5 Radio Overview, pp. 23–25). It is our own simplified drawing: the guide gives
+   the parts, but the shapes and exact places are ours. *@
+<div class="faceplate mobile-faceplate">
+    <svg viewBox="0 0 280 @Height" aria-hidden="true">
+        <rect x="2" y="2" width="276" height="196" rx="14" fill="#2b3136" stroke="#15191c" stroke-width="2" />
+        <circle cx="21" cy="22" r="12" fill="#15191c" />
+        <path d="M21 15v7M17 17.5a6 6 0 1 0 8 0" fill="none" stroke="#5fe08c" stroke-width="1.8" />
+        @foreach (var (color, x) in Lights)
+        {
+            <rect class="led-lamp @(Radio.Led?.Color == color ? Signals.CssClass(Radio.Led) : "")" x="@x" y="16" width="7" height="13" rx="2" />
+        }
+        <rect x="68" y="8" width="164" height="82" rx="6" fill="#15191c" />
+        <g fill="#15191c">
+            @for (var y = 138; y <= 180; y += 12)
+            {
+                <rect x="72" y="@y" width="196" height="6" rx="3" />
+            }
+        </g>
+        <text x="150" y="133" fill="#d5dbe0" font-size="10" font-weight="600" text-anchor="middle">DM4600e</text>
+        @* The microphone and its cable. *@
+        <circle cx="33" cy="172" r="15" fill="#15191c" />
+        <path d="M33 172C33 212 140 198 140 226" fill="none" stroke="#15191c" stroke-width="7" stroke-linecap="round" />
+        <rect x="28" y="262" width="22" height="100" rx="6" fill="#4a555e" />
+        <path d="M66 222H214Q238 222 238 246V500Q238 552 186 552H94Q42 552 42 500V246Q42 222 66 222Z" fill="#aab3b9" stroke="#15191c" stroke-width="2" />
+    </svg>
+
+    <HoldButton Radio="Radio" Control="ControlKind.Power" Label="@Texts["PowerButton"]" Style="@Area(3, 4, 36, 36)" />
+    <TurningKnob Radio="Radio" Control="ControlKind.SmartKnob" DrawingHeight="Height" X="13" Y="102" Width="40" Bottom="150" />
+    <div class="screen" style="@Area(72, 12, 156, 74)">
+        <Dm4600eScreen Radio="Radio" />
+    </div>
+    <div class="mobile-keys" style="@Area(68, 94, 164, 28)">
+        <HoldButton Radio="Radio" Control="ControlKind.P1" Label="@Texts["FrontButton1"]">P1</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P2" Label="@Texts["FrontButton2"]">P2</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P3" Label="@Texts["FrontButton3"]">P3</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P4" Label="@Texts["FrontButton4"]">P4</HoldButton>
+    </div>
+    <div class="mobile-keys mobile-side-keys" style="@Area(237, 8, 36, 114)">
+        <HoldButton Radio="Radio" Key="RadioKey.Up" Label="@Texts["ChannelUpKey"]">▲</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Label="@Texts["KeyMenuOk"]">≡ OK</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.Down" Label="@Texts["ChannelDownKey"]">▼</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.Back" Label="@Texts["KeyBack"]">↩ ⌂</HoldButton>
+    </div>
+
+    <HoldButton Radio="Radio" Control="ControlKind.Ptt" Label="@Texts["Ptt"]" Style="@Area(14, 258, 38, 108)" />
+    <div class="keypad microphone-keypad" role="group" aria-label="@Texts["KeypadMicrophone"]" style="@Area(56, 236, 168, 298)">
+        <div class="nav-pad">
+            <HoldButton Radio="Radio" Key="RadioKey.Up" Label="@Texts["KeyUp"]" Style="grid-area: 1 / 2">▲</HoldButton>
+            <HoldButton Radio="Radio" Key="RadioKey.Left" Label="@Texts["KeyLeft"]" Style="grid-area: 2 / 1">◀</HoldButton>
+            <HoldButton Radio="Radio" Key="RadioKey.Right" Label="@Texts["KeyRight"]" Style="grid-area: 2 / 3">▶</HoldButton>
+            <HoldButton Radio="Radio" Key="RadioKey.Down" Label="@Texts["KeyDown"]" Style="grid-area: 3 / 2">▼</HoldButton>
+        </div>
+        <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Label="@Texts["KeyMenu"]" Style="grid-column: span 3">≡</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Label="OK" Style="grid-column: span 3">OK</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.Back" Label="@Texts["KeyBackOnly"]" Style="grid-column: span 3">↩</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.End" Label="@Texts["KeyHome"]" Style="grid-column: span 3">⌂</HoldButton>
+        <NumberKeys Radio="Radio" />
+    </div>
+</div>
+
+@code {
+    private const int Height = 560;
+
+    /// <summary>The radio has a light of its own for each colour.</summary>
+    private static readonly IReadOnlyList<(LedColor Color, int X)> Lights = [(LedColor.Red, 38), (LedColor.Yellow, 47), (LedColor.Green, 56)];
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    private static string Area(double x, double y, double width, double height) => FaceplateArea.Style(Height, x, y, width, height);
+}

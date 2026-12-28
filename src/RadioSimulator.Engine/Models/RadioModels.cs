@@ -13,6 +13,16 @@ public static class RadioModels
 
     public static IReadOnlyList<RadioModel> All { get; } = FileNames.Select(Load).OrderBy(model => model.Maker).ToList();
 
+    /// <summary>The names that models had in older versions. Saved labs and settings still have them.</summary>
+    private static readonly IReadOnlyDictionary<string, string> FormerNames = new Dictionary<string, string>
+    {
+        ["R7 with keypad"] = "R7",
+        ["R7 without keypad"] = "R7a",
+    };
+
+    /// <summary>The name that a model has now.</summary>
+    public static string CurrentName(string name) => FormerNames.GetValueOrDefault(name, name);
+
     public static string Read(string fileName)
     {
         using var stream = typeof(RadioModels).Assembly.GetManifestResourceStream(Folder + fileName)

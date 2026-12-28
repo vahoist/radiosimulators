@@ -206,7 +206,7 @@ public sealed class ProgrammingSession
     {
         await _labs.LoadAsync();
         if (await _autoSave.LoadAsync() is { } text && JsonNode.Parse(text) is JsonObject saved
-            && (string?)saved["model"] is { } modelName && Models.Contains(modelName))
+            && (string?)saved["model"] is { } savedName && RadioModels.CurrentName(savedName) is var modelName && Models.Contains(modelName))
         {
             Open(saved["settings"]!.ToJsonString(), modelName);
             _cleanJson = new SettingsEditor(Editor!.Form, saved["clean"]!.ToJsonString()).ToJson();
