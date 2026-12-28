@@ -9,10 +9,13 @@
 
 <section>
     <h2>@Texts["WhatYouSee"]</h2>
-    <p role="status">
-        <LedLight Rule="radio.Led" />
-        <strong>@Texts.Light(radio.Led)</strong>@(radio.Led is { } led ? $" – {Texts.Meaning(led.State)}" : "")
-    </p>
+    <div role="status">
+        <p>@Texts["RadioStatus"]: <strong>@Texts.Status(radio.State)</strong></p>
+        <p>
+            @Texts["Light"]: <LedLight Rule="radio.Led" />
+            <strong>@Texts.Light(radio.Led)</strong>@(LightMeaning is { } meaning ? $" – {meaning}" : "")
+        </p>
+    </div>
     @if (radio.State == RadioState.Off)
     {
         <p>@(radio.Model.PowerKey is null ? Texts["TurnOnHint"] : Texts["HoldPowerKeyHint"])</p>
@@ -122,6 +125,14 @@
 
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
+
+    /// <summary>What the light tells the user, or why the light of a radio that is on is dark.</summary>
+    private string? LightMeaning => (Radio.Led, Radio.State) switch
+    {
+        ({ } led, _) => Texts.Meaning(led.State),
+        (null, RadioState.Off) => null,
+        _ => Radio.IsLedOn ? Texts["LightHasNothingToShow"].Value : Texts["LightIsSwitchedOff"].Value,
+    };
 
     protected override async Task OnParametersSetAsync()
     {

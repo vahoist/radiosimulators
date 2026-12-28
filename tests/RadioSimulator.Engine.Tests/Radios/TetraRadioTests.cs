@@ -45,6 +45,17 @@ public class TetraRadioTests
     }
 
     [Fact]
+    public void In_tmo_the_light_does_not_show_a_busy_channel()
+    {
+        _test.Start();
+        Click(ControlKind.Side1);
+
+        Radio.SetChannelActivity(ChannelActivity.SameColorCode);
+
+        Assert.Null(Radio.Led);
+    }
+
+    [Fact]
     public void A_key_changes_the_mode()
     {
         _test.Start();

@@ -14,6 +14,7 @@ public class SignalTextsTests
                      select TestTexts.Localizer.Light(color, pattern);
 
         AssertDifferent(lights);
+        AssertDifferent(Enum.GetValues<RadioState>().Select(TestTexts.Localizer.Status));
         AssertDifferent(Enum.GetValues<LedState>().Select(TestTexts.Localizer.Meaning));
         AssertDifferent(Enum.GetValues<RadioTone>().Select(TestTexts.Localizer.Meaning));
     }
