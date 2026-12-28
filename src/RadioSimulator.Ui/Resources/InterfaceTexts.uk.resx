@@ -172,7 +172,7 @@
     <value>Світлові та звукові сигнали</value>
   </data>
   <data name="LightsAndTonesIntro" xml:space="preserve">
-    <value>Радіостанція не має дисплея, тому про її стан повідомляють індикатор і звукові сигнали.</value>
+    <value>Про стан радіостанції повідомляють індикатор і звукові сигнали. Виберіть радіостанцію, щоб побачити й почути її сигнали.</value>
   </data>
   <data name="Lights" xml:space="preserve">
     <value>Індикатор {0}</value>
@@ -187,7 +187,7 @@
     <value>Джерело</value>
   </data>
   <data name="Tones" xml:space="preserve">
-    <value>Звукові сигнали</value>
+    <value>Звукові сигнали {0}</value>
   </data>
   <data name="TonesNote" xml:space="preserve">
     <value>Інструкції описують сигнали, але не дають точного звучання. Ці звуки створено для симулятора.</value>

@@ -1,0 +1,24 @@
+@* A list of all radio models, by maker. *@
+<label>
+    @Texts["RadioModel"]
+    <select value="@Value" @onchange="change => ValueChanged.InvokeAsync((string)change.Value!)">
+        @foreach (var maker in RadioModels.All.GroupBy(model => model.Maker))
+        {
+            <optgroup label="@maker.Key">
+                @foreach (var model in maker)
+                {
+                    <option value="@model.Name">@model.Name</option>
+                }
+            </optgroup>
+        }
+    </select>
+</label>
+
+@code {
+    /// <summary>The name of the chosen model.</summary>
+    [Parameter, EditorRequired]
+    public required string Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+}
