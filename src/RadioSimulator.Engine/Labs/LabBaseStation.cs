@@ -26,6 +26,11 @@ public sealed class LabBaseStation : ILabStation
 
     public BaseStationCodeplug Codeplug { get; internal set; }
 
+    public bool IsOnMap { get; internal set; } = true;
+
+    /// <summary>Whether the base station was on when it left the map.</summary>
+    internal bool WasOn { get; set; }
+
     /// <summary>The calls that the base station sends on.</summary>
     internal List<LabCall> Calls { get; } = [];
 }

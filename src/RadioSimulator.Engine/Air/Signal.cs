@@ -37,7 +37,8 @@ public sealed record Signal(
                 digital.ColorCode,
                 radio.UsesRepeater(channel) ? digital.TimeSlot : null,
                 TargetOf(radio, contact),
-                PrivacyCode.Of(radio.Configuration.Privacy, digital))
+                PrivacyCode.Of(radio.Configuration.Privacy, digital),
+                radio.UsesRepeater(channel) ? radio.Configuration.RasKeyOf(digital) : null)
             : null,
         channel.Analog is { } analog ? new(analog.BandwidthKhz, analog.TxTplHz, analog.TxDpl) : null,
         channel.Tetra is { } tetra ? new(tetra.Mode, TargetOf(radio, contact)) : null);
@@ -48,7 +49,8 @@ public sealed record Signal(
 
 /// <param name="TimeSlot">Null when the signal goes directly to other radios. They don't check a slot (CPS 2.46.1.47).</param>
 /// <param name="Privacy">Null when the voice isn't scrambled.</param>
-public sealed record DigitalSignal(int ColorCode, int? TimeSlot, CallTarget Target, PrivacyCode? Privacy);
+/// <param name="RasKey">What the radio shows to a repeater with Restricted Access to System, or null (CPS 2.10.5).</param>
+public sealed record DigitalSignal(int ColorCode, int? TimeSlot, CallTarget Target, PrivacyCode? Privacy, string? RasKey);
 
 public sealed record TetraSignal(TetraMode Mode, CallTarget Target);
 
@@ -61,19 +63,29 @@ public sealed record AnalogSignal(decimal BandwidthKhz, decimal? TplHz, string? 
 
 /// <summary>The key that a voice is scrambled with.</summary>
 /// <param name="KeyId">Null with Basic Privacy, which has only one key.</param>
-public sealed record PrivacyCode(int? KeyId, string Value)
+public sealed record PrivacyCode(PrivacyKind Kind, int? KeyId, string Value)
 {
     internal static PrivacyCode? Of(PrivacySettings privacy, DigitalSettings digital)
     {
+        if (digital.SymmetricKey is { } name)
+        {
+            var symmetric = privacy.SymmetricKeys.First(key => key.Name == name);
+            return new(PrivacyKind.Symmetric, symmetric.Id, symmetric.Value);
+        }
         if (!digital.IsPrivate)
         {
             return null;
         }
         if (privacy.Type == PrivacyType.Basic)
         {
-            return new(null, privacy.BasicKey.ToString()!);
+            return new(PrivacyKind.Basic, null, privacy.BasicKey.ToString()!);
         }
         var key = privacy.Keys.First(key => key.Name == digital.PrivacyKey);
-        return new(key.Id, key.Value);
+        return new(PrivacyKind.Enhanced, key.Id, key.Value);
     }
 }
+
+public enum PrivacyKind { Basic, Enhanced, Symmetric }
+
+/// <summary>The kind and ID of a key, which go through the air without protection.</summary>
+public sealed record PrivacyKeyId(PrivacyKind Kind, int Id);

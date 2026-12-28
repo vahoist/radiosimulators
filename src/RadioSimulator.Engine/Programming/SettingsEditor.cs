@@ -122,6 +122,12 @@ public sealed class SettingsEditor
         item[NameField] = Enumerable.Range(1, int.MaxValue)
             .Select(number => string.Format(CultureInfo.InvariantCulture, set.ItemName!, number))
             .First(name => !names.Contains(name));
+        if (item["id"] is not null)
+        {
+            // Every key has its own ID (CPS 2.10.3.5 and 2.10.4.4).
+            var ids = Enumerable.Range(0, CountOf(listPath)).Select(index => SettingsPath.Find(_document, $"{listPath}[{index}].id")?.ToJsonString()).ToHashSet();
+            item["id"] = Enumerable.Range(1, int.MaxValue).First(id => !ids.Contains(id.ToString(CultureInfo.InvariantCulture)));
+        }
         GetOrAddList(listPath).Add(item);
         return $"{listPath}[{CountOf(listPath) - 1}]";
     }

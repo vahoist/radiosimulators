@@ -52,8 +52,11 @@ public enum MissReason
     /// <summary>The TPL tone or DPL code differs.</summary>
     DifferentTone,
 
-    /// <summary>The radio doesn't have the key of Enhanced Privacy with this ID.</summary>
+    /// <summary>The radio doesn't have the enhanced or symmetric key with this ID.</summary>
     UnknownPrivacyKey,
+
+    /// <summary>The call has no privacy, and the channel plays only calls with it.</summary>
+    ClearVoiceIgnored,
 
     /// <summary>The radio transmits, so it can't receive.</summary>
     Transmitting,

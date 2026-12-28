@@ -28,6 +28,11 @@ public sealed class LabRadio : ILabStation
     /// <summary>The settings that the radio works with.</summary>
     public Codeplug Codeplug { get; internal set; }
 
+    public bool IsOnMap => Stored is null;
+
+    /// <summary>The state to go on with when the radio comes back to the map, or null while it is there.</summary>
+    internal SavedRadio? Stored { get; set; }
+
     /// <summary>The TETRA base station where this radio is registered, or null.</summary>
     public LabBaseStation? BaseStation { get; internal set; }
 

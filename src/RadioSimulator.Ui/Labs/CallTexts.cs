@@ -3,6 +3,7 @@ using Microsoft.Extensions.Localization;
 using RadioSimulator.Engine.Air;
 using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Labs;
+using RadioSimulator.Engine.Repeaters;
 using RadioSimulator.Ui.Resources;
 
 namespace RadioSimulator.Ui.Labs;
@@ -40,6 +41,10 @@ public static class CallTexts
         { Miss: RepeaterMiss.DifferentDownlink } => texts["WhyRepeaterDownlink", check.Repeater.Name, check.RepeaterValue!, check.RadioValue!],
         { Miss: RepeaterMiss.OutOfRange } => texts["WhyRepeaterOutOfRange", check.Repeater.Name],
         { Miss: RepeaterMiss.DifferentColorCode } => texts["WhyRepeaterColorCode", check.Repeater.Name, check.RepeaterValue!, check.RadioValue!],
+        { Miss: RepeaterMiss.AccessRefused, Access: AccessProblem.KeyNotExpected } => texts["WhyRasKeyNotExpected", check.Repeater.Name],
+        { Miss: RepeaterMiss.AccessRefused, Access: AccessProblem.WrongKey } => texts["WhyWrongRasKey", check.Repeater.Name],
+        { Miss: RepeaterMiss.AccessRefused, Access: AccessProblem.RadioIdNotAllowed } => texts["WhyRadioIdNotAllowed", check.Repeater.Name, check.RadioValue!],
+        { Miss: RepeaterMiss.AccessRefused } => texts["WhyRasKeyMissing", check.Repeater.Name],
         // The cause has gone since the user pressed PTT.
         { Miss: null } => texts["RepeaterReadyNow", check.Repeater.Name],
         _ => throw new UnreachableException(),
@@ -49,6 +54,22 @@ public static class CallTexts
         signal.Tetra?.Mode == TetraMode.Tmo ? texts["TmoCallDetails"]
         : signal.Tetra is not null ? texts["DmoCallDetails", signal.FrequencyMhz]
         : texts["CallDetails", signal.FrequencyMhz, signal.Power == PowerLevel.High ? texts["HighPower"].Value : texts["LowPower"].Value];
+
+    /// <summary>The kind of key that protects a call, or that there is none. Null for a call that can't have one here.</summary>
+    public static string? Security(this IStringLocalizer<InterfaceTexts> texts, Signal signal) => signal.Digital switch
+    {
+        null => null,
+        { Privacy: null } => texts["ClearCall"],
+        { Privacy: { Kind: PrivacyKind.Basic } } => "Basic Privacy",
+        { Privacy: { } privacy } => $"{NameOf(privacy.Kind)}, Key ID {privacy.KeyId}",
+    };
+
+    private static string NameOf(PrivacyKind kind) => kind switch
+    {
+        PrivacyKind.Basic => "Basic Privacy",
+        PrivacyKind.Enhanced => "Enhanced Privacy",
+        _ => "Symmetric Privacy (AES)",
+    };
 
     /// <summary>Why a radio in TMO gets no network, and what the user can do.</summary>
     /// <param name="check">Null when the lab has no base station.</param>
@@ -107,6 +128,7 @@ public static class CallTexts
         { Miss: MissReason.AnotherRadio } => texts["MissAnotherRadio"],
         { Miss: MissReason.DifferentTone } => texts["MissDifferentTone"],
         { Miss: MissReason.UnknownPrivacyKey } => texts["MissUnknownPrivacyKey"],
+        { Miss: MissReason.ClearVoiceIgnored } => texts["MissClearVoiceIgnored"],
         { Miss: MissReason.Transmitting } => texts["MissTransmitting"],
         { Miss: MissReason.InAnotherCall } => texts["MissInAnotherCall"],
         _ => throw new UnreachableException(),
@@ -135,7 +157,8 @@ public static class CallTexts
             MissReason.AnotherGroup => texts["WhyAnotherGroup", sent!],
             MissReason.AnotherRadio => texts["WhyAnotherRadio", sent!, expected!],
             MissReason.DifferentTone => texts["WhyDifferentTone", Tone(sent), Tone(expected)],
-            MissReason.UnknownPrivacyKey => texts["WhyUnknownPrivacyKey", sent!],
+            MissReason.UnknownPrivacyKey when sent is PrivacyKeyId key => texts["WhyUnknownPrivacyKey", NameOf(key.Kind), key.Id],
+            MissReason.ClearVoiceIgnored => texts["WhyClearVoiceIgnored"],
             MissReason.Transmitting => texts["WhyTransmitting"],
             MissReason.InAnotherCall => texts["WhyInAnotherCall"],
             _ => throw new UnreachableException(),

@@ -1,0 +1,12 @@
+@* Opens the settings of a lab device in the programming window. *@
+<button type="button" class="icon-button" title="@Texts["OpenSettingsOf", Station.Name]" aria-label="@Texts["OpenSettingsOf", Station.Name]" @onclick="() => OnOpen.InvokeAsync(Station)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="3" /><circle cx="8" cy="17" r="3" /></svg>
+</button>
+
+@code {
+    [Parameter, EditorRequired]
+    public required ILabStation Station { get; set; }
+
+    [Parameter]
+    public EventCallback<ILabStation> OnOpen { get; set; }
+}

@@ -4,12 +4,14 @@ namespace RadioSimulator.Engine.Configuration;
 // PT580H Plus user manual and the PT580H Plus F4 owner's manual of Hytera ("F4 manual").
 
 /// <summary>The settings that a student writes to one radio.</summary>
+/// <param name="RasKeys">The keys that open repeaters with Restricted Access to System (2.10.5).</param>
 /// <param name="Tetra">Null on a radio that isn't for TETRA.</param>
 public sealed record RadioConfiguration(
     GeneralSettings General,
     ButtonSettings Buttons,
     MenuSettings Menu,
     PrivacySettings Privacy,
+    IReadOnlyList<RasKey> RasKeys,
     IReadOnlyList<Contact> Contacts,
     IReadOnlyList<RxGroupList> RxGroupLists,
     IReadOnlyList<ScanList> ScanLists,
@@ -18,6 +20,9 @@ public sealed record RadioConfiguration(
 {
     /// <summary>The version of the file format that this program reads.</summary>
     public const int FormatVersion = 1;
+
+    /// <summary>The RAS key that the radio shows to a repeater on a channel, or null.</summary>
+    public string? RasKeyOf(DigitalSettings channel) => RasKeys.FirstOrDefault(key => key.Name == channel.RasKey)?.Value;
 }
 
 /// <param name="RadioId">2.4.1.3</param>
@@ -96,14 +101,25 @@ public enum MenuFeature { Zone, Contacts, Scan, Utilities }
 /// <summary>The keys that the radio scrambles its voice with (2.10.3).</summary>
 /// <param name="BasicKey">2.10.3.2. Null unless the type is Basic.</param>
 /// <param name="Keys">The keys of Enhanced Privacy.</param>
-public sealed record PrivacySettings(PrivacyType Type, int? BasicKey, IReadOnlyList<PrivacyKey> Keys);
+/// <param name="SymmetricKeys">The keys of Symmetric Privacy, which was called AES (2.10.4). They don't work with Basic Privacy (2.46.1.53).</param>
+public sealed record PrivacySettings(
+    PrivacyType Type, int? BasicKey, IReadOnlyList<PrivacyKey> Keys, IReadOnlyList<PrivacyKey> SymmetricKeys);
 
 public enum PrivacyType { None, Basic, Enhanced }
 
-/// <param name="Id">2.10.3.5</param>
-/// <param name="Name">2.10.3.6</param>
-/// <param name="Value">2.10.3.7, up to ten hexadecimal digits.</param>
+/// <param name="Id">2.10.3.5 and 2.10.4.4</param>
+/// <param name="Name">2.10.3.6 and 2.10.4.5</param>
+/// <param name="Value">2.10.3.7, up to ten hexadecimal digits. A symmetric key has up to 64 (2.10.4.6).</param>
 public sealed record PrivacyKey(int Id, string Name, string Value);
+
+/// <param name="Name">2.10.5.5</param>
+/// <param name="Value">2.10.5.6, also called the RAS ID.</param>
+public sealed record RasKey(string Name, string Value)
+{
+    /// <summary>6 to 24 letters, digits and the signs - _ $ # (2.10.5.6 and 2.10.5.7).</summary>
+    internal static bool IsValid(string value) =>
+        value.Length is >= 6 and <= 24 && value.All(sign => char.IsAsciiLetterOrDigit(sign) || "-_$#".Contains(sign));
+}
 
 /// <param name="CallType">2.42.5.1</param>
 /// <param name="CallId">2.42.5.3</param>
@@ -166,6 +182,10 @@ public enum AdmitCriteria { Always, ChannelFree, ColorCodeFree, CorrectPl }
 /// <param name="InCallCriteria">2.46.3.50</param>
 /// <param name="IsPrivate">2.46.1.40. The radio scrambles what it transmits.</param>
 /// <param name="PrivacyKey">2.46.1.52. The name of the key of Enhanced Privacy.</param>
+/// <param name="SymmetricKey">2.46.1.53. The name of the symmetric key (AES Alias) that the radio encrypts with, or null.</param>
+/// <param name="HasFixedKey">2.46.1.73. The radio decrypts only with the key that this channel transmits with.</param>
+/// <param name="IgnoresClearVoice">2.46.1.74. The radio doesn't play a call without privacy.</param>
+/// <param name="RasKey">2.46.1.71. The name of the RAS key (RAS Alias), or null.</param>
 public sealed record DigitalSettings(
     int ColorCode,
     int TimeSlot,
@@ -173,7 +193,11 @@ public sealed record DigitalSettings(
     string? RxGroupList,
     InCallCriteria InCallCriteria,
     bool IsPrivate,
-    string? PrivacyKey);
+    string? PrivacyKey,
+    string? SymmetricKey,
+    bool HasFixedKey,
+    bool IgnoresClearVoice,
+    string? RasKey);
 
 public enum InCallCriteria { Always, FollowAdmitCriteria }
 

@@ -61,20 +61,26 @@ public sealed class ProgrammingSession
     /// <summary>The device that another page asked to program, or null.</summary>
     public ILabStation? Wanted { get; set; }
 
+    /// <summary>The model of a new device that another page asked to program, or null.</summary>
+    public string? WantedModel { get; set; }
+
+    /// <summary>The settings are for a new device. It joins the lab when they are written.</summary>
+    public bool IsNewDevice { get; private set; }
+
     public IReadOnlyList<ConfigurationProblem> Problems { get; private set; } = [];
 
     /// <summary>The settings without problems, or null. Only for a radio.</summary>
     public Codeplug? Codeplug { get; private set; }
 
-    public bool HasChanges => Editor is not null && Editor.ToJson() != _cleanJson;
+    public bool HasChanges => Editor is not null && (IsNewDevice || Editor.ToJson() != _cleanJson);
 
     public RadioModel? RadioModel => RadioModels.All.FirstOrDefault(model => model.Name == ModelName);
 
     /// <summary>Opens the settings of the last visit. Only the first call does something.</summary>
     public Task LoadAsync() => _loading ??= LoadOnceAsync();
 
-    /// <summary>A cable reaches only a device that is switched on.</summary>
-    public static bool IsReachable(ILabStation station) => station switch
+    /// <summary>A cable reaches only a device that is switched on. One that isn't on the map can always be programmed.</summary>
+    public static bool IsReachable(ILabStation station) => !station.IsOnMap || station switch
     {
         LabRadio radio => radio.Radio.State is not (RadioState.Off or RadioState.StartingUp),
         LabRepeater repeater => repeater.Repeater.IsReady,
@@ -104,6 +110,13 @@ public sealed class ProgrammingSession
     }
 
     public void CreateNew(string modelName) => Open(FormOf(modelName).EmptyJson, modelName);
+
+    /// <summary>Opens the default settings of a new device.</summary>
+    public void CreateDevice(string modelName)
+    {
+        Open(_labs.DefaultSettingsOf(modelName), modelName);
+        IsNewDevice = true;
+    }
 
     /// <returns>What is wrong with the file, or nothing when it is open now.</returns>
     public IReadOnlyList<ConfigurationProblem> OpenFile(string name, string json)
@@ -145,11 +158,17 @@ public sealed class ProgrammingSession
         _autoSave.Start();
     }
 
-    /// <summary>Writes the settings back to the device that they were read from. It restarts.</summary>
+    /// <summary>Writes the settings back to the device that they were read from, which restarts, or adds the new device to the lab.</summary>
     public void Write()
     {
         var json = Editor!.ToJson();
-        if (Source is LabRadio radio)
+        if (IsNewDevice)
+        {
+            Source = _labs.AddDevice(ModelName, json);
+            _labs.Selected = Source;
+            IsNewDevice = false;
+        }
+        else if (Source is LabRadio radio)
         {
             _labs.Lab.Program(radio, Codeplug!);
         }
@@ -166,7 +185,7 @@ public sealed class ProgrammingSession
 
     /// <summary>The radios that can get a copy of the settings.</summary>
     public IReadOnlyList<LabRadio> CloneTargets =>
-        [.. _labs.Lab.Radios.Where(radio => radio != Source && radio.Radio.Model.Name == ModelName)];
+        [.. _labs.Lab.Devices.OfType<LabRadio>().Where(radio => radio != Source && radio.Radio.Model.Name == ModelName)];
 
     /// <summary>Copies the settings to another radio, which gets its own ID and alias.</summary>
     /// <returns>What is wrong with the ID or alias. Then nothing is written.</returns>
@@ -196,6 +215,7 @@ public sealed class ProgrammingSession
         Editor = new(FormOf(modelName), json);
         ModelName = modelName;
         Source = null;
+        IsNewDevice = false;
         FileName = null;
         Selected = "general";
         _cleanJson = Editor.ToJson();
@@ -212,7 +232,8 @@ public sealed class ProgrammingSession
             _cleanJson = new SettingsEditor(Editor!.Form, saved["clean"]!.ToJsonString()).ToJson();
             FileName = (string?)saved["fileName"];
             Selected = (string)saved["selected"]!;
-            Source = saved["source"] is { } index ? _labs.Lab.Stations.ElementAtOrDefault((int)index) : null;
+            IsNewDevice = (bool?)saved["newDevice"] ?? false;
+            Source = saved["source"] is { } index ? _labs.Lab.Devices.ElementAtOrDefault((int)index) : null;
             Source = Source is not null && ModelOf(Source) == modelName ? Source : null;
         }
         // The place of the source in the lab can change, and it belongs to the saved text.
@@ -220,7 +241,7 @@ public sealed class ProgrammingSession
         {
             if (Source is not null)
             {
-                Source = _labs.Lab.Stations.Contains(Source) ? Source : null;
+                Source = _labs.Lab.Devices.Contains(Source) ? Source : null;
                 _autoSave.Start();
             }
         };
@@ -231,7 +252,8 @@ public sealed class ProgrammingSession
         ["model"] = ModelName,
         ["fileName"] = FileName,
         ["selected"] = Selected,
-        ["source"] = Source is null ? null : _labs.Lab.Stations.ToList().IndexOf(Source),
+        ["newDevice"] = IsNewDevice,
+        ["source"] = Source is null ? null : _labs.Lab.Devices.ToList().IndexOf(Source),
         ["settings"] = JsonNode.Parse(Editor!.ToJson()),
         ["clean"] = JsonNode.Parse(_cleanJson),
     }.ToJsonString();

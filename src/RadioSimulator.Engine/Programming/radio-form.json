@@ -46,6 +46,15 @@
       {"path": "id", "label": "Key ID", "kind": "number", "section": "2.10.3.5", "min": 1, "max": 255, "step": 1, "required": true},
       {"path": "value", "label": "Key Value", "kind": "text", "section": "2.10.3.7", "maxLength": 10, "required": true}
     ]},
+    {"path": "privacy.symmetricKeys[]", "name": "Symmetric Keys (AES)", "itemName": "AES Key {0}", "when": [{"field": "/privacy.type", "is": ["none", "enhanced"]}], "maxItems": 16, "new": {"id": 1, "name": "", "value": "1"}, "fields": [
+      {"path": "name", "label": "Key Alias", "kind": "text", "section": "2.10.4.5", "maxLength": 16, "required": true},
+      {"path": "id", "label": "Key ID", "kind": "number", "section": "2.10.4.4", "min": 1, "max": 255, "step": 1, "required": true},
+      {"path": "value", "label": "Key Value", "kind": "text", "section": "2.10.4.6", "maxLength": 64, "required": true}
+    ]},
+    {"path": "ras.keys[]", "name": "Restricted Access to System (RAS)", "itemName": "RAS Key {0}", "maxItems": 16, "new": {"name": "", "value": "000000"}, "fields": [
+      {"path": "name", "label": "Key Alias", "kind": "text", "section": "2.10.5.5", "maxLength": 16, "required": true},
+      {"path": "value", "label": "Key Value (RAS ID)", "kind": "text", "section": "2.10.5.6", "maxLength": 24, "required": true}
+    ]},
     {"path": "contacts[]", "name": "Contacts", "itemName": "Contact {0}", "new": {"name": "", "callType": "group", "callId": 1}, "fields": [
       {"path": "name", "label": "Name", "kind": "text", "section": "2.42", "maxLength": 16, "required": true},
       {"path": "callType", "label": "Call Type", "kind": "choice", "section": "2.42.5.1", "choices": [{"value": "group", "label": "Group Call"}, {"value": "private", "label": "Private Call"}, {"value": "all", "label": "All Call"}], "required": true},
@@ -87,7 +96,11 @@
       {"path": "allowTalkaround", "label": "Allow Talkaround", "kind": "yesNo", "section": "2.46.1.22", "default": false},
       {"path": "scanList", "label": "Scan List", "kind": "reference", "section": "2.49", "refersTo": "scanLists[]"},
       {"path": "privacy", "label": "Privacy", "kind": "yesNo", "section": "2.46.1.40", "default": false, "when": [{"field": "type", "is": ["digital"]}, {"field": "/privacy.type", "is": ["basic", "enhanced"]}]},
-      {"path": "privacyKey", "label": "Privacy Alias", "kind": "reference", "section": "2.46.1.52", "refersTo": "privacy.keys[]", "when": [{"field": "type", "is": ["digital"]}, {"field": "privacy", "is": [true]}, {"field": "/privacy.type", "is": ["enhanced"]}]}
+      {"path": "privacyKey", "label": "Privacy Alias", "kind": "reference", "section": "2.46.1.52", "refersTo": "privacy.keys[]", "when": [{"field": "type", "is": ["digital"]}, {"field": "privacy", "is": [true]}, {"field": "/privacy.type", "is": ["enhanced"]}]},
+      {"path": "symmetricKey", "label": "AES Alias", "kind": "reference", "section": "2.46.1.53", "refersTo": "privacy.symmetricKeys[]", "when": [{"field": "type", "is": ["digital"]}, {"field": "privacy", "is": [false]}, {"field": "/privacy.type", "is": ["none", "enhanced"]}]},
+      {"path": "rasKey", "label": "RAS Alias", "kind": "reference", "section": "2.46.1.71", "refersTo": "ras.keys[]", "when": [{"field": "type", "is": ["digital"]}]},
+      {"path": "fixedPrivacyKey", "label": "Fixed Privacy Key Decryption", "kind": "yesNo", "section": "2.46.1.73", "default": false, "when": [{"field": "type", "is": ["digital"]}]},
+      {"path": "ignoreClearVoice", "label": "Ignore RX Clear Voice/Packet Data", "kind": "yesNo", "section": "2.46.1.74", "default": false, "when": [{"field": "type", "is": ["digital"]}]}
     ]}
   ]
 }

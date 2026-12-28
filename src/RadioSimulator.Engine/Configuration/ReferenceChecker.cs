@@ -10,12 +10,9 @@ internal static class ReferenceChecker
         FindDuplicates("scanLists", configuration.ScanLists, list => list.Name);
         FindDuplicates("zones", configuration.Zones, zone => zone.Name);
 
-        FindDuplicates("privacy.keys", configuration.Privacy.Keys, key => key.Name);
-        foreach (var (key, index) in configuration.Privacy.Keys.Select((key, index) => (key, index))
-            .Where(item => configuration.Privacy.Keys.Take(item.index).Any(earlier => earlier.Id == item.key.Id)))
-        {
-            problems.Add(new($"privacy.keys[{index}].id", ProblemKind.Duplicate, key.Id));
-        }
+        CheckKeys("privacy.keys", configuration.Privacy.Keys);
+        CheckKeys("privacy.symmetricKeys", configuration.Privacy.SymmetricKeys);
+        FindDuplicates("ras.keys", configuration.RasKeys, key => key.Name);
 
         var contacts = configuration.Contacts.ToLookup(contact => contact.Name);
         var groupLists = configuration.RxGroupLists.Select(list => list.Name).ToHashSet();
@@ -54,6 +51,7 @@ internal static class ReferenceChecker
                 Expect(contacts.Contains(channel.Digital?.Contact ?? ""), channel.Digital?.Contact, $"{path}.contact");
                 Expect(groupLists.Contains(channel.Digital?.RxGroupList ?? ""), channel.Digital?.RxGroupList, $"{path}.rxGroupList");
                 CheckPrivacy(channel.Digital, path);
+                Expect(configuration.RasKeys.Any(key => key.Name == channel.Digital?.RasKey), channel.Digital?.RasKey, $"{path}.rasKey");
                 Expect(scanLists.Contains(channel.ScanList ?? ""), channel.ScanList, $"{path}.scanList");
             }
         }
@@ -98,12 +96,32 @@ internal static class ReferenceChecker
             }
         }
 
-        // 2.46.1.40 and 2.46.1.52
+        void CheckKeys(string path, IReadOnlyList<PrivacyKey> keys)
+        {
+            FindDuplicates(path, keys, key => key.Name);
+            problems.AddRange(keys
+                .Select((key, index) => (key.Id, index))
+                .Where(item => keys.Take(item.index).Any(earlier => earlier.Id == item.Id))
+                .Select(item => new ConfigurationProblem($"{path}[{item.index}].id", ProblemKind.Duplicate, item.Id)));
+        }
+
+        // 2.46.1.40, 2.46.1.52 and 2.46.1.53
         void CheckPrivacy(DigitalSettings? digital, string path)
         {
             if (digital is null)
             {
                 return;
+            }
+            if (digital.SymmetricKey is { } symmetric)
+            {
+                if (digital.IsPrivate || configuration.Privacy.Type == PrivacyType.Basic)
+                {
+                    problems.Add(new($"{path}.symmetricKey", ProblemKind.OnePrivacyOnly));
+                }
+                else
+                {
+                    Expect(configuration.Privacy.SymmetricKeys.Any(key => key.Name == symmetric), symmetric, $"{path}.symmetricKey");
+                }
             }
             if (digital.IsPrivate && configuration.Privacy.Type == PrivacyType.None)
             {

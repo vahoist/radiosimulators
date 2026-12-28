@@ -1,5 +1,6 @@
 using RadioSimulator.Engine.Air;
 using RadioSimulator.Engine.Labs;
+using RadioSimulator.Engine.Repeaters;
 using RadioSimulator.Ui.Labs;
 
 namespace RadioSimulator.Ui.Tests;
@@ -9,7 +10,7 @@ public class CallTextsTests
     [Theory]
     [MemberData(nameof(Reasons))]
     public void Every_miss_has_a_reason_and_an_explanation(MissReason miss) =>
-        AssertTexts(new(miss, Sent: 1, Expected: 2));
+        AssertTexts(new(miss, Sent: miss == MissReason.UnknownPrivacyKey ? new PrivacyKeyId(PrivacyKind.Symmetric, 1) : 1, Expected: 2));
 
     [Theory]
     [InlineData(false)]
@@ -27,6 +28,9 @@ public class CallTextsTests
 
         RepeaterMiss?[] misses = [null, .. Enum.GetValues<RepeaterMiss>()];
         Assert.All(misses, miss => Assert.Contains("Repeater 1", TestTexts.Localizer.Explain(new RepeaterCheck(repeater, miss, 1, 2))));
+        var refusals = Enum.GetValues<AccessProblem>().Select(access =>
+            TestTexts.Localizer.Explain(new RepeaterCheck(repeater, RepeaterMiss.AccessRefused, 1, Access: access))).ToList();
+        Assert.Equal(refusals.Count, refusals.Distinct().Count());
         Assert.NotEmpty(TestTexts.Localizer.Explain((RepeaterCheck?)null));
         lab.Dispose();
     }

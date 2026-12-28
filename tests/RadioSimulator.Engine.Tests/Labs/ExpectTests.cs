@@ -45,13 +45,13 @@ public class ExpectTests
         var (caller, other) = (_lab.Add(1), _lab.Add(2, 12));
         var channel = caller.Radio.Configuration.Zones[1].Channels[0];
         Assert.Empty(_lab.Lab.Expect(caller, caller.Codeplug, 1, 0));
-        Assert.Null(_lab.Lab.ExpectRepeater(caller, channel));
+        Assert.Null(_lab.Lab.ExpectRepeater(caller, caller.Radio.Configuration, channel));
 
         var repeater = _lab.Lab.AddRepeater("Repeater", new(3, 0), RepeaterModel.Slr5500, RepeaterCodeplug.Sample, isOn: true);
-        Assert.Equal(RepeaterMiss.Off, _lab.Lab.ExpectRepeater(caller, channel)!.Miss);
+        Assert.Equal(RepeaterMiss.Off, _lab.Lab.ExpectRepeater(caller, caller.Radio.Configuration, channel)!.Miss);
         _lab.Clock.Advance(Repeater.StartUpTime);
 
-        Assert.Null(_lab.Lab.ExpectRepeater(caller, channel)!.Miss);
+        Assert.Null(_lab.Lab.ExpectRepeater(caller, caller.Radio.Configuration, channel)!.Miss);
         var result = Assert.Single(_lab.Lab.Expect(caller, caller.Codeplug, 1, 0));
         Assert.Equal((other, true), (result.Radio, result.Reception.IsHeard));
         Assert.All(repeater.Repeater.Slots, slot => Assert.Null(slot.Call));
