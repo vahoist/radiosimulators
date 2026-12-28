@@ -1692,4 +1692,16 @@
   <data name="ChargerFailed" xml:space="preserve">
     <value>The battery can’t be charged</value>
   </data>
+  <data name="HideButtonNumbers" xml:space="preserve">
+    <value>Hide button numbers</value>
+  </data>
+  <data name="ShowButtonNumbers" xml:space="preserve">
+    <value>Show button numbers</value>
+  </data>
+  <data name="VoiceMessage" xml:space="preserve">
+    <value>Voice message on the channel</value>
+  </data>
+  <data name="TurnOnFirst" xml:space="preserve">
+    <value>Turn the radio on first.</value>
+  </data>
 </root>

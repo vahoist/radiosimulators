@@ -73,3 +73,62 @@ export function stop() {
         continuous = undefined;
     }
 }
+
+const recordings = new Map();
+let voice;
+
+async function load(file) {
+    if (!recordings.has(file)) {
+        const response = await fetch(new URL(file, document.baseURI));
+        if (!response.ok) {
+            throw new Error(`${file}: ${response.status}`);
+        }
+        recordings.set(file, await audio.decodeAudioData(await response.arrayBuffer()));
+    }
+    return recordings.get(file);
+}
+
+// Resolves when the voice has said everything, or when it is stopped.
+export async function playVoice(file, volume) {
+    stopVoice();
+    audio ??= new AudioContext();
+    audio.resume();
+
+    const gain = audio.createGain();
+    gain.gain.value = volume;
+    gain.connect(audio.destination);
+    const current = { gain };
+    const finished = new Promise(resolve => current.finish = resolve);
+    voice = current;
+
+    try {
+        const recording = await load(file);
+        if (voice === current) {
+            current.source = audio.createBufferSource();
+            current.source.buffer = recording;
+            current.source.connect(gain);
+            current.source.onended = current.finish;
+            current.source.start();
+        }
+    } catch (error) {
+        // The words can still be read on the page.
+        console.warn(error);
+        current.finish();
+    }
+    await finished;
+    gain.disconnect();
+    if (voice === current) {
+        voice = undefined;
+    }
+}
+
+export function setVoiceVolume(volume) {
+    voice?.gain.gain.setTargetAtTime(volume, audio.currentTime, fade);
+}
+
+export function stopVoice() {
+    const current = voice;
+    voice = undefined;
+    current?.source?.stop();
+    current?.finish();
+}

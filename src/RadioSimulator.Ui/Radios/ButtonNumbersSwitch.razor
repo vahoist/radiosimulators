@@ -1,0 +1,10 @@
+@* Shows or hides the numbers in all drawings. *@
+@inject ButtonNumbers Numbers
+
+<button type="button" class="numbers-switch" @onclick="Numbers.ToggleAsync">
+    @(Numbers.AreShown ? Texts["HideButtonNumbers"] : Texts["ShowButtonNumbers"])
+</button>
+
+@code {
+    protected override Task OnInitializedAsync() => Numbers.LoadAsync();
+}

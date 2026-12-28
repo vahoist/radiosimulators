@@ -30,6 +30,10 @@ A configuration file holds the settings of one radio. See [the format](docs/conf
 
 The fields of the programming window come from data files: [one for Motorola radios](src/RadioSimulator.Engine/Programming/radio-form.json), [one for Hytera radios](src/RadioSimulator.Engine/Programming/hytera-radio-form.json), [one for TETRA radios](src/RadioSimulator.Engine/Programming/tetra-radio-form.json) [one for the TETRA base station](src/RadioSimulator.Engine/Programming/base-station-form.json) and [one for the repeater](src/RadioSimulator.Engine/Programming/repeater-form.json). Their help is in [help.json](src/RadioSimulator.Ui/Programming/help.json), in every interface language. The help is written in our own words: the text of the Motorola help must not be copied.
 
+## Voice message
+
+The voice in a call is a recording. See [how the recordings were made](docs/voice-recordings.md).
+
 ## Radio models
 
 Each radio model is a data file. See [the format](docs/model-format.md).

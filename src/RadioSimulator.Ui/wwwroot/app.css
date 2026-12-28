@@ -547,18 +547,46 @@ td {
     font-size: 1.25rem;
 }
 
-.info-column details,
-.technical-parameters {
+.info-column details {
     margin: 0.75rem 0;
 }
 
-.info-column summary,
-.technical-parameters summary {
+.info-column summary {
     cursor: pointer;
 }
 
-.technical-parameters summary h2 {
+.page-section,
+.info-column .page-section {
+    margin: 0 0 1.5rem;
+}
+
+.page-section > summary {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #cbd2d9;
+    cursor: pointer;
+}
+
+.page-section > summary h2 {
     display: inline;
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+/* The drawing takes part in the layout around this element. */
+.drawing {
+    display: contents;
+}
+
+.drawing-without-numbers .part-number,
+.drawing-without-numbers .number-keys-bracket {
+    display: none;
+}
+
+.numbers-switch {
+    align-self: flex-start;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    font: inherit;
 }
 
 .info-column section {
@@ -624,8 +652,8 @@ td {
 }
 
 /* These keys are small, so their signs make room for the number. */
-.mobile-keys .hold:has(.part-corner),
-.microphone-keypad .hold:has(.part-corner) {
+.drawing:not(.drawing-without-numbers) .mobile-keys .hold:has(.part-corner),
+.drawing:not(.drawing-without-numbers) .microphone-keypad .hold:has(.part-corner) {
     padding-left: 0.5rem;
 }
 

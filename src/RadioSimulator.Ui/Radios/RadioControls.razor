@@ -1,5 +1,10 @@
 @* The drawing of a radio, with its knobs and a large button for talking. *@
-<Faceplate Radio="Radio" />
+@implements IDisposable
+@inject ButtonNumbers Numbers
+
+<div class="@(Numbers.AreShown ? "drawing" : "drawing drawing-without-numbers")">
+    <Faceplate Radio="Radio" />
+</div>
 <HoldButton Radio="Radio" Control="ControlKind.Ptt" Class="hold-talk">@Texts["HoldToTalk"]</HoldButton>
 @if (Radio.Model.Has(ControlKind.SmartKnob))
 {
@@ -16,4 +21,12 @@ else
 @code {
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Numbers.Changed += StateHasChanged;
+        await Numbers.LoadAsync();
+    }
+
+    public void Dispose() => Numbers.Changed -= StateHasChanged;
 }

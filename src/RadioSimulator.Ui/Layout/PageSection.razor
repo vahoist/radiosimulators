@@ -1,0 +1,20 @@
+@* A section of a page that the user can close and open by its title. *@
+<details class="page-section @Class" open="@(!IsClosed)">
+    <summary><h2>@Title</h2></summary>
+    @ChildContent
+</details>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    /// <summary>True when the section starts closed.</summary>
+    [Parameter]
+    public bool IsClosed { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter, EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+}

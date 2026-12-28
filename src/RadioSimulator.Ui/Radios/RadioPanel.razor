@@ -7,8 +7,7 @@
     var radio = Radio;
 }
 
-<section>
-    <h2>@Texts["WhatYouSee"]</h2>
+<PageSection Title="@Texts["WhatYouSee"]">
     <div role="status">
         <p>@Texts["RadioStatus"]: <strong>@Texts.Status(radio.State)</strong></p>
         <p>
@@ -49,10 +48,9 @@
         <p>@(radio.Model.Has(Shortcut.IndividualDial) ? Texts["IndividualDialHint"] : Texts["KeypadHint"])</p>
     }
     <p class="keyboard-hint">@Texts["TalkKeyHint"]</p>
-</section>
+</PageSection>
 
-<section>
-    <h2>@Texts["WhatYouHear"]</h2>
+<PageSection Title="@Texts["WhatYouHear"]">
     @if (radio.ContinuousTone is { } continuous)
     {
         <p><strong>@Texts.Meaning(continuous)</strong></p>
@@ -92,10 +90,9 @@
     {
         <p>@Texts["NoVoice"]</p>
     }
-</section>
+</PageSection>
 
-<section>
-    <h2>@Texts["Buttons"]</h2>
+<PageSection Title="@Texts["Buttons"]">
     <div class="wide-table">
         <table>
             <thead>
@@ -126,7 +123,7 @@
             </tbody>
         </table>
     </div>
-</section>
+</PageSection>
 
 @code {
     private const int HeardSounds = 5;
@@ -136,6 +133,8 @@
     private RadioLanguage _language;
     private bool _hasNoVoice;
     private (RadioTone? Tone, int Volume) _continuous;
+    private IncomingCall? _voiceCall;
+    private int _voiceVolume;
 
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
@@ -177,6 +176,8 @@
         }
         _heard.Clear();
         _continuous = default;
+        _voiceCall = null;
+        await Tones.StopVoiceAsync();
         await Tones.PlayContinuouslyAsync(null);
         await Voice.StopAsync();
     }
@@ -200,7 +201,43 @@
         {
             await Voice.StopAsync();
         }
+        if (_voiceCall is not null && !ReferenceEquals(radio.IncomingCall, _voiceCall))
+        {
+            // The user talks, changes the channel or switches the radio off, so the voice stops at once.
+            _voiceCall = null;
+            await Tones.StopVoiceAsync();
+        }
+        else if (_voiceCall is not null && radio.Volume != _voiceVolume)
+        {
+            _voiceVolume = radio.Volume;
+            await Tones.SetVoiceVolumeAsync(Loudness(radio));
+        }
     });
+
+    /// <summary>Another radio calls and says a sentence. The call ends after it, unless the user ends it earlier.</summary>
+    public async Task PlayVoiceCallAsync(IncomingCall call)
+    {
+        if (_radio is not { } radio)
+        {
+            return;
+        }
+
+        radio.StartReceiving(call);
+        if (!ReferenceEquals(radio.IncomingCall, call))
+        {
+            return;
+        }
+
+        _voiceCall = call;
+        _voiceVolume = radio.Volume;
+        Hear(new(VoiceMessages.TextOf(_language), _language));
+        await Tones.PlayVoiceAsync(VoiceMessages.FileOf(_language), Loudness(radio));
+        if (_radio == radio && ReferenceEquals(radio.IncomingCall, call))
+        {
+            _voiceCall = null;
+            radio.StopReceiving();
+        }
+    }
 
     private void OnToneSounded(RadioTone tone) => _ = InvokeAsync(async () =>
     {
