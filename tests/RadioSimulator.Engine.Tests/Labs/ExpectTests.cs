@@ -42,12 +42,12 @@ public class ExpectTests
     [Fact]
     public void A_repeater_channel_needs_its_repeater()
     {
-        var (caller, other) = (_lab.Add(1), _lab.Add(2, 18));
+        var (caller, other) = (_lab.Add(1), _lab.Add(2, 12));
         var channel = caller.Radio.Configuration.Zones[1].Channels[0];
         Assert.Empty(_lab.Lab.Expect(caller, caller.Codeplug, 1, 0));
         Assert.Null(_lab.Lab.ExpectRepeater(caller, channel));
 
-        var repeater = _lab.Lab.AddRepeater("Repeater", new(9, 0), RepeaterModel.Slr5500, RepeaterCodeplug.Sample, isOn: true);
+        var repeater = _lab.Lab.AddRepeater("Repeater", new(6, 0), RepeaterModel.Slr5500, RepeaterCodeplug.Sample, isOn: true);
         Assert.Equal(RepeaterMiss.Off, _lab.Lab.ExpectRepeater(caller, channel)!.Miss);
         _lab.Clock.Advance(Repeater.StartUpTime);
 

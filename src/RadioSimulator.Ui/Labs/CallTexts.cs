@@ -75,6 +75,19 @@ public static class CallTexts
         _ => throw new UnreachableException(),
     };
 
+    /// <summary>The result in one or two words, for the small labels on the map.</summary>
+    public static string OnMap(this IStringLocalizer<InterfaceTexts> texts, Reception reception) => reception.Miss switch
+    {
+        null => texts.Result(reception),
+        MissReason.RadioOff => texts["MapOff"],
+        MissReason.OutOfRange => texts["MapTooFar"],
+        MissReason.UnprogrammedChannel or MissReason.DifferentFrequency or MissReason.DifferentTechnology
+            or MissReason.DifferentTetraMode or MissReason.DifferentMode => texts["MapOtherChannel"],
+        MissReason.AnotherRadio => texts["MapNotCalled"],
+        MissReason.Transmitting or MissReason.InAnotherCall => texts["MapBusy"],
+        _ => texts["MapSettings"],
+    };
+
     public static string Reason(this IStringLocalizer<InterfaceTexts> texts, LabCall call, Reception reception) =>
         // An alarm has no voice.
         call.Signal.IsEmergency && reception.Quality is not null ? texts["HearsAlarm"] : texts.Reason(reception);

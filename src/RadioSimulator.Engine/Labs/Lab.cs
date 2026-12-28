@@ -32,6 +32,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     private readonly Dictionary<LabRadio, LabCall> _calls = [];
 
     private readonly Dictionary<LabRadio, ITimer> _alarms = [];
+    private IReadOnlyList<object?> _scene = [];
     private int _lastId;
     private bool _isUpdating;
     private bool _mustRepeat;
@@ -48,6 +49,10 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
 
     /// <summary>The newest transmission, which can already be over, or null.</summary>
     public LabCall? LastCall { get; private set; }
+
+    /// <summary>The calls to show on the map: those of this moment, or else the last one while its result is still true.</summary>
+    public IReadOnlyList<LabCall> ShownCalls =>
+        _calls.Count > 0 ? [.. _calls.Values] : LastCall is { IsCurrent: true } last ? [last] : [];
 
     public QualityRules Rules { get; } = QualityRules.Default;
 
@@ -135,6 +140,33 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     /// <summary>Why the channel of a radio gets no repeater, from the repeater that comes closest, or null without repeaters.</summary>
     public RepeaterCheck? CheckRepeater(LabRadio radio) =>
         radio.Radio.ActiveChannel is { } channel ? FindRepeater(radio, channel, radio.Radio.PowerOf(channel)) : null;
+
+    /// <summary>How far a station is heard, or null for a repeater or base station that doesn't work now.</summary>
+    public Limits? ZoneOf(ILabStation station) => station switch
+    {
+        LabRadio { Radio: var radio } => Rules.LimitsOf(
+            Link.RadioToRadio, radio.ActiveChannel is { } channel ? radio.PowerOf(channel) : PowerLevel.High),
+        LabRepeater { Repeater: { IsReady: true } repeater } => Rules.LimitsOf(Link.RepeaterToRadio, repeater.Configuration.Power),
+        LabBaseStation { Station.IsReady: true } => Rules.LimitsOf(Link.RepeaterToRadio, PowerLevel.High),
+        _ => null,
+    };
+
+    /// <summary>
+    /// The repeater or base station that carries the channel of a radio, also when the radio is too far away from it.
+    /// Null when the channel is direct, or when no station fits it.
+    /// </summary>
+    public ILabStation? RelayOf(LabRadio radio) => radio.Radio.ActiveChannel switch
+    {
+        { Tetra.Mode: TetraMode.Tmo } => CheckBaseStation(radio) is { Miss: null or BaseStationMiss.OutOfRange } check ? check.Station : null,
+        { } channel when radio.Radio.UsesRepeater(channel) =>
+            CheckRepeater(radio) is { Miss: null or RepeaterMiss.OutOfRange } check ? check.Repeater : null,
+        _ => null,
+    };
+
+    /// <summary>From how far a radio reaches its repeater or base station, in kilometres.</summary>
+    public double ReachToRelay(LabRadio radio) => Rules.LimitsOf(
+        Link.RadioToRepeater,
+        radio.Radio.ActiveChannel is { Tetra: null } channel ? radio.Radio.PowerOf(channel) : PowerLevel.High).Bad;
 
     /// <summary>Adds a radio with a sample configuration, its own radio ID and a free name and place. It is switched on.</summary>
     public LabRadio AddNewRadio(string namePattern, RadioModel model)
@@ -342,6 +374,10 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
                     .. _repeaters.SelectMany(repeater => repeater.Calls.Select(call => FromRepeater(repeater, call))),
                     .. _baseStations.SelectMany(station => station.Calls.Select(call => FromBaseStation(station, call))),
                 ];
+                foreach (var call in _calls.Values)
+                {
+                    call.Relays = RelaysOf(call);
+                }
                 foreach (var radio in _radios)
                 {
                     UpdateReceiver(radio, broadcasts);
@@ -354,8 +390,37 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         {
             _isUpdating = false;
         }
+        CompareScene();
         Changed?.Invoke();
     }
+
+    /// <summary>The result of a finished call stays true until something that decided it changes.</summary>
+    private void CompareScene()
+    {
+        IReadOnlyList<object?> scene =
+        [
+            .. _radios.Select(radio => (
+                radio.Radio, radio.Position, radio.Radio.IsReady, radio.Radio.Channel, radio.Radio.TransmitBlock,
+                Signal: radio.Radio.Channel is { } channel ? (radio.Radio.PowerOf(channel), radio.Radio.TransmitFrequencyOf(channel)) : default)),
+            .. _repeaters.Select(repeater => (repeater.Repeater, repeater.Position, repeater.Repeater.IsReady)),
+            .. _baseStations.Select(station => (station.Station, station.Position, station.Station.IsReady)),
+        ];
+        if (_calls.Count == 0 && LastCall is { } call && !scene.SequenceEqual(_scene))
+        {
+            call.IsCurrent = false;
+        }
+        _scene = scene;
+    }
+
+    private IReadOnlyList<CallRelay> RelaysOf(LabCall call) =>
+    [
+        .. _repeaters.Where(repeater => repeater.Calls.Contains(call)).Select(repeater =>
+            new CallRelay(call.Caller, repeater, QualityAtRepeater(call.Caller, call.Signal.Power, repeater))),
+        .. _baseStations.Where(station => station.Calls.Contains(call)).Select(station =>
+            station == call.Caller.BaseStation || call.Caller.BaseStation is not { } home
+                ? new CallRelay(call.Caller, station, QualityBetween(call.Caller, station))
+                : new CallRelay(home, station, null)),
+    ];
 
     private void UpdateCalls()
     {
@@ -387,7 +452,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     }
 
     private Broadcast FromRadio(LabCall call) => new(
-        call, call.Signal, receiver => Rules.Rate(Link.RadioToRadio, call.Signal.Power, call.Caller.Position.DistanceTo(receiver)));
+        call, call.Signal, receiver => Rules.Rate(Link.RadioToRadio, call.Signal.Power, call.Caller.Position.DistanceTo(receiver)), call.Caller);
 
     private Broadcast FromRepeater(LabRepeater repeater, LabCall call)
     {
@@ -396,7 +461,8 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         return new Broadcast(
             call,
             call.Signal with { FrequencyMhz = configuration.TxFrequencyMhz, Power = configuration.Power },
-            receiver => Worse(quality, QualityFrom(repeater, receiver)));
+            receiver => Worse(quality, QualityFrom(repeater, receiver)),
+            repeater);
     }
 
     private Quality? QualityAtRepeater(LabRadio radio, PowerLevel power, LabRepeater repeater) =>
@@ -537,7 +603,8 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         foreach (var result in results)
         {
             result.Broadcast.Call.Record(
-                radio, result.Reception.IsHeard && result != played ? new(MissReason.InAnotherCall) : result.Reception);
+                radio, result.Reception.IsHeard && result != played ? new(MissReason.InAnotherCall) : result.Reception,
+                result.Broadcast.Source);
         }
         // In TMO, the other calls of the network have their own slots.
         SetActivity(radio.Radio, played is null ? [.. results.Where(result => result.Broadcast.Station is null)] : []);
@@ -613,8 +680,12 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     private static int Rank(Reception reception) => reception.Miss is { } miss ? (int)miss : 100 + (int)reception.Quality!.Value;
 
     /// <summary>A signal at the place where it leaves an antenna.</summary>
-    /// <param name="Station">The TETRA base station that sends it, or null.</param>
-    private sealed record Broadcast(LabCall Call, Signal Signal, Func<Position, Quality?> QualityAt, LabBaseStation? Station = null);
+    /// <param name="Source">The radio, repeater or base station that sends it.</param>
+    private sealed record Broadcast(LabCall Call, Signal Signal, Func<Position, Quality?> QualityAt, ILabStation Source)
+    {
+        /// <summary>The TETRA base station that sends it, or null.</summary>
+        public LabBaseStation? Station => Source as LabBaseStation;
+    }
 
     private sealed record Arrival(Broadcast Broadcast, (Reception Reception, Channel? Channel) Result)
     {

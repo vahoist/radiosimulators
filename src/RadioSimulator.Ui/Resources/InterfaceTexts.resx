@@ -847,10 +847,46 @@
     <value>Map</value>
   </data>
   <data name="MapHint" xml:space="preserve">
-    <value>Drag a radio, or choose it and press the arrow keys. One square is 1 km. The circles show how far {0} is heard directly.</value>
+    <value>Drag a radio or another station, or choose it and press the arrow keys. One square is 1 km. Hold PTT to see who receives the call.</value>
   </data>
   <data name="Kilometres" xml:space="preserve">
     <value>{0} km</value>
+  </data>
+  <data name="ZoneOfRadio" xml:space="preserve">
+    <value>The circles show how far {0} is heard directly.</value>
+  </data>
+  <data name="ZoneOfStation" xml:space="preserve">
+    <value>The circles show the zone of {0}: how far radios hear it.</value>
+  </data>
+  <data name="ZoneReach" xml:space="preserve">
+    <value>{0} is weaker. It reaches {1} only inside the dark dashed line.</value>
+  </data>
+  <data name="ZoneOfOthers" xml:space="preserve">
+    <value>The blue dashed line is the border of a repeater or base station that this channel doesn’t use.</value>
+  </data>
+  <data name="Caller" xml:space="preserve">
+    <value>Called</value>
+  </data>
+  <data name="MapOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="MapTooFar" xml:space="preserve">
+    <value>Too far</value>
+  </data>
+  <data name="MapOtherChannel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="MapNotCalled" xml:space="preserve">
+    <value>Not called</value>
+  </data>
+  <data name="MapBusy" xml:space="preserve">
+    <value>Busy</value>
+  </data>
+  <data name="MapSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="TalkFrom" xml:space="preserve">
+    <value>{0}: hold to talk (PTT)</value>
   </data>
   <data name="QualityNote" xml:space="preserve">
     <value>The distances are our own simplification, not Motorola data.</value>

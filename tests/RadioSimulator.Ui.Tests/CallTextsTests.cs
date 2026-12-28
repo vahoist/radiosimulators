@@ -49,5 +49,6 @@ public class CallTextsTests
         Assert.NotEmpty(TestTexts.Localizer.Result(reception));
         Assert.NotEmpty(TestTexts.Localizer.Reason(reception));
         Assert.NotEmpty(TestTexts.Localizer.Explanation(reception));
+        Assert.NotEmpty(TestTexts.Localizer.OnMap(reception));
     }
 }

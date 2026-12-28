@@ -127,7 +127,7 @@ public class TetraLabTests
     public void A_radio_does_not_register(string? field, string? value, double kilometres, BaseStationMiss miss)
     {
         var radio = AddInTmo(1, 0, field is null ? [] : [($"tetra.{field}", value)]);
-        // The map ends at 20 km, and the diagonal is longer.
+        // The opposite corner of the map.
         AddStation(kilometres, y: miss == BaseStationMiss.OutOfRange ? 12 : 0);
         Pass(Lab.RegistrationTime * 2);
 
@@ -315,7 +315,7 @@ public class TetraLabTests
     [Fact]
     public void Hp785_radios_send_messages_through_a_repeater()
     {
-        var (one, two) = (_lab.Add("HP785", "hytera-hp785.json", 1), _lab.Add("HP785", "hytera-hp785.json", 2, 1));
+        var (one, two) = (_lab.Add("HP785", "hytera-hp785.json", 1, 5), _lab.Add("HP785", "hytera-hp785.json", 2, 6));
         one.Radio.SelectZone(1);
         two.Radio.SelectZone(1);
         Send();
