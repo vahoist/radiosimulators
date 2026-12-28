@@ -393,10 +393,13 @@
   <data name="VolumeKnobHint" xml:space="preserve">
     <value>Swipe right to turn the knob up, or left to turn it down.</value>
   </data>
+  <data name="ChannelKnobHint" xml:space="preserve">
+    <value>Swipe right for the next position, or left for the previous one.</value>
+  </data>
   <data name="SmartKnobHint" xml:space="preserve">
     <value>Swipe right or left to turn the knob. Tap it to press it.</value>
   </data>
-  <data name="VolumeOf" xml:space="preserve">
+  <data name="KnobPosition" xml:space="preserve">
     <value>{0} of {1}</value>
   </data>
   <data name="SmartKnobPress" xml:space="preserve">

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Localization;
 using RadioSimulator.Engine.Configuration;
+using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Radios;
 using RadioSimulator.Ui.Resources;
 
@@ -9,6 +10,10 @@ namespace RadioSimulator.Ui.Radios;
 /// <summary>Names the buttons and their functions, and says why the user can't talk.</summary>
 public static class ControlTexts
 {
+    /// <summary>The name of the knob for the channels. On a TETRA radio it selects talk groups.</summary>
+    public static string ChannelKnob(this IStringLocalizer<InterfaceTexts> texts, RadioModel model) =>
+        model.Technology == Technology.Tetra ? texts["TalkGroupKnob"] : texts["ChannelKnob"];
+
     public static string Name(this IStringLocalizer<InterfaceTexts> texts, ProgrammableButton button) => button switch
     {
         ProgrammableButton.Side1 => texts["Side1"],

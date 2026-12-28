@@ -67,6 +67,33 @@ public class RadioTests
         Assert.Equal("Listen only", radio.Channel!.Name);
     }
 
+    [Fact]
+    public void Without_a_display_the_channel_knob_stops_at_both_ends()
+    {
+        var radio = TestRadio.Started();
+
+        radio.TurnChannelKnobBy(-1);
+        Assert.Equal((1, 0), (radio.ChannelPosition, radio.ChannelKnobClicks));
+
+        radio.TurnChannelKnobBy(2);
+        Assert.Equal((3, 2), (radio.ChannelPosition, radio.ChannelKnobClicks));
+
+        radio.TurnChannelKnobBy(1000);
+        Assert.Equal((radio.KnobPositions, radio.KnobPositions - 1), (radio.ChannelPosition, radio.ChannelKnobClicks));
+    }
+
+    [Fact]
+    public void With_a_display_the_first_channel_comes_after_the_last_one()
+    {
+        var radio = new TestRadio("DP4800e", "student-1.json").Start();
+
+        radio.TurnChannelKnobBy(-1);
+        Assert.Equal((radio.KnobPositions, -1), (radio.ChannelPosition, radio.ChannelKnobClicks));
+
+        radio.TurnChannelKnobBy(radio.KnobPositions + 1);
+        Assert.Equal((1, radio.KnobPositions), (radio.ChannelPosition, radio.ChannelKnobClicks));
+    }
+
     [Fact, Trait(Section, "Guide 5.5")]
     public void The_knob_position_counts_even_when_the_radio_is_off()
     {
