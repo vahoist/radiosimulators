@@ -795,6 +795,9 @@
   <data name="CallInLab" xml:space="preserve">
     <value>For calls between radios, open the lab.</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
   <data name="Home" xml:space="preserve">
     <value>Home</value>
   </data>
