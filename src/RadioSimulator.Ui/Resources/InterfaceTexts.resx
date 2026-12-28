@@ -390,6 +390,15 @@
   <data name="SmartKnob" xml:space="preserve">
     <value>Smart Knob</value>
   </data>
+  <data name="VolumeKnobHint" xml:space="preserve">
+    <value>Swipe right to turn the knob up, or left to turn it down.</value>
+  </data>
+  <data name="SmartKnobHint" xml:space="preserve">
+    <value>Swipe right or left to turn the knob. Tap it to press it.</value>
+  </data>
+  <data name="VolumeOf" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
   <data name="SmartKnobPress" xml:space="preserve">
     <value>Press the Smart Knob</value>
   </data>
@@ -412,7 +421,7 @@
     <value>What you hear</value>
   </data>
   <data name="TurnOnHint" xml:space="preserve">
-    <value>The radio is off. Turn the volume knob to switch it on.</value>
+    <value>The radio is off. Swipe the volume knob to the right to switch it on.</value>
   </data>
   <data name="HoldPowerKeyHint" xml:space="preserve">
     <value>The radio is off. Hold the red P2 key to switch it on.</value>

@@ -3,7 +3,7 @@
 <div class="faceplate">
     <svg viewBox="0 0 280 @Height" aria-hidden="true">
         <rect x="214" y="0" width="28" height="200" rx="10" fill="#15191c" />
-        @foreach (var knob in Knobs)
+        @if (ChannelKnob is { } knob)
         {
             <rect x="@knob.X" y="@knob.Y" width="@knob.Width" height="@(200 - knob.Y)" rx="7" fill="#15191c" />
             @for (var line = 1; line <= 4; line++)
@@ -27,6 +27,7 @@
         @Drawing
     </svg>
 
+    <TurningKnob Radio="Radio" DrawingHeight="@Height" X="@VolumeKnob.X" Y="@VolumeKnob.Y" Width="@VolumeKnob.Width" />
     @foreach (var key in SideKeys)
     {
         <HoldButton Radio="Radio" Control="key.Control" Label="@LabelOf(key.Control)" Style="@Area(0, key.Y - 3, 42, key.Height + 6)" />
@@ -46,8 +47,13 @@
     [Parameter, EditorRequired]
     public int Height { get; set; }
 
+    /// <summary>The knob for the volume, which can also be a Smart Knob.</summary>
     [Parameter, EditorRequired]
-    public required IReadOnlyList<Knob> Knobs { get; set; }
+    public required Knob VolumeKnob { get; set; }
+
+    /// <summary>The knob for the channels, or null when the radio has only one knob.</summary>
+    [Parameter]
+    public Knob? ChannelKnob { get; set; }
 
     /// <summary>The keys on the left side.</summary>
     [Parameter, EditorRequired]

@@ -390,6 +390,15 @@
   <data name="SmartKnob" xml:space="preserve">
     <value>Ручка Smart Knob</value>
   </data>
+  <data name="VolumeKnobHint" xml:space="preserve">
+    <value>Проведите вправо, чтобы повернуть ручку вперёд, или влево, чтобы повернуть её назад.</value>
+  </data>
+  <data name="SmartKnobHint" xml:space="preserve">
+    <value>Проведите вправо или влево, чтобы повернуть ручку. Коснитесь её, чтобы нажать.</value>
+  </data>
+  <data name="VolumeOf" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
   <data name="SmartKnobPress" xml:space="preserve">
     <value>Нажать ручку Smart Knob</value>
   </data>
@@ -412,7 +421,7 @@
     <value>Что вы слышите</value>
   </data>
   <data name="TurnOnHint" xml:space="preserve">
-    <value>Радиостанция выключена. Поверните ручку громкости, чтобы включить её.</value>
+    <value>Радиостанция выключена. Проведите по ручке громкости вправо, чтобы включить её.</value>
   </data>
   <data name="HoldPowerKeyHint" xml:space="preserve">
     <value>Радиостанция выключена. Удерживайте красную клавишу P2, чтобы включить её.</value>
