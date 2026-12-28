@@ -64,32 +64,20 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         _calls.Count > 0 ? [.. _calls.Values] : LastCall is { IsCurrent: true } last ? [last] : [];
 
     public LabRadio AddRadio(string name, Position position, RadioModel model, Codeplug codeplug) =>
-        AddRadio(new(name, model, position, IsOn: false, Volume: 0, ZoneIndex: 0, ChannelPosition: 1, codeplug));
+        AddRadio(new SavedRadio(name, model, position, IsOn: false, Volume: 0, ZoneIndex: 0, ChannelPosition: 1, codeplug, IsOnMap: true));
 
     private LabRadio AddRadio(SavedRadio saved)
     {
-        var radio = new LabRadio(
-            ++_lastId, saved.Name, saved.Position,
-            new Radio(saved.Model, saved.Codeplug.Configuration, clock, saved.ZoneIndex, saved.ChannelPosition), saved.Codeplug);
-        SetPower(radio.Radio, saved.IsOn, saved.Volume);
-        _radios.Add(radio);
-        Connect(radio);
-        Update();
+        var radio = new LabRadio(++_lastId, saved.Name, saved.Position, CreateRadio(saved), saved.Codeplug) { Stored = saved };
+        _devices.Add(radio);
+        Show(radio, saved.IsOnMap);
         return radio;
     }
 
     /// <summary>Replaces everything in the lab with a saved one.</summary>
     public void Open(LabFile file)
     {
-        foreach (var radio in _radios.ToList())
-        {
-            Remove(radio);
-        }
-        foreach (var repeater in _repeaters.ToList())
-        {
-            Remove(repeater);
-        }
-        foreach (var station in _baseStations.ToList())
+        foreach (var station in _devices.ToList())
         {
             Remove(station);
         }
@@ -99,31 +87,31 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         }
         foreach (var saved in file.Repeaters)
         {
-            AddRepeater(saved.Name, saved.Position, saved.Model, saved.Codeplug, saved.IsOn);
+            AddRepeater(saved.Name, saved.Position, saved.Model, saved.Codeplug, saved.IsOn, saved.IsOnMap);
         }
         foreach (var saved in file.BaseStations)
         {
-            AddBaseStation(saved.Name, saved.Position, saved.Codeplug, saved.IsOn);
+            AddBaseStation(saved.Name, saved.Position, saved.Codeplug, saved.IsOn, saved.IsOnMap);
         }
     }
 
-    public LabRepeater AddRepeater(string name, Position position, RepeaterModel model, RepeaterCodeplug codeplug, bool isOn)
+    public LabRepeater AddRepeater(string name, Position position, RepeaterModel model, RepeaterCodeplug codeplug, bool isOn, bool isOnMap = true)
     {
-        var repeater = new LabRepeater(++_lastId, name, position, new Repeater(model, codeplug.Configuration, clock), codeplug);
-        _repeaters.Add(repeater);
-        repeater.Repeater.Changed += Update;
-        repeater.Repeater.Switch(isOn);
-        Update();
+        var repeater = new LabRepeater(++_lastId, name, position, new Repeater(model, codeplug.Configuration, clock), codeplug)
+        {
+            IsOnMap = false,
+            WasOn = isOn,
+        };
+        _devices.Add(repeater);
+        Show(repeater, isOnMap);
         return repeater;
     }
 
-    /// <summary>Adds a repeater with a sample configuration and a free name. It is switched on.</summary>
-    public LabRepeater AddNewRepeater(string namePattern)
-    {
-        var number = Enumerable.Range(1, int.MaxValue).First(number => _repeaters.All(repeater => repeater.Name != NameOf(namePattern, number)));
-        return AddRepeater(
-            NameOf(namePattern, number), FreePlace(RepeaterPlaces), RepeaterModel.Slr5500, RepeaterCodeplug.Sample, isOn: true);
-    }
+    /// <summary>Adds a repeater with a free name. It is switched on, and on the map when there is room.</summary>
+    /// <param name="codeplug">Null for the sample configuration.</param>
+    public LabRepeater AddNewRepeater(string namePattern, RepeaterCodeplug? codeplug = null) => AddRepeater(
+        FreeName(namePattern), FreePlace(RepeaterPlaces), RepeaterModel.Slr5500, codeplug ?? RepeaterCodeplug.Sample,
+        isOn: true, isOnMap: _repeaters.Count < MaxRepeaters);
 
     /// <summary>Writes new settings into a repeater. It restarts.</summary>
     public void Program(LabRepeater repeater, RepeaterCodeplug codeplug)
@@ -132,21 +120,20 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         Disconnect(repeater);
         repeater.Repeater = new Repeater(model, codeplug.Configuration, clock);
         repeater.Codeplug = codeplug;
+        if (!repeater.IsOnMap)
+        {
+            Changed?.Invoke();
+            return;
+        }
         repeater.Repeater.Changed += Update;
         repeater.Repeater.Switch(isOn);
         Update();
     }
 
-    public void Remove(LabRepeater repeater)
-    {
-        _repeaters.Remove(repeater);
-        Disconnect(repeater);
-        Update();
-    }
-
     /// <summary>Why the channel of a radio gets no repeater, from the repeater that comes closest, or null without repeaters.</summary>
     public RepeaterCheck? CheckRepeater(LabRadio radio) =>
-        radio.Radio.ActiveChannel is { } channel ? FindRepeater(radio, channel, radio.Radio.WattsOf(channel)) : null;
+        radio.Radio.ActiveChannel is { } channel
+            ? FindRepeater(radio, radio.Radio.Configuration, channel, radio.Radio.WattsOf(channel)) : null;
 
     /// <summary>How far a station is heard in kilometres, or null for a repeater or base station that doesn't work now.</summary>
     public static double? RangeOf(ILabStation station) => station switch
@@ -170,17 +157,28 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         _ => null,
     };
 
-    /// <summary>Adds a radio with a sample configuration, its own radio ID and a free name and place. It is switched on.</summary>
-    public LabRadio AddNewRadio(string namePattern, RadioModel model)
+    /// <summary>Adds a radio with a free name and place. It is switched on, and on the map when there is room.</summary>
+    /// <param name="codeplug">Null for a sample configuration with a free radio ID.</param>
+    public LabRadio AddNewRadio(string namePattern, RadioModel model, Codeplug? codeplug = null) => AddRadio(new SavedRadio(
+        codeplug is null ? NameOf(namePattern, FreeNumber(namePattern)) : FreeName(namePattern),
+        model, FreePlace(RadioPlaces), IsOn: true, Volume: Radio.MaxVolume / 2, ZoneIndex: 0, ChannelPosition: 1,
+        codeplug ?? NewRadioCodeplug(namePattern, model), IsOnMap: _radios.Count < MaxRadios));
+
+    /// <summary>A sample configuration with a radio ID that no other radio has.</summary>
+    public Codeplug NewRadioCodeplug(string namePattern, RadioModel model) => Codeplug.ForNewRadio(model, FreeNumber(namePattern));
+
+    /// <summary>The first number that is free as a radio ID and in the name.</summary>
+    private int FreeNumber(string namePattern)
     {
-        var names = _radios.Select(radio => radio.Name).ToHashSet();
-        var ids = _radios.Select(radio => radio.Radio.Configuration.General.RadioId).ToHashSet();
-        var number = Enumerable.Range(1, int.MaxValue).First(
+        var radios = _devices.OfType<LabRadio>().ToList();
+        var names = radios.Select(radio => radio.Name).ToHashSet();
+        var ids = radios.Select(radio => radio.Radio.Configuration.General.RadioId).ToHashSet();
+        return Enumerable.Range(1, int.MaxValue).First(
             number => !names.Contains(NameOf(namePattern, number)) && !ids.Contains(number));
-        var radio = AddRadio(NameOf(namePattern, number), FreePlace(RadioPlaces), model, Codeplug.ForNewRadio(model, number));
-        radio.Radio.SwitchOn(Radio.MaxVolume / 2);
-        return radio;
     }
+
+    private string FreeName(string namePattern) => Enumerable.Range(1, int.MaxValue)
+        .Select(number => NameOf(namePattern, number)).First(name => _devices.All(device => device.Name != name));
 
     private static void SetPower(Radio radio, bool isOn, int volume)
     {
@@ -197,8 +195,11 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     /// <summary>The first place without another station near it.</summary>
     private Position FreePlace(Position[] places)
     {
-        var free = places.Where(place => Stations.All(station => station.Position.DistanceTo(place) >= 1)).ToList();
-        return free.Count > 0 ? free[0] : places[0];
+        // A device that isn't on the map can come back, so its place counts too while there are others.
+        return places.Where(place => IsFree(_devices, place)).Concat(places.Where(place => IsFree(Stations, place))).FirstOrDefault(places[0]);
+
+        static bool IsFree(IEnumerable<ILabStation> stations, Position place) =>
+            stations.All(station => station.Position.DistanceTo(place) >= 1);
     }
 
     private static string NameOf(string pattern, int number) =>
@@ -207,6 +208,15 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     /// <summary>Writes new settings into a radio. It keeps its place and volume, and restarts.</summary>
     public void Program(LabRadio radio, Codeplug codeplug)
     {
+        if (radio.Stored is { } stored)
+        {
+            radio.Stored = stored with { Codeplug = codeplug, ZoneIndex = 0, ChannelPosition = 1 };
+            radio.Radio.Dispose();
+            radio.Radio = CreateRadio(radio.Stored);
+            radio.Codeplug = codeplug;
+            Changed?.Invoke();
+            return;
+        }
         var (isOn, volume) = (radio.Radio.State != RadioState.Off, radio.Radio.Volume);
         Disconnect(radio);
         radio.Radio = new Radio(radio.Radio.Model, codeplug.Configuration, clock);
@@ -214,18 +224,6 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         radio.LastResult = null;
         Connect(radio);
         SetPower(radio.Radio, isOn, volume);
-        Update();
-    }
-
-    public void Remove(LabRadio radio)
-    {
-        _radios.Remove(radio);
-        Disconnect(radio);
-        LastCall?.Forget(radio);
-        if (LastCall?.Caller == radio)
-        {
-            LastCall = null;
-        }
         Update();
     }
 
@@ -285,7 +283,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         {
             return ExpectInNetwork(caller, codeplug.Configuration, channel, signal);
         }
-        var repeater = radio.UsesRepeater(channel) ? FindRepeater(caller, channel, signal.Watts) : null;
+        var repeater = radio.UsesRepeater(channel) ? FindRepeater(caller, codeplug.Configuration, channel, signal.Watts) : null;
         if (radio.UsesRepeater(channel) && repeater is not { Miss: null })
         {
             return [];
@@ -300,9 +298,9 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     }
 
     /// <summary>Whether a channel would find its repeater, if a radio had other settings. Null when it needs none or the lab has none.</summary>
-    public RepeaterCheck? ExpectRepeater(LabRadio caller, Channel channel) =>
+    public RepeaterCheck? ExpectRepeater(LabRadio caller, RadioConfiguration configuration, Channel channel) =>
         channel.Digital is not null && channel.RxFrequencyMhz != channel.TxFrequencyMhz
-            ? FindRepeater(caller, channel, Range.WattsOf(caller.Radio.Model.Bands, channel.TxFrequencyMhz, channel.Power))
+            ? FindRepeater(caller, configuration, channel, Range.WattsOf(caller.Radio.Model.Bands, channel.TxFrequencyMhz, channel.Power))
             : null;
 
     public void Dispose()
@@ -322,6 +320,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
             Disconnect(station);
         }
         _baseStations.Clear();
+        _devices.Clear();
     }
 
     private void Connect(LabRadio radio)
@@ -491,29 +490,30 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
 
         foreach (var radio in _radios.Where(radio => radio.Radio.State == RadioState.WakingRepeater))
         {
-            if (FindRepeater(radio, radio.Radio.Transmission!.Channel, radio.Radio.WattsOf(radio.Radio.Transmission.Channel)) is { Miss: null } found)
+            if (FindRepeater(radio, radio.Radio.Configuration, radio.Radio.Transmission!.Channel, radio.Radio.WattsOf(radio.Radio.Transmission.Channel)) is { Miss: null } found)
             {
                 found.Repeater.Repeater.Wake();
             }
         }
     }
 
-    /// <summary>A repeater sends on a call with its receive frequency and color code. The radio's own receive frequency doesn't matter.</summary>
+    /// <summary>A repeater sends on a call with its receive frequency and color code, if the radio has access. The radio's own receive frequency doesn't matter.</summary>
     private bool Hears(LabRepeater repeater, LabCall call) =>
         repeater.Repeater.IsReady
         && call.Signal.FrequencyMhz == repeater.Repeater.Configuration.RxFrequencyMhz
         && call.Signal.Digital!.ColorCode == repeater.Repeater.Configuration.ColorCode
+        && repeater.Repeater.Configuration.Access.Check(call.Signal.Digital.RasKey, call.Signal.Target!.CallerId) is null
         && Reaches(call.Caller, call.Signal.Watts, repeater.Position);
 
     /// <summary>The first repeater that a radio can use, or the one that comes closest to it.</summary>
-    private RepeaterCheck? FindRepeater(LabRadio radio, Channel channel, decimal watts) =>
-        _repeaters.Select(repeater => Check(radio, channel, watts, repeater)).MaxBy(check => check.Miss is { } miss ? (int)miss : int.MaxValue);
+    private RepeaterCheck? FindRepeater(LabRadio radio, RadioConfiguration configuration, Channel channel, decimal watts) =>
+        _repeaters.Select(repeater => Check(radio, configuration, channel, watts, repeater)).MaxBy(check => check.Miss is { } miss ? (int)miss : int.MaxValue);
 
     /// <summary>
     /// The radio must reach the repeater, and it must hear the answer. So the two frequencies are crossed (CPS 2.46.1.22),
-    /// and the color code is the same (2.46.1.8).
+    /// and the color code is the same (2.46.1.8). A repeater can also ask for a RAS key and check the radio ID (2.10.5).
     /// </summary>
-    private RepeaterCheck Check(LabRadio radio, Channel channel, decimal watts, LabRepeater repeater)
+    private RepeaterCheck Check(LabRadio radio, RadioConfiguration own, Channel channel, decimal watts, LabRepeater repeater)
     {
         var configuration = repeater.Repeater.Configuration;
         if (!repeater.Repeater.IsReady)
@@ -532,9 +532,13 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         {
             return new(repeater, RepeaterMiss.OutOfRange);
         }
-        return channel.Digital?.ColorCode == configuration.ColorCode
-            ? new(repeater, null)
-            : new(repeater, RepeaterMiss.DifferentColorCode, channel.Digital?.ColorCode, configuration.ColorCode);
+        if (channel.Digital is not { } digital || digital.ColorCode != configuration.ColorCode)
+        {
+            return new(repeater, RepeaterMiss.DifferentColorCode, channel.Digital?.ColorCode, configuration.ColorCode);
+        }
+        return configuration.Access.Check(own.RasKeyOf(digital), own.General.RadioId) is { } access
+            ? new(repeater, RepeaterMiss.AccessRefused, own.General.RadioId, Access: access)
+            : new(repeater, null);
     }
 
     /// <summary>
@@ -549,7 +553,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
             { Tetra.Mode: TetraMode.Tmo } => sender.BaseStation is not { } home ? []
                 : [.. _baseStations.Where(station => station.Station.IsReady && IsSameNetwork(station, home)).Select(station => FromBaseStation(station, call))],
             _ when sender.Radio.UsesRepeater(channel) =>
-                FindRepeater(sender, channel, call.Signal.Watts) is { Miss: null } check ? [FromRepeater(check.Repeater, call)] : [],
+                FindRepeater(sender, sender.Radio.Configuration, channel, call.Signal.Watts) is { Miss: null } check ? [FromRepeater(check.Repeater, call)] : [],
             _ => [FromRadio(call)],
         };
         var receivers = _radios
@@ -566,7 +570,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     private RepeaterAnswer AskRepeater(LabRadio radio, Channel channel, Contact contact)
     {
         var signal = Signal.For(radio.Radio, channel, contact);
-        return FindRepeater(radio, channel, signal.Watts) switch
+        return FindRepeater(radio, radio.Radio.Configuration, channel, signal.Watts) switch
         {
             { Miss: null, Repeater.Repeater: var repeater } => !repeater.Admits(signal) ? RepeaterAnswer.SlotBusy
                 : repeater.State == RepeaterState.Asleep ? RepeaterAnswer.Asleep
@@ -649,7 +653,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     {
         var misses = arrivals.Select(arrival => arrival.Reception.Miss).ToHashSet();
         var activity =
-            misses.Overlaps([MissReason.AnotherGroup, MissReason.AnotherRadio, MissReason.UnknownPrivacyKey]) ? ChannelActivity.SameColorCode
+            misses.Overlaps([MissReason.AnotherGroup, MissReason.AnotherRadio, MissReason.UnknownPrivacyKey, MissReason.ClearVoiceIgnored]) ? ChannelActivity.SameColorCode
             : misses.Overlaps([MissReason.DifferentMode, MissReason.DifferentBandwidth, MissReason.DifferentColorCode, MissReason.DifferentTone])
                 ? ChannelActivity.Other
             : ChannelActivity.None;

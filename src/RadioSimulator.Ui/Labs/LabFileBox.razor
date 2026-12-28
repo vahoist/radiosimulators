@@ -28,7 +28,7 @@
     {
         <div role="alert">
             <p>@Texts["LabFileContains", ListOf([.. _file.Radios.Select(radio => $"{radio.Name} ({radio.Model.Name})"), .. _file.Repeaters.Select(repeater => $"{repeater.Name} ({repeater.Model.Name})")])]</p>
-            <p>@Texts["OpenLabQuestion", _fileName, ListOf(Session.Lab.Stations.Select(station => station.Name))]</p>
+            <p>@Texts["OpenLabQuestion", _fileName, ListOf(Session.Lab.Devices.Select(station => station.Name))]</p>
             <p class="situations">
                 <button type="button" @onclick="Open">@Texts["Open"]</button>
                 <button type="button" @onclick="() => _file = null">@Texts["Cancel"]</button>

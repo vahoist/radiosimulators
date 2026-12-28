@@ -87,6 +87,18 @@ public enum ProblemKind
     /// <summary>A key value has up to ten hexadecimal digits, from 1 to FFFFFFFFFE.</summary>
     HexKeyExpected,
 
+    /// <summary>A symmetric key has up to 64 hexadecimal digits, but not all of them 0 or F.</summary>
+    LongHexKeyExpected,
+
+    /// <summary>Symmetric keys don't work together with Basic Privacy, or on a channel with Privacy.</summary>
+    OnePrivacyOnly,
+
+    /// <summary>A RAS key has 6 to 24 letters, digits or the signs - _ $ #.</summary>
+    RasKeyExpected,
+
+    /// <summary>The setting works only while Restricted Access to System is on.</summary>
+    RasOnly,
+
     /// <summary>A DPL code has three octal digits.</summary>
     OctalCodeExpected,
 

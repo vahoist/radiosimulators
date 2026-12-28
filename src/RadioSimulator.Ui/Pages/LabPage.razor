@@ -14,23 +14,15 @@
     return;
 }
 
-<div class="toolbar">
-    @if (Lab.Radios.Count < Lab.MaxRadios)
+<DevicePicker Lab="Lab" OnAdd="() => _isAdding = true" OnProgram="ProgramAsync" />
+@if (_isAdding)
+{
+    <AddDeviceDialog OnAdd="AddDevice" OnProgram="ProgramNewAsync" OnClose="() => _isAdding = false" />
+}
+<div role="status">
+    @if (_message is not null)
     {
-        <ModelSelect @bind-Value="_newModel" />
-        <button type="button" @onclick="AddRadio">@Texts["AddRadio"]</button>
-    }
-    else
-    {
-        <p>@Texts["LabIsFull", Lab.MaxRadios]</p>
-    }
-    @if (Lab.Repeaters.Count < Lab.MaxRepeaters)
-    {
-        <button type="button" @onclick="AddRepeater">@Texts["AddRepeater"]</button>
-    }
-    @if (Lab.BaseStations.Count < Lab.MaxBaseStations)
-    {
-        <button type="button" @onclick="@(() => Select(Lab.AddNewBaseStation(Texts["BaseStationNumber"])))">@Texts["AddBaseStation"]</button>
+        <p class="message">@_message</p>
     }
 </div>
 
@@ -44,10 +36,13 @@
 <div class="radio-picker" role="group" aria-label="@Texts["Stations"]">
     @foreach (var station in Lab.Stations)
     {
-        <button type="button" @key="station" class="@(station is LabRadio ? "" : "pick-repeater")"
-                aria-pressed="@(station == selected ? "true" : "false")" @onclick="() => Select(station)">
-            @station.Name
-        </button>
+        <span class="radio-pick" @key="station">
+            <button type="button" class="@(station is LabRadio ? "" : "pick-repeater")"
+                    aria-pressed="@(station == selected ? "true" : "false")" @onclick="() => Select(station)">
+                @station.Name
+            </button>
+            <SettingsButton Station="station" OnOpen="ProgramAsync" />
+        </span>
     }
 </div>
 
@@ -60,6 +55,7 @@
             <header>
                 <h2>@radio.Name</h2>
                 <span>@radio.Radio.Model.Name</span>
+                <SettingsButton Station="radio" OnOpen="ProgramAsync" />
             </header>
             <RadioControls Radio="radio.Radio" />
             <KeepTalking Radio="radio.Radio" />
@@ -90,7 +86,7 @@
 <div class="lab-columns map-columns">
     <section>
         <h2>@Texts["Map"]</h2>
-        <LabMap Lab="Lab" Selected="selected" OnSelect="Select" />
+        <LabMap Lab="Lab" @bind-Width="Session.MapWidth" Selected="selected" OnSelect="Select" />
         @if (selected is LabRadio { Radio: var caller })
         {
             @* The radios are too tall to see their PTT and the map at once. *@
@@ -159,7 +155,8 @@ else if (selected is LabRadio current)
 <LabFileBox Session="Session" />
 
 @code {
-    private string _newModel = RadioModels.All[0].Name;
+    private bool _isAdding;
+    private string? _message;
     private LabRadio? _removing;
     private bool _isLoaded;
 
@@ -174,7 +171,20 @@ else if (selected is LabRadio current)
 
     public void Dispose() => Lab.Changed -= OnChanged;
 
-    private void AddRadio() => Select(Session.AddRadio(_newModel));
+    private void AddDevice(string modelName)
+    {
+        _isAdding = false;
+        var device = Session.AddDevice(modelName);
+        _message = device.IsOnMap ? Texts["DeviceAdded", device.Name] : Texts["DeviceAddedOffMap", device.Name];
+        Select(device);
+    }
+
+    private async Task ProgramNewAsync(string modelName)
+    {
+        await Programming.LoadAsync();
+        Programming.WantedModel = modelName;
+        Navigation.NavigateTo("programming");
+    }
 
     private async Task ProgramAsync(ILabStation station)
     {
@@ -182,8 +192,6 @@ else if (selected is LabRadio current)
         Programming.Wanted = station;
         Navigation.NavigateTo("programming");
     }
-
-    private void AddRepeater() => Select(Lab.AddNewRepeater(Texts["RepeaterNumber"]));
 
     private void Select(ILabStation station)
     {

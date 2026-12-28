@@ -44,6 +44,7 @@
             @Setting("Color Code", Settings.ColorCode.ToString())
             @Setting(Texts["Power"], $"{(Settings.Power == PowerLevel.High ? Texts["HighPower"] : Texts["LowPower"])}, {Texts["WattsAndRange", Device.Watts, Lab.RangeOf(Repeater) ?? 0]}")
             @Setting(Texts["RepeaterHangTimes"], $"{Settings.GroupCallHangTime.TotalMilliseconds} / {Settings.PrivateCallHangTime.TotalMilliseconds} / {Settings.EmergencyCallHangTime.TotalMilliseconds}")
+            @Setting("RAS", RasText)
             @Setting(Texts["RepeaterInactivityTimer"], Settings.InactivityTimer.TotalMilliseconds.ToString())
         </dl>
     </details>
@@ -62,6 +63,13 @@
     private Repeater Device => Repeater.Repeater;
 
     private RepeaterConfiguration Settings => Device.Configuration;
+
+    private string RasText => Settings.Access switch
+    {
+        { Authentication: RasAuthentication.Disabled } => "Disabled",
+        { Ranges: { } ranges } access => $"{access.Authentication}, Radio ID Range Check ({ranges.Count})",
+        { } access => access.Authentication.ToString(),
+    };
 
     private string StateName => Device.State switch
     {

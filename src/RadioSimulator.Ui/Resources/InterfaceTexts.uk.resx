@@ -813,17 +813,11 @@
   <data name="Radios" xml:space="preserve">
     <value>Радіостанції</value>
   </data>
-  <data name="AddRadio" xml:space="preserve">
-    <value>Додати радіостанцію</value>
-  </data>
   <data name="RadioModel" xml:space="preserve">
     <value>Модель</value>
   </data>
-  <data name="LabIsFull" xml:space="preserve">
-    <value>У лабораторії може бути до {0} радіостанцій.</value>
-  </data>
   <data name="LabIsEmpty" xml:space="preserve">
-    <value>У лабораторії немає радіостанцій. Додайте першу.</value>
+    <value>На карті немає пристроїв. Позначте пристрій у списку або додайте новий.</value>
   </data>
   <data name="KeepTalking" xml:space="preserve">
     <value>Утримувати PTT</value>
@@ -1093,7 +1087,7 @@
     <value>Немає ключа конфіденційності</value>
   </data>
   <data name="WhyUnknownPrivacyKey" xml:space="preserve">
-    <value>Той, хто викликає, використовує Enhanced Privacy з ID ключа {0}. Додайте ключ із таким ID і значенням.</value>
+    <value>Той, хто викликає, використовує {0} з ID ключа {1}, а ця радіостанція не може скористатися таким ключем. Додайте ключ того самого виду з таким ID і значенням.</value>
   </data>
   <data name="MissTransmitting" xml:space="preserve">
     <value>Радіостанція сама передає</value>
@@ -1161,17 +1155,11 @@
   <data name="ProblemLongerThanInactivityTimer" xml:space="preserve">
     <value>Hang Time не може бути довшим за таймер неактивності, тобто {0} мс.</value>
   </data>
-  <data name="AddRepeater" xml:space="preserve">
-    <value>Додати ретранслятор</value>
-  </data>
   <data name="RepeaterNumber" xml:space="preserve">
     <value>Ретранслятор {0}</value>
   </data>
   <data name="RemoveRepeater" xml:space="preserve">
     <value>Вилучити цей ретранслятор</value>
-  </data>
-  <data name="AddBaseStation" xml:space="preserve">
-    <value>Додати базову станцію TETRA</value>
   </data>
   <data name="BaseStationNumber" xml:space="preserve">
     <value>Базова станція {0}</value>
@@ -1748,5 +1736,125 @@
   </data>
   <data name="TurnOnFirst" xml:space="preserve">
     <value>Спочатку увімкніть радіостанцію.</value>
+  </data>
+  <data name="ProblemLongHexKeyExpected" xml:space="preserve">
+    <value>Запишіть ключ за допомогою 1–64 цифр 0–9 і літер A–F. Не можна вводити лише нулі або 64 літери F.</value>
+  </data>
+  <data name="ProblemOnePrivacyOnly" xml:space="preserve">
+    <value>Симетричний ключ не можна використовувати разом із Basic Privacy або на каналі, де ввімкнено Privacy. Залиште щось одне.</value>
+  </data>
+  <data name="ProblemRasKeyExpected" xml:space="preserve">
+    <value>Введіть від 6 до 24 символів: латинські літери, цифри або знаки - _ $ #.</value>
+  </data>
+  <data name="ProblemRasOnly" xml:space="preserve">
+    <value>Це налаштування діє лише з автентифікацією RAS «Enabled» або «Migration».</value>
+  </data>
+  <data name="WhyRasKeyNotExpected" xml:space="preserve">
+    <value>{0} має вимкнений RAS, тому відхиляє канали з ключем RAS. Увімкніть RAS на ретрансляторі або встановіть для каналу RAS Alias «None».</value>
+  </data>
+  <data name="WhyWrongRasKey" xml:space="preserve">
+    <value>{0} має інший ключ RAS. Установіть однаковий ключ на ретрансляторі та в радіостанції.</value>
+  </data>
+  <data name="WhyRadioIdNotAllowed" xml:space="preserve">
+    <value>{0} не дозволяє Radio ID {1}. Змініть Radio ID Ranges ретранслятора або ID радіостанції.</value>
+  </data>
+  <data name="WhyRasKeyMissing" xml:space="preserve">
+    <value>{0} вимагає ключ RAS, а канал його не має. Додайте ключ у радіостанцію та виберіть його як RAS Alias каналу.</value>
+  </data>
+  <data name="ClearCall" xml:space="preserve">
+    <value>Без шифрування</value>
+  </data>
+  <data name="MissClearVoiceIgnored" xml:space="preserve">
+    <value>Виклик не зашифровано, тому радіостанція його ігнорує</value>
+  </data>
+  <data name="WhyClearVoiceIgnored" xml:space="preserve">
+    <value>Канал ігнорує виклики без шифрування (Ignore RX Clear Voice/Packet Data). Вимкніть це налаштування або ввімкніть шифрування в того, хто викликає.</value>
+  </data>
+  <data name="BackToLab" xml:space="preserve">
+    <value>Назад до лабораторії</value>
+  </data>
+  <data name="NewDeviceTitle" xml:space="preserve">
+    <value>Новий пристрій ({0})</value>
+  </data>
+  <data name="NewDeviceHint" xml:space="preserve">
+    <value>Нового пристрою {0} ще немає в лабораторії. Це його типові налаштування. Змініть їх і натисніть Write, щоб додати його до лабораторії.</value>
+  </data>
+  <data name="DeviceListFull" xml:space="preserve">
+    <value>У списку може бути до {0} пристроїв. Вилучіть непотрібний.</value>
+  </data>
+  <data name="DeviceAdded" xml:space="preserve">
+    <value>Пристрій «{0}» додано до лабораторії й на карту.</value>
+  </data>
+  <data name="DeviceAddedOffMap" xml:space="preserve">
+    <value>Пристрій «{0}» додано до списку, але на карті немає місця. Зніміть позначку з іншого пристрою в списку.</value>
+  </data>
+  <data name="OutsideMap" xml:space="preserve">
+    <value>Поза цією частиною карти: {0}.</value>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>Показати всі</value>
+  </data>
+  <data name="OpenSettingsOf" xml:space="preserve">
+    <value>Налаштування «{0}»</value>
+  </data>
+  <data name="AddNewDevice" xml:space="preserve">
+    <value>Додати новий пристрій</value>
+  </data>
+  <data name="ChooseModel" xml:space="preserve">
+    <value>Виберіть модель.</value>
+  </data>
+  <data name="RadiosOf" xml:space="preserve">
+    <value>Радіостанції {0}</value>
+  </data>
+  <data name="FixedStations" xml:space="preserve">
+    <value>Ретранслятори й базові станції</value>
+  </data>
+  <data name="UseDefaultSettings" xml:space="preserve">
+    <value>Типові налаштування</value>
+  </data>
+  <data name="UseDefaultSettingsHelp" xml:space="preserve">
+    <value>Пристрій одразу з’явиться на карті з навчальними каналами та власним Radio ID.</value>
+  </data>
+  <data name="ProgramFirst" xml:space="preserve">
+    <value>Спершу запрограмувати</value>
+  </data>
+  <data name="ProgramFirstHelp" xml:space="preserve">
+    <value>Відкриється сторінка програмування з типовими налаштуваннями. Пристрій з’явиться на карті, коли ви натиснете там Write.</value>
+  </data>
+  <data name="DevicesOnMap" xml:space="preserve">
+    <value>Пристрої на карті: {0} з {1}</value>
+  </data>
+  <data name="NoDevices" xml:space="preserve">
+    <value>Запрограмованих пристроїв ще немає.</value>
+  </data>
+  <data name="MapIsFull" xml:space="preserve">
+    <value>На карті може бути до {0} радіостанцій, {1} ретрансляторів і {2} базових станцій. Зніміть позначку з одного пристрою, щоб звільнити місце для іншого.</value>
+  </data>
+  <data name="AboutDevices" xml:space="preserve">
+    <value>Як працює список пристроїв</value>
+  </data>
+  <data name="AboutDevicesList" xml:space="preserve">
+    <value>У списку є лише запрограмовані пристрої: кожен має власні налаштування, назву та місце.</value>
+  </data>
+  <data name="AboutDevicesCheck" xml:space="preserve">
+    <value>Позначте пристрій, щоб він з’явився на карті. Зніміть позначку, щоб прибрати його: він зникне з ефіру, але збереже налаштування й місце. На карті може бути до {0} радіостанцій, {1} ретрансляторів і {2} базових станцій.</value>
+  </data>
+  <data name="AboutDevicesAdd" xml:space="preserve">
+    <value>«Додати новий пристрій» відкриває список підтримуваних моделей. Виберіть типові налаштування, щоб пристрій одразу з’явився на карті, або спершу запрограмуйте його.</value>
+  </data>
+  <data name="AboutDevicesSettings" xml:space="preserve">
+    <value>Кнопка з повзунками біля кожного пристрою відкриває його налаштування на сторінці програмування. Натисніть там Write, щоб записати зміни в пристрій.</value>
+  </data>
+  <data name="AboutDevicesCall" xml:space="preserve">
+    <value>Радіостанція приймає виклик, лише якщо вона в зоні дії та її налаштування збігаються: частота, Color Code, тайм-слот на ретрансляторі й група. Для кожної радіостанції, що не прийняла виклик, сторінка показує причину.</value>
+  </data>
+  <data name="AboutDevicesSecurity" xml:space="preserve">
+    <value>Радіостанції Motorola мають три види ключів для голосу: Basic, Enhanced і Symmetric (AES). З іншим ключем чути лише шум. Без потрібного ID ключа Enhanced або Symmetric не чути нічого.</value>
+  </data>
+  <data name="AboutDevicesRas" xml:space="preserve">
+    <value>Ключ RAS захищає ретранслятор: він відхиляє радіостанції без правильного ключа. Для прямих викликів між радіостанціями він не потрібен.</value>
+  </data>
+  <data name="Repeater" xml:space="preserve">
+    <value>ретранслятор</value>
   </data>
 </root>

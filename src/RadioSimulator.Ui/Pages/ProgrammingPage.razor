@@ -8,6 +8,7 @@
 
 <h1>@Texts["Programming"]</h1>
 <p>@Texts["ProgrammingIntro"]</p>
+<p><a href="lab">← @Texts["BackToLab"]</a></p>
 
 @if (!_isLoaded)
 {
@@ -18,9 +19,9 @@
     <label>
         @Texts["Device"]
         <select @bind="_deviceId">
-            @foreach (var station in Labs.Lab.Stations)
+            @foreach (var station in Labs.Lab.Devices)
             {
-                <option value="@station.Id">@station.Name (@ProgrammingSession.ModelOf(station))</option>
+                <option value="@station.Id">@station.Name (@NameOf(ProgrammingSession.ModelOf(station)))</option>
             }
         </select>
     </label>
@@ -174,11 +175,12 @@
     /// <summary>Null when the dialog is closed. True for Clone Express.</summary>
     private bool? _clone;
 
-    private ILabStation? Device => Labs.Lab.Stations.FirstOrDefault(station => station.Id == _deviceId);
+    private ILabStation? Device => Labs.Lab.Devices.FirstOrDefault(station => station.Id == _deviceId);
 
     private string Title => Session switch
     {
         { Source: { } source } => Texts["OpenedFrom", source.Name, NameOf(Session.ModelName)],
+        { IsNewDevice: true } => Texts["NewDeviceTitle", NameOf(Session.ModelName)],
         { FileName: { } name } => $"{name} ({NameOf(Session.ModelName)})",
         _ => $"{Texts["SettingsWithoutDevice"]} ({NameOf(Session.ModelName)})",
     };
@@ -187,7 +189,7 @@
     {
         await Session.LoadAsync();
         Labs.Lab.Changed += OnChanged;
-        _deviceId = (Session.Wanted ?? Session.Source ?? Labs.Lab.Stations.FirstOrDefault())?.Id ?? 0;
+        _deviceId = (Session.Wanted ?? Session.Source ?? Labs.Lab.Devices.FirstOrDefault())?.Id ?? 0;
         _isLoaded = true;
         if (Session.Wanted is { } wanted)
         {
@@ -195,8 +197,18 @@
             // The device is already open, so the user's work there goes on.
             if (wanted != Session.Source)
             {
-                Read(wanted);
+                // The settings of a lab device are known, also while it is off. Write still needs it switched on.
+                Replace(() => Open(wanted));
             }
+        }
+        else if (Session.WantedModel is { } model)
+        {
+            Session.WantedModel = null;
+            Replace(() =>
+            {
+                Session.CreateDevice(model);
+                _message = Texts["NewDeviceHint", NameOf(model)];
+            });
         }
     }
 
@@ -266,23 +278,29 @@
             Unreachable(device);
             return;
         }
-        Replace(() =>
-        {
-            Session.Read(device);
-            _message = Texts["ReadDone", device.Name];
-        });
+        Replace(() => Open(device));
+    }
+
+    private void Open(ILabStation device)
+    {
+        Session.Read(device);
+        _message = Texts["ReadDone", device.Name];
     }
 
     private void Write()
     {
         _clone = null;
-        if (Session.Source is not { } source)
+        if (Session is { Source: null, IsNewDevice: false })
         {
             _message = Texts["WriteNeedsSource"];
         }
         else if (Session.Problems.Count > 0)
         {
             _message = Texts["FixProblemsFirst"];
+        }
+        else if (Session.Source is not { } source)
+        {
+            AddDevice();
         }
         else if (!ProgrammingSession.IsReachable(source))
         {
@@ -293,6 +311,19 @@
             Session.Write();
             _message = Texts["WriteDone", source.Name];
         }
+    }
+
+    private void AddDevice()
+    {
+        if (Labs.Lab.Devices.Count >= Lab.MaxDevices)
+        {
+            _message = Texts["DeviceListFull", Lab.MaxDevices];
+            return;
+        }
+        Session.Write();
+        var device = Session.Source!;
+        _deviceId = device.Id;
+        _message = device.IsOnMap ? Texts["DeviceAdded", device.Name] : Texts["DeviceAddedOffMap", device.Name];
     }
 
     private void OpenClone(bool isExpress)

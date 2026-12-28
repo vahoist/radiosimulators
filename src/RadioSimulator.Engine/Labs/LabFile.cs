@@ -27,11 +27,13 @@ public sealed record LabFile(
     };
 
     public static LabFile Of(Lab lab) => new(
-        [.. lab.Radios.Select(SavedRadio.Of)],
-        [.. lab.Repeaters.Select(repeater => new SavedRepeater(
-            repeater.Name, repeater.Repeater.Model, repeater.Position, repeater.Repeater.State != RepeaterState.Off, repeater.Codeplug))],
-        [.. lab.BaseStations.Select(station => new SavedBaseStation(
-            station.Name, station.Position, station.Station.State != BaseStationState.Off, station.Codeplug))]);
+        [.. lab.Devices.OfType<LabRadio>().Select(SavedRadio.Of)],
+        [.. lab.Devices.OfType<LabRepeater>().Select(repeater => new SavedRepeater(
+            repeater.Name, repeater.Repeater.Model, repeater.Position, 
+            repeater.IsOnMap ? repeater.Repeater.State != RepeaterState.Off : repeater.WasOn, repeater.Codeplug, repeater.IsOnMap))],
+        [.. lab.Devices.OfType<LabBaseStation>().Select(station => new SavedBaseStation(
+            station.Name, station.Position, 
+            station.IsOnMap ? station.Station.State != BaseStationState.Off : station.WasOn, station.Codeplug, station.IsOnMap))]);
 
     /// <returns>The lab, or null when the text has problems.</returns>
     public static (LabFile? File, IReadOnlyList<ConfigurationProblem> Problems) Read(string json) =>
@@ -42,7 +44,7 @@ public sealed record LabFile(
         ["formatVersion"] = FormatVersion,
         ["samplesVersion"] = SamplesVersion,
         ["radios"] = new JsonArray([.. Radios.Select(WriteRadio)]),
-        ["repeaters"] = new JsonArray([.. Repeaters.Select(repeater => new JsonObject
+        ["repeaters"] = new JsonArray([.. Repeaters.Select(repeater => WithPlace(repeater.IsOnMap, new()
         {
             ["name"] = repeater.Name,
             ["model"] = repeater.Model.Name,
@@ -50,15 +52,15 @@ public sealed record LabFile(
             ["y"] = repeater.Position.Y,
             ["isOn"] = repeater.IsOn,
             ["configuration"] = ParseConfiguration(repeater.Codeplug.Json),
-        })]),
-        ["baseStations"] = new JsonArray([.. BaseStations.Select(station => new JsonObject
+        }))]),
+        ["baseStations"] = new JsonArray([.. BaseStations.Select(station => WithPlace(station.IsOnMap, new()
         {
             ["name"] = station.Name,
             ["x"] = station.Position.X,
             ["y"] = station.Position.Y,
             ["isOn"] = station.IsOn,
             ["configuration"] = ParseConfiguration(station.Codeplug.Json),
-        })]),
+        }))]),
     }.ToJsonString(new() { WriteIndented = true });
 
     private static JsonObject WriteRadio(SavedRadio radio)
@@ -78,7 +80,16 @@ public sealed record LabFile(
         {
             json["isOn"] = radio.IsOn;
         }
-        return json;
+        return WithPlace(radio.IsOnMap, json);
+    }
+
+    private static JsonObject WithPlace(bool isOnMap, JsonObject device)
+    {
+        if (!isOnMap)
+        {
+            device["onMap"] = false;
+        }
+        return device;
     }
 
     private static JsonNode ParseConfiguration(string json) => JsonNode.Parse(
@@ -88,19 +99,23 @@ public sealed record LabFile(
     {
         var hasOldSamples = file.WholeNumber("samplesVersion", 1, SamplesVersion, fallback: 1) < SamplesVersion;
         var radios = file.Objects("radios", radio => ReadRadio(radio, hasOldSamples));
-        if (radios.Count > Lab.MaxRadios)
+        if (radios.Count(radio => radio is not { IsOnMap: false }) > Lab.MaxRadios)
         {
             file.Report("radios", ProblemKind.TooMany, Lab.MaxRadios);
         }
         var repeaters = file.Objects("repeaters", ReadRepeater);
-        if (repeaters.Count > Lab.MaxRepeaters)
+        if (repeaters.Count(repeater => repeater is not { IsOnMap: false }) > Lab.MaxRepeaters)
         {
             file.Report("repeaters", ProblemKind.TooMany, Lab.MaxRepeaters);
         }
         var baseStations = file.Objects("baseStations", ReadBaseStation);
-        if (baseStations.Count > Lab.MaxBaseStations)
+        if (baseStations.Count(station => station is not { IsOnMap: false }) > Lab.MaxBaseStations)
         {
             file.Report("baseStations", ProblemKind.TooMany, Lab.MaxBaseStations);
+        }
+        if (radios.Count + repeaters.Count + baseStations.Count > Lab.MaxDevices)
+        {
+            file.Report("radios", ProblemKind.TooMany, Lab.MaxDevices);
         }
         // After a problem the whole lab is dropped, so the missing radios don't matter.
         return new(
@@ -136,13 +151,14 @@ public sealed record LabFile(
         var model = ReadModel(repeater, RepeaterModel.All, model => model.Name);
         var position = ReadPosition(repeater);
         var isOn = repeater.YesOrNo("isOn", true);
+        var isOnMap = repeater.YesOrNo("onMap", true);
         if (repeater.NestedJson("configuration") is not { } json || model is null)
         {
             return null;
         }
         var (codeplug, problems) = RepeaterCodeplug.Read(json, model);
         ReportInside(repeater, problems);
-        return codeplug is null ? null : new(name, model, position, isOn, codeplug);
+        return codeplug is null ? null : new(name, model, position, isOn, codeplug, isOnMap);
     }
 
     private static SavedBaseStation? ReadBaseStation(FieldReader station)
@@ -150,13 +166,14 @@ public sealed record LabFile(
         var name = station.Text("name", MaxNameLength);
         var position = ReadPosition(station);
         var isOn = station.YesOrNo("isOn", true);
+        var isOnMap = station.YesOrNo("onMap", true);
         if (station.NestedJson("configuration") is not { } json)
         {
             return null;
         }
         var (codeplug, problems) = BaseStationCodeplug.Read(json);
         ReportInside(station, problems);
-        return codeplug is null ? null : new(name, position, isOn, codeplug);
+        return codeplug is null ? null : new(name, position, isOn, codeplug, isOnMap);
     }
 
     /// <summary>Gives the channels of the old samples their own frequencies. Channels with other names or frequencies stay as they are.</summary>
@@ -196,6 +213,7 @@ public sealed record LabFile(
         var position = ReadPosition(radio);
         var volume = radio.WholeNumber("volume", 0, Radio.MaxVolume);
         var isOn = model?.PowerKey is null ? volume > 0 : radio.YesOrNo("isOn", true);
+        var isOnMap = radio.YesOrNo("onMap", true);
         var zone = radio.WholeNumber("zone", 1, int.MaxValue, fallback: 1);
         var channel = radio.WholeNumber("channel", 1, int.MaxValue, fallback: 1);
         var json = radio.NestedJson("configuration");
@@ -223,15 +241,16 @@ public sealed record LabFile(
             radio.Report("channel", ProblemKind.OutOfRange, 1, knobPositions);
             return null;
         }
-        return new(name, model, position, isOn, volume, zone - 1, channel, codeplug);
+        return new(name, model, position, isOn, volume, zone - 1, channel, codeplug, isOnMap);
     }
 }
 
 /// <param name="Volume">0 when a radio without a power key is off.</param>
 public sealed record SavedRadio(
-    string Name, RadioModel Model, Position Position, bool IsOn, int Volume, int ZoneIndex, int ChannelPosition, Codeplug Codeplug)
+    string Name, RadioModel Model, Position Position, bool IsOn, int Volume, int ZoneIndex, int ChannelPosition, Codeplug Codeplug,
+    bool IsOnMap)
 {
-    internal static SavedRadio Of(LabRadio radio) => new(
+    internal static SavedRadio Of(LabRadio radio) => radio.Stored is { } stored ? stored with { Name = radio.Name } : new(
         radio.Name,
         radio.Radio.Model,
         radio.Position,
@@ -239,9 +258,10 @@ public sealed record SavedRadio(
         radio.Radio.Volume,
         radio.Radio.Configuration.Zones.ToList().IndexOf(radio.Radio.Zone),
         radio.Radio.ChannelPosition,
-        radio.Codeplug);
+        radio.Codeplug,
+        IsOnMap: true);
 }
 
-public sealed record SavedRepeater(string Name, RepeaterModel Model, Position Position, bool IsOn, RepeaterCodeplug Codeplug);
+public sealed record SavedRepeater(string Name, RepeaterModel Model, Position Position, bool IsOn, RepeaterCodeplug Codeplug, bool IsOnMap);
 
-public sealed record SavedBaseStation(string Name, Position Position, bool IsOn, BaseStationCodeplug Codeplug);
+public sealed record SavedBaseStation(string Name, Position Position, bool IsOn, BaseStationCodeplug Codeplug, bool IsOnMap);

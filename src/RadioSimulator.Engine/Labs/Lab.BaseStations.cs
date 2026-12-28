@@ -25,22 +25,23 @@ public sealed partial class Lab
 
     public IReadOnlyList<LabBaseStation> BaseStations => _baseStations;
 
-    public LabBaseStation AddBaseStation(string name, Position position, BaseStationCodeplug codeplug, bool isOn)
+    public LabBaseStation AddBaseStation(string name, Position position, BaseStationCodeplug codeplug, bool isOn, bool isOnMap = true)
     {
-        var station = new LabBaseStation(++_lastId, name, position, new BaseStation(codeplug.Configuration, clock), codeplug);
-        _baseStations.Add(station);
-        station.Station.Changed += Update;
-        station.Station.Switch(isOn);
-        Update();
+        var station = new LabBaseStation(++_lastId, name, position, new BaseStation(codeplug.Configuration, clock), codeplug)
+        {
+            IsOnMap = false,
+            WasOn = isOn,
+        };
+        _devices.Add(station);
+        Show(station, isOnMap);
         return station;
     }
 
-    /// <summary>Adds a base station with a sample configuration and a free name. It is switched on.</summary>
-    public LabBaseStation AddNewBaseStation(string namePattern)
-    {
-        var number = Enumerable.Range(1, int.MaxValue).First(number => _baseStations.All(station => station.Name != NameOf(namePattern, number)));
-        return AddBaseStation(NameOf(namePattern, number), FreePlace(BaseStationPlaces), BaseStationCodeplug.Sample, isOn: true);
-    }
+    /// <summary>Adds a base station with a free name. It is switched on, and on the map when there is room.</summary>
+    /// <param name="codeplug">Null for the sample configuration.</param>
+    public LabBaseStation AddNewBaseStation(string namePattern, BaseStationCodeplug? codeplug = null) => AddBaseStation(
+        FreeName(namePattern), FreePlace(BaseStationPlaces), codeplug ?? BaseStationCodeplug.Sample,
+        isOn: true, isOnMap: _baseStations.Count < MaxBaseStations);
 
     /// <summary>Writes new settings into a base station. It restarts.</summary>
     public void Program(LabBaseStation station, BaseStationCodeplug codeplug)
@@ -49,15 +50,13 @@ public sealed partial class Lab
         Disconnect(station);
         station.Station = new BaseStation(codeplug.Configuration, clock);
         station.Codeplug = codeplug;
+        if (!station.IsOnMap)
+        {
+            Changed?.Invoke();
+            return;
+        }
         station.Station.Changed += Update;
         station.Station.Switch(isOn);
-        Update();
-    }
-
-    public void Remove(LabBaseStation station)
-    {
-        _baseStations.Remove(station);
-        Disconnect(station);
         Update();
     }
 

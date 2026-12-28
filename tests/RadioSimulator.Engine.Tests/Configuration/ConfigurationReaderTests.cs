@@ -96,6 +96,9 @@ public class ConfigurationReaderTests
     [InlineData("""{ "type": "enhanced", "keys": [{ "id": 1, "name": "A", "value": "000" }] }""", "privacy.keys[0].value", ProblemKind.HexKeyExpected)]
     [InlineData("""{ "type": "enhanced", "keys": [{ "id": 1, "name": "A", "value": "FFFFFFFFFF" }] }""", "privacy.keys[0].value", ProblemKind.HexKeyExpected)]
     [InlineData("""{ "type": "enhanced", "keys": [{ "id": 1, "name": "A", "value": "1" }, { "id": 1, "name": "B", "value": "2" }] }""", "privacy.keys[1].id", ProblemKind.Duplicate)]
+    [InlineData("""{ "type": "basic", "basicKey": 1, "symmetricKeys": [{ "id": 1, "name": "A", "value": "1" }] }""", "privacy.symmetricKeys", ProblemKind.OnePrivacyOnly)]
+    [InlineData("""{ "symmetricKeys": [{ "id": 1, "name": "A", "value": "XY" }] }""", "privacy.symmetricKeys[0].value", ProblemKind.LongHexKeyExpected)]
+    [InlineData("""{ "symmetricKeys": [{ "id": 1, "name": "A", "value": "1" }, { "id": 2, "name": "A", "value": "2" }] }""", "privacy.symmetricKeys[1].name", ProblemKind.Duplicate)]
     public void Privacy_needs_correct_keys(string privacy, string path, ProblemKind kind)
     {
         var problem = Assert.Single(ConfigurationReader.Read(Change("student-1.json", "privacy", privacy)).Problems);
@@ -116,6 +119,23 @@ public class ConfigurationReaderTests
             ConfigurationReader.Read(JsonEditor.Change(json, FirstChannel + ".privacyKey", "\"Other\"")).Problems);
         Assert.Equal((FirstChannel + ".privacyKey", ProblemKind.NotFound), (problem.Path, problem.Kind));
     }
+
+    [Theory]
+    [InlineData("privacy", """{ "symmetricKeys": [{ "id": 1, "name": "Key", "value": "1" }] }""", ".symmetricKey", ProblemKind.NotFound)]
+    [InlineData("privacy", """{ "type": "basic", "basicKey": 1 }""", ".symmetricKey", ProblemKind.OnePrivacyOnly)]
+    [InlineData("ras", """{ "keys": [{ "name": "Key", "value": "000000" }] }""", ".rasKey", ProblemKind.NotFound)]
+    public void A_channel_needs_a_known_symmetric_and_ras_key(string section, string value, string field, ProblemKind kind)
+    {
+        var json = JsonEditor.Change(Change("student-1.json", section, value), FirstChannel + field, "\"Other\"");
+
+        var problem = Assert.Single(ConfigurationReader.Read(json).Problems);
+        Assert.Equal((FirstChannel + field, kind), (problem.Path, problem.Kind));
+    }
+
+    [Fact]
+    public void A_ras_key_has_enough_characters() => Assert.Equal(
+        ProblemKind.RasKeyExpected,
+        Assert.Single(ConfigurationReader.Read(Change("student-1.json", "ras", """{ "keys": [{ "name": "Key", "value": "12345" }] }""")).Problems).Kind);
 
     [Fact]
     public void A_channel_has_a_tone_or_a_code_but_not_both()

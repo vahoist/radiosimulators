@@ -25,10 +25,26 @@ public class RepeaterCodeplugTests
     [InlineData("general.emergencyCallHangTimeMs", "7500", ProblemKind.OutOfRange)]
     [InlineData("channel.colorCode", "16", ProblemKind.OutOfRange)]
     [InlineData("channel.txFrequencyMhz", "160", ProblemKind.OutOfBand)]
+    [InlineData("security.rasKey", "\"000000\"", ProblemKind.RasOnly)]
     [InlineData("channel.power", "\"medium\"", ProblemKind.NotAllowed)]
     public void A_wrong_value_gives_one_problem_at_its_place(string path, string value, ProblemKind kind)
     {
         var json = JsonEditor.Change(RepeaterCodeplug.Sample.Json, path, value);
+
+        var problem = Assert.Single(RepeaterCodeplug.Read(json, RepeaterModel.Slr5500).Problems);
+
+        Assert.Equal((path, kind), (problem.Path, problem.Kind));
+    }
+
+    [Theory]
+    [Trait("Section", "2.10.5.7–13")]
+    [InlineData("""{ "authentication": "enabled" }""", "security.rasKey", ProblemKind.Missing)]
+    [InlineData("""{ "authentication": "enabled", "rasKey": "short" }""", "security.rasKey", ProblemKind.RasKeyExpected)]
+    [InlineData("""{ "authentication": "migration", "rasKey": "with space" }""", "security.rasKey", ProblemKind.RasKeyExpected)]
+    [InlineData("""{ "authentication": "enabled", "rasKey": "000000", "radioIdRanges": [{ "name": "A", "min": 9, "max": 3 }] }""", "security.radioIdRanges[0].max", ProblemKind.OutOfRange)]
+    public void Ras_needs_a_correct_key_and_ranges(string security, string path, ProblemKind kind)
+    {
+        var json = JsonEditor.Change(RepeaterCodeplug.Sample.Json, "security", security);
 
         var problem = Assert.Single(RepeaterCodeplug.Read(json, RepeaterModel.Slr5500).Problems);
 

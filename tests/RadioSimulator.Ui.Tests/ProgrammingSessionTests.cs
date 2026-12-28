@@ -47,6 +47,45 @@ public class ProgrammingSessionTests
         Assert.Same(nextLabs.Lab.Radios[1], next.Source);
     }
 
+    [Theory]
+    [InlineData("R7")]
+    [InlineData("SLR 5500")]
+    [InlineData("TETRA")]
+    public async Task A_new_device_joins_the_lab_when_it_is_written(string start)
+    {
+        var modelName = ProgrammingSession.Models.First(name => name.StartsWith(start));
+        var (session, _) = await StartAsync();
+        session.CreateDevice(modelName);
+        Assert.Empty(session.Problems);
+        await PassAsync(1);
+
+        var (next, labs) = await StartAsync();
+        Assert.True(next.IsNewDevice && next.HasChanges);
+        Assert.Equal(3, labs.Lab.Devices.Count);
+        next.Write();
+
+        Assert.Equal(4, labs.Lab.Devices.Count);
+        Assert.Same(next.Source, labs.Selected);
+        Assert.Equal(modelName, ProgrammingSession.ModelOf(next.Source!));
+        Assert.False(next.IsNewDevice || next.HasChanges);
+    }
+
+    [Fact]
+    public async Task A_device_off_the_map_can_be_programmed()
+    {
+        var (session, labs) = await StartAsync();
+        var radio = labs.Lab.Radios[0];
+        labs.Lab.SetOnMap(radio, false);
+        session.Read(radio);
+        ChangeAlias(session, "New name");
+
+        Assert.True(ProgrammingSession.IsReachable(radio));
+        session.Write();
+
+        Assert.Equal("New name", radio.Radio.Configuration.General.RadioAlias);
+        Assert.False(radio.IsOnMap);
+    }
+
     [Fact]
     public async Task A_removed_device_is_no_longer_the_source()
     {
@@ -73,7 +112,7 @@ public class ProgrammingSessionTests
     public async Task A_clone_gets_the_settings_and_its_own_identity()
     {
         var (session, labs) = await StartAsync();
-        var target = labs.AddRadio("DP4400e");
+        var target = (LabRadio)labs.AddDevice("DP4400e");
         session.CreateNew("DP4400e");
 
         Assert.Equal([labs.Lab.Radios[0], target], session.CloneTargets);

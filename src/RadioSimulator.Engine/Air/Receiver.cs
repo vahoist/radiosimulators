@@ -67,11 +67,11 @@ public static class Receiver
                 channel.Digital is null ? ChannelType.Analog : ChannelType.Digital);
         }
         return signal.Digital is { } digital
-            ? JudgeDigital(digital, listener, channel.Digital!)
+            ? JudgeDigital(digital, listener, channel.Digital!, signal.IsEmergency)
             : JudgeAnalog(signal.Analog!, listener, channel.Analog!);
     }
 
-    private static Reception JudgeDigital(DigitalSignal signal, Listener listener, DigitalSettings settings)
+    private static Reception JudgeDigital(DigitalSignal signal, Listener listener, DigitalSettings settings, bool isEmergency)
     {
         var configuration = listener.Configuration;
         // 2.46.1.8
@@ -88,7 +88,12 @@ public static class Receiver
         {
             return miss;
         }
-        return signal.Privacy is { } privacy ? JudgePrivacy(privacy, configuration.Privacy) : new(null);
+        if (signal.Privacy is { } privacy)
+        {
+            return JudgePrivacy(privacy, configuration.Privacy, settings);
+        }
+        // An alarm has no voice, so it always arrives.
+        return settings.IgnoresClearVoice && !isEmergency ? new(MissReason.ClearVoiceIgnored) : new(null);
     }
 
     /// <summary>A TETRA radio hears its selected talk group and the calls to itself (PT580H Plus user manual, p. 6).</summary>
@@ -120,25 +125,27 @@ public static class Receiver
     }
 
     /// <summary>
-    /// The receiver needs the same key, but it needn't scramble its own voice (2.10.3.1). The help says only that the keys
-    /// must be equal. What another key sounds like is a simplification.
+    /// The receiver needs the same key, but it needn't scramble its own voice (2.10.3.1). With a wrong value it plays noise,
+    /// and without the ID it plays nothing. The help says it for Enhanced Privacy. That symmetric keys work in the same way, and
+    /// what a receiver with another kind of privacy plays, are simplifications.
     /// </summary>
-    private static Reception JudgePrivacy(PrivacyCode sent, PrivacySettings own)
+    private static Reception JudgePrivacy(PrivacyCode sent, PrivacySettings own, DigitalSettings channel)
     {
-        string? value;
-        if (sent.KeyId is { } id)
-        {
-            value = own.Type == PrivacyType.Enhanced ? own.Keys.FirstOrDefault(key => key.Id == id)?.Value : null;
-            if (value is null)
+        // 2.46.1.73
+        var values = channel.HasFixedKey
+            ? new[] { PrivacyCode.Of(own, channel) }.OfType<PrivacyCode>().Where(code => IsSameId(code.Kind, code.KeyId)).Select(code => code.Value)
+            : sent.Kind switch
             {
-                return new(MissReason.UnknownPrivacyKey, id);
-            }
-        }
-        else
-        {
-            value = own.Type == PrivacyType.Basic ? own.BasicKey.ToString() : null;
-        }
-        return value == sent.Value ? new(null) : new(null) { IsScrambled = true };
+                PrivacyKind.Basic => own.Type == PrivacyType.Basic ? [own.BasicKey.ToString()!] : [],
+                PrivacyKind.Enhanced => own.Keys.Where(key => key.Id == sent.KeyId).Select(key => key.Value),
+                _ => own.SymmetricKeys.Where(key => key.Id == sent.KeyId).Select(key => key.Value),
+            };
+        var value = values.FirstOrDefault();
+        return value is null && sent.KeyId is { } id
+            ? new(MissReason.UnknownPrivacyKey, new PrivacyKeyId(sent.Kind, id))
+            : new(null) { IsScrambled = value != sent.Value };
+
+        bool IsSameId(PrivacyKind kind, int? id) => (kind, id) == (sent.Kind, sent.KeyId);
     }
 
     private static Reception JudgeAnalog(AnalogSignal signal, Listener listener, AnalogSettings settings)

@@ -813,17 +813,11 @@
   <data name="Radios" xml:space="preserve">
     <value>Radios</value>
   </data>
-  <data name="AddRadio" xml:space="preserve">
-    <value>Add a radio</value>
-  </data>
   <data name="RadioModel" xml:space="preserve">
     <value>Model</value>
   </data>
-  <data name="LabIsFull" xml:space="preserve">
-    <value>The lab holds up to {0} radios.</value>
-  </data>
   <data name="LabIsEmpty" xml:space="preserve">
-    <value>The lab has no radios. Add one to start.</value>
+    <value>There are no devices on the map. Check one in the list, or add a new one.</value>
   </data>
   <data name="KeepTalking" xml:space="preserve">
     <value>Keep PTT pressed</value>
@@ -1093,7 +1087,7 @@
     <value>The privacy key is missing</value>
   </data>
   <data name="WhyUnknownPrivacyKey" xml:space="preserve">
-    <value>The caller uses Enhanced Privacy with key ID {0}. Add a key with this ID and value.</value>
+    <value>The caller uses {0} with key ID {1}, and this radio can’t use such a key. Add a key of the same kind with this ID and value.</value>
   </data>
   <data name="MissTransmitting" xml:space="preserve">
     <value>The radio is talking itself</value>
@@ -1161,17 +1155,11 @@
   <data name="ProblemLongerThanInactivityTimer" xml:space="preserve">
     <value>The hang time can’t be longer than the inactivity timer, which is {0} ms.</value>
   </data>
-  <data name="AddRepeater" xml:space="preserve">
-    <value>Add a repeater</value>
-  </data>
   <data name="RepeaterNumber" xml:space="preserve">
     <value>Repeater {0}</value>
   </data>
   <data name="RemoveRepeater" xml:space="preserve">
     <value>Remove this repeater</value>
-  </data>
-  <data name="AddBaseStation" xml:space="preserve">
-    <value>Add a TETRA base station</value>
   </data>
   <data name="BaseStationNumber" xml:space="preserve">
     <value>Base station {0}</value>
@@ -1748,5 +1736,125 @@
   </data>
   <data name="TurnOnFirst" xml:space="preserve">
     <value>Turn the radio on first.</value>
+  </data>
+  <data name="ProblemLongHexKeyExpected" xml:space="preserve">
+    <value>Write the key with 1 to 64 digits 0–9 and letters A–F. Only zeros or 64 letters F are not allowed.</value>
+  </data>
+  <data name="ProblemOnePrivacyOnly" xml:space="preserve">
+    <value>A symmetric key can’t be used together with Basic Privacy, or on a channel where Privacy is on. Keep only one of them.</value>
+  </data>
+  <data name="ProblemRasKeyExpected" xml:space="preserve">
+    <value>Use 6 to 24 characters: letters A–Z and a–z, digits, or the signs - _ $ #.</value>
+  </data>
+  <data name="ProblemRasOnly" xml:space="preserve">
+    <value>This setting works only when RAS authentication is Enabled or Migration.</value>
+  </data>
+  <data name="WhyRasKeyNotExpected" xml:space="preserve">
+    <value>{0} has RAS disabled, so it refuses channels with a RAS key. Enable RAS on the repeater, or set the RAS Alias of the channel to None.</value>
+  </data>
+  <data name="WhyWrongRasKey" xml:space="preserve">
+    <value>{0} has another RAS key. Set the same key on the repeater and in the radio.</value>
+  </data>
+  <data name="WhyRadioIdNotAllowed" xml:space="preserve">
+    <value>{0} doesn’t allow radio ID {1}. Change the Radio ID Ranges of the repeater, or the ID of the radio.</value>
+  </data>
+  <data name="WhyRasKeyMissing" xml:space="preserve">
+    <value>{0} requires a RAS key, and the channel has none. Add the key to the radio and choose it as the RAS Alias of the channel.</value>
+  </data>
+  <data name="ClearCall" xml:space="preserve">
+    <value>Without privacy</value>
+  </data>
+  <data name="MissClearVoiceIgnored" xml:space="preserve">
+    <value>The call has no privacy, so the radio ignores it</value>
+  </data>
+  <data name="WhyClearVoiceIgnored" xml:space="preserve">
+    <value>The channel ignores calls without privacy (Ignore RX Clear Voice/Packet Data). Turn this setting off, or turn privacy on for the caller.</value>
+  </data>
+  <data name="BackToLab" xml:space="preserve">
+    <value>Back to the lab</value>
+  </data>
+  <data name="NewDeviceTitle" xml:space="preserve">
+    <value>New device ({0})</value>
+  </data>
+  <data name="NewDeviceHint" xml:space="preserve">
+    <value>The new {0} is not in the lab yet. These are its default settings. Change them and press Write to add it to the lab.</value>
+  </data>
+  <data name="DeviceListFull" xml:space="preserve">
+    <value>The list holds up to {0} devices. Remove one that you don’t need.</value>
+  </data>
+  <data name="DeviceAdded" xml:space="preserve">
+    <value>{0} is in the lab and on the map.</value>
+  </data>
+  <data name="DeviceAddedOffMap" xml:space="preserve">
+    <value>{0} is in the list, but the map is full. Uncheck another device in the list to make room for it.</value>
+  </data>
+  <data name="OutsideMap" xml:space="preserve">
+    <value>Outside this part of the map: {0}.</value>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>Show all</value>
+  </data>
+  <data name="OpenSettingsOf" xml:space="preserve">
+    <value>Settings of {0}</value>
+  </data>
+  <data name="AddNewDevice" xml:space="preserve">
+    <value>Add new device</value>
+  </data>
+  <data name="ChooseModel" xml:space="preserve">
+    <value>Choose a model.</value>
+  </data>
+  <data name="RadiosOf" xml:space="preserve">
+    <value>{0} radios</value>
+  </data>
+  <data name="FixedStations" xml:space="preserve">
+    <value>Repeaters and base stations</value>
+  </data>
+  <data name="UseDefaultSettings" xml:space="preserve">
+    <value>Use default settings</value>
+  </data>
+  <data name="UseDefaultSettingsHelp" xml:space="preserve">
+    <value>The device appears on the map at once, with training channels and its own radio ID.</value>
+  </data>
+  <data name="ProgramFirst" xml:space="preserve">
+    <value>Program it first</value>
+  </data>
+  <data name="ProgramFirstHelp" xml:space="preserve">
+    <value>The programming page opens with the default settings. The device appears on the map after you press Write there.</value>
+  </data>
+  <data name="DevicesOnMap" xml:space="preserve">
+    <value>Devices on the map: {0} of {1}</value>
+  </data>
+  <data name="NoDevices" xml:space="preserve">
+    <value>There are no programmed devices yet.</value>
+  </data>
+  <data name="MapIsFull" xml:space="preserve">
+    <value>The map holds up to {0} radios, {1} repeaters and {2} base stations. Uncheck one to make room for another.</value>
+  </data>
+  <data name="AboutDevices" xml:space="preserve">
+    <value>How the device list works</value>
+  </data>
+  <data name="AboutDevicesList" xml:space="preserve">
+    <value>The list holds only programmed devices: each one has its own settings, name and place.</value>
+  </data>
+  <data name="AboutDevicesCheck" xml:space="preserve">
+    <value>Check a device to put it on the map. Uncheck it to take it away: it goes off the air, but keeps its settings and place. The map holds up to {0} radios, {1} repeaters and {2} base stations.</value>
+  </data>
+  <data name="AboutDevicesAdd" xml:space="preserve">
+    <value>“Add new device” opens a list of supported models. Use the default settings to get the device on the map at once, or program it first.</value>
+  </data>
+  <data name="AboutDevicesSettings" xml:space="preserve">
+    <value>The button with sliders next to each device opens its settings on the programming page. Press Write there to put your changes into the device.</value>
+  </data>
+  <data name="AboutDevicesCall" xml:space="preserve">
+    <value>A radio receives a call only if it is in range and its settings match: frequency, color code, time slot on a repeater, and group. The page shows the reason for every radio that doesn’t receive it.</value>
+  </data>
+  <data name="AboutDevicesSecurity" xml:space="preserve">
+    <value>Motorola radios have three kinds of voice keys: Basic, Enhanced and Symmetric (AES). With another key you hear only noise. Without the Enhanced or Symmetric key ID you hear nothing.</value>
+  </data>
+  <data name="AboutDevicesRas" xml:space="preserve">
+    <value>A RAS key protects a repeater: it refuses radios without the right key. Direct calls between radios don’t need it.</value>
+  </data>
+  <data name="Repeater" xml:space="preserve">
+    <value>repeater</value>
   </data>
 </root>

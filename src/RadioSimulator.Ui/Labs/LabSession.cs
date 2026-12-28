@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Localization;
+using RadioSimulator.Engine.BaseStations;
 using RadioSimulator.Engine.Labs;
 using RadioSimulator.Engine.Models;
+using RadioSimulator.Engine.Repeaters;
 using RadioSimulator.Ui.Files;
 using RadioSimulator.Ui.Resources;
 
@@ -25,6 +27,9 @@ public sealed class LabSession
 
     public Lab Lab { get; }
 
+    /// <summary>The width of the map in kilometres, as the user has set it.</summary>
+    public double MapWidth { get; set; } = 20;
+
     /// <summary>False when the browser blocks its storage.</summary>
     public bool IsSaved => _autoSave.IsSaved;
 
@@ -41,8 +46,24 @@ public sealed class LabSession
     /// <summary>Opens the lab of the last visit, or a new one with three radios. Only the first call does something.</summary>
     public Task LoadAsync() => _loading ??= LoadOnceAsync();
 
-    public LabRadio AddRadio(string modelName) =>
-        Lab.AddNewRadio(_texts["RadioNumber"], RadioModels.All.Single(model => model.Name == modelName));
+    /// <summary>The settings that a new device gets when the user doesn't program it.</summary>
+    public string DefaultSettingsOf(string modelName) =>
+        RadioModels.All.FirstOrDefault(model => model.Name == modelName) is { } model ? Lab.NewRadioCodeplug(_texts["RadioNumber"], model).Json
+        : modelName == BaseStationCodeplug.ModelName ? BaseStationCodeplug.Sample.Json
+        : RepeaterCodeplug.Sample.Json;
+
+    /// <summary>Adds a device with a free name. It is on the map when there is room.</summary>
+    /// <param name="json">Settings without problems, or null for the default ones.</param>
+    public ILabStation AddDevice(string modelName, string? json = null)
+    {
+        if (RadioModels.All.FirstOrDefault(model => model.Name == modelName) is { } radio)
+        {
+            return Lab.AddNewRadio(_texts["RadioNumber"], radio, json is null ? null : Codeplug.Read(json, radio).Codeplug);
+        }
+        return modelName == BaseStationCodeplug.ModelName
+            ? Lab.AddNewBaseStation(_texts["BaseStationNumber"], json is null ? null : BaseStationCodeplug.Read(json).Codeplug)
+            : Lab.AddNewRepeater(_texts["RepeaterNumber"], json is null ? null : RepeaterCodeplug.Read(json, RepeaterModel.Slr5500).Codeplug);
+    }
 
     private async Task LoadOnceAsync()
     {
@@ -54,7 +75,7 @@ public sealed class LabSession
         else
         {
             UnreadableJson = json;
-            Array.ForEach(FirstModels, model => AddRadio(model));
+            Array.ForEach(FirstModels, model => AddDevice(model));
         }
         Lab.Changed += SaveLater;
     }

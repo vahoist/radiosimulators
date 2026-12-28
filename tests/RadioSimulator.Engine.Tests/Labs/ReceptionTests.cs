@@ -221,7 +221,59 @@ public class ReceptionTests
             $$"""{ "type": "enhanced", "keys": [{ "id": {{id}}, "name": "Own", "value": "{{value}}" }] }""",
             miss is null
                 ? new(null) { IsScrambled = isOther }
-                : new(miss, 1));
+                : new(miss, new PrivacyKeyId(PrivacyKind.Enhanced, 1)));
+    }
+
+    [Theory, Trait(Section, "2.10.4 and 2.46.1.53")]
+    [InlineData("""{ "symmetricKeys": [{ "id": 3, "name": "Own", "value": "00AB" }] }""", true, false)]
+    [InlineData("""{ "symmetricKeys": [{ "id": 3, "name": "Own", "value": "CD" }] }""", true, true)]
+    [InlineData("""{ "symmetricKeys": [{ "id": 4, "name": "Own", "value": "AB" }] }""", false, false)]
+    [InlineData("""{ "type": "enhanced", "keys": [{ "id": 3, "name": "Own", "value": "AB" }] }""", false, false)]
+    [InlineData("""{ "type": "basic", "basicKey": 3 }""", false, false)]
+    public void A_symmetric_key_needs_the_same_id_and_value(string own, bool isHeard, bool isScrambled)
+    {
+        var lab = new TestLab();
+        var caller = lab.Add(1, 0, ("privacy", """{ "symmetricKeys": [{ "id": 3, "name": "Key", "value": "ab" }] }"""), (First + ".symmetricKey", "\"Key\""));
+        var receiver = lab.Add(2, 0, ("privacy", own));
+
+        caller.Talk();
+
+        Assert.Equal(
+            isHeard ? new(null) { IsScrambled = isScrambled } : new(MissReason.UnknownPrivacyKey, new PrivacyKeyId(PrivacyKind.Symmetric, 3)),
+            receiver.LastResult!.Reception);
+    }
+
+    [Fact, Trait(Section, "2.46.1.73")]
+    public void A_channel_with_a_fixed_key_uses_no_other_key()
+    {
+        const string Keys = """{ "symmetricKeys": [{ "id": 1, "name": "One", "value": "AB" }, { "id": 2, "name": "Two", "value": "CD" }] }""";
+        var lab = new TestLab();
+        var caller = lab.Add(1, 0, ("privacy", Keys), (First + ".symmetricKey", "\"One\""));
+        var other = lab.Add(2, 0, ("privacy", Keys), (First + ".symmetricKey", "\"Two\""));
+        var isFixed = lab.Add(3, 0, ("privacy", Keys), (First + ".symmetricKey", "\"Two\""), (First + ".fixedPrivacyKey", "true"));
+        var same = lab.Add(4, 0, ("privacy", Keys), (First + ".symmetricKey", "\"One\""), (First + ".fixedPrivacyKey", "true"));
+
+        caller.Talk();
+
+        Assert.Equal(new(null), other.LastResult!.Reception);
+        Assert.Equal(MissReason.UnknownPrivacyKey, isFixed.LastResult!.Reception.Miss);
+        Assert.Equal(new(null), same.LastResult!.Reception);
+    }
+
+    [Fact, Trait(Section, "2.46.1.74")]
+    public void A_channel_can_ignore_calls_without_privacy_but_not_alarms()
+    {
+        var lab = new TestLab();
+        var (caller, receiver) = (lab.Add(1), lab.Add(2, 0, (First + ".ignoreClearVoice", "true")));
+
+        caller.Talk();
+        Assert.Equal(MissReason.ClearVoiceIgnored, receiver.LastResult!.Reception.Miss);
+        caller.StopTalking();
+        caller.Radio.Press(ControlKind.Emergency);
+        lab.Clock.Advance(TimeSpan.FromMilliseconds(100));
+        caller.Radio.Release(ControlKind.Emergency);
+
+        Assert.True(receiver.LastResult!.Reception.IsHeard);
     }
 
     private static void AssertPrivacy(string sent, string? key, string own, Reception expected)

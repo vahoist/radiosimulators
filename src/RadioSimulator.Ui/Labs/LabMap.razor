@@ -2,15 +2,19 @@
 @implements IAsyncDisposable
 @inject IJSRuntime Js
 
-<div class="map-widths" role="group" aria-label="@Texts["MapWidth"]">
-    <span>@Texts["MapWidth"]:</span>
-    @foreach (var width in Widths)
-    {
-        <button type="button" aria-pressed="@(width == Width ? "true" : "false")" disabled="@(width < SmallestWidth)" @onclick="() => _width = width">
-            @Texts["Kilometres", width]
-        </button>
-    }
-</div>
+<label class="map-width">
+    <span>@Texts["MapWidth"]: <strong>@Texts["Kilometres", Width]</strong></span>
+    <input type="range" min="@MinWidth" max="@MaxWidth" step="@WidthStep" value="@Number(Width)" aria-valuetext="@Texts["Kilometres", Width]"
+           @oninput="change => SetWidthAsync(double.Parse((string)change.Value!, CultureInfo.InvariantCulture))" />
+    <span class="map-width-ends" aria-hidden="true"><span>@Texts["Kilometres", MinWidth]</span><span>@Texts["Kilometres", MaxWidth]</span></span>
+</label>
+@if (Lab.Stations.Where(station => !IsInView(station)).ToList() is { Count: > 0 } outside)
+{
+    <p class="map-outside" role="status">
+        @Texts["OutsideMap", string.Join(", ", outside.Select(station => station.Name))]
+        <button type="button" @onclick="() => SetWidthAsync(SmallestWidth)">@Texts["ShowAll"]</button>
+    </p>
+}
 <div class="map" @ref="_map">
     <svg viewBox="@Number(Start.X) @Number(Start.Y) @Number(Width) @Number(Height)" aria-hidden="true">
         @foreach (var station in Lab.Stations.Where(station => station is not LabRadio && station != ZoneCenter))
@@ -40,7 +44,7 @@
             }
         }
     </svg>
-    @foreach (var station in Lab.Stations)
+    @foreach (var station in Lab.Stations.Where(IsInView))
     {
         <button type="button" @key="station" class="marker @(station == Selected ? "marker-selected" : station is not LabRadio ? "marker-repeater" : "")"
                 data-id="@station.Id" aria-pressed="@(station == Selected ? "true" : "false")"
@@ -92,13 +96,20 @@
     private const string Blocked = "path-blocked";
     private const string Far = "path-far";
 
-    /// <summary>In kilometres. The middle of the map stays the same, and the widest one shows the whole map.</summary>
-    private static readonly double[] Widths = [20, 60, Lab.MapEnd.X - Lab.MapStart.X];
+    // In kilometres. The middle of the map stays the same, and the largest width shows the whole map. With this step, a
+    // square is always a round number.
+    private const double MinWidth = 10;
+    private const double WidthStep = 2;
+    private static readonly double MaxWidth = Lab.MapEnd.X - Lab.MapStart.X;
 
     private static readonly Position Middle = new((Lab.MapStart.X + Lab.MapEnd.X) / 2, (Lab.MapStart.Y + Lab.MapEnd.Y) / 2);
-    private static readonly double HeightToWidth = (Lab.MapEnd.Y - Lab.MapStart.Y) / (Lab.MapEnd.X - Lab.MapStart.X);
+    private const double Rounding = 1e-6;
 
-    private double _width = Widths[0];
+    // Shares of the half width and half height, for the labels.
+    private const double SideMargin = 0.08;
+    private const double TopMargin = 0.12;
+
+    private static readonly double HeightToWidth = (Lab.MapEnd.Y - Lab.MapStart.Y) / (Lab.MapEnd.X - Lab.MapStart.X);
 
     private ElementReference _map;
     private DotNetObjectReference<LabMap>? _self;
@@ -106,6 +117,13 @@
 
     [Parameter, EditorRequired]
     public required Lab Lab { get; set; }
+
+    /// <summary>How many kilometres the map shows from left to right.</summary>
+    [Parameter, EditorRequired]
+    public double Width { get; set; }
+
+    [Parameter]
+    public EventCallback<double> WidthChanged { get; set; }
 
     [Parameter]
     public ILabStation? Selected { get; set; }
@@ -126,12 +144,22 @@
     private bool IsCallActive => Lab.ShownCalls.Any(call => call.IsActive);
 
     /// <summary>The smallest width that hides no station.</summary>
-    private double SmallestWidth => Widths.FirstOrDefault(
-        width => Lab.Stations.All(station =>
-            Math.Abs(station.Position.X - Middle.X) <= width / 2 && Math.Abs(station.Position.Y - Middle.Y) <= width * HeightToWidth / 2),
-        Widths[^1]);
+    private double SmallestWidth => Lab.Stations
+        .Select(station => 2 * Math.Max(
+            Math.Abs(station.Position.X - Middle.X) / (1 - SideMargin),
+            Math.Abs(station.Position.Y - Middle.Y) / (1 - TopMargin) / HeightToWidth))
+        .Append(MinWidth)
+        .Max(width => Math.Min(Math.Ceiling(Math.Round(width / WidthStep, 6)) * WidthStep, MaxWidth));
 
-    private double Width => Math.Max(_width, SmallestWidth);
+    private bool IsInView(ILabStation station) =>
+        Math.Abs(station.Position.X - Middle.X) <= Visible.X + Rounding && Math.Abs(station.Position.Y - Middle.Y) <= Visible.Y + Rounding;
+
+    /// <summary>How far from the middle a station can be, so that its label isn't cut off. The widest map shows everything up to its edge.</summary>
+    private Position Visible => Width >= MaxWidth
+        ? new(Width / 2, Height / 2)
+        : new(Width / 2 * (1 - SideMargin), Height / 2 * (1 - TopMargin));
+
+    private Task SetWidthAsync(double width) => WidthChanged.InvokeAsync(width);
 
     private double Height => Width * HeightToWidth;
 
@@ -245,7 +273,10 @@
     {
         if (Lab.Stations.FirstOrDefault(station => station.Id == id) is { } station)
         {
-            Lab.Move(station, place(station.Position));
+            // A station can't be moved out of the visible part, where the user would lose it.
+            var (x, y) = (place(station.Position).X, place(station.Position).Y);
+            Lab.Move(station, new(
+                Math.Clamp(x, Middle.X - Visible.X, Middle.X + Visible.X), Math.Clamp(y, Middle.Y - Visible.Y, Middle.Y + Visible.Y)));
         }
     }
 

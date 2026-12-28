@@ -12,8 +12,11 @@ public static class ConfigurationReader
     // The help gives this length for radio aliases and group list names. The other names use it too.
     private const int MaxNameLength = 16;
 
-    // 2.10.3.3
+    // 2.10.3.3 and 2.10.4.2
     private const int MaxPrivacyKeys = 16;
+
+    // 2.10.5.2
+    private const int MaxRasKeys = 16;
 
     // User manual of the PT580H Plus, p. 5
     private const string DefaultPuk = "12345678";
@@ -21,7 +24,7 @@ public static class ConfigurationReader
     private static readonly string[] AnalogFields = ["bandwidthKhz", "squelch", "rxTplHz", "txTplHz", "rxDpl", "txDpl"];
 
     private static readonly string[] DigitalFields =
-        ["colorCode", "timeSlot", "rxGroupList", "inCallCriteria", "privacy", "privacyKey"];
+        ["colorCode", "timeSlot", "rxGroupList", "inCallCriteria", "privacy", "privacyKey", "symmetricKey", "fixedPrivacyKey", "ignoreClearVoice", "rasKey"];
 
     /// <summary>The fields that analogue and digital channels share, but talk groups don't have.</summary>
     private static readonly string[] ChannelFields =
@@ -44,6 +47,7 @@ public static class ConfigurationReader
         file.Object("buttons", ReadButtons),
         file.Object("menu", ReadMenu),
         file.Object("privacy", ReadPrivacy),
+        file.Object("ras", ReadRasKeys),
         file.Objects("contacts", ReadContact),
         file.Objects("rxGroupLists", list => new RxGroupList(list.Text("name", MaxNameLength), list.Texts("contacts"))),
         file.Objects("scanLists", ReadScanList),
@@ -130,8 +134,7 @@ public static class ConfigurationReader
             ReportPresent(privacy, ProblemKind.BasicPrivacyOnly, "basicKey");
         }
 
-        var keys = privacy.Objects("keys", key => new PrivacyKey(
-            key.WholeNumber("id", 1, 255), key.Text("name", MaxNameLength), ReadKeyValue(key)));
+        var keys = ReadKeys(privacy, "keys", maxDigits: 10, ProblemKind.HexKeyExpected);
         if (type != PrivacyType.Enhanced)
         {
             ReportPresent(privacy, ProblemKind.EnhancedPrivacyOnly, "keys");
@@ -140,22 +143,56 @@ public static class ConfigurationReader
         {
             privacy.Report("keys", ProblemKind.Missing);
         }
-        else if (keys.Count > MaxPrivacyKeys)
+
+        var symmetricKeys = ReadKeys(privacy, "symmetricKeys", maxDigits: 64, ProblemKind.LongHexKeyExpected);
+        if (type == PrivacyType.Basic)
         {
-            privacy.Report("keys", ProblemKind.TooMany, MaxPrivacyKeys);
+            ReportPresent(privacy, ProblemKind.OnePrivacyOnly, "symmetricKeys");
         }
-        return new(type, basicKey, keys);
+        return new(type, basicKey, keys, symmetricKeys);
     }
 
-    private static string ReadKeyValue(FieldReader key)
+    private static IReadOnlyList<PrivacyKey> ReadKeys(FieldReader privacy, string field, int maxDigits, ProblemKind wrongValue)
+    {
+        var keys = privacy.Objects(field, key => new PrivacyKey(
+            key.WholeNumber("id", 1, 255), key.Text("name", MaxNameLength), ReadKeyValue(key, maxDigits, wrongValue)));
+        if (keys.Count > MaxPrivacyKeys)
+        {
+            privacy.Report(field, ProblemKind.TooMany, MaxPrivacyKeys);
+        }
+        return keys;
+    }
+
+    /// <summary>The value has only hexadecimal digits. It can't be zero or the largest number (2.10.3.7 and 2.10.4.6).</summary>
+    private static string ReadKeyValue(FieldReader key, int maxDigits, ProblemKind wrongValue)
     {
         var value = key.Text("value", int.MaxValue);
-        if (value.Length > 0 && (value.Length > 10 || !value.All(char.IsAsciiHexDigit)
-            || value.Trim('0').Length == 0 || value.Equals("FFFFFFFFFF", StringComparison.OrdinalIgnoreCase)))
+        if (value.Length > 0 && (value.Length > maxDigits || !value.All(char.IsAsciiHexDigit)
+            || value.Trim('0').Length == 0 || value.Equals(new string('F', maxDigits), StringComparison.OrdinalIgnoreCase)))
         {
-            key.Report("value", ProblemKind.HexKeyExpected);
+            key.Report("value", wrongValue);
         }
         return value.TrimStart('0').ToUpperInvariant();
+    }
+
+    private static IReadOnlyList<RasKey> ReadRasKeys(FieldReader ras)
+    {
+        var keys = ras.Objects("keys", key => new RasKey(key.Text("name", MaxNameLength), ReadRasKey(key, "value")));
+        if (keys.Count > MaxRasKeys)
+        {
+            ras.Report("keys", ProblemKind.TooMany, MaxRasKeys);
+        }
+        return keys;
+    }
+
+    internal static string ReadRasKey(FieldReader item, string field)
+    {
+        var value = item.Text(field, int.MaxValue);
+        if (value.Length > 0 && !RasKey.IsValid(value))
+        {
+            item.Report(field, ProblemKind.RasKeyExpected);
+        }
+        return value;
     }
 
     private static Contact ReadContact(FieldReader contact)
@@ -311,7 +348,11 @@ public static class ConfigurationReader
         channel.OptionalText("rxGroupList", MaxNameLength),
         channel.Choice<InCallCriteria>("inCallCriteria", InCallCriteria.FollowAdmitCriteria),
         channel.YesOrNo("privacy", false),
-        channel.OptionalText("privacyKey", MaxNameLength));
+        channel.OptionalText("privacyKey", MaxNameLength),
+        channel.OptionalText("symmetricKey", MaxNameLength),
+        channel.YesOrNo("fixedPrivacyKey", false),
+        channel.YesOrNo("ignoreClearVoice", false),
+        channel.OptionalText("rasKey", MaxNameLength));
 
     private static AnalogSettings ReadAnalog(FieldReader channel) => new(
         channel.NumberChoice("bandwidthKhz", [12.5m, 20, 25], fallback: 12.5m),

@@ -9,6 +9,17 @@
       {"path": "privateCallHangTimeMs", "label": "Private Call Hang Time (ms)", "kind": "number", "section": "2.4.1.19", "min": 0, "max": 7000, "step": 500, "required": true},
       {"path": "emergencyCallHangTimeMs", "label": "Emergency Call Hang Time (ms)", "kind": "number", "section": "2.4.1.20", "min": 0, "max": 7000, "step": 500, "required": true}
     ]},
+    {"path": "security", "name": "Restricted Access to System (RAS)", "fields": [
+      {"path": "authentication", "label": "Authentication", "kind": "choice", "section": "2.10.5.1", "choices": [{"value": "disabled", "label": "Disabled"}, {"value": "enabled", "label": "Enabled"}, {"value": "migration", "label": "Migration"}], "default": "disabled"},
+      {"path": "rasKey", "label": "Authentication Key", "kind": "text", "section": "2.10.5.7", "maxLength": 24, "required": true, "initial": "000000", "when": [{"field": "authentication", "is": ["enabled", "migration"]}]},
+      {"path": "radioIdRangeCheck", "label": "Radio ID Range Check", "kind": "yesNo", "section": "2.10.5.8", "default": false, "when": [{"field": "authentication", "is": ["enabled", "migration"]}]}
+    ]},
+    {"path": "security.radioIdRanges[]", "name": "Radio ID Ranges", "itemName": "Range {0}", "when": [{"field": "/security.authentication", "is": ["enabled", "migration"]}, {"field": "/security.radioIdRangeCheck", "is": [true]}], "maxItems": 64, "new": {"name": "", "min": 1, "max": 10, "allow": true}, "fields": [
+      {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true},
+      {"path": "min", "label": "Min Radio ID", "kind": "number", "section": "2.10.5.11", "min": 1, "max": 16776415, "step": 1, "required": true},
+      {"path": "max", "label": "Max Radio ID", "kind": "number", "section": "2.10.5.12", "min": 1, "max": 16776415, "step": 1, "required": true},
+      {"path": "allow", "label": "Allow", "kind": "yesNo", "section": "2.10.5.13", "default": true}
+    ]},
     {"path": "channel", "name": "Channel", "fields": [
       {"path": "name", "label": "Name", "kind": "text", "maxLength": 16, "required": true},
       {"path": "mode", "label": "Repeater Mode", "kind": "fixed", "value": "Digital"},

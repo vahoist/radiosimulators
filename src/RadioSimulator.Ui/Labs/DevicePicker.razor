@@ -1,0 +1,94 @@
+@* The list of all programmed devices. A checked one is on the map. *@
+<div class="device-bar">
+    <div class="device-picker" @onkeydown="CloseOnEscapeAsync">
+        <button type="button" class="device-picker-button" @ref="_button" aria-expanded="@(_isOpen ? "true" : "false")" aria-controls="device-list" @onclick="() => _isOpen = !_isOpen">
+            @Texts["DevicesOnMap", Lab.Stations.Count(), Lab.Devices.Count]
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+        <div id="device-list" class="device-list" hidden="@(!_isOpen)">
+            @if (Lab.Devices.Count == 0)
+            {
+                <p>@Texts["NoDevices"]</p>
+            }
+            <ul>
+                @foreach (var device in Lab.Devices)
+                {
+                    <li @key="device">
+                        <label>
+                            <input type="checkbox" checked="@device.IsOnMap" disabled="@(!device.IsOnMap && !Lab.HasRoomFor(device))"
+                                   @onchange="change => Lab.SetOnMap(device, change.Value is true)" />
+                            <span><strong>@device.Name</strong> <small>@ModelOf(device)</small></span>
+                        </label>
+                        <SettingsButton Station="device" OnOpen="OnProgram" />
+                    </li>
+                }
+            </ul>
+            @if (Lab.Devices.Any(device => !device.IsOnMap && !Lab.HasRoomFor(device)))
+            {
+                <p class="hint">@Texts["MapIsFull", Lab.MaxRadios, Lab.MaxRepeaters, Lab.MaxBaseStations]</p>
+            }
+            @if (Lab.Devices.Count < Lab.MaxDevices)
+            {
+                <button type="button" class="device-add" @onclick="AddAsync">+ @Texts["AddNewDevice"]</button>
+            }
+            else
+            {
+                <p class="hint">@Texts["DeviceListFull", Lab.MaxDevices]</p>
+            }
+        </div>
+    </div>
+    <button type="button" class="icon-button" title="@Texts["AboutDevices"]" aria-label="@Texts["AboutDevices"]" aria-expanded="@(_isInfoOpen ? "true" : "false")" aria-controls="device-info"
+            @onclick="() => _isInfoOpen = !_isInfoOpen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v.5" /></svg>
+    </button>
+</div>
+@if (_isOpen)
+{
+    @* A click outside closes the list. The keyboard closes it with Escape. *@
+    <div class="device-backdrop" @onclick="() => _isOpen = false"></div>
+}
+<div id="device-info" class="device-info" hidden="@(!_isInfoOpen)">
+    <h2>@Texts["AboutDevices"]</h2>
+    <ul>
+        <li>@Texts["AboutDevicesList"]</li>
+        <li>@Texts["AboutDevicesCheck", Lab.MaxRadios, Lab.MaxRepeaters, Lab.MaxBaseStations]</li>
+        <li>@Texts["AboutDevicesAdd"]</li>
+        <li>@Texts["AboutDevicesSettings"]</li>
+        <li>@Texts["AboutDevicesCall"]</li>
+        <li>@Texts["AboutDevicesSecurity"]</li>
+        <li>@Texts["AboutDevicesRas"]</li>
+    </ul>
+</div>
+
+@code {
+    private bool _isOpen;
+    private bool _isInfoOpen;
+    private ElementReference _button;
+
+    [Parameter, EditorRequired]
+    public required Lab Lab { get; set; }
+
+    /// <summary>The user wants a new device.</summary>
+    [Parameter]
+    public EventCallback OnAdd { get; set; }
+
+    [Parameter]
+    public EventCallback<ILabStation> OnProgram { get; set; }
+
+    private string ModelOf(ILabStation device) => device is LabBaseStation ? Texts["TetraBaseStation"] : ProgrammingSession.ModelOf(device);
+
+    private Task AddAsync()
+    {
+        _isOpen = false;
+        return OnAdd.InvokeAsync();
+    }
+
+    private async Task CloseOnEscapeAsync(KeyboardEventArgs key)
+    {
+        if (key.Key == "Escape" && _isOpen)
+        {
+            _isOpen = false;
+            await _button.FocusAsync();
+        }
+    }
+}

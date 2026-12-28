@@ -9,7 +9,7 @@ The app's "Check a configuration file" page explains every mistake in a file. Co
 | Field | Value |
 | --- | --- |
 | `formatVersion` | `1`, required |
-| `general`, `buttons`, `menu`, `privacy` | Groups of settings, described below. `general` is required |
+| `general`, `buttons`, `menu`, `privacy`, `ras` | Groups of settings, described below. `general` is required |
 | `contacts`, `rxGroupLists`, `scanLists` | Lists, optional |
 | `zones` | List, with at least one channel |
 | `tetra` | The network of a TETRA radio. Required for a TETRA radio, and not allowed for others |
@@ -53,6 +53,19 @@ Functions: `unassigned`, `allAlertTones`, `batteryIndicator`, `channelAnnounceme
 | `type` | `none`, `basic`, `enhanced` | `none` |
 | `basicKey` | 1–255, only with `basic` | Required with `basic` |
 | `keys` | 1 to 16 items, only with `enhanced`: `id` (1–255), `name`, `value` (up to ten hexadecimal digits, in quotes) | Required with `enhanced` |
+| `symmetricKeys` | Up to 16 keys of Symmetric Privacy (AES), not with `basic`: `id` (1–255), `name`, `value` (up to 64 hexadecimal digits, in quotes) | None |
+
+The simulator only compares keys. It doesn't encrypt anything, so use training keys and never real ones.
+
+## `ras`
+
+Restricted Access to System protects a repeater. Direct calls don't use it.
+
+| Field | Value | Default |
+| --- | --- | --- |
+| `keys` | Up to 16 items: `name`, `value` (6–24 letters, digits or the signs `-` `_` `$` `#`) | None |
+
+CPS gives every new radio and repeater the key `000000`. Here, a file without `ras` means a radio without a key, so that older files keep working.
 
 ## Lists
 
@@ -89,6 +102,10 @@ Digital channels also have:
 | `inCallCriteria` | `always`, `followAdmitCriteria`. Whether PTT works during a call that the radio plays | `followAdmitCriteria` |
 | `privacy` | `true`, `false`. Scrambles what the radio transmits | `false` |
 | `privacyKey` | Name of a key, only with `enhanced` privacy | None |
+| `symmetricKey` | Name of a symmetric key (AES Alias). Not together with `privacy` | None |
+| `fixedPrivacyKey` | `true`, `false`. The radio decrypts only with the key that the channel transmits with | `false` |
+| `ignoreClearVoice` | `true`, `false`. The radio doesn't play calls without privacy | `false` |
+| `rasKey` | Name of a RAS key (RAS Alias), for a repeater | None |
 
 Analogue channels also have:
 

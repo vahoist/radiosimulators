@@ -11,7 +11,7 @@
         <span class="badge badge-talking">@Texts["CallNow"]</span>
     }
     <strong>@Call.Caller.Name</strong> – @Texts.Describe(Call)<br />
-    <span class="hint">@Texts.Details(Call.Signal)</span>
+    <span class="hint">@Texts.Details(Call.Signal)@(Texts.Security(Call.Signal) is { } security ? $" · {security}" : "")</span>
 </p>
 <ul class="results">
     @foreach (var (radio, reception) in Call.Receptions.OrderBy(item => item.Key.Id))

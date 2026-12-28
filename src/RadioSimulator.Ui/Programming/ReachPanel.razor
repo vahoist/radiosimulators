@@ -1,7 +1,7 @@
 @* Says who would hear a call on the open channel, before the settings are written. *@
 <section>
     <h2>@Texts["WhoWillHear"]</h2>
-    @if (Lab.ExpectRepeater(Source, Channel) is { } check)
+    @if (Lab.ExpectRepeater(Source, Codeplug.Configuration, Channel) is { } check)
     {
         <p>@Way(check.Repeater.Name, check.Miss is null, Texts.Explain(check))</p>
     }

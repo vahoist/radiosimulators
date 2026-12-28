@@ -12,6 +12,9 @@ public interface ILabStation
     string Name { get; }
 
     Position Position { get; }
+
+    /// <summary>False while the device waits in the list of the lab. Then it is off, keeps its settings, and takes no part in calls.</summary>
+    bool IsOnMap { get; }
 }
 
 /// <summary>One repeater of the lab, with its name and place.</summary>
@@ -37,6 +40,11 @@ public sealed class LabRepeater : ILabStation
 
     public RepeaterCodeplug Codeplug { get; internal set; }
 
+    public bool IsOnMap { get; internal set; } = true;
+
+    /// <summary>Whether the repeater was on when it left the map.</summary>
+    internal bool WasOn { get; set; }
+
     /// <summary>The calls that the repeater sends on.</summary>
     internal List<LabCall> Calls { get; } = [];
 }
@@ -55,10 +63,14 @@ public enum RepeaterMiss
 
     OutOfRange,
     DifferentColorCode,
+
+    /// <summary>The repeater refuses the radio, because of its RAS key or its ID.</summary>
+    AccessRefused,
 }
 
 /// <param name="Miss">Null when the radio can use the repeater.</param>
 /// <param name="RadioValue">The setting of the radio that decided it, when there is one.</param>
 /// <param name="RepeaterValue">The setting of the repeater.</param>
+/// <param name="Access">Why the repeater refuses the radio, or null.</param>
 public sealed record RepeaterCheck(
-    LabRepeater Repeater, RepeaterMiss? Miss, object? RadioValue = null, object? RepeaterValue = null);
+    LabRepeater Repeater, RepeaterMiss? Miss, object? RadioValue = null, object? RepeaterValue = null, AccessProblem? Access = null);
