@@ -33,6 +33,7 @@ public sealed class TonePlayer(IJSRuntime js) : IAsyncDisposable
         if (!on)
         {
             await PlayContinuouslyAsync(null, 0);
+            await SetVoiceVolumeAsync(0);
         }
         try
         {
@@ -63,6 +64,27 @@ public sealed class TonePlayer(IJSRuntime js) : IAsyncDisposable
         else if (_module is not null)
         {
             await (await _module).InvokeVoidAsync("stop");
+        }
+    }
+
+    /// <summary>Plays a recording of a voice. The task ends when the recording ends or is stopped, also when the sound is off.</summary>
+    /// <param name="volume">From 0 to 1.</param>
+    public async Task PlayVoiceAsync(string file, double volume) =>
+        await (await ModuleAsync()).InvokeVoidAsync("playVoice", file, IsSoundOn ? volume : 0);
+
+    public async Task SetVoiceVolumeAsync(double volume)
+    {
+        if (_module is not null)
+        {
+            await (await _module).InvokeVoidAsync("setVoiceVolume", IsSoundOn ? volume : 0);
+        }
+    }
+
+    public async Task StopVoiceAsync()
+    {
+        if (_module is not null)
+        {
+            await (await _module).InvokeVoidAsync("stopVoice");
         }
     }
 

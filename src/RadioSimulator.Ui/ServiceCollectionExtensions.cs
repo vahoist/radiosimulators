@@ -14,6 +14,7 @@ public static class ServiceCollectionExtensions
             .AddLocalization()
             .AddScoped<LanguagePreference>()
             .AddScoped<TonePlayer>()
+            .AddScoped<ButtonNumbers>()
             .AddScoped<FileStore>()
             .AddScoped<LabSession>()
             .AddScoped<ProgrammingSession>()

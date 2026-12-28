@@ -1692,4 +1692,16 @@
   <data name="ChargerFailed" xml:space="preserve">
     <value>Акумулятор не заряджається</value>
   </data>
+  <data name="HideButtonNumbers" xml:space="preserve">
+    <value>Приховати номери кнопок</value>
+  </data>
+  <data name="ShowButtonNumbers" xml:space="preserve">
+    <value>Показати номери кнопок</value>
+  </data>
+  <data name="VoiceMessage" xml:space="preserve">
+    <value>Голосове повідомлення на каналі</value>
+  </data>
+  <data name="TurnOnFirst" xml:space="preserve">
+    <value>Спочатку увімкніть радіостанцію.</value>
+  </data>
 </root>

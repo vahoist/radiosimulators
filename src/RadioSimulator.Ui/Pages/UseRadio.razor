@@ -16,17 +16,22 @@
 {
     <div class="workbench">
         <section class="radio-column" aria-label="@_model.Name">
+            <ButtonNumbersSwitch />
             <RadioControls Radio="radio" />
             <TalkShortcut @key="radio" Radio="radio" />
         </section>
 
         <div class="info-column">
-            <RadioPanel Radio="radio" />
+            <RadioPanel @ref="_panel" Radio="radio" />
 
-            <section>
-                <h2>@Texts["Situations"]</h2>
+            <PageSection Title="@Texts["Situations"]">
                 <p>@Texts["SituationsIntro"] <a href="lab">@Texts["CallInLab"]</a></p>
+                @if (radio.State == RadioState.Off)
+                {
+                    <p><strong>@Texts["TurnOnFirst"]</strong></p>
+                }
                 <p class="situations">
+                    <button type="button" @onclick="() => _panel!.PlayVoiceCallAsync(GroupCall(radio))">@Texts["VoiceMessage"]</button>
                     <button type="button" @onclick="() => radio.StartReceiving(GroupCall(radio))">@Texts["GroupCall"]</button>
                     <button type="button" @onclick="() => radio.StartReceiving(new(CallType.Private, OtherRadioId))">@Texts["PrivateCall"]</button>
                     @if (_model.Technology == Technology.Dmr)
@@ -50,21 +55,20 @@
                     <p><label><input type="checkbox" checked="@radio.HasNetwork" @onchange="@(change => radio.SetNetwork((bool)change.Value!))" /> @Texts["BaseStationAnswers"]</label></p>
                 }
                 <BatterySelect Radio="radio" />
-            </section>
+            </PageSection>
         </div>
     </div>
 
     <TechnicalParameters Model="_model" />
 
-    <section>
-        <h2>@Texts["Settings"]</h2>
+    <PageSection Title="@Texts["Settings"]">
         <p>@Texts["LoadedConfiguration", _fileName, radio.Configuration.General.RadioAlias]</p>
         <CodeplugInput Model="_model" OnRead="file => Load(file.FileName, file.Codeplug)" />
         <details>
             <summary>@Texts["ProgrammedChannels"]</summary>
             <ChannelTable Configuration="radio.Configuration" />
         </details>
-    </section>
+    </PageSection>
 }
 
 @code {
@@ -72,6 +76,7 @@
 
     private RadioModel? _model;
     private Radio? _radio;
+    private RadioPanel? _panel;
     private string _fileName = "";
 
     [Parameter]
