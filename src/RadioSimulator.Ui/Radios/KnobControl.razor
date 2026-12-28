@@ -1,8 +1,8 @@
 <div class="knob" role="group" aria-label="@Label">
     <span>@Label</span>
-    <button type="button" aria-label="@Texts["TurnDown", Label]" disabled="@(!IsEndless && Value <= Min)" @onclick="() => TurnAsync(Value - 1)">−</button>
+    <button type="button" aria-label="@Texts["TurnDown", Label]" disabled="@(!IsEndless && Value <= Min)" @onclick="() => OnTurn.InvokeAsync(-1)">−</button>
     <output>@Text</output>
-    <button type="button" aria-label="@Texts["TurnUp", Label]" disabled="@(!IsEndless && Value >= Max)" @onclick="() => TurnAsync(Value + 1)">+</button>
+    <button type="button" aria-label="@Texts["TurnUp", Label]" disabled="@(!IsEndless && Value >= Max)" @onclick="() => OnTurn.InvokeAsync(1)">+</button>
 </div>
 
 @code {
@@ -26,8 +26,7 @@
     [Parameter]
     public bool IsEndless { get; set; }
 
+    /// <summary>One click: 1 to the right, and -1 to the left.</summary>
     [Parameter]
     public EventCallback<int> OnTurn { get; set; }
-
-    private Task TurnAsync(int value) => OnTurn.InvokeAsync(value > Max ? Min : value < Min ? Max : value);
 }

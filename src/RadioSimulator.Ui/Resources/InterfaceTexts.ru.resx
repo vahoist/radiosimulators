@@ -393,10 +393,13 @@
   <data name="VolumeKnobHint" xml:space="preserve">
     <value>Проведите вправо, чтобы повернуть ручку вперёд, или влево, чтобы повернуть её назад.</value>
   </data>
+  <data name="ChannelKnobHint" xml:space="preserve">
+    <value>Проведите вправо, чтобы выбрать следующее положение, или влево, чтобы выбрать предыдущее.</value>
+  </data>
   <data name="SmartKnobHint" xml:space="preserve">
     <value>Проведите вправо или влево, чтобы повернуть ручку. Коснитесь её, чтобы нажать.</value>
   </data>
-  <data name="VolumeOf" xml:space="preserve">
+  <data name="KnobPosition" xml:space="preserve">
     <value>{0} из {1}</value>
   </data>
   <data name="SmartKnobPress" xml:space="preserve">

@@ -225,6 +225,33 @@ public sealed partial class Radio : IDisposable
         }
     }
 
+    /// <summary>
+    /// Whether the first channel comes after the last one. Without a display, the knob has a position for each channel
+    /// and stops at both ends.
+    /// </summary>
+    public bool IsChannelKnobEndless => Model.Display is not null;
+
+    /// <summary>How many clicks the channel knob is to the right of the place where it started.</summary>
+    public int ChannelKnobClicks { get; private set; }
+
+    /// <summary>Turns the channel knob by some clicks, as far as it goes.</summary>
+    /// <param name="clicks">More than 0 to the right, and less than 0 to the left.</param>
+    public void TurnChannelKnobBy(int clicks)
+    {
+        var position = IsChannelKnobEndless
+            ? PositionAfter(clicks)
+            : Math.Clamp(ChannelPosition + clicks, 1, KnobPositions);
+        ChannelKnobClicks += IsChannelKnobEndless ? clicks : position - ChannelPosition;
+        if (position == ChannelPosition)
+        {
+            OnChanged();
+        }
+        else
+        {
+            TurnChannelKnob(position);
+        }
+    }
+
     /// <summary>Turns the channel knob (Guide 5.5). The knob can turn at any time, even when the radio is off.</summary>
     public void TurnChannelKnob(int position)
     {
@@ -442,7 +469,10 @@ public sealed partial class Radio : IDisposable
     }
 
     /// <summary>After the last channel comes the first one.</summary>
-    private void StepChannel(int step) => TurnChannelKnob((ChannelPosition - 1 + step + KnobPositions) % KnobPositions + 1);
+    private void StepChannel(int step) => TurnChannelKnob(PositionAfter(step));
+
+    /// <summary>The position some clicks away, when the first one comes after the last one.</summary>
+    private int PositionAfter(int clicks) => ((ChannelPosition - 1 + clicks) % KnobPositions + KnobPositions) % KnobPositions + 1;
 
     private void StepZone(int step)
     {

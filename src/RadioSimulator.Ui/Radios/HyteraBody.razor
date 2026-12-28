@@ -3,15 +3,6 @@
 <div class="faceplate">
     <svg viewBox="0 0 280 @Height" aria-hidden="true">
         <rect x="214" y="0" width="28" height="200" rx="10" fill="#15191c" />
-        @if (ChannelKnob is { } knob)
-        {
-            <rect x="@knob.X" y="@knob.Y" width="@knob.Width" height="@(200 - knob.Y)" rx="7" fill="#15191c" />
-            @for (var line = 1; line <= 4; line++)
-            {
-                var x = (knob.X + knob.Width * line / 5.0).ToString(CultureInfo.InvariantCulture);
-                <line x1="@x" x2="@x" y1="146" y2="188" stroke="#343c42" stroke-width="3" />
-            }
-        }
         @foreach (var key in SideKeys)
         {
             <rect x="12" y="@key.Y" width="24" height="@key.Height" rx="6" fill="@(key.Control == ControlKind.Ptt ? "#4a555e" : "#15191c")" />
@@ -27,7 +18,12 @@
         @Drawing
     </svg>
 
-    <TurningKnob Radio="Radio" DrawingHeight="@Height" X="@VolumeKnob.X" Y="@VolumeKnob.Y" Width="@VolumeKnob.Width" />
+    <TurningKnob Radio="Radio" Control="@(Radio.Model.Has(ControlKind.SmartKnob) ? ControlKind.SmartKnob : ControlKind.VolumeKnob)"
+                 DrawingHeight="@Height" X="@VolumeKnob.X" Y="@VolumeKnob.Y" Width="@VolumeKnob.Width" />
+    @if (ChannelKnob is { } channelKnob)
+    {
+        <TurningKnob Radio="Radio" Control="ControlKind.ChannelKnob" DrawingHeight="@Height" X="@channelKnob.X" Y="@channelKnob.Y" Width="@channelKnob.Width" />
+    }
     @foreach (var key in SideKeys)
     {
         <HoldButton Radio="Radio" Control="key.Control" Label="@LabelOf(key.Control)" Style="@Area(0, key.Y - 3, 42, key.Height + 6)" />
