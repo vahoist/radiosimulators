@@ -169,6 +169,12 @@ public sealed partial class Radio : IDisposable
     /// <summary>The Smart Knob was pressed, so it changes the channel now, and not the volume.</summary>
     public bool IsSmartKnobOnChannels { get; private set; }
 
+    /// <summary>
+    /// How many clicks the Smart Knob is to the right of its first position. The knob has no end positions,
+    /// so it also turns when that changes nothing.
+    /// </summary>
+    public int SmartKnobClicks { get; private set; }
+
     /// <summary>Switches the radio on in the way that its model has.</summary>
     /// <param name="volume">For a radio that a knob switches on, more than 0.</param>
     public void SwitchOn(int volume)
@@ -201,8 +207,10 @@ public sealed partial class Radio : IDisposable
     /// <param name="step">1 to the right, and -1 to the left.</param>
     public void TurnSmartKnob(int step)
     {
+        SmartKnobClicks += step;
         if (!IsReady)
         {
+            OnChanged();
             return;
         }
         if (IsSmartKnobOnChannels)

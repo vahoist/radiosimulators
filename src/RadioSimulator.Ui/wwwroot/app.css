@@ -256,6 +256,77 @@ td {
     background: rgb(255 255 255 / 50%);
 }
 
+/* A swipe to the side turns the knob, and one up or down still scrolls the page. */
+.turning-knob {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 0.375rem;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: grab;
+}
+
+.turning-knob:active {
+    cursor: grabbing;
+}
+
+.faceplate .knob-dial {
+    width: 3.125rem;
+    max-width: 100%;
+    fill: none;
+    stroke-width: 4;
+}
+
+.knob-track {
+    stroke: #cbd2d9;
+}
+
+.knob-level {
+    stroke: #1f7a8c;
+    transition: stroke-dasharray 120ms linear;
+}
+
+.knob-pointer {
+    stroke: currentColor;
+    transform-origin: 28px 28px;
+    transition: transform 120ms linear;
+}
+
+.knob-dial text {
+    fill: currentColor;
+    font-size: 16px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+.knob-dial .power-sign {
+    stroke: #52606d;
+    stroke-width: 1.8;
+}
+
+/* The ridges follow the finger. --turn is how far they moved. */
+.knob-grip {
+    flex: 1;
+    border-radius: 0.375rem 0.375rem 0 0;
+    background:
+        linear-gradient(to right, rgb(0 0 0 / 65%), transparent 35% 65%, rgb(0 0 0 / 65%)),
+        linear-gradient(to right, #6b7780 2px, transparent 2px) var(--turn) 100% / 8px calc(100% - 0.5rem) repeat-x,
+        #15191c;
+    transition: background-position 120ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .knob-level,
+    .knob-pointer,
+    .knob-grip {
+        transition: none;
+    }
+}
+
 .faceplate .keypad {
     position: absolute;
     display: grid;

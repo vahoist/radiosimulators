@@ -95,6 +95,24 @@ public class HyteraTests
     }
 
     [Fact]
+    public void The_smart_knob_turns_past_the_loudest_volume_and_while_the_radio_is_off()
+    {
+        var radio = new TestRadio("HP785", "hytera-hp785.json").Start();
+
+        for (var click = 0; click < Radio.MaxVolume; click++)
+        {
+            radio.TurnSmartKnob(1);
+        }
+        Assert.Equal((Radio.MaxVolume, Radio.MaxVolume), (radio.Volume, radio.SmartKnobClicks));
+
+        var off = new Radio(radio.Model, radio.Configuration, TimeProvider.System);
+        var changes = 0;
+        off.Changed += () => changes++;
+        off.TurnSmartKnob(-1);
+        Assert.Equal((RadioState.Off, 5, -1, 1), (off.State, off.Volume, off.SmartKnobClicks, changes));
+    }
+
+    [Fact]
     public void Up_and_down_work_on_the_home_screen_and_in_the_menu()
     {
         var radio = new TestRadio("HP785", "hytera-hp785.json").Start();

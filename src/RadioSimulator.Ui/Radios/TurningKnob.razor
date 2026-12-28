@@ -1,0 +1,127 @@
+@* The knob for the volume in the drawing of a radio, with a dial above it. knob.js turns it with a finger, a mouse or the arrow keys.
+   A Smart Knob can also be pressed, and then it changes the channel. *@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+@{
+    var isOnChannels = Radio.IsSmartKnobOnChannels;
+    var level = isOnChannels ? Radio.ChannelPosition : Radio.Volume;
+    var degrees = DialDegrees * Radio.Volume / Radio.MaxVolume;
+}
+<div class="turning-knob" @ref="_knob" role="slider" tabindex="0" title="@(IsSmart ? Texts["SmartKnobHint"] : Texts["VolumeKnobHint"])"
+     aria-label="@(IsSmart ? Texts["SmartKnob"] : Texts["VolumeKnob"])"
+     aria-valuemin="@(isOnChannels ? 1 : 0)" aria-valuemax="@(isOnChannels ? Radio.KnobPositions : Radio.MaxVolume)"
+     aria-valuenow="@level" aria-valuetext="@ValueText"
+     style="@FaceplateArea.Style(DrawingHeight, X - Margin, Y - DialHeight, Width + 2 * Margin, CaseTop - Y + DialHeight)">
+    <svg class="knob-dial" viewBox="0 0 56 56" aria-hidden="true">
+        <circle class="knob-track" cx="28" cy="28" r="22" pathLength="360" stroke-dasharray="@DialDegrees 360" transform="rotate(135 28 28)" />
+        @if (!isOnChannels)
+        {
+            <circle class="knob-level" cx="28" cy="28" r="22" pathLength="360" stroke-dasharray="@degrees 360" transform="rotate(135 28 28)" />
+            <path class="knob-pointer" d="M28 2v10" style="transform: rotate(@(degrees - DialDegrees / 2)deg)" />
+        }
+        @if (IsOff)
+        {
+            <path class="power-sign" d="M8 1v7M4.5 3.5a5.5 5.5 0 1 0 7 0" transform="translate(20 20)" />
+        }
+        else
+        {
+            <g><text x="28" y="34">@level</text></g>
+        }
+    </svg>
+    <div class="knob-grip" style="width: @GripWidth; --turn: @(Clicks * ClickPixels)px"></div>
+</div>
+
+@code {
+    /// <summary>How far a finger moves for one click. The ridges move as far.</summary>
+    private const int ClickPixels = 12;
+
+    /// <summary>The dial goes from the bottom left to the bottom right.</summary>
+    private const int DialDegrees = 270;
+
+    // The sizes in the drawing. The knobs stand on the case.
+    private const int CaseTop = 190;
+    private const int DialHeight = 60;
+    private const int Margin = 6;
+
+    private ElementReference _knob;
+    private DotNetObjectReference<TurningKnob>? _self;
+    private IJSObjectReference? _module;
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    [Parameter, EditorRequired]
+    public int DrawingHeight { get; set; }
+
+    /// <summary>The left side of the knob in the drawing.</summary>
+    [Parameter, EditorRequired]
+    public int X { get; set; }
+
+    /// <summary>The top of the knob in the drawing.</summary>
+    [Parameter, EditorRequired]
+    public int Y { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Width { get; set; }
+
+    private bool IsSmart => Radio.Model.Has(ControlKind.SmartKnob);
+
+    /// <summary>Only a knob that also switches the radio has an off position.</summary>
+    private bool IsOff => Radio.Model.PowerKey is null && Radio.Volume == 0;
+
+    private int Clicks => IsSmart ? Radio.SmartKnobClicks : Radio.Volume;
+
+    private string GripWidth => FormattableString.Invariant($"{100.0 * Width / (Width + 2 * Margin):0.##}%");
+
+    private string ValueText =>
+        Radio.IsSmartKnobOnChannels ? $"{Texts["Channel"]} {Radio.ChannelPosition}"
+        : IsOff ? Texts["LightOff"]
+        : Texts["VolumeOf", Radio.Volume, Radio.MaxVolume];
+
+    /// <param name="clicks">More than 0 to the right, and less than 0 to the left.</param>
+    [JSInvokable]
+    public void Turn(int clicks)
+    {
+        if (IsSmart)
+        {
+            for (var click = 0; click < Math.Abs(clicks); click++)
+            {
+                Radio.TurnSmartKnob(Math.Sign(clicks));
+            }
+        }
+        else if (Math.Clamp(Radio.Volume + clicks, 0, Radio.MaxVolume) is var volume && volume != Radio.Volume)
+        {
+            Radio.TurnVolumeKnob(volume);
+        }
+    }
+
+    [JSInvokable]
+    public void Press()
+    {
+        if (IsSmart)
+        {
+            Radio.Press(ControlKind.SmartKnob);
+            Radio.Release(ControlKind.SmartKnob);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _self = DotNetObjectReference.Create(this);
+            _module = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/RadioSimulator.Ui/knob.js");
+            await _module.InvokeVoidAsync("listen", _knob, _self, ClickPixels);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is not null)
+        {
+            await _module.DisposeAsync();
+        }
+        _self?.Dispose();
+    }
+}

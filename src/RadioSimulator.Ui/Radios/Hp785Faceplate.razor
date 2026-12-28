@@ -1,5 +1,5 @@
 @* The parts follow the HP78X user manual (2.1 Product Layout, pp. 6–7). *@
-<HyteraBody Radio="Radio" Height="@Height" Knobs="Knobs" SideKeys="SideKeys" EmergencyKey="new(150, 40)">
+<HyteraBody Radio="Radio" Height="@Height" VolumeKnob="new(56, 72, 122)" SideKeys="SideKeys" EmergencyKey="new(150, 40)">
     <Drawing>
         <g fill="#15191c">
             <rect x="46" y="228" width="206" height="258" rx="8" />
@@ -8,7 +8,6 @@
         </g>
     </Drawing>
     <Front>
-        <HoldButton Radio="Radio" Control="ControlKind.SmartKnob" Label="@Texts["SmartKnobPress"]" Style="@FaceplateArea.Style(Height, 56, 122, 72, 68)" />
         <div class="screen" style="@FaceplateArea.Style(Height, 55, 236, 188, 242)">
             <HyteraScreen Radio="Radio" VisibleRows="8" />
         </div>
@@ -31,8 +30,6 @@
 
 @code {
     private const int Height = 850;
-
-    private static readonly IReadOnlyList<HyteraBody.Knob> Knobs = [new(56, 72, 122)];
 
     private static readonly IReadOnlyList<HyteraBody.SideKey> SideKeys =
         [new(ControlKind.Side1, 236, 36), new(ControlKind.Ptt, 280, 96), new(ControlKind.Side2, 384, 36), new(ControlKind.Side3, 428, 36)];
