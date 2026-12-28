@@ -19,30 +19,31 @@ public class MapTests
 
         var call = Assert.Single(_lab.Lab.ShownCalls);
         Assert.Empty(call.Relays);
-        Assert.Equal(new CallArrival(new(null, Quality.Good), caller), call.Arrivals[near]);
-        Assert.Equal(new CallArrival(new(MissReason.OutOfRange), caller), call.Arrivals[far]);
+        Assert.Equal(new CallArrival(new(null), caller, IsInRange: true), call.Arrivals[near]);
+        Assert.Equal(new CallArrival(new(MissReason.OutOfRange), caller, IsInRange: false), call.Arrivals[far]);
     }
 
     [Fact]
     public void A_call_through_a_repeater_shows_who_is_outside_its_zone_or_has_other_settings()
     {
-        var repeater = AddRepeater(6);
+        var repeater = AddRepeater(3);
         var caller = AddOnRepeater(1);
         var inside = AddOnRepeater(2, 12);
-        var outside = AddOnRepeater(3, 17);
+        var outside = AddOnRepeater(3, 54);
         var otherSlot = AddOnRepeater(4, 6, (TestLab.RepeaterChannel + ".timeSlot", "2"));
-        var otherChannel = _lab.Add(5, 6, (TestLab.FirstChannel + ".rxFrequencyMhz", "446.5"));
+        var otherChannel = _lab.Add(5, 1);
 
         caller.Talk();
         _lab.Clock.Advance(Radio.RepeaterWakeTime);
 
         var call = Assert.Single(_lab.Lab.ShownCalls);
         Assert.True(call.NeedsRelay);
-        Assert.Equal(new CallRelay(caller, repeater, Quality.Good), Assert.Single(call.Relays));
-        Assert.Equal(new CallArrival(new(null, Quality.Good), repeater), call.Arrivals[inside]);
-        Assert.Equal(new CallArrival(new(MissReason.OutOfRange), repeater), call.Arrivals[outside]);
-        Assert.Equal(MissReason.DifferentTimeSlot, call.Arrivals[otherSlot].Reception.Miss);
-        Assert.Equal(MissReason.DifferentFrequency, call.Arrivals[otherChannel].Reception.Miss);
+        Assert.Equal(new CallRelay(caller, repeater), Assert.Single(call.Relays));
+        Assert.Equal(new CallArrival(new(null), repeater, IsInRange: true), call.Arrivals[inside]);
+        Assert.Equal(new CallArrival(new(MissReason.OutOfRange), repeater, IsInRange: false), call.Arrivals[outside]);
+        Assert.Equal((MissReason.DifferentTimeSlot, true), (call.Arrivals[otherSlot].Reception.Miss, call.Arrivals[otherSlot].IsInRange));
+        // Its frequency is the one that the caller sends on, but it isn't on the channel of the repeater.
+        Assert.Equal((MissReason.DifferentFrequency, true), (call.Arrivals[otherChannel].Reception.Miss, call.Arrivals[otherChannel].IsInRange));
     }
 
     [Fact]
@@ -61,14 +62,16 @@ public class MapTests
     [Fact]
     public void A_caller_that_leaves_the_repeater_loses_its_way()
     {
-        AddRepeater(6);
-        var caller = AddOnRepeater(1);
+        AddRepeater(3);
+        var (caller, receiver) = (AddOnRepeater(1), AddOnRepeater(2));
         caller.Talk();
         _lab.Clock.Advance(Radio.RepeaterWakeTime);
 
         _lab.Lab.Move(caller, new(18, 0));
 
-        Assert.Empty(Assert.Single(_lab.Lab.ShownCalls).Relays);
+        var call = Assert.Single(_lab.Lab.ShownCalls);
+        Assert.Empty(call.Relays);
+        Assert.Equal(MissReason.NotRelayed, call.Arrivals[receiver].Reception.Miss);
     }
 
     [Fact]
@@ -108,12 +111,12 @@ public class MapTests
     [Fact]
     public void A_repeater_has_a_zone_only_while_it_works()
     {
-        var repeater = AddRepeater(6);
-        Assert.Equal(_lab.Lab.Rules.LimitsOf(Link.RepeaterToRadio, repeater.Repeater.Configuration.Power), _lab.Lab.ZoneOf(repeater));
+        var repeater = AddRepeater(3);
+        Assert.Equal(50, Lab.RangeOf(repeater));
 
         repeater.Repeater.Switch(false);
 
-        Assert.Null(_lab.Lab.ZoneOf(repeater));
+        Assert.Null(Lab.RangeOf(repeater));
     }
 
     [Fact]
@@ -122,7 +125,7 @@ public class MapTests
         var radio = AddOnRepeater(1);
         Assert.Null(_lab.Lab.RelayOf(radio));
 
-        var repeater = AddRepeater(6);
+        var repeater = AddRepeater(3);
         Assert.Equal(repeater, _lab.Lab.RelayOf(radio));
         _lab.Lab.Move(radio, new(20, 0));
         Assert.Equal(repeater, _lab.Lab.RelayOf(radio));

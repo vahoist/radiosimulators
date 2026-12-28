@@ -18,7 +18,7 @@
     {
         <li @key="radio">
             <details>
-                <summary><ResultBadge Reception="reception" /> <strong>@radio.Name</strong> – @Texts.Reason(Call, reception)</summary>
+                <summary><ResultBadge Reception="reception" /> <strong>@radio.Name</strong> – @Texts.Reason(Call, reception)@(IsBlocked(radio) ? $" ({Texts["InRange"]})" : "")</summary>
                 <p>@Texts.Explanation(reception)</p>
             </details>
         </li>
@@ -26,6 +26,10 @@
 </ul>
 
 @code {
+    /// <summary>The signal arrives, but the radio doesn't play it.</summary>
+    private bool IsBlocked(LabRadio radio) =>
+        Call!.Arrivals.GetValueOrDefault(radio) is { IsInRange: true, Reception.IsHeard: false };
+
     [Parameter, EditorRequired]
     public required LabCall? Call { get; set; }
 }

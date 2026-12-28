@@ -805,7 +805,7 @@
     <value>Лабораторія</value>
   </data>
   <data name="LabIntro" xml:space="preserve">
-    <value>Утримуйте PTT на одній радіостанції й дивіться, які інші чують виклик, наскільки добре та чому.</value>
+    <value>Утримуйте PTT на одній радіостанції й дивіться, які інші чують виклик і чому решта його не чує.</value>
   </data>
   <data name="RadioNumber" xml:space="preserve">
     <value>Радіо {0}</value>
@@ -847,19 +847,52 @@
     <value>Карта</value>
   </data>
   <data name="MapHint" xml:space="preserve">
-    <value>Перетягніть радіостанцію чи іншу станцію або виберіть її та натискайте клавіші зі стрілками. Одна клітинка – 1 км. Утримуйте PTT, щоб побачити, хто приймає виклик.</value>
+    <value>Перетягніть радіостанцію чи іншу станцію або виберіть її та натискайте клавіші зі стрілками. Одна клітинка – {0} км. Утримуйте PTT, щоб побачити, хто приймає виклик.</value>
   </data>
   <data name="Kilometres" xml:space="preserve">
     <value>{0} км</value>
   </data>
-  <data name="ZoneOfRadio" xml:space="preserve">
-    <value>Кола показують, як далеко чути «{0}» напряму.</value>
+  <data name="ZoneOf" xml:space="preserve">
+    <value>Зелене коло – дальність «{0}»: {1} км.</value>
   </data>
-  <data name="ZoneOfStation" xml:space="preserve">
-    <value>Кола показують зону «{0}»: де радіостанції приймають сигнал.</value>
+  <data name="RangeNote" xml:space="preserve">
+    <value>Дальність – приблизна оцінка: 1 Вт – це 1 км.</value>
+  </data>
+  <data name="MapWidth" xml:space="preserve">
+    <value>Ширина карти</value>
+  </data>
+  <data name="Stations" xml:space="preserve">
+    <value>Радіостанції та ретранслятори</value>
+  </data>
+  <data name="Received" xml:space="preserve">
+    <value>Приймає</value>
+  </data>
+  <data name="InRange" xml:space="preserve">
+    <value>у зоні дії</value>
+  </data>
+  <data name="InRangeNotReceived" xml:space="preserve">
+    <value>У зоні дії, але не приймає</value>
+  </data>
+  <data name="OutOfRange" xml:space="preserve">
+    <value>Поза зоною дії</value>
+  </data>
+  <data name="HearsCall" xml:space="preserve">
+    <value>Радіостанція відтворює виклик</value>
+  </data>
+  <data name="WhyReceived" xml:space="preserve">
+    <value>Радіостанція в зоні дії, а її канал і параметри відповідають виклику.</value>
+  </data>
+  <data name="MissNotRelayed" xml:space="preserve">
+    <value>Ретранслятор не передає виклик далі</value>
+  </data>
+  <data name="WhyNotRelayed" xml:space="preserve">
+    <value>Радіостанція, що викликає, втратила ретранслятор. Наблизьте її або ввімкніть ретранслятор.</value>
+  </data>
+  <data name="WattsAndRange" xml:space="preserve">
+    <value>{0} Вт, дальність {1} км</value>
   </data>
   <data name="ZoneReach" xml:space="preserve">
-    <value>«{0}» слабша. Її сигнал доходить до «{1}» лише в межах темної пунктирної лінії.</value>
+    <value>«{0}» слабша. Її сигнал доходить до «{1}» лише в межах темної пунктирної лінії, до {2} км.</value>
   </data>
   <data name="ZoneOfOthers" xml:space="preserve">
     <value>Синя пунктирна лінія – межа зони ретранслятора або базової станції, яку цей канал не використовує.</value>
@@ -887,9 +920,6 @@
   </data>
   <data name="TalkFrom" xml:space="preserve">
     <value>{0}: утримуйте, щоб говорити (PTT)</value>
-  </data>
-  <data name="QualityNote" xml:space="preserve">
-    <value>Відстані – це наше спрощення, а не дані Motorola.</value>
   </data>
   <data name="LastCall" xml:space="preserve">
     <value>Останній виклик</value>
@@ -927,15 +957,6 @@
   <data name="Talking" xml:space="preserve">
     <value>Передає</value>
   </data>
-  <data name="QualityGood" xml:space="preserve">
-    <value>Добре</value>
-  </data>
-  <data name="QualityModerate" xml:space="preserve">
-    <value>Посередньо</value>
-  </data>
-  <data name="QualityBad" xml:space="preserve">
-    <value>Погано</value>
-  </data>
   <data name="NotReceived" xml:space="preserve">
     <value>Не чує</value>
   </data>
@@ -954,20 +975,8 @@
   <data name="Kilohertz" xml:space="preserve">
     <value>{0} кГц</value>
   </data>
-  <data name="HearsGood" xml:space="preserve">
-    <value>Голос чітко чути</value>
-  </data>
-  <data name="HearsModerate" xml:space="preserve">
-    <value>Голос чути з шумом</value>
-  </data>
-  <data name="HearsBad" xml:space="preserve">
-    <value>Голос важко зрозуміти</value>
-  </data>
   <data name="HearsScrambled" xml:space="preserve">
     <value>Голос спотворено шифруванням</value>
-  </data>
-  <data name="WhyQuality" xml:space="preserve">
-    <value>Усі налаштування збігаються. Якість залежить від відстані та потужності.</value>
   </data>
   <data name="WhyScrambled" xml:space="preserve">
     <value>Той, хто викликає, використовує конфіденційність, а в цієї радіостанції інший ключ. Установіть однаковий ключ на обох.</value>

@@ -36,13 +36,13 @@
         <button type="button" @onclick="OnProgram">@Texts["ProgramThis", Repeater.Name]</button>
         <button type="button" @onclick="() => Lab.Remove(Repeater)">@Texts["RemoveRepeater"]</button>
     </p>
-    <details>
+    <details open>
         <summary>@Texts["RepeaterSettings"]</summary>
         <dl class="setting-list">
             @Setting(Texts["RepeaterReceives"], Texts["Megahertz", Settings.RxFrequencyMhz])
             @Setting(Texts["RepeaterTransmits"], Texts["Megahertz", Settings.TxFrequencyMhz])
             @Setting("Color Code", Settings.ColorCode.ToString())
-            @Setting(Texts["Power"], Settings.Power == PowerLevel.High ? Texts["HighPower"] : Texts["LowPower"])
+            @Setting(Texts["Power"], $"{(Settings.Power == PowerLevel.High ? Texts["HighPower"] : Texts["LowPower"])}, {Texts["WattsAndRange", Device.Watts, Lab.RangeOf(Repeater) ?? 0]}")
             @Setting(Texts["RepeaterHangTimes"], $"{Settings.GroupCallHangTime.TotalMilliseconds} / {Settings.PrivateCallHangTime.TotalMilliseconds} / {Settings.EmergencyCallHangTime.TotalMilliseconds}")
             @Setting(Texts["RepeaterInactivityTimer"], Settings.InactivityTimer.TotalMilliseconds.ToString())
         </dl>

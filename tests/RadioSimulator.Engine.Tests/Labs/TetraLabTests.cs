@@ -21,7 +21,7 @@ public class TetraLabTests
         one.Talk();
 
         Assert.Equal(new IncomingCall(CallType.Group, 1, GroupId: 100), two.Radio.IncomingCall);
-        Assert.Equal(new Reception(null, Quality.Good), two.LastResult!.Reception);
+        Assert.Equal(new Reception(null), two.LastResult!.Reception);
         Assert.Equal(MissReason.AnotherGroup, other.LastResult!.Reception.Miss);
         // The frequency is the same, so the other group has to wait.
         other.Talk();
@@ -64,7 +64,7 @@ public class TetraLabTests
 
         one.Talk();
 
-        Assert.Equal(new Reception(MissReason.DifferentTetraMode, null, TetraMode.Dmo, TetraMode.Tmo), two.LastResult!.Reception);
+        Assert.Equal(new Reception(MissReason.DifferentTetraMode, TetraMode.Dmo, TetraMode.Tmo), two.LastResult!.Reception);
     }
 
     [Fact]
@@ -74,10 +74,10 @@ public class TetraLabTests
         var dmr = _lab.Add(2, 1);
 
         tetra.Talk();
-        Assert.Equal(new Reception(MissReason.DifferentTechnology, null, Technology.Tetra, Technology.Dmr), dmr.LastResult!.Reception);
+        Assert.Equal(new Reception(MissReason.DifferentTechnology, Technology.Tetra, Technology.Dmr), dmr.LastResult!.Reception);
         tetra.StopTalking();
         dmr.Talk();
-        Assert.Equal(new Reception(MissReason.DifferentTechnology, null, Technology.Dmr, Technology.Tetra), tetra.LastResult!.Reception);
+        Assert.Equal(new Reception(MissReason.DifferentTechnology, Technology.Dmr, Technology.Tetra), tetra.LastResult!.Reception);
     }
 
     [Fact]
@@ -140,14 +140,14 @@ public class TetraLabTests
     [Fact]
     public void The_base_station_carries_calls_farther_than_dmo()
     {
-        AddStation(8);
-        var (one, two, unregistered) = (AddInTmo(1), AddInTmo(2, 16), AddInTmo(3, 16, ("tetra.mnc", "2")));
+        AddStation(2);
+        var (one, two, unregistered) = (AddInTmo(1), AddInTmo(2, 5), AddInTmo(3, 5, ("tetra.mnc", "2")));
         Pass(Lab.RegistrationTime);
 
         one.Talk();
 
         Assert.Equal(new IncomingCall(CallType.Group, 1, GroupId: 100), two.Radio.IncomingCall);
-        Assert.Equal(new Reception(MissReason.NotRegistered, null, "1-1", "1-2"), unregistered.LastResult!.Reception);
+        Assert.Equal(new Reception(MissReason.NotRegistered, "1-1", "1-2"), unregistered.LastResult!.Reception);
         Assert.Equal(ChannelActivity.None, unregistered.Radio.ChannelActivity);
     }
 
@@ -315,7 +315,7 @@ public class TetraLabTests
     [Fact]
     public void Hp785_radios_send_messages_through_a_repeater()
     {
-        var (one, two) = (_lab.Add("HP785", "hytera-hp785.json", 1, 5), _lab.Add("HP785", "hytera-hp785.json", 2, 6));
+        var (one, two) = (_lab.Add("HP785", "hytera-hp785.json", 1, 9), _lab.Add("HP785", "hytera-hp785.json", 2, 10));
         one.Radio.SelectZone(1);
         two.Radio.SelectZone(1);
         Send();

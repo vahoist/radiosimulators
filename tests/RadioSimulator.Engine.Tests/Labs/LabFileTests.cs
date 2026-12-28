@@ -49,7 +49,7 @@ public class LabFileTests
     [Theory]
     [InlineData("radios[0].name", "\"A name that is much too long for the lab\"", "radios[0].name", ProblemKind.TooLong)]
     [InlineData("radios[0].model", "\"DP9000\"", "radios[0].model", ProblemKind.NotAllowed)]
-    [InlineData("radios[0].x", "21", "radios[0].x", ProblemKind.OutOfRange)]
+    [InlineData("radios[0].x", "71", "radios[0].x", ProblemKind.OutOfRange)]
     [InlineData("radios[0].zone", "9", "radios[0].zone", ProblemKind.OutOfRange)]
     [InlineData("radios[0].channel", "17", "radios[0].channel", ProblemKind.OutOfRange)]
     [InlineData("radios[0].configuration", null, "radios[0].configuration", ProblemKind.Missing)]
@@ -64,5 +64,20 @@ public class LabFileTests
 
         Assert.Null(file);
         Assert.Equal((problemPath, kind), (problems[0].Path, problems[0].Kind));
+    }
+
+    [Fact]
+    public void Channels_of_the_old_samples_get_their_own_frequencies_once()
+    {
+        var lab = new TestLab();
+        lab.Add(1, 0, ("zones[0].channels[1].rxFrequencyMhz", "446.025"), ("zones[0].channels[1].txFrequencyMhz", "446.025"));
+        var current = LabFile.Of(lab.Lab).ToJson();
+        var old = JsonEditor.Change(current, "samplesVersion", null);
+
+        Assert.Equal(446.025m, FrequencyOfGroupA(current));
+        Assert.Equal(446.05m, FrequencyOfGroupA(old));
+
+        static decimal FrequencyOfGroupA(string json) =>
+            LabFile.Read(json).File!.Radios[0].Codeplug.Configuration.Zones[0].Channels[1].RxFrequencyMhz;
     }
 }

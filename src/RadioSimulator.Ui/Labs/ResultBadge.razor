@@ -1,14 +1,6 @@
-<span class="badge badge-@CssName">@Texts.Result(Reception)</span>
+<span class="badge badge-@(!Reception.IsHeard ? "none" : Reception.IsScrambled ? "moderate" : "good")">@Texts.Result(Reception)</span>
 
 @code {
     [Parameter, EditorRequired]
     public required Reception Reception { get; set; }
-
-    private string CssName => Reception.Quality switch
-    {
-        Quality.Good => "good",
-        Quality.Moderate => "moderate",
-        Quality.Bad => "bad",
-        _ => "none",
-    };
 }

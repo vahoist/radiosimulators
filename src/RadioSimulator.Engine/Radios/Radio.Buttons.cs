@@ -49,6 +49,10 @@ public sealed partial class Radio
     /// </summary>
     public bool IsScanning => _scanSwitchedOn && _reply is null && State == RadioState.Idle && !IsMonitoring && Channel?.ScanList is not null;
 
+    /// <summary>The power on a channel in watts.</summary>
+    public decimal WattsOf(Channel channel) =>
+        Air.Range.WattsOf(Model.Bands, channel.Tetra?.Mode == TetraMode.Tmo ? 0 : TransmitFrequencyOf(channel), PowerOf(channel));
+
     public PowerLevel PowerOf(Channel channel) => _changedPower.GetValueOrDefault(channel, channel.Power);
 
     /// <summary>The squelch of an analogue channel.</summary>

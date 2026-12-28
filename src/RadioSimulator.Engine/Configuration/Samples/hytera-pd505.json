@@ -73,8 +73,8 @@
         {
           "name": "Group A",
           "type": "digital",
-          "rxFrequencyMhz": 446.025,
-          "txFrequencyMhz": 446.025,
+          "rxFrequencyMhz": 446.05,
+          "txFrequencyMhz": 446.05,
           "colorCode": 1,
           "contact": "Group A",
           "power": "low"
@@ -82,16 +82,16 @@
         {
           "name": "Everyone",
           "type": "digital",
-          "rxFrequencyMhz": 446.025,
-          "txFrequencyMhz": 446.025,
+          "rxFrequencyMhz": 446.075,
+          "txFrequencyMhz": 446.075,
           "colorCode": 1,
           "contact": "Everyone"
         },
         {
           "name": "Student 1",
           "type": "digital",
-          "rxFrequencyMhz": 446.025,
-          "txFrequencyMhz": 446.025,
+          "rxFrequencyMhz": 446.125,
+          "txFrequencyMhz": 446.125,
           "colorCode": 1,
           "contact": "Student 1"
         },

@@ -35,7 +35,7 @@ public class ExpectTests
         _lab.Clock.Advance(Radio.StartUpTime);
         caller.Talk();
 
-        Assert.Equal(new(MissReason.DifferentColorCode, null, 7, 1), expected);
+        Assert.Equal(new(MissReason.DifferentColorCode, 7, 1), expected);
         Assert.Equal(expected, other.LastResult!.Reception);
     }
 
@@ -47,13 +47,13 @@ public class ExpectTests
         Assert.Empty(_lab.Lab.Expect(caller, caller.Codeplug, 1, 0));
         Assert.Null(_lab.Lab.ExpectRepeater(caller, channel));
 
-        var repeater = _lab.Lab.AddRepeater("Repeater", new(6, 0), RepeaterModel.Slr5500, RepeaterCodeplug.Sample, isOn: true);
+        var repeater = _lab.Lab.AddRepeater("Repeater", new(3, 0), RepeaterModel.Slr5500, RepeaterCodeplug.Sample, isOn: true);
         Assert.Equal(RepeaterMiss.Off, _lab.Lab.ExpectRepeater(caller, channel)!.Miss);
         _lab.Clock.Advance(Repeater.StartUpTime);
 
         Assert.Null(_lab.Lab.ExpectRepeater(caller, channel)!.Miss);
         var result = Assert.Single(_lab.Lab.Expect(caller, caller.Codeplug, 1, 0));
-        Assert.Equal((other, Quality.Good), (result.Radio, result.Reception.Quality));
+        Assert.Equal((other, true), (result.Radio, result.Reception.IsHeard));
         Assert.All(repeater.Repeater.Slots, slot => Assert.Null(slot.Call));
     }
 

@@ -58,8 +58,7 @@ public enum RepeaterMiss
 }
 
 /// <param name="Miss">Null when the radio can use the repeater.</param>
-/// <param name="Quality">How well the repeater hears the radio, or null when it doesn't.</param>
 /// <param name="RadioValue">The setting of the radio that decided it, when there is one.</param>
 /// <param name="RepeaterValue">The setting of the repeater.</param>
 public sealed record RepeaterCheck(
-    LabRepeater Repeater, RepeaterMiss? Miss, Quality? Quality = null, object? RadioValue = null, object? RepeaterValue = null);
+    LabRepeater Repeater, RepeaterMiss? Miss, object? RadioValue = null, object? RepeaterValue = null);

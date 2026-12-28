@@ -1,8 +1,11 @@
 using RadioSimulator.Engine.Air;
+using RadioSimulator.Engine.BaseStations;
 using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Radios;
 using RadioSimulator.Engine.Repeaters;
+
+using Range = RadioSimulator.Engine.Air.Range;
 
 namespace RadioSimulator.Engine.Labs;
 
@@ -17,13 +20,19 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
 
     public const int MaxRepeaters = 2;
 
-    /// <summary>The size of the map in kilometres.</summary>
-    public static readonly Position MapSize = new(20, 12);
+    /// <summary>
+    /// The first corner of the map, in kilometres. The map is so large because the range of a repeater is 50 km. The place
+    /// (10, 6) is its middle.
+    /// </summary>
+    public static readonly Position MapStart = new(-50, -30);
+
+    /// <summary>The opposite corner.</summary>
+    public static readonly Position MapEnd = new(70, 42);
 
     // Far enough apart that their labels on the map can be read. The first three radios hear each other well.
     private static readonly Position[] RadioPlaces =
-        [new(10, 6), new(8.6, 4.4), new(11.4, 4.4), new(8.6, 7.6), new(11.4, 7.6), new(7.2, 6), new(12.8, 6), new(10, 9.2)];
-    private static readonly Position[] RepeaterPlaces = [new(10, 1.5), new(15, 1.5)];
+        [new(10, 6), new(8.6, 4.5), new(11.4, 4.5), new(8.6, 7.5), new(11.4, 7.5), new(7.2, 6), new(12.8, 6), new(7.2, 9)];
+    private static readonly Position[] RepeaterPlaces = [new(10, 3), new(12.8, 3)];
 
     private readonly List<LabRadio> _radios = [];
     private readonly List<LabRepeater> _repeaters = [];
@@ -53,8 +62,6 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     /// <summary>The calls to show on the map: those of this moment, or else the last one while its result is still true.</summary>
     public IReadOnlyList<LabCall> ShownCalls =>
         _calls.Count > 0 ? [.. _calls.Values] : LastCall is { IsCurrent: true } last ? [last] : [];
-
-    public QualityRules Rules { get; } = QualityRules.Default;
 
     public LabRadio AddRadio(string name, Position position, RadioModel model, Codeplug codeplug) =>
         AddRadio(new(name, model, position, IsOn: false, Volume: 0, ZoneIndex: 0, ChannelPosition: 1, codeplug));
@@ -139,15 +146,15 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
 
     /// <summary>Why the channel of a radio gets no repeater, from the repeater that comes closest, or null without repeaters.</summary>
     public RepeaterCheck? CheckRepeater(LabRadio radio) =>
-        radio.Radio.ActiveChannel is { } channel ? FindRepeater(radio, channel, radio.Radio.PowerOf(channel)) : null;
+        radio.Radio.ActiveChannel is { } channel ? FindRepeater(radio, channel, radio.Radio.WattsOf(channel)) : null;
 
-    /// <summary>How far a station is heard, or null for a repeater or base station that doesn't work now.</summary>
-    public Limits? ZoneOf(ILabStation station) => station switch
+    /// <summary>How far a station is heard in kilometres, or null for a repeater or base station that doesn't work now.</summary>
+    public static double? RangeOf(ILabStation station) => station switch
     {
-        LabRadio { Radio: var radio } => Rules.LimitsOf(
-            Link.RadioToRadio, radio.ActiveChannel is { } channel ? radio.PowerOf(channel) : PowerLevel.High),
-        LabRepeater { Repeater: { IsReady: true } repeater } => Rules.LimitsOf(Link.RepeaterToRadio, repeater.Configuration.Power),
-        LabBaseStation { Station.IsReady: true } => Rules.LimitsOf(Link.RepeaterToRadio, PowerLevel.High),
+        LabRadio { Radio: var radio } => Range.KilometresOf(radio.ActiveChannel is { } channel
+            ? radio.WattsOf(channel) : Range.WattsOf(radio.Model.Bands, 0, PowerLevel.High)),
+        LabRepeater { Repeater: { IsReady: true } repeater } => Range.KilometresOf(repeater.Watts),
+        LabBaseStation { Station.IsReady: true } => Range.KilometresOf(BaseStation.Watts),
         _ => null,
     };
 
@@ -162,11 +169,6 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
             CheckRepeater(radio) is { Miss: null or RepeaterMiss.OutOfRange } check ? check.Repeater : null,
         _ => null,
     };
-
-    /// <summary>From how far a radio reaches its repeater or base station, in kilometres.</summary>
-    public double ReachToRelay(LabRadio radio) => Rules.LimitsOf(
-        Link.RadioToRepeater,
-        radio.Radio.ActiveChannel is { Tetra: null } channel ? radio.Radio.PowerOf(channel) : PowerLevel.High).Bad;
 
     /// <summary>Adds a radio with a sample configuration, its own radio ID and a free name and place. It is switched on.</summary>
     public LabRadio AddNewRadio(string namePattern, RadioModel model)
@@ -247,7 +249,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     /// <summary>Moves a radio or another station. It can't leave the map.</summary>
     public void Move(ILabStation station, Position position)
     {
-        position = new(Math.Clamp(position.X, 0, MapSize.X), Math.Clamp(position.Y, 0, MapSize.Y));
+        position = new(Math.Clamp(position.X, MapStart.X, MapEnd.X), Math.Clamp(position.Y, MapStart.Y, MapEnd.Y));
         switch (station)
         {
             case LabRadio radio:
@@ -283,7 +285,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         {
             return ExpectInNetwork(caller, codeplug.Configuration, channel, signal);
         }
-        var repeater = radio.UsesRepeater(channel) ? FindRepeater(caller, channel, signal.Power) : null;
+        var repeater = radio.UsesRepeater(channel) ? FindRepeater(caller, channel, signal.Watts) : null;
         if (radio.UsesRepeater(channel) && repeater is not { Miss: null })
         {
             return [];
@@ -293,14 +295,14 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
             from zone in other.Radio.Configuration.Zones
             from item in zone.Channels
             let uses = item.Digital is not null && item.RxFrequencyMhz != item.TxFrequencyMhz
-            let reception = Receiver.Judge(sent.Signal, sent.QualityAt(other.Position), new Listener(other.Radio.Configuration, item, false, uses))
+            let reception = Receiver.Judge(sent.Signal, sent.Reaches(other.Position), new Listener(other.Radio.Configuration, item, false, uses))
             select new ExpectedReception(other, zone, item, reception)).MaxBy(result => Rank(result.Reception))!)];
     }
 
     /// <summary>Whether a channel would find its repeater, if a radio had other settings. Null when it needs none or the lab has none.</summary>
     public RepeaterCheck? ExpectRepeater(LabRadio caller, Channel channel) =>
         channel.Digital is not null && channel.RxFrequencyMhz != channel.TxFrequencyMhz
-            ? FindRepeater(caller, channel, channel.Power)
+            ? FindRepeater(caller, channel, Range.WattsOf(caller.Radio.Model.Bands, channel.TxFrequencyMhz, channel.Power))
             : null;
 
     public void Dispose()
@@ -370,7 +372,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
                 UpdateBaseStations();
                 IReadOnlyList<Broadcast> broadcasts =
                 [
-                    .. _calls.Values.Where(call => call.Signal.Tetra?.Mode != TetraMode.Tmo).Select(FromRadio),
+                    .. _calls.Values.Where(call => !call.NeedsRelay || (call.Signal.Tetra is null && !_repeaters.Any(repeater => repeater.Calls.Contains(call)))).Select(FromRadio),
                     .. _repeaters.SelectMany(repeater => repeater.Calls.Select(call => FromRepeater(repeater, call))),
                     .. _baseStations.SelectMany(station => station.Calls.Select(call => FromBaseStation(station, call))),
                 ];
@@ -415,11 +417,9 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     private IReadOnlyList<CallRelay> RelaysOf(LabCall call) =>
     [
         .. _repeaters.Where(repeater => repeater.Calls.Contains(call)).Select(repeater =>
-            new CallRelay(call.Caller, repeater, QualityAtRepeater(call.Caller, call.Signal.Power, repeater))),
+            new CallRelay(call.Caller, repeater)),
         .. _baseStations.Where(station => station.Calls.Contains(call)).Select(station =>
-            station == call.Caller.BaseStation || call.Caller.BaseStation is not { } home
-                ? new CallRelay(call.Caller, station, QualityBetween(call.Caller, station))
-                : new CallRelay(home, station, null)),
+            new CallRelay(call.Caller.BaseStation is { } home && station != home ? home : call.Caller, station)),
     ];
 
     private void UpdateCalls()
@@ -451,27 +451,20 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         }
     }
 
-    private Broadcast FromRadio(LabCall call) => new(
-        call, call.Signal, receiver => Rules.Rate(Link.RadioToRadio, call.Signal.Power, call.Caller.Position.DistanceTo(receiver)), call.Caller);
+    private static Broadcast FromRadio(LabCall call) => new(call, call.Signal, call.Caller);
 
-    private Broadcast FromRepeater(LabRepeater repeater, LabCall call)
-    {
-        var configuration = repeater.Repeater.Configuration;
-        var quality = QualityAtRepeater(call.Caller, call.Signal.Power, repeater);
-        return new Broadcast(
-            call,
-            call.Signal with { FrequencyMhz = configuration.TxFrequencyMhz, Power = configuration.Power },
-            receiver => Worse(quality, QualityFrom(repeater, receiver)),
-            repeater);
-    }
+    private static Broadcast FromRepeater(LabRepeater repeater, LabCall call) => new(
+        call,
+        call.Signal with
+        {
+            FrequencyMhz = repeater.Repeater.Configuration.TxFrequencyMhz,
+            Power = repeater.Repeater.Configuration.Power,
+            Watts = repeater.Repeater.Watts,
+        },
+        repeater);
 
-    private Quality? QualityAtRepeater(LabRadio radio, PowerLevel power, LabRepeater repeater) =>
-        Rules.Rate(Link.RadioToRepeater, power, radio.Position.DistanceTo(repeater.Position));
-
-    private Quality? QualityFrom(LabRepeater repeater, Position receiver) =>
-        Rules.Rate(Link.RepeaterToRadio, repeater.Repeater.Configuration.Power, repeater.Position.DistanceTo(receiver));
-
-    private static Quality? Worse(Quality? one, Quality? two) => one is null || two is null ? null : one < two ? one : two;
+    private static bool Reaches(ILabStation sender, decimal watts, Position receiver) =>
+        sender.Position.DistanceTo(receiver) <= Range.KilometresOf(watts);
 
     /// <summary>Gives each slot its call, and wakes the repeaters that radios are waiting for.</summary>
     private void UpdateRepeaters()
@@ -498,7 +491,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
 
         foreach (var radio in _radios.Where(radio => radio.Radio.State == RadioState.WakingRepeater))
         {
-            if (FindRepeater(radio, radio.Radio.Transmission!.Channel, radio.Radio.Transmission.Power) is { Miss: null } found)
+            if (FindRepeater(radio, radio.Radio.Transmission!.Channel, radio.Radio.WattsOf(radio.Radio.Transmission.Channel)) is { Miss: null } found)
             {
                 found.Repeater.Repeater.Wake();
             }
@@ -510,17 +503,17 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         repeater.Repeater.IsReady
         && call.Signal.FrequencyMhz == repeater.Repeater.Configuration.RxFrequencyMhz
         && call.Signal.Digital!.ColorCode == repeater.Repeater.Configuration.ColorCode
-        && QualityAtRepeater(call.Caller, call.Signal.Power, repeater) is not null;
+        && Reaches(call.Caller, call.Signal.Watts, repeater.Position);
 
     /// <summary>The first repeater that a radio can use, or the one that comes closest to it.</summary>
-    private RepeaterCheck? FindRepeater(LabRadio radio, Channel channel, PowerLevel power) =>
-        _repeaters.Select(repeater => Check(radio, channel, power, repeater)).MaxBy(check => check.Miss is { } miss ? (int)miss : int.MaxValue);
+    private RepeaterCheck? FindRepeater(LabRadio radio, Channel channel, decimal watts) =>
+        _repeaters.Select(repeater => Check(radio, channel, watts, repeater)).MaxBy(check => check.Miss is { } miss ? (int)miss : int.MaxValue);
 
     /// <summary>
     /// The radio must reach the repeater, and it must hear the answer. So the two frequencies are crossed (CPS 2.46.1.22),
     /// and the color code is the same (2.46.1.8).
     /// </summary>
-    private RepeaterCheck Check(LabRadio radio, Channel channel, PowerLevel power, LabRepeater repeater)
+    private RepeaterCheck Check(LabRadio radio, Channel channel, decimal watts, LabRepeater repeater)
     {
         var configuration = repeater.Repeater.Configuration;
         if (!repeater.Repeater.IsReady)
@@ -529,19 +522,19 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         }
         if (channel.TxFrequencyMhz != configuration.RxFrequencyMhz)
         {
-            return new(repeater, RepeaterMiss.DifferentUplink, null, channel.TxFrequencyMhz, configuration.RxFrequencyMhz);
+            return new(repeater, RepeaterMiss.DifferentUplink, channel.TxFrequencyMhz, configuration.RxFrequencyMhz);
         }
         if (channel.RxFrequencyMhz != configuration.TxFrequencyMhz)
         {
-            return new(repeater, RepeaterMiss.DifferentDownlink, null, channel.RxFrequencyMhz, configuration.TxFrequencyMhz);
+            return new(repeater, RepeaterMiss.DifferentDownlink, channel.RxFrequencyMhz, configuration.TxFrequencyMhz);
         }
-        if (QualityAtRepeater(radio, power, repeater) is not { } quality || QualityFrom(repeater, radio.Position) is null)
+        if (!Reaches(radio, watts, repeater.Position) || !Reaches(repeater, repeater.Repeater.Watts, radio.Position))
         {
             return new(repeater, RepeaterMiss.OutOfRange);
         }
         return channel.Digital?.ColorCode == configuration.ColorCode
-            ? new(repeater, null, quality)
-            : new(repeater, RepeaterMiss.DifferentColorCode, null, channel.Digital?.ColorCode, configuration.ColorCode);
+            ? new(repeater, null)
+            : new(repeater, RepeaterMiss.DifferentColorCode, channel.Digital?.ColorCode, configuration.ColorCode);
     }
 
     /// <summary>
@@ -556,7 +549,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
             { Tetra.Mode: TetraMode.Tmo } => sender.BaseStation is not { } home ? []
                 : [.. _baseStations.Where(station => station.Station.IsReady && IsSameNetwork(station, home)).Select(station => FromBaseStation(station, call))],
             _ when sender.Radio.UsesRepeater(channel) =>
-                FindRepeater(sender, channel, call.Signal.Power) is { Miss: null } check ? [FromRepeater(check.Repeater, call)] : [],
+                FindRepeater(sender, channel, call.Signal.Watts) is { Miss: null } check ? [FromRepeater(check.Repeater, call)] : [],
             _ => [FromRadio(call)],
         };
         var receivers = _radios
@@ -573,7 +566,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     private RepeaterAnswer AskRepeater(LabRadio radio, Channel channel, Contact contact)
     {
         var signal = Signal.For(radio.Radio, channel, contact);
-        return FindRepeater(radio, channel, signal.Power) switch
+        return FindRepeater(radio, channel, signal.Watts) switch
         {
             { Miss: null, Repeater.Repeater: var repeater } => !repeater.Admits(signal) ? RepeaterAnswer.SlotBusy
                 : repeater.State == RepeaterState.Asleep ? RepeaterAnswer.Asleep
@@ -603,8 +596,9 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         foreach (var result in results)
         {
             result.Broadcast.Call.Record(
-                radio, result.Reception.IsHeard && result != played ? new(MissReason.InAnotherCall) : result.Reception,
-                result.Broadcast.Source);
+                radio,
+                new(result.Reception.IsHeard && result != played ? new(MissReason.InAnotherCall) : result.Reception,
+                    result.Broadcast.Source, result.Broadcast.Reaches(radio.Position)));
         }
         // In TMO, the other calls of the network have their own slots.
         SetActivity(radio.Radio, played is null ? [.. results.Where(result => result.Broadcast.Station is null)] : []);
@@ -613,7 +607,12 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
 
     private static Arrival Receive(LabRadio radio, Broadcast broadcast)
     {
-        var (reception, channel) = Receiver.Judge(broadcast.Signal, broadcast.QualityAt(radio.Position), radio.Radio);
+        // The other radios listen to the repeater of their channel. Nobody plays what a caller sends to it.
+        if (broadcast is { Call.NeedsRelay: true, Source: LabRadio })
+        {
+            return new(broadcast, (new(MissReason.NotRelayed), null));
+        }
+        var (reception, channel) = Receiver.Judge(broadcast.Signal, broadcast.Reaches(radio.Position), radio.Radio);
         return new(broadcast, (CheckRegistration(radio, broadcast, reception), channel));
     }
 
@@ -677,12 +676,14 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     }
 
     /// <summary>Orders results from a clear miss to the best voice.</summary>
-    private static int Rank(Reception reception) => reception.Miss is { } miss ? (int)miss : 100 + (int)reception.Quality!.Value;
+    private static int Rank(Reception reception) => reception.Miss is { } miss ? (int)miss : reception.IsScrambled ? 99 : 100;
 
     /// <summary>A signal at the place where it leaves an antenna.</summary>
     /// <param name="Source">The radio, repeater or base station that sends it.</param>
-    private sealed record Broadcast(LabCall Call, Signal Signal, Func<Position, Quality?> QualityAt, ILabStation Source)
+    private sealed record Broadcast(LabCall Call, Signal Signal, ILabStation Source)
     {
+        public bool Reaches(Position receiver) => Lab.Reaches(Source, Signal.Watts, receiver);
+
         /// <summary>The TETRA base station that sends it, or null.</summary>
         public LabBaseStation? Station => Source as LabBaseStation;
     }

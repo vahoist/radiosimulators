@@ -73,9 +73,10 @@ public sealed class LabCall
     public bool IsCurrent { get; internal set; } = true;
 
     /// <summary>A radio that heard a part of the call keeps that result.</summary>
-    internal void Record(LabRadio radio, Reception reception, ILabStation source)
+    internal void Record(LabRadio radio, CallArrival arrival)
     {
-        _arrivals[radio] = new(reception, source);
+        var reception = arrival.Reception;
+        _arrivals[radio] = arrival;
         if (reception.IsHeard || _receptions.GetValueOrDefault(radio) is not { IsHeard: true })
         {
             _receptions[radio] = reception;
@@ -93,8 +94,8 @@ public sealed class LabCall
 public sealed record CallResult(LabCall Call, Reception Reception);
 
 /// <param name="Source">The radio, repeater or base station whose signal decided the result.</param>
-public sealed record CallArrival(Reception Reception, ILabStation Source);
+/// <param name="IsInRange">The signal arrives at the place of the radio, even if the radio doesn't play it.</param>
+public sealed record CallArrival(Reception Reception, ILabStation Source, bool IsInRange);
 
 /// <summary>One step of a call to a repeater or base station.</summary>
-/// <param name="Quality">How well the station hears the caller, or null for the link between two base stations.</param>
-public sealed record CallRelay(ILabStation From, ILabStation Station, Quality? Quality);
+public sealed record CallRelay(ILabStation From, ILabStation Station);

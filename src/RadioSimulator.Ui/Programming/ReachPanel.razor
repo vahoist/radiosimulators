@@ -3,13 +3,13 @@
     <h2>@Texts["WhoWillHear"]</h2>
     @if (Lab.ExpectRepeater(Source, Channel) is { } check)
     {
-        <p>@Way(check.Repeater.Name, check.Quality, Texts.Explain(check))</p>
+        <p>@Way(check.Repeater.Name, check.Miss is null, Texts.Explain(check))</p>
     }
     else if (Channel.Tetra?.Mode == TetraMode.Tmo)
     {
         if (Lab.ExpectBaseStation(Source, Codeplug.Configuration, Channel) is { } station)
         {
-            <p>@Way(station.Station.Name, station.Quality, Texts.Explain(station))</p>
+            <p>@Way(station.Station.Name, station.Miss is null, Texts.Explain(station))</p>
         }
         else
         {
@@ -65,11 +65,10 @@
 
     private bool NeedsRepeater => Channel.Digital is not null && Channel.RxFrequencyMhz != Channel.TxFrequencyMhz;
 
-    /// <summary>How well the call reaches the station that sends it on.</summary>
-    /// <param name="quality">Null when it doesn't.</param>
-    private RenderFragment Way(string name, Quality? quality, string problem) => quality is null
+    /// <summary>Whether the call reaches the station that sends it on.</summary>
+    private RenderFragment Way(string name, bool isReached, string problem) => !isReached
         ? @<text><span class="badge badge-none">@Texts["NotReceived"]</span> <strong>@name</strong><br />@problem</text>
-        : @<text><ResultBadge Reception="new(null, quality)" /> <strong>@name</strong></text>;
+        : @<text><ResultBadge Reception="new(null)" /> <strong>@name</strong></text>;
 
     private IReadOnlyList<ExpectedReception> Results => Lab.Expect(Source, Codeplug, ZoneIndex, ChannelIndex);
 }

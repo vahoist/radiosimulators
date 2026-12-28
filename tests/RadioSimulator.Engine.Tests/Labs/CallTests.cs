@@ -11,15 +11,12 @@ public class CallTests
 {
     private const string Section = "Section";
     private const string First = TestLab.FirstChannel;
-    private const int GroupAPosition = 2;
-    private const int StudentTwoPosition = 4;
 
     [Fact, Trait(Section, "2.4.1.21")]
     public void Ptt_answers_the_group_during_the_hang_time()
     {
         var lab = new TestLab();
-        var (caller, receiver) = (lab.Add(1), lab.Add(2));
-        caller.Radio.TurnChannelKnob(GroupAPosition);
+        var (caller, receiver) = (lab.Add(1, 0, (First + ".contact", "\"Group A\"")), lab.Add(2));
         caller.Talk();
         caller.StopTalking();
 
@@ -36,8 +33,7 @@ public class CallTests
     public void Ptt_answers_the_caller_of_a_private_call()
     {
         var lab = new TestLab();
-        var (caller, receiver, other) = (lab.Add(1), lab.Add(2), lab.Add(3));
-        caller.Radio.TurnChannelKnob(StudentTwoPosition);
+        var (caller, receiver, other) = (lab.Add(1, 0, (First + ".contact", "\"Student 2\"")), lab.Add(2), lab.Add(3));
         caller.Talk();
         caller.StopTalking();
 
@@ -53,8 +49,7 @@ public class CallTests
     public void Nobody_can_answer_an_all_call()
     {
         var lab = new TestLab();
-        var (caller, receiver) = (lab.Add(1), lab.Add(2));
-        caller.Radio.TurnChannelKnob(3);
+        var (caller, receiver) = (lab.Add(1, 0, (First + ".contact", "\"Everyone\"")), lab.Add(2));
         caller.Talk();
         caller.StopTalking();
 

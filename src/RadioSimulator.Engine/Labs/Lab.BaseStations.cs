@@ -3,6 +3,8 @@ using RadioSimulator.Engine.BaseStations;
 using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Radios;
 
+using Range = RadioSimulator.Engine.Air.Range;
+
 namespace RadioSimulator.Engine.Labs;
 
 /// <summary>
@@ -16,7 +18,7 @@ public sealed partial class Lab
     /// <summary>How long a radio takes to register at a base station. The time is ours.</summary>
     public static readonly TimeSpan RegistrationTime = TimeSpan.FromSeconds(1);
 
-    private static readonly Position[] BaseStationPlaces = [new(5, 1.5), new(5, 10.5)];
+    private static readonly Position[] BaseStationPlaces = [new(10, 9), new(12.8, 9)];
 
     private readonly List<LabBaseStation> _baseStations = [];
     private readonly Dictionary<LabRadio, ITimer> _registrations = [];
@@ -67,27 +69,23 @@ public sealed partial class Lab
     public BaseStationCheck? ExpectBaseStation(LabRadio radio, RadioConfiguration configuration, Channel channel) =>
         channel.Tetra?.Mode == TetraMode.Tmo
             ? _baseStations.Select(station => Check(radio, configuration.Tetra!, station))
-                .MaxBy(check => check.Miss is { } miss ? (int)miss : 100 + (int)check.Quality!.Value)
+                .MaxBy(check => check.Miss is { } miss ? (int)miss : 1000 - radio.Position.DistanceTo(check.Station.Position))
             : null;
 
     private BaseStationCheck Check(LabRadio radio, TetraNetwork network, LabBaseStation station)
     {
         var settings = station.Station.Configuration;
-        var quality = QualityBetween(radio, station);
         BaseStationMiss? miss = !station.Station.IsReady ? BaseStationMiss.Off
             : (network.Mcc, network.Mnc) != (settings.Mcc, settings.Mnc) ? BaseStationMiss.AnotherNetwork
-            : quality is null ? BaseStationMiss.OutOfRange
+            : !Reach(radio, station) ? BaseStationMiss.OutOfRange
             : null;
-        return new(station, miss, miss is null ? quality : null, $"{network.Mcc}-{network.Mnc}", $"{settings.Mcc}-{settings.Mnc}");
+        return new(station, miss, $"{network.Mcc}-{network.Mnc}", $"{settings.Mcc}-{settings.Mnc}");
     }
 
-    /// <summary>The weaker one of the two directions counts.</summary>
-    private Quality? QualityBetween(LabRadio radio, LabBaseStation station)
-    {
-        var distance = radio.Position.DistanceTo(station.Position);
-        return Worse(
-            Rules.Rate(Link.RadioToRepeater, PowerLevel.High, distance), Rules.Rate(Link.RepeaterToRadio, PowerLevel.High, distance));
-    }
+    /// <summary>Both directions count.</summary>
+    private static bool Reach(LabRadio radio, LabBaseStation station) =>
+        Reaches(station, BaseStation.Watts, radio.Position)
+        && Reaches(radio, Range.WattsOf(radio.Radio.Model.Bands, 0, PowerLevel.High), station.Position);
 
     /// <summary>Radios in TMO look for a base station, and lose it when it no longer answers.</summary>
     private void UpdateNetwork()
@@ -174,26 +172,21 @@ public sealed partial class Lab
     private static bool IsSameNetwork(LabBaseStation one, LabBaseStation two) =>
         (one.Station.Configuration.Mcc, one.Station.Configuration.Mnc) == (two.Station.Configuration.Mcc, two.Station.Configuration.Mnc);
 
-    private Broadcast FromBaseStation(LabBaseStation station, LabCall call)
-    {
-        var quality = call.Caller.BaseStation is { } home ? QualityBetween(call.Caller, home) : null;
-        return new Broadcast(
-            call,
-            call.Signal with { FrequencyMhz = station.Station.Configuration.TxFrequencyMhz },
-            receiver => Worse(quality, Rules.Rate(Link.RepeaterToRadio, PowerLevel.High, station.Position.DistanceTo(receiver))),
-            station);
-    }
+    private static Broadcast FromBaseStation(LabBaseStation station, LabCall call) => new(
+        call,
+        call.Signal with { FrequencyMhz = station.Station.Configuration.TxFrequencyMhz, Watts = BaseStation.Watts },
+        station);
 
     /// <summary>A radio hears a call in TMO only through the base station where it is registered.</summary>
     private static Reception CheckRegistration(LabRadio radio, Broadcast broadcast, Reception reception)
     {
         if (broadcast.Station is not { } station || station == radio.BaseStation
-            || reception.Miss is MissReason.RadioOff or MissReason.UnprogrammedChannel or MissReason.DifferentTechnology or MissReason.DifferentTetraMode)
+            || reception.Miss is MissReason.RadioOff or MissReason.UnprogrammedChannel or MissReason.OutOfRange or MissReason.DifferentTechnology or MissReason.DifferentTetraMode)
         {
             return reception;
         }
         var (sent, own) = (station.Station.Configuration, radio.Radio.Configuration.Tetra!);
-        return new(MissReason.NotRegistered, null, $"{sent.Mcc}-{sent.Mnc}", $"{own.Mcc}-{own.Mnc}");
+        return new(MissReason.NotRegistered, $"{sent.Mcc}-{sent.Mnc}", $"{own.Mcc}-{own.Mnc}");
     }
 
     private RepeaterAnswer AskNetwork(LabRadio radio, Channel channel, Contact contact) =>
@@ -213,11 +206,10 @@ public sealed partial class Lab
             from item in zone.Channels
             let station = ExpectBaseStation(other, other.Radio.Configuration, item)
             let isReached = station is { Miss: null } && IsSameNetwork(station.Station, home.Station)
-            let quality = isReached ? Worse(home.Quality, station!.Quality) : Quality.Good
-            let judged = Receiver.Judge(signal, quality, new Listener(other.Radio.Configuration, item, false, false))
+            let judged = Receiver.Judge(signal, true, new Listener(other.Radio.Configuration, item, false, false))
             let isMissing = !isReached && item.Tetra?.Mode == TetraMode.Tmo
             let own = other.Radio.Configuration.Tetra
-            let reception = isMissing ? new(MissReason.NotRegistered, null, home.StationNetwork, $"{own.Mcc}-{own.Mnc}") : judged
+            let reception = isMissing ? new(MissReason.NotRegistered, home.StationNetwork, $"{own.Mcc}-{own.Mnc}") : judged
             select new ExpectedReception(other, zone, item, reception)).MaxBy(result => Rank(result.Reception))!)];
     }
 

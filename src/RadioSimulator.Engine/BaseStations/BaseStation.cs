@@ -23,6 +23,9 @@ public sealed class BaseStation(BaseStationConfiguration configuration, TimeProv
 
     public BaseStationState State { get; private set; }
 
+    /// <summary>The station is not a real model, so its power is ours.</summary>
+    public const decimal Watts = 25;
+
     public bool IsReady => State == BaseStationState.Ready;
 
     /// <summary>Slots 2 to 4. The network gives one of them to each call.</summary>

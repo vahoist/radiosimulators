@@ -31,10 +31,10 @@ public sealed class LabSession
     /// <summary>The text of a saved lab that this version can't open, or null. It isn't overwritten without the user's wish.</summary>
     public string? UnreadableJson { get; private set; }
 
-    /// <summary>The radio that the user works with, or null when the lab is empty.</summary>
-    public LabRadio? Selected
+    /// <summary>The radio, repeater or base station that the user works with, or null when the lab is empty.</summary>
+    public ILabStation? Selected
     {
-        get => field is not null && Lab.Radios.Contains(field) ? field : Lab.Radios.FirstOrDefault();
+        get => field is not null && Lab.Stations.Contains(field) ? field : Lab.Stations.FirstOrDefault();
         set;
     }
 

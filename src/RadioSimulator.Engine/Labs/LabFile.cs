@@ -16,6 +16,16 @@ public sealed record LabFile(
     public const int MaxNameLength = 24;
     private const int FormatVersion = 1;
 
+    /// <summary>In version 1 of the samples, all digital direct channels had one frequency, so radios on different channels heard each other.</summary>
+    private const int SamplesVersion = 2;
+
+    private const decimal SharedFrequency = 446.025m;
+
+    private static readonly Dictionary<string, decimal> OwnFrequencies = new()
+    {
+        ["Group A"] = 446.05m, ["Everyone"] = 446.075m, ["Student 1"] = 446.125m, ["Student 2"] = 446.125m,
+    };
+
     public static LabFile Of(Lab lab) => new(
         [.. lab.Radios.Select(SavedRadio.Of)],
         [.. lab.Repeaters.Select(repeater => new SavedRepeater(
@@ -30,6 +40,7 @@ public sealed record LabFile(
     public string ToJson() => new JsonObject
     {
         ["formatVersion"] = FormatVersion,
+        ["samplesVersion"] = SamplesVersion,
         ["radios"] = new JsonArray([.. Radios.Select(WriteRadio)]),
         ["repeaters"] = new JsonArray([.. Repeaters.Select(repeater => new JsonObject
         {
@@ -75,7 +86,8 @@ public sealed record LabFile(
 
     private static LabFile ReadLab(FieldReader file)
     {
-        var radios = file.Objects("radios", ReadRadio);
+        var hasOldSamples = file.WholeNumber("samplesVersion", 1, SamplesVersion, fallback: 1) < SamplesVersion;
+        var radios = file.Objects("radios", radio => ReadRadio(radio, hasOldSamples));
         if (radios.Count > Lab.MaxRadios)
         {
             file.Report("radios", ProblemKind.TooMany, Lab.MaxRadios);
@@ -96,8 +108,8 @@ public sealed record LabFile(
     }
 
     private static Position ReadPosition(FieldReader station) => new(
-        (double)station.Number("x", 0, (decimal)Lab.MapSize.X, step: null),
-        (double)station.Number("y", 0, (decimal)Lab.MapSize.Y, step: null));
+        (double)station.Number("x", (decimal)Lab.MapStart.X, (decimal)Lab.MapEnd.X, step: null),
+        (double)station.Number("y", (decimal)Lab.MapStart.Y, (decimal)Lab.MapEnd.Y, step: null));
 
     private static T? ReadModel<T>(FieldReader station, IReadOnlyList<T> models, Func<T, string> nameOf) where T : class
     {
@@ -147,7 +159,37 @@ public sealed record LabFile(
         return codeplug is null ? null : new(name, position, isOn, codeplug);
     }
 
-    private static SavedRadio? ReadRadio(FieldReader radio)
+    /// <summary>Gives the channels of the old samples their own frequencies. Channels with other names or frequencies stay as they are.</summary>
+    private static string SeparateChannels(string json)
+    {
+        var configuration = ParseConfiguration(json);
+        if (configuration is not JsonObject { } root || root["zones"] is not JsonArray zones)
+        {
+            return json;
+        }
+        var channels = zones.OfType<JsonObject>()
+            .Where(zone => IsText(zone["name"], "Direct"))
+            .SelectMany(zone => zone["channels"] as JsonArray ?? [])
+            .OfType<JsonObject>();
+        foreach (var channel in channels)
+        {
+            if (channel["name"] is JsonValue name && name.TryGetValue(out string? text) && OwnFrequencies.TryGetValue(text, out var frequency)
+                && IsShared(channel["rxFrequencyMhz"]) && IsShared(channel["txFrequencyMhz"]))
+            {
+                channel["rxFrequencyMhz"] = frequency;
+                channel["txFrequencyMhz"] = frequency;
+            }
+        }
+        return configuration.ToJsonString(new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+
+        static bool IsText(JsonNode? node, string expected) =>
+            node is JsonValue value && value.TryGetValue(out string? text) && text == expected;
+
+        static bool IsShared(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue(out decimal number) && number == SharedFrequency;
+    }
+
+    private static SavedRadio? ReadRadio(FieldReader radio, bool hasOldSamples)
     {
         var name = radio.Text("name", MaxNameLength);
         var model = ReadModel(radio, RadioModels.All, model => model.Name);
@@ -162,7 +204,7 @@ public sealed record LabFile(
             return null;
         }
 
-        var (codeplug, problems) = Codeplug.Read(json, model);
+        var (codeplug, problems) = Codeplug.Read(hasOldSamples ? SeparateChannels(json) : json, model);
         ReportInside(radio, problems);
         if (codeplug is null)
         {

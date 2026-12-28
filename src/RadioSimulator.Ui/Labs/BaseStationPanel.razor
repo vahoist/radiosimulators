@@ -29,7 +29,7 @@
         <button type="button" @onclick="OnProgram">@Texts["ProgramThis", Station.Name]</button>
         <button type="button" @onclick="() => Lab.Remove(Station)">@Texts["RemoveBaseStation"]</button>
     </p>
-    <details>
+    <details open>
         <summary>@Texts["BaseStationSettings"]</summary>
         <dl class="setting-list">
             <div><dt>@Texts["NetworkCode"]</dt><dd>@Settings.Mcc-@Settings.Mnc</dd></div>

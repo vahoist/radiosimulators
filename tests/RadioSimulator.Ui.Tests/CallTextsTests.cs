@@ -9,15 +9,13 @@ public class CallTextsTests
     [Theory]
     [MemberData(nameof(Reasons))]
     public void Every_miss_has_a_reason_and_an_explanation(MissReason miss) =>
-        AssertTexts(new(miss, null, Sent: 1, Expected: 2));
+        AssertTexts(new(miss, Sent: 1, Expected: 2));
 
     [Theory]
-    [InlineData(Quality.Good, false)]
-    [InlineData(Quality.Moderate, false)]
-    [InlineData(Quality.Bad, false)]
-    [InlineData(Quality.Bad, true)]
-    public void Every_quality_has_a_reason_and_an_explanation(Quality quality, bool isScrambled) =>
-        AssertTexts(new(null, quality) { IsScrambled = isScrambled });
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_received_call_has_a_reason_and_an_explanation(bool isScrambled) =>
+        AssertTexts(new(null) { IsScrambled = isScrambled });
 
     public static TheoryData<MissReason> Reasons => new(Enum.GetValues<MissReason>());
 
@@ -28,7 +26,7 @@ public class CallTextsTests
         var repeater = lab.AddNewRepeater("Repeater {0}");
 
         RepeaterMiss?[] misses = [null, .. Enum.GetValues<RepeaterMiss>()];
-        Assert.All(misses, miss => Assert.Contains("Repeater 1", TestTexts.Localizer.Explain(new RepeaterCheck(repeater, miss, null, 1, 2))));
+        Assert.All(misses, miss => Assert.Contains("Repeater 1", TestTexts.Localizer.Explain(new RepeaterCheck(repeater, miss, 1, 2))));
         Assert.NotEmpty(TestTexts.Localizer.Explain((RepeaterCheck?)null));
         lab.Dispose();
     }
@@ -40,7 +38,7 @@ public class CallTextsTests
         var station = lab.AddNewBaseStation("Base {0}");
 
         BaseStationMiss?[] misses = [null, .. Enum.GetValues<BaseStationMiss>()];
-        Assert.All(misses, miss => Assert.Contains("Base 1", TestTexts.Localizer.Explain(new BaseStationCheck(station, miss, null, "1-1", "1-2"))));
+        Assert.All(misses, miss => Assert.Contains("Base 1", TestTexts.Localizer.Explain(new BaseStationCheck(station, miss, "1-1", "1-2"))));
         Assert.NotEmpty(TestTexts.Localizer.Explain((BaseStationCheck?)null));
     }
 

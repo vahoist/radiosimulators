@@ -5,6 +5,7 @@ A lab file (`.trbosim`) is a JSON file with all radios of a lab. The browser kee
 | Field | Value |
 | --- | --- |
 | `formatVersion` | `1`, required |
+| `samplesVersion` | `2`. Without it, the channels "Group A", "Everyone", "Student 1" and "Student 2" of the first samples get their own frequencies |
 | `radios` | List, up to 8 |
 | `repeaters` | List, up to 2, optional |
 | `baseStations` | List of TETRA base stations, up to 2, optional |
@@ -15,8 +16,8 @@ A lab file (`.trbosim`) is a JSON file with all radios of a lab. The browser kee
 | --- | --- | --- |
 | `name` | Text, up to 24 characters | Required |
 | `model` | `DP4400e`, `DP4800e`, `DM4600e`, `R7`, `R7a`, `HP785`, `PD505`, `PT580H Plus` | Required |
-| `x` | 0–20. Kilometres from the left side of the map | Required |
-| `y` | 0–12. Kilometres from the top of the map | Required |
+| `x` | -50–70. Kilometres from left to right. 10 is the middle of the map | Required |
+| `y` | -30–42. Kilometres from top to bottom. 6 is the middle of the map | Required |
 | `volume` | 0–10. 0 means that the radio is off, unless it has a power key | Required |
 | `isOn` | `true`, `false`. Only for a radio with a power key | `true` |
 | `zone` | Number of the selected zone, starting at 1 | 1 |

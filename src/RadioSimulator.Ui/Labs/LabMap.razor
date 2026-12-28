@@ -2,37 +2,50 @@
 @implements IAsyncDisposable
 @inject IJSRuntime Js
 
+<div class="map-widths" role="group" aria-label="@Texts["MapWidth"]">
+    <span>@Texts["MapWidth"]:</span>
+    @foreach (var width in Widths)
+    {
+        <button type="button" aria-pressed="@(width == Width ? "true" : "false")" disabled="@(width < SmallestWidth)" @onclick="() => _width = width">
+            @Texts["Kilometres", width]
+        </button>
+    }
+</div>
 <div class="map" @ref="_map">
-    <svg viewBox="0 0 @Lab.MapSize.X @Lab.MapSize.Y" aria-hidden="true">
+    <svg viewBox="@Number(Start.X) @Number(Start.Y) @Number(Width) @Number(Height)" aria-hidden="true">
         @foreach (var station in Lab.Stations.Where(station => station is not LabRadio && station != ZoneCenter))
         {
-            if (Lab.ZoneOf(station) is { } outline)
+            if (Lab.RangeOf(station) is { } border)
             {
-                @Circle("range-other", station, outline.Bad)
+                @Circle("range-other", station, border)
             }
         }
-        @if (ZoneCenter is { } center && Lab.ZoneOf(center) is { } zone)
+        @if (ZoneCenter is { } center && Lab.RangeOf(center) is { } radius)
         {
-            @Circle("range-bad", center, zone.Bad)
-            @Circle("range-moderate", center, zone.Moderate)
-            @Circle("range-good", center, zone.Good)
-            @if (Reach is { } reach)
+            @Circle("range-zone", center, radius)
+            @if (Reach is { } inner)
             {
-                @Circle("range-reach", center, reach)
+                @Circle("range-reach", center, inner)
             }
         }
         @foreach (var path in Paths)
         {
+            var (from, to) = (path.From.Position, path.To.Position);
             <line class="path @path.Class @(IsCallActive ? "path-active" : "")"
-                  x1="@Number(path.From.Position.X)" y1="@Number(path.From.Position.Y)" x2="@Number(path.To.Position.X)" y2="@Number(path.To.Position.Y)" />
+                  x1="@Number(from.X)" y1="@Number(from.Y)" x2="@Number(to.X)" y2="@Number(to.Y)" />
+            @if (path.Class == Blocked)
+            {
+                var (x, y, half) = ((from.X + to.X) / 2, (from.Y + to.Y) / 2, Width / 100);
+                <path class="path-cross" d="M @Number(x - half) @Number(y - half) l @Number(2 * half) @Number(2 * half) m 0 @Number(-2 * half) l @Number(-2 * half) @Number(2 * half)" />
+            }
         }
     </svg>
     @foreach (var station in Lab.Stations)
     {
         <button type="button" @key="station" class="marker @(station == Selected ? "marker-selected" : station is not LabRadio ? "marker-repeater" : "")"
                 data-id="@station.Id" aria-pressed="@(station == Selected ? "true" : "false")"
-                style="left: @Percent(station.Position.X / Lab.MapSize.X); top: @Percent(station.Position.Y / Lab.MapSize.Y)"
-                @onclick="() => SelectAsync(station)">
+                style="left: @Percent((station.Position.X - Start.X) / Width); top: @Percent((station.Position.Y - Start.Y) / Height)"
+                @onclick="() => OnSelect.InvokeAsync(station)">
             <strong>@station.Name</strong>
             @if (Selected is not null && station != Selected)
             {
@@ -46,33 +59,46 @@
     }
 </div>
 <ul class="map-legend">
-    <li><i class="path-good"></i>@Texts["QualityGood"]</li>
-    <li><i class="path-moderate"></i>@Texts["QualityModerate"]</li>
-    <li><i class="path-bad"></i>@Texts["QualityBad"]</li>
-    <li><i class="path-none"></i>@Texts["NotReceived"]</li>
+    <li><i class="path-received"></i>@Texts["Received"]</li>
+    <li><i class="path-blocked"></i>@Texts["InRangeNotReceived"]</li>
+    <li><i class="path-far"></i>@Texts["OutOfRange"]</li>
 </ul>
 @foreach (var blocked in Lab.Radios.Where(radio => radio.Radio.TransmitBlock is not null))
 {
     <p @key="blocked"><strong>@blocked.Name</strong>: <TransmitProblem Lab="Lab" Radio="blocked" /></p>
 }
-@if (ZoneCenter is not null)
+@if (ZoneCenter is { } middle)
 {
     <p class="hint">
-        @Texts["MapHint"] @(ZoneCenter is LabRadio ? Texts["ZoneOfRadio", ZoneCenter.Name] : Texts["ZoneOfStation", ZoneCenter.Name])
-        @if (Reach is not null)
+        @Texts["MapHint", Width / 20]
+        @if (Lab.RangeOf(middle) is { } range)
         {
-            @(" " + Texts["ZoneReach", Focus!.Name, ZoneCenter.Name])
+            @(" " + Texts["ZoneOf", middle.Name, range])
         }
-        @if (Lab.Stations.Any(station => station is not LabRadio && station != ZoneCenter && Lab.ZoneOf(station) is not null))
+        @if (Reach is { } reach)
+        {
+            @(" " + Texts["ZoneReach", Focus!.Name, middle.Name, reach])
+        }
+        @if (Lab.Stations.Any(station => station is not LabRadio && station != middle && Lab.RangeOf(station) is not null))
         {
             @(" " + Texts["ZoneOfOthers"])
         }
-        @(" " + Texts["QualityNote"])
+        @(" " + Texts["RangeNote"])
     </p>
 }
 
 @code {
-    private const double Step = 0.5;
+    private const string Received = "path-received";
+    private const string Blocked = "path-blocked";
+    private const string Far = "path-far";
+
+    /// <summary>In kilometres. The middle of the map stays the same, and the widest one shows the whole map.</summary>
+    private static readonly double[] Widths = [20, 60, Lab.MapEnd.X - Lab.MapStart.X];
+
+    private static readonly Position Middle = new((Lab.MapStart.X + Lab.MapEnd.X) / 2, (Lab.MapStart.Y + Lab.MapEnd.Y) / 2);
+    private static readonly double HeightToWidth = (Lab.MapEnd.Y - Lab.MapStart.Y) / (Lab.MapEnd.X - Lab.MapStart.X);
+
+    private double _width = Widths[0];
 
     private ElementReference _map;
     private DotNetObjectReference<LabMap>? _self;
@@ -82,33 +108,45 @@
     public required Lab Lab { get; set; }
 
     [Parameter]
-    public LabRadio? Selected { get; set; }
+    public ILabStation? Selected { get; set; }
 
     [Parameter]
-    public EventCallback<LabRadio> OnSelect { get; set; }
+    public EventCallback<ILabStation> OnSelect { get; set; }
 
     /// <param name="x">From 0 on the left to 1 on the right.</param>
     /// <param name="y">From 0 at the top to 1 at the bottom.</param>
     [JSInvokable]
     public void MoveTo(int id, double x, double y) =>
-        Move(id, _ => new(Math.Round(x * Lab.MapSize.X, 1), Math.Round(y * Lab.MapSize.Y, 1)));
+        Move(id, _ => new(Math.Round(Start.X + x * Width, 1), Math.Round(Start.Y + y * Height, 1)));
 
     [JSInvokable]
     public void MoveBy(int id, int stepsRight, int stepsDown) =>
-        Move(id, position => new(position.X + stepsRight * Step, position.Y + stepsDown * Step));
+        Move(id, position => new(position.X + stepsRight * Width / 40, position.Y + stepsDown * Width / 40));
 
     private bool IsCallActive => Lab.ShownCalls.Any(call => call.IsActive);
 
-    /// <summary>The radio whose zone matters now: the one that talks, or else the selected one.</summary>
-    private LabRadio? Focus => Lab.ShownCalls.FirstOrDefault(call => call.IsActive)?.Caller ?? Selected;
+    /// <summary>The smallest width that hides no station.</summary>
+    private double SmallestWidth => Widths.FirstOrDefault(
+        width => Lab.Stations.All(station =>
+            Math.Abs(station.Position.X - Middle.X) <= width / 2 && Math.Abs(station.Position.Y - Middle.Y) <= width * HeightToWidth / 2),
+        Widths[^1]);
 
-    private ILabStation? ZoneCenter => Focus is { } radio ? Lab.RelayOf(radio) ?? radio : null;
+    private double Width => Math.Max(_width, SmallestWidth);
 
-    /// <summary>How far the radio reaches its repeater, when that is less than the zone of the repeater.</summary>
+    private double Height => Width * HeightToWidth;
+
+    private Position Start => new(Middle.X - Width / 2, Middle.Y - Height / 2);
+
+    /// <summary>The radio whose range matters now: the one that talks, or else the selected one.</summary>
+    private LabRadio? Focus => Lab.ShownCalls.FirstOrDefault(call => call.IsActive)?.Caller ?? Selected as LabRadio;
+
+    private ILabStation? ZoneCenter => Focus is { } radio ? Lab.RelayOf(radio) ?? radio : Selected;
+
+    /// <summary>How far the radio reaches its repeater, when that is less than the range of the repeater.</summary>
     private double? Reach =>
-        ZoneCenter is not (null or LabRadio) && Lab.ReachToRelay(Focus!) is var reach && reach < Lab.ZoneOf(ZoneCenter)?.Bad ? reach : null;
+        Focus is { } radio && ZoneCenter is { } center and not LabRadio && Lab.RangeOf(radio) is { } reach && reach < Lab.RangeOf(center) ? reach : null;
 
-    /// <summary>The way of each call, and the ways that don't work because of the distance or a missing repeater.</summary>
+    /// <summary>The way of each call, and the ways that don't work.</summary>
     private IEnumerable<MapPath> Paths
     {
         get
@@ -117,35 +155,37 @@
             {
                 foreach (var relay in call.Relays)
                 {
-                    yield return new(relay.From, relay.Station, relay.Quality is null ? "path-network" : ClassOf(relay.Quality));
+                    yield return new(relay.From, relay.Station, Received);
                 }
-                foreach (var (radio, arrival) in call.Arrivals)
+                foreach (var (radio, arrival) in call.Arrivals.Where(item => item.Value.Reception.Miss != MissReason.NotRelayed))
                 {
-                    if (arrival.Reception.IsHeard || arrival.Reception.Miss == MissReason.OutOfRange)
+                    yield return new(arrival.Source, radio, arrival switch
                     {
-                        yield return new(arrival.Source, radio, ClassOf(arrival.Reception.Quality));
-                    }
+                        { Reception.IsHeard: true } => Received,
+                        { IsInRange: true } => Blocked,
+                        _ => Far,
+                    });
                 }
                 if (IsLost(call) && Lab.CheckRepeater(call.Caller) is { } check)
                 {
-                    yield return new(call.Caller, check.Repeater, ClassOf(null));
+                    yield return new(call.Caller, check.Repeater, ClassOf(check));
                 }
             }
             foreach (var radio in Lab.Radios)
             {
-                ILabStation? missed = radio.Radio.TransmitBlock switch
+                if (radio.Radio.TransmitBlock == TransmitBlock.NoRepeater && Lab.CheckRepeater(radio) is { } check)
                 {
-                    TransmitBlock.NoRepeater => Lab.CheckRepeater(radio)?.Repeater,
-                    TransmitBlock.NoNetwork => Lab.CheckBaseStation(radio)?.Station,
-                    _ => null,
-                };
-                if (missed is not null)
+                    yield return new(radio, check.Repeater, ClassOf(check));
+                }
+                if (radio.Radio.TransmitBlock == TransmitBlock.NoNetwork && Lab.CheckBaseStation(radio) is { } network)
                 {
-                    yield return new(radio, missed, ClassOf(null));
+                    yield return new(radio, network.Station, network.Miss == BaseStationMiss.OutOfRange ? Far : Blocked);
                 }
             }
         }
     }
+
+    private static string ClassOf(RepeaterCheck check) => check.Miss == RepeaterMiss.OutOfRange ? Far : Blocked;
 
     /// <summary>The caller has moved away from its repeater, or the repeater has gone.</summary>
     private static bool IsLost(LabCall call) => call.NeedsRelay && call.Relays.Count == 0;
@@ -174,20 +214,10 @@
         return result switch
         {
             { Call: null } => null,
-            { Reception.IsHeard: false } when IsLost(result.Call) =>
-                new("none", "✕", Texts["NotReceived"], Texts.Explain(Lab.CheckRepeater(result.Call.Caller))),
             { Reception: var reception } => new(
-                ClassOf(reception.Quality)["path-".Length..], reception.IsHeard ? "✓" : "✕", Texts.OnMap(reception), Texts.Reason(result.Call, reception)),
+                reception.IsHeard ? "good" : "none", reception.IsHeard ? "✓" : "✕", Texts.OnMap(reception), Texts.Reason(result.Call, reception)),
         };
     }
-
-    private static string ClassOf(Quality? quality) => quality switch
-    {
-        Quality.Good => "path-good",
-        Quality.Moderate => "path-moderate",
-        Quality.Bad => "path-bad",
-        _ => "path-none",
-    };
 
     private static RenderFragment Circle(string name, ILabStation center, double kilometres) =>
         @<circle class="@name" cx="@Number(center.Position.X)" cy="@Number(center.Position.Y)" r="@Number(kilometres)" />;
@@ -218,9 +248,6 @@
             Lab.Move(station, place(station.Position));
         }
     }
-
-    private Task SelectAsync(ILabStation station) =>
-        station is LabRadio radio ? OnSelect.InvokeAsync(radio) : Task.CompletedTask;
 
     private static string Number(double value) => value.ToString(CultureInfo.InvariantCulture);
 
