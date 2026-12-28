@@ -795,6 +795,9 @@
   <data name="CallInLab" xml:space="preserve">
     <value>Для вызовов между радиостанциями откройте лабораторию.</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Меню</value>
+  </data>
   <data name="Home" xml:space="preserve">
     <value>Главная</value>
   </data>
