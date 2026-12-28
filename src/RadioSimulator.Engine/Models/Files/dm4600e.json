@@ -16,6 +16,7 @@
     {"kind": "p3", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
     {"kind": "p4", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
     {"kind": "menuKeys", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
+    {"kind": "endKey", "label": "Home", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
     {"kind": "channelKeys", "label": "Channel Up/Down", "source": {"manual": "userGuide", "section": "5 Radio Overview, Table 6, pp. 23–24"}},
     {"kind": "ptt", "source": {"manual": "userGuide", "section": "11.1 Making Calls on the Radio"}},
     {"kind": "keypad", "label": "RMN5127 keypad microphone", "source": {"manual": "userGuide", "section": "5.1 Keypad Microphone Overview, p. 25"}}

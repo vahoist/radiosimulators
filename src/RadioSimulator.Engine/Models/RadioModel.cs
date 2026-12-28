@@ -11,6 +11,7 @@ namespace RadioSimulator.Engine.Models;
 /// <param name="SmartKnob">Null when a press of the Smart Knob switches it to the channels, or when there is no such knob.</param>
 /// <param name="PasswordEntry">Null when the model has no power-on password.</param>
 /// <param name="Parameters">Technical data for the user to read. The simulator doesn't use it.</param>
+/// <param name="Charger">What the light of the charger shows. Empty for a radio that works from a vehicle.</param>
 /// <param name="Menu">Empty when the model has no menu.</param>
 /// <param name="Shortcuts">What the number keys do besides entering text.</param>
 public sealed record RadioModel(
@@ -28,6 +29,7 @@ public sealed record RadioModel(
     PasswordEntry? PasswordEntry,
     IReadOnlyList<TechnicalParameter> Parameters,
     IReadOnlyList<LedRule> Led,
+    IReadOnlyList<ChargerRule> Charger,
     IReadOnlyList<MenuEntry> Menu,
     IReadOnlyList<KeypadShortcut> Shortcuts)
 {
@@ -89,6 +91,9 @@ public enum ControlKind
 
     /// <summary>Up and Down also change the channel when no menu is open.</summary>
     ChannelKeys,
+
+    /// <summary>The key that leads back to the home screen: End or Home.</summary>
+    EndKey,
 
     /// <summary>The Up key of the menu, when it can also be programmed.</summary>
     Up,
@@ -259,6 +264,39 @@ public enum LedState
 
     /// <summary>The battery is nearly empty. No key is needed to see it.</summary>
     BatteryWarning,
+}
+
+/// <param name="OtherColor">The second colour of a light that changes between two, or null.</param>
+public sealed record ChargerRule(ChargerState State, LedColor Color, LedColor? OtherColor, LedPattern Pattern, Source Source);
+
+/// <summary>What the light of a charger can tell the user.</summary>
+public enum ChargerState
+{
+    /// <summary>The charger has just got power.</summary>
+    PoweringUp,
+
+    /// <summary>The charger is ready, and has no battery.</summary>
+    Empty,
+
+    /// <summary>The battery or the charger is too hot or too cold, or the battery's voltage is too low.</summary>
+    WaitingToCharge,
+
+    Charging,
+    ChargedTo85,
+    ChargedTo90,
+    ChargingSlowly,
+    ChargedTo95,
+    Charged,
+
+    /// <summary>The charger measures or reconditions the battery.</summary>
+    Calibrating,
+
+    CalibrationNeeded,
+
+    /// <summary>The battery still works, but not for much longer.</summary>
+    BatteryIsOld,
+
+    Failed,
 }
 
 public enum LedColor { Green, Yellow, Orange, Red }

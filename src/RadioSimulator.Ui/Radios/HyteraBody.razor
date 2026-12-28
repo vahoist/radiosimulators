@@ -26,11 +26,11 @@
     }
     @foreach (var key in SideKeys)
     {
-        <HoldButton Radio="Radio" Control="key.Control" Label="@LabelOf(key.Control)" Style="@Area(0, key.Y - 3, 42, key.Height + 6)" />
+        <HoldButton Radio="Radio" Control="key.Control" Number="left" Label="@LabelOf(key.Control)" Style="@Area(0, key.Y - 3, 42, key.Height + 6)" />
     }
     @if (EmergencyKey is { } emergencyKey)
     {
-        <HoldButton Radio="Radio" Control="ControlKind.Emergency" Label="@LabelOf(ControlKind.Emergency)" Style="@Area(emergencyKey.X - 5, 160, emergencyKey.Width + 10, 44)" />
+        <HoldButton Radio="Radio" Control="ControlKind.Emergency" Number="top" Label="@LabelOf(ControlKind.Emergency)" Style="@Area(emergencyKey.X - 5, 160, emergencyKey.Width + 10, 44)" />
     }
     @Front
 </div>

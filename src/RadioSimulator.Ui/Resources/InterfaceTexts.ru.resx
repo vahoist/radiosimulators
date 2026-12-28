@@ -1620,4 +1620,76 @@
   <data name="TryAgain" xml:space="preserve">
     <value>Попробовать ещё раз</value>
   </data>
+  <data name="Number" xml:space="preserve">
+    <value>№</value>
+  </data>
+  <data name="ArrowKeys" xml:space="preserve">
+    <value>Клавиши со стрелками</value>
+  </data>
+  <data name="NumberKeys" xml:space="preserve">
+    <value>Цифровые клавиши</value>
+  </data>
+  <data name="ArrowKeysUse" xml:space="preserve">
+    <value>Перемещение по меню</value>
+  </data>
+  <data name="MenuOkUse" xml:space="preserve">
+    <value>Открывает меню или выбирает</value>
+  </data>
+  <data name="BackUse" xml:space="preserve">
+    <value>На шаг назад</value>
+  </data>
+  <data name="EndUse" xml:space="preserve">
+    <value>Возврат на главный экран</value>
+  </data>
+  <data name="NumberKeysUse" xml:space="preserve">
+    <value>Ввод цифр и текста</value>
+  </data>
+  <data name="ChargerLight" xml:space="preserve">
+    <value>Индикатор зарядного устройства</value>
+  </data>
+  <data name="ChargerNote" xml:space="preserve">
+    <value>Этот индикатор находится на зарядном устройстве, а не на радиостанции.</value>
+  </data>
+  <data name="NoCharger" xml:space="preserve">
+    <value>Эта радиостанция питается от автомобиля, поэтому зарядного устройства у неё нет.</value>
+  </data>
+  <data name="LightRedAndGreen" xml:space="preserve">
+    <value>Попеременно красный и зелёный</value>
+  </data>
+  <data name="LightOrangeAndGreen" xml:space="preserve">
+    <value>Попеременно оранжевый и зелёный</value>
+  </data>
+  <data name="ChargerPoweringUp" xml:space="preserve">
+    <value>Зарядное устройство включается (около секунды)</value>
+  </data>
+  <data name="ChargerEmpty" xml:space="preserve">
+    <value>В зарядном устройстве нет аккумулятора</value>
+  </data>
+  <data name="ChargerWaiting" xml:space="preserve">
+    <value>Ожидание зарядки: аккумулятор слишком горячий, холодный или разряженный, либо устройство слишком горячее</value>
+  </data>
+  <data name="ChargerCharging" xml:space="preserve">
+    <value>Идёт зарядка</value>
+  </data>
+  <data name="ChargerAbove" xml:space="preserve">
+    <value>Заряжен на {0}% или больше</value>
+  </data>
+  <data name="ChargerSlow" xml:space="preserve">
+    <value>Зарядка малым током</value>
+  </data>
+  <data name="ChargerFull" xml:space="preserve">
+    <value>Полностью заряжен</value>
+  </data>
+  <data name="ChargerCalibrating" xml:space="preserve">
+    <value>Калибровка или восстановление аккумулятора</value>
+  </data>
+  <data name="ChargerCalibrationNeeded" xml:space="preserve">
+    <value>Аккумулятору нужна калибровка</value>
+  </data>
+  <data name="ChargerBatteryOld" xml:space="preserve">
+    <value>Аккумулятор работает, но скоро может потребовать замены</value>
+  </data>
+  <data name="ChargerFailed" xml:space="preserve">
+    <value>Аккумулятор не заряжается</value>
+  </data>
 </root>

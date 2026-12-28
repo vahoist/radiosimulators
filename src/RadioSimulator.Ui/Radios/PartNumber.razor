@@ -1,0 +1,14 @@
+@* The number of a knob, button or group of keys. The table of buttons says what it does. *@
+<span class="part-number @Class">@RadioParts.NumberOf(Model, Part)</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public required RadioModel Model { get; set; }
+
+    [Parameter, EditorRequired]
+    public RadioPart Part { get; set; }
+
+    /// <summary>Where the number stands in the drawing.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+}

@@ -1,5 +1,4 @@
 @page "/lights-and-tones"
-@inject TonePlayer Player
 
 <PageTitle>@Texts["LightsAndTones"]</PageTitle>
 
@@ -35,18 +34,12 @@
     </table>
 </div>
 
+<h2>@Texts["ChargerLight"]</h2>
+<ChargerSignals Model="model" />
+
 <h2>@Texts["Tones", model.Name]</h2>
-<p>@Texts["TonesNote"]</p>
 <p><SoundSwitch /></p>
-<ul class="tones">
-    @foreach (var tone in Radio.TonesOf(model))
-    {
-        <li>
-            <button type="button" aria-label="@Texts["PlayTone", Texts.Meaning(tone)]" @onclick="() => Player.PlayAsync(tone)">▶</button>
-            @Texts.Meaning(tone)
-        </li>
-    }
-</ul>
+<ToneList Model="model" />
 
 @code {
     private string _model = RadioModels.All[0].Name;

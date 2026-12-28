@@ -5,7 +5,8 @@
   "manuals": [
     {"id": "userGuide", "title": "MOTOTRBO R7 Portable Radio User Guide, MN007848A01-AL, June 2025", "link": "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Portables/MN007848A01-AL_multilingual_MOTOTRBO_R7_Series_Portable_Two_Way_Radios_User_Guide.pdf"},
     {"id": "dataSheet", "title": "MOTOTRBO R7 Data Sheet EMEA, December 2025", "link": "https://www.motorolasolutions.com/content/dam/msi/docs/EA_Collaterals/ENGLISH/MOTOTRBO/Portables/r7-datasheet-emea-eng.pdf"},
-    {"id": "cpsHelp", "title": "MOTOTRBO CPS 2.0 Online Help, MN006055A01-AB, July 2019", "link": "https://manuals.plus/m/080a063911cab0c339a5a48624a98d83fee9623d391072531259aa81520773d3"}
+    {"id": "cpsHelp", "title": "MOTOTRBO CPS 2.0 Online Help, MN006055A01-AB, July 2019", "link": "https://manuals.plus/m/080a063911cab0c339a5a48624a98d83fee9623d391072531259aa81520773d3"},
+    {"id": "chargerGuide", "title": "IMPRES Adaptive Single Unit Charger PMPN4527 User Guide, MN007272A01-AA, July 2021", "link": "https://www.naglic.si/wp-content/uploads/2022/07/impres_pmpn4527-1.pdf"}
   ],
   "controls": [
     {"kind": "volumeKnob", "source": {"manual": "userGuide", "section": "Chapter 4 Radio Overview, Table 6, pp. 32–33"}},
@@ -78,6 +79,17 @@
     {"state": "batteryHigh", "color": "green", "pattern": "solid", "source": {"manual": "cpsHelp", "section": "2.6.2.1 Battery Indicator"}},
     {"state": "batteryFair", "color": "yellow", "pattern": "solid", "source": {"manual": "cpsHelp", "section": "2.6.2.1 Battery Indicator"}},
     {"state": "batteryLow", "color": "red", "pattern": "blinking", "source": {"manual": "cpsHelp", "section": "2.6.2.1 Battery Indicator"}}
+  ],
+  "charger": [
+    {"state": "poweringUp", "color": "green", "pattern": "solid", "source": {"manual": "chargerGuide", "section": "PMPN4527 charger, 2.2, Table 1, pp. 9–10"}},
+    {"state": "charging", "color": "red", "pattern": "solid", "source": {"manual": "chargerGuide", "section": "PMPN4527 charger, 2.2, Table 1, pp. 9–10"}},
+    {"state": "chargedTo90", "color": "green", "pattern": "blinking", "source": {"manual": "chargerGuide", "section": "PMPN4527 charger, 2.2, Table 1, pp. 9–10"}},
+    {"state": "chargedTo95", "color": "green", "pattern": "solid", "source": {"manual": "chargerGuide", "section": "PMPN4527 charger, 2.2, Table 1, pp. 9–10"}},
+    {"state": "waitingToCharge", "color": "orange", "pattern": "blinking", "source": {"manual": "chargerGuide", "section": "PMPN4527 charger, 2.2, Table 1, pp. 9–10"}},
+    {"state": "calibrating", "color": "orange", "pattern": "solid", "source": {"manual": "chargerGuide", "section": "PMPN4527 charger, 2.2, Table 1, pp. 9–10"}},
+    {"state": "calibrationNeeded", "color": "orange", "otherColor": "green", "pattern": "blinking", "source": {"manual": "chargerGuide", "section": "PMPN4527 charger, 2.2, Table 1, pp. 9–10"}},
+    {"state": "batteryIsOld", "color": "red", "otherColor": "green", "pattern": "blinking", "source": {"manual": "chargerGuide", "section": "PMPN4527 charger, 2.2, Table 1, pp. 9–10"}},
+    {"state": "failed", "color": "red", "pattern": "blinking", "source": {"manual": "chargerGuide", "section": "PMPN4527 charger, 2.2, Table 1, pp. 9–10"}}
   ],
   "menu": []
 }

@@ -10,6 +10,25 @@
     </a>
     <nav id="site-menu" class="@(_open == Panel.Menu ? "site-menu site-menu-open" : "site-menu")" aria-label="@Texts["Menu"]" @onclick="Close">
         <NavLink href="" Match="NavLinkMatch.All">@Texts["Home"]</NavLink>
+        <div class="radios-menu" @onclick:stopPropagation>
+            <button type="button" class="@(IsOnRadioPage ? "active" : "")" @ref="_radiosButton" aria-expanded="@(_areRadiosOpen ? "true" : "false")" aria-controls="radio-list"
+                    @onclick="ToggleRadios">
+                @Texts["Radios"]
+                <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            <div id="radio-list" hidden="@(!_areRadiosOpen)" @onclick="Close">
+                @foreach (var maker in RadioModels.All.GroupBy(model => model.Maker))
+                {
+                    <p id="@($"radios-{maker.Key}")">@maker.Key</p>
+                    <ul aria-labelledby="@($"radios-{maker.Key}")">
+                        @foreach (var model in maker)
+                        {
+                            <li><NavLink href="@($"radios/{Uri.EscapeDataString(model.Name)}")">@model.Name</NavLink></li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
         <NavLink href="lab">@Texts["Lab"]</NavLink>
         <NavLink href="programming">@Texts["Programming"]</NavLink>
         <NavLink href="lights-and-tones">@Texts["LightsAndTones"]</NavLink>
@@ -46,7 +65,7 @@
     </button>
 </header>
 
-@if (_open != Panel.None)
+@if (_open != Panel.None || _areRadiosOpen)
 {
     @* A click outside closes the panel. The keyboard closes it with Escape. *@
     <div class="@(_open == Panel.Menu ? "header-backdrop header-backdrop-shaded" : "header-backdrop")" @onclick="Close"></div>
@@ -56,6 +75,8 @@
     private enum Panel { None, Menu, Languages }
 
     private Panel _open;
+    private bool _areRadiosOpen;
+    private ElementReference _radiosButton;
     private ElementReference _menuButton;
     private ElementReference _languageButton;
 
@@ -67,9 +88,29 @@
 
     private string Expanded(Panel panel) => _open == panel ? "true" : "false";
 
-    private void Toggle(Panel panel) => _open = _open == panel ? Panel.None : panel;
+    private bool IsOnRadioPage => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("radios/", StringComparison.OrdinalIgnoreCase);
 
-    private void Close() => _open = Panel.None;
+    private void Toggle(Panel panel)
+    {
+        _open = _open == panel ? Panel.None : panel;
+        _areRadiosOpen = false;
+    }
+
+    /// <summary>On a narrow screen the list is a part of the open menu. On a wide one it hangs below the bar.</summary>
+    private void ToggleRadios()
+    {
+        _areRadiosOpen = !_areRadiosOpen;
+        if (_open == Panel.Languages)
+        {
+            _open = Panel.None;
+        }
+    }
+
+    private void Close()
+    {
+        _open = Panel.None;
+        _areRadiosOpen = false;
+    }
 
     // The browser's back button also leaves the page.
     private void CloseAfterNavigation(object? sender, LocationChangedEventArgs change)
@@ -80,13 +121,21 @@
 
     private async Task CloseOnEscapeAsync(KeyboardEventArgs key)
     {
-        if (key.Key != "Escape" || _open == Panel.None)
+        if (key.Key != "Escape" || (_open == Panel.None && !_areRadiosOpen))
         {
             return;
         }
 
-        var button = _open == Panel.Menu ? _menuButton : _languageButton;
-        Close();
+        // Escape closes the list of radios first, and the menu around it with the next press.
+        var button = _areRadiosOpen ? _radiosButton : _open == Panel.Menu ? _menuButton : _languageButton;
+        if (_areRadiosOpen)
+        {
+            _areRadiosOpen = false;
+        }
+        else
+        {
+            Close();
+        }
         await button.FocusAsync();
     }
 

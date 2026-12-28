@@ -144,10 +144,34 @@ footer p {
     height: 2.75rem;
 }
 
-.site-menu a {
+.site-menu a,
+.radios-menu > button {
     display: flex;
     align-items: center;
     text-decoration: none;
+}
+
+.radios-menu .chevron {
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-left: 0.375rem;
+}
+
+.radios-menu [aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+}
+
+.radios-menu p {
+    margin: 0;
+    padding: 0.5rem 0.75rem 0.125rem;
+    color: #52606d;
+    font-size: 0.8125rem;
+}
+
+.radios-menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .language-menu {
@@ -246,26 +270,71 @@ footer p {
 }
 
 /* The links fit in one row in every language from this width. */
-@media (min-width: 80rem) {
+@media (min-width: 88rem) {
     .site-menu {
         display: flex;
         align-self: stretch;
         margin-left: 0.5rem;
     }
 
-    .site-menu a {
+    .site-menu > a,
+    .radios-menu > button {
         padding: 0 0.6875rem;
         color: inherit;
         font-size: 0.9375rem;
         white-space: nowrap;
     }
 
-    .site-menu a:hover {
+    .site-menu > a:hover,
+    .radios-menu > button:hover {
         background: #2d6377;
     }
 
-    .site-menu .active {
+    .site-menu > .active,
+    .radios-menu > .active {
         box-shadow: inset 0 -0.25rem #fff;
+    }
+
+    .radios-menu {
+        position: relative;
+        display: flex;
+    }
+
+    .site-header .radios-menu > button {
+        border-radius: 0;
+    }
+
+    #radio-list {
+        position: absolute;
+        top: calc(100% + 0.375rem);
+        left: 0;
+        width: 12.5rem;
+        padding: 0.375rem;
+        border: 1px solid #cbd2d9;
+        border-radius: 0.5rem;
+        color: #1f2933;
+        background: #fff;
+        box-shadow: 0 0.5rem 1.5rem rgb(31 41 51 / 22%);
+    }
+
+    #radio-list a {
+        min-height: 2.5rem;
+        padding: 0 0.75rem;
+        border-radius: 0.375rem;
+        color: inherit;
+    }
+
+    #radio-list a:hover {
+        background: #eef3f5;
+    }
+
+    #radio-list .active {
+        background: #e3ecef;
+        font-weight: 600;
+    }
+
+    #radio-list :focus-visible {
+        outline-color: #1f4e5f;
     }
 
     .menu-button {
@@ -277,13 +346,15 @@ footer p {
     }
 }
 
-@media (max-width: 79.99rem) {
+@media (max-width: 87.99rem) {
     .site-menu {
         display: none;
         position: absolute;
         top: 100%;
         right: 0;
         width: 100%;
+        max-height: calc(100dvh - 3.5rem);
+        overflow-y: auto;
         box-sizing: border-box;
         padding: 0.5rem;
         border-radius: 0 0 0.5rem 0.5rem;
@@ -295,11 +366,26 @@ footer p {
         display: block;
     }
 
-    .site-menu a {
+    .site-menu a,
+    .radios-menu > button {
         min-height: 3rem;
         padding: 0 0.75rem;
         border-radius: 0.375rem;
         color: #1f2933;
+    }
+
+    .radios-menu > button {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .site-header .radios-menu > button[aria-expanded="true"] {
+        background: none;
+    }
+
+    #radio-list {
+        margin-left: 0.75rem;
+        border-left: 2px solid #cbd2d9;
     }
 
     .site-menu a:hover {
@@ -316,7 +402,7 @@ footer p {
     }
 }
 
-@media (min-width: 40rem) and (max-width: 79.99rem) {
+@media (min-width: 40rem) and (max-width: 87.99rem) {
     .site-menu {
         right: 0.75rem;
         width: 21.25rem;
@@ -401,6 +487,11 @@ td {
     --led: #d12c1f;
 }
 
+.led-then-green {
+    --other-led: #1a9c4b;
+    animation: led-alternate 2s step-end infinite;
+}
+
 .led-blinking {
     animation: led-blink 1s step-end infinite;
 }
@@ -421,6 +512,10 @@ td {
 /* The dark phase stays faintly visible, so that the light's place is always clear. */
 @keyframes led-blink {
     50% { opacity: 0.15; }
+}
+
+@keyframes led-alternate {
+    50% { background: var(--other-led); }
 }
 
 @keyframes led-double-blink {
@@ -452,6 +547,20 @@ td {
     font-size: 1.25rem;
 }
 
+.info-column details,
+.technical-parameters {
+    margin: 0.75rem 0;
+}
+
+.info-column summary,
+.technical-parameters summary {
+    cursor: pointer;
+}
+
+.technical-parameters summary h2 {
+    display: inline;
+}
+
 .info-column section {
     margin-bottom: 1.5rem;
 }
@@ -459,7 +568,8 @@ td {
 .faceplate {
     position: relative;
     width: 15rem;
-    max-width: 100%;
+    /* The numbers of the side buttons stand next to the drawing. */
+    max-width: calc(100% - 2rem);
     margin: 0 auto;
 }
 
@@ -471,6 +581,92 @@ td {
 .faceplate svg {
     display: block;
     width: 100%;
+}
+
+/* The numbers of the parts, which the table of buttons explains. */
+.part-number {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    background: #1f7a8c;
+    font: 700 0.6875rem/1 system-ui, sans-serif;
+}
+
+.faceplate .part-number {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.faceplate .part-left {
+    top: calc(50% - 0.5625rem);
+    right: calc(100% - 0.5rem);
+}
+
+.faceplate .part-right {
+    top: calc(50% - 0.5625rem);
+    left: calc(100% + 0.125rem);
+}
+
+.faceplate .part-top {
+    bottom: calc(100% - 0.25rem);
+    left: calc(50% - 0.5625rem);
+}
+
+.faceplate .part-corner {
+    top: -0.375rem;
+    left: -0.375rem;
+}
+
+/* These keys are small, so their signs make room for the number. */
+.mobile-keys .hold:has(.part-corner),
+.microphone-keypad .hold:has(.part-corner) {
+    padding-left: 0.5rem;
+}
+
+.microphone-keypad .number-keys-bracket {
+    border-color: #1f4e5f;
+}
+
+.faceplate .part-knob {
+    bottom: 0.25rem;
+    left: calc(50% - 0.5625rem);
+}
+
+.faceplate .part-arrows {
+    position: static;
+    grid-area: 2 / 2;
+    place-self: center;
+}
+
+.faceplate .motorola-keypad .part-arrows {
+    grid-area: 2 / 5 / 4 / 9;
+}
+
+/* One number for all number keys. */
+.number-keys-bracket {
+    position: absolute;
+    grid-row: var(--number-keys-row, 3) / -1;
+    grid-column: 12;
+    inset: 0 auto 0 calc(100% + 0.125rem);
+    width: 0.25rem;
+    border: 2px solid #8fc4d0;
+    border-left: 0;
+    border-radius: 0 0.25rem 0.25rem 0;
+}
+
+.motorola-keypad {
+    --number-keys-row: 5;
+}
+
+.number-keys-bracket .part-number {
+    top: calc(50% - 0.5625rem);
+    left: -0.0625rem;
 }
 
 .led-lamp {
@@ -584,7 +780,7 @@ td {
 
 .keypad .hold,
 .keypad .hold:hover {
-    position: static;
+    position: relative;
     min-width: 0;
     color: #fff;
     background: #15191c;
@@ -762,7 +958,7 @@ td {
 
 .mobile-keys .hold,
 .mobile-keys .hold:hover {
-    position: static;
+    position: relative;
     min-width: 0;
     color: #fff;
     background: #15191c;

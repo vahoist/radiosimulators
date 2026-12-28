@@ -24,36 +24,37 @@
         <path d="M66 222H214Q238 222 238 246V500Q238 552 186 552H94Q42 552 42 500V246Q42 222 66 222Z" fill="#aab3b9" stroke="#15191c" stroke-width="2" />
     </svg>
 
-    <HoldButton Radio="Radio" Control="ControlKind.Power" Label="@Texts["PowerButton"]" Style="@Area(3, 4, 36, 36)" />
+    <HoldButton Radio="Radio" Control="ControlKind.Power" Number="left" Label="@Texts["PowerButton"]" Style="@Area(3, 4, 36, 36)" />
     <TurningKnob Radio="Radio" Control="ControlKind.SmartKnob" DrawingHeight="Height" X="13" Y="102" Width="40" Bottom="150" />
     <div class="screen" style="@Area(72, 12, 156, 74)">
         <Dm4600eScreen Radio="Radio" />
     </div>
     <div class="mobile-keys" style="@Area(68, 94, 164, 28)">
-        <HoldButton Radio="Radio" Control="ControlKind.P1" Label="@Texts["FrontButton1"]">P1</HoldButton>
-        <HoldButton Radio="Radio" Control="ControlKind.P2" Label="@Texts["FrontButton2"]">P2</HoldButton>
-        <HoldButton Radio="Radio" Control="ControlKind.P3" Label="@Texts["FrontButton3"]">P3</HoldButton>
-        <HoldButton Radio="Radio" Control="ControlKind.P4" Label="@Texts["FrontButton4"]">P4</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P1" Number="corner" Label="@Texts["FrontButton1"]">P1</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P2" Number="corner" Label="@Texts["FrontButton2"]">P2</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P3" Number="corner" Label="@Texts["FrontButton3"]">P3</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P4" Number="corner" Label="@Texts["FrontButton4"]">P4</HoldButton>
     </div>
     <div class="mobile-keys mobile-side-keys" style="@Area(237, 8, 36, 114)">
-        <HoldButton Radio="Radio" Key="RadioKey.Up" Label="@Texts["ChannelUpKey"]">▲</HoldButton>
-        <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Label="@Texts["KeyMenuOk"]">≡ OK</HoldButton>
-        <HoldButton Radio="Radio" Key="RadioKey.Down" Label="@Texts["ChannelDownKey"]">▼</HoldButton>
-        <HoldButton Radio="Radio" Key="RadioKey.Back" Label="@Texts["KeyBack"]">↩ ⌂</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.Up" Number="right" Label="@Texts["ChannelUpKey"]">▲</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Number="right" Label="@Texts["KeyMenuOk"]">≡ OK</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.Down" Number="right" Label="@Texts["ChannelDownKey"]">▼</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.Back" Number="right" Label="@Texts["KeyBack"]">↩ ⌂</HoldButton>
     </div>
 
-    <HoldButton Radio="Radio" Control="ControlKind.Ptt" Label="@Texts["Ptt"]" Style="@Area(14, 258, 38, 108)" />
+    <HoldButton Radio="Radio" Control="ControlKind.Ptt" Number="left" Label="@Texts["Ptt"]" Style="@Area(14, 258, 38, 108)" />
     <div class="keypad microphone-keypad" role="group" aria-label="@Texts["KeypadMicrophone"]" style="@Area(56, 236, 168, 298)">
         <div class="nav-pad">
             <HoldButton Radio="Radio" Key="RadioKey.Up" Label="@Texts["KeyUp"]" Style="grid-area: 1 / 2">▲</HoldButton>
             <HoldButton Radio="Radio" Key="RadioKey.Left" Label="@Texts["KeyLeft"]" Style="grid-area: 2 / 1">◀</HoldButton>
             <HoldButton Radio="Radio" Key="RadioKey.Right" Label="@Texts["KeyRight"]" Style="grid-area: 2 / 3">▶</HoldButton>
             <HoldButton Radio="Radio" Key="RadioKey.Down" Label="@Texts["KeyDown"]" Style="grid-area: 3 / 2">▼</HoldButton>
+            <PartNumber Model="Radio.Model" Part="RadioPart.Arrows" Class="part-arrows" />
         </div>
-        <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Label="@Texts["KeyMenu"]" Style="grid-column: span 3">≡</HoldButton>
-        <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Label="OK" Style="grid-column: span 3">OK</HoldButton>
-        <HoldButton Radio="Radio" Key="RadioKey.Back" Label="@Texts["KeyBackOnly"]" Style="grid-column: span 3">↩</HoldButton>
-        <HoldButton Radio="Radio" Key="RadioKey.End" Label="@Texts["KeyHome"]" Style="grid-column: span 3">⌂</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Number="corner" Label="@Texts["KeyMenu"]" Style="grid-column: span 3">≡</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Number="corner" Label="OK" Style="grid-column: span 3">OK</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.Back" Number="corner" Label="@Texts["KeyBackOnly"]" Style="grid-column: span 3">↩</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.End" Number="corner" Label="@Texts["KeyHome"]" Style="grid-column: span 3">⌂</HoldButton>
         <NumberKeys Radio="Radio" />
     </div>
 </div>
