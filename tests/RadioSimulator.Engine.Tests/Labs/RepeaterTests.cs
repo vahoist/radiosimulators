@@ -23,7 +23,7 @@ public class RepeaterTests
     public void Radios_out_of_direct_range_talk_through_the_repeater()
     {
         var repeater = AddRepeater();
-        var (caller, receiver) = (AddRadio(1, 0), AddRadio(2, 18));
+        var (caller, receiver) = (AddRadio(1, 0), AddRadio(2, 12));
 
         Wake(caller);
 
@@ -36,7 +36,7 @@ public class RepeaterTests
     public void The_worse_part_of_the_way_decides_the_quality()
     {
         AddRepeater(kilometres: 0);
-        var (caller, receiver) = (AddRadio(1, 14), AddRadio(2, 1));
+        var (caller, receiver) = (AddRadio(1, 7), AddRadio(2, 1));
 
         Wake(caller);
 
@@ -162,7 +162,7 @@ public class RepeaterTests
     public void An_alarm_goes_through_the_repeater_and_is_confirmed()
     {
         var repeater = AddRepeater();
-        var (caller, receiver) = (AddRadio(1), AddRadio(2, 18));
+        var (caller, receiver) = (AddRadio(1), AddRadio(2, 12));
         var tones = new List<RadioTone>();
         caller.Radio.ToneSounded += tones.Add;
 
@@ -216,7 +216,7 @@ public class RepeaterTests
     public void A_repeater_that_is_switched_off_ends_the_call_for_the_others()
     {
         var repeater = AddRepeater();
-        var (caller, receiver) = (AddRadio(1), AddRadio(2, 18));
+        var (caller, receiver) = (AddRadio(1), AddRadio(2, 12));
         Wake(caller);
 
         repeater.Repeater.Switch(false);
@@ -230,7 +230,7 @@ public class RepeaterTests
     {
         var repeater = AddRepeater();
         var talkaround = ("buttons.side1.shortPress", (string?)"\"repeaterTalkaround\"");
-        var (caller, near, far) = (AddRadio(1, 0, talkaround), AddRadio(2, 1), AddRadio(3, 18));
+        var (caller, near, far) = (AddRadio(1, 0, talkaround), AddRadio(2, 1), AddRadio(3, 12));
         caller.Click(ControlKind.Side1);
 
         caller.Talk();
@@ -274,7 +274,7 @@ public class RepeaterTests
         return codeplug!;
     }
 
-    private LabRepeater AddRepeater(double kilometres = 9, params (string Path, string Value)[] changes)
+    private LabRepeater AddRepeater(double kilometres = 6, params (string Path, string Value)[] changes)
     {
         var repeater = _lab.Lab.AddRepeater("Repeater", new(kilometres, 0), RepeaterModel.Slr5500, Codeplug(changes), isOn: true);
         _lab.Clock.Advance(Repeater.StartUpTime);

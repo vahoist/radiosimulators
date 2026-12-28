@@ -847,10 +847,46 @@
     <value>Карта</value>
   </data>
   <data name="MapHint" xml:space="preserve">
-    <value>Перетащите радиостанцию или выберите её и нажимайте клавиши со стрелками. Одна клетка – 1 км. Круги показывают, как далеко слышно «{0}» напрямую.</value>
+    <value>Перетащите радиостанцию или другую станцию либо выберите её и нажимайте клавиши со стрелками. Одна клетка – 1 км. Удерживайте PTT, чтобы увидеть, кто принимает вызов.</value>
   </data>
   <data name="Kilometres" xml:space="preserve">
     <value>{0} км</value>
+  </data>
+  <data name="ZoneOfRadio" xml:space="preserve">
+    <value>Круги показывают, как далеко слышно «{0}» напрямую.</value>
+  </data>
+  <data name="ZoneOfStation" xml:space="preserve">
+    <value>Круги показывают зону «{0}»: где радиостанции принимают сигнал.</value>
+  </data>
+  <data name="ZoneReach" xml:space="preserve">
+    <value>«{0}» слабее. Её сигнал доходит до «{1}» только внутри тёмной пунктирной линии.</value>
+  </data>
+  <data name="ZoneOfOthers" xml:space="preserve">
+    <value>Синяя пунктирная линия – граница зоны ретранслятора или базовой станции, которую этот канал не использует.</value>
+  </data>
+  <data name="Caller" xml:space="preserve">
+    <value>Вызывала</value>
+  </data>
+  <data name="MapOff" xml:space="preserve">
+    <value>Выключена</value>
+  </data>
+  <data name="MapTooFar" xml:space="preserve">
+    <value>Далеко</value>
+  </data>
+  <data name="MapOtherChannel" xml:space="preserve">
+    <value>Канал</value>
+  </data>
+  <data name="MapNotCalled" xml:space="preserve">
+    <value>Не для неё</value>
+  </data>
+  <data name="MapBusy" xml:space="preserve">
+    <value>Занята</value>
+  </data>
+  <data name="MapSettings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="TalkFrom" xml:space="preserve">
+    <value>{0}: удерживайте, чтобы говорить (PTT)</value>
   </data>
   <data name="QualityNote" xml:space="preserve">
     <value>Расстояния – это наше упрощение, а не данные Motorola.</value>

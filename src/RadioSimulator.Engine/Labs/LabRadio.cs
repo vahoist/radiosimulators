@@ -42,6 +42,7 @@ public sealed class LabRadio : ILabStation
 public sealed class LabCall
 {
     private readonly Dictionary<LabRadio, Reception> _receptions = [];
+    private readonly Dictionary<LabRadio, CallArrival> _arrivals = [];
 
     internal LabCall(LabRadio caller, Signal signal)
     {
@@ -57,9 +58,24 @@ public sealed class LabCall
 
     public IReadOnlyDictionary<LabRadio, Reception> Receptions => _receptions;
 
+    /// <summary>
+    /// The result of this moment, or of the end of the call. A radio that has heard a part and then moved away is a miss here.
+    /// </summary>
+    public IReadOnlyDictionary<LabRadio, CallArrival> Arrivals => _arrivals;
+
+    /// <summary>The repeaters and base stations that send the call on, or did until its end.</summary>
+    public IReadOnlyList<CallRelay> Relays { get; internal set; } = [];
+
+    /// <summary>The call goes through a repeater or a network, not from radio to radio.</summary>
+    public bool NeedsRelay => Signal.Digital?.TimeSlot is not null || Signal.Tetra?.Mode == Configuration.TetraMode.Tmo;
+
+    /// <summary>False when the call is over and the lab has changed since then, so the result may no longer be true.</summary>
+    public bool IsCurrent { get; internal set; } = true;
+
     /// <summary>A radio that heard a part of the call keeps that result.</summary>
-    internal void Record(LabRadio radio, Reception reception)
+    internal void Record(LabRadio radio, Reception reception, ILabStation source)
     {
+        _arrivals[radio] = new(reception, source);
         if (reception.IsHeard || _receptions.GetValueOrDefault(radio) is not { IsHeard: true })
         {
             _receptions[radio] = reception;
@@ -67,7 +83,18 @@ public sealed class LabCall
         }
     }
 
-    internal void Forget(LabRadio radio) => _receptions.Remove(radio);
+    internal void Forget(LabRadio radio)
+    {
+        _receptions.Remove(radio);
+        _arrivals.Remove(radio);
+    }
 }
 
 public sealed record CallResult(LabCall Call, Reception Reception);
+
+/// <param name="Source">The radio, repeater or base station whose signal decided the result.</param>
+public sealed record CallArrival(Reception Reception, ILabStation Source);
+
+/// <summary>One step of a call to a repeater or base station.</summary>
+/// <param name="Quality">How well the station hears the caller, or null for the link between two base stations.</param>
+public sealed record CallRelay(ILabStation From, ILabStation Station, Quality? Quality);

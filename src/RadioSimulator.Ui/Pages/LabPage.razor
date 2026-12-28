@@ -91,14 +91,16 @@
 }
 <TalkShortcut @key="selected.Radio" Radio="selected.Radio" />
 
-<div class="lab-columns">
-    <section>
-        <h2>@Texts["LastCall"]</h2>
-        <LastCall Call="Lab.LastCall" />
-    </section>
+<div class="lab-columns map-columns">
     <section>
         <h2>@Texts["Map"]</h2>
         <LabMap Lab="Lab" Selected="selected" OnSelect="Select" />
+        @* The radios are too tall to see their PTT and the map at once. *@
+        <HoldButton @key="selected.Radio" Radio="selected.Radio" Control="ControlKind.Ptt" Class="hold-talk">@Texts["TalkFrom", selected.Name]</HoldButton>
+    </section>
+    <section>
+        <h2>@Texts["LastCall"]</h2>
+        <LastCall Call="Lab.LastCall" />
     </section>
 </div>
 
