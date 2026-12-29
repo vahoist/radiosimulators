@@ -26,6 +26,19 @@ public static class ControlTexts
 
     private static bool IsHeldForChannels(RadioModel model) => model.SmartKnob is { ChannelsAfter: KnobPress.Hold };
 
+    /// <summary>The key that only switches the radio, with what it needs.</summary>
+    public static string PowerButton(this IStringLocalizer<InterfaceTexts> texts, RadioModel model) =>
+        model.PowerKey is { SwitchesOff: KeyPress.ShortPress } ? texts["PowerButtonHoldForOn"] : texts["PowerButton"];
+
+    /// <summary>How to switch on a radio that is off.</summary>
+    public static string SwitchOnHint(this IStringLocalizer<InterfaceTexts> texts, RadioModel model) => model.PowerKey switch
+    {
+        null => texts["TurnOnHint"],
+        { SwitchesOff: KeyPress.ShortPress } => texts["HoldPowerButtonHint"],
+        { Control: ControlKind.Power } => texts["PressPowerButtonHint"],
+        _ => texts["HoldPowerKeyHint"],
+    };
+
     /// <param name="LongPress">Null when a long press does the same as a short one.</param>
     public sealed record PartRow(RadioPart Part, string Name, string ShortPress, string? LongPress = null);
 
@@ -48,7 +61,7 @@ public static class ControlTexts
 
         PartRow? fixedUse = part switch
         {
-            RadioPart.Power => new(part, texts["PowerButton"], texts["PowerOnOff"]),
+            RadioPart.Power => new(part, texts.PowerButton(model), texts["PowerOnOff"]),
             RadioPart.VolumeKnob => new(part, texts["VolumeKnob"], texts["VolumeKnobHint"]),
             RadioPart.SmartKnob => new(part, texts.SmartKnob(model), texts.SmartKnobHint(model)),
             RadioPart.ChannelKnob => new(part, texts.ChannelKnob(model), texts["ChannelKnobHint"]),
@@ -78,6 +91,8 @@ public static class ControlTexts
         ProgrammableButton.P2 => texts["FrontButton2"],
         ProgrammableButton.P3 => texts["FrontButton3"],
         ProgrammableButton.P4 => texts["FrontButton4"],
+        ProgrammableButton.P5 => texts["FrontButton5"],
+        ProgrammableButton.P6 => texts["FrontButton6"],
         ProgrammableButton.Up => texts["KeyUp"],
         ProgrammableButton.Down => texts["KeyDown"],
         ProgrammableButton.Left => texts["KeyLeft"],

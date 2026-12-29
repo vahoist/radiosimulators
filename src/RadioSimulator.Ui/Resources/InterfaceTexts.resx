@@ -1857,4 +1857,19 @@
   <data name="Repeater" xml:space="preserve">
     <value>repeater</value>
   </data>
+  <data name="FrontButton5" xml:space="preserve">
+    <value>Front button P5</value>
+  </data>
+  <data name="FrontButton6" xml:space="preserve">
+    <value>Front button P6</value>
+  </data>
+  <data name="PowerButtonHoldForOn" xml:space="preserve">
+    <value>Power button: hold for on, press for off</value>
+  </data>
+  <data name="HoldPowerButtonHint" xml:space="preserve">
+    <value>The radio is off. Hold the power button to switch it on. Press it once to switch the radio off.</value>
+  </data>
+  <data name="AnswerKeyLater" xml:space="preserve">
+    <value>Answer: only for calls in a trunking network, which the simulator doesn’t have for this radio</value>
+  </data>
 </root>

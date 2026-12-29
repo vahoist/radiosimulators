@@ -1857,4 +1857,19 @@
   <data name="Repeater" xml:space="preserve">
     <value>ретранслятор</value>
   </data>
+  <data name="FrontButton5" xml:space="preserve">
+    <value>Передня кнопка P5</value>
+  </data>
+  <data name="FrontButton6" xml:space="preserve">
+    <value>Передня кнопка P6</value>
+  </data>
+  <data name="PowerButtonHoldForOn" xml:space="preserve">
+    <value>Кнопка живлення: утримувати – увімкнути, натиснути – вимкнути</value>
+  </data>
+  <data name="HoldPowerButtonHint" xml:space="preserve">
+    <value>Радіостанцію вимкнено. Утримуйте кнопку живлення, щоб увімкнути її. Щоб вимкнути, натисніть кнопку один раз.</value>
+  </data>
+  <data name="AnswerKeyLater" xml:space="preserve">
+    <value>Відповідь: лише для викликів у транкінговій мережі, якої для цієї радіостанції в симуляторі немає</value>
+  </data>
 </root>

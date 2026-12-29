@@ -1,0 +1,92 @@
+@* The parts follow the HM78X user manual (2.1 Product Layout, pp. 5–7). It is our own simplified drawing: the keys around the
+   display have the places of the figure, but the On-Off key and the speaker are under them, because the drawing is narrower. *@
+<div class="faceplate mobile-faceplate">
+    <svg viewBox="0 0 280 @Height" aria-hidden="true">
+        <rect x="2" y="2" width="276" height="204" rx="22" fill="#2b3136" stroke="#15191c" stroke-width="2" />
+        @* The light is a ring around the knob. *@
+        <circle class="led-lamp @Signals.CssClass(Radio.Led)" cx="34" cy="34" r="30" />
+        <circle cx="34" cy="34" r="26" fill="#2b3136" />
+        <circle cx="50" cy="128" r="13" fill="#e2571c" />
+        <path d="M44 128l9-6v12z" fill="none" stroke="#fff" stroke-width="1.8" />
+        <rect x="68" y="8" width="118" height="106" rx="6" fill="#15191c" />
+        <g fill="#15191c">
+            @for (var y = 164; y <= 190; y += 13)
+            {
+                <rect x="122" y="@y" width="144" height="7" rx="3.5" />
+            }
+        </g>
+        <text x="94" y="198" fill="#d5dbe0" font-size="10" font-weight="600" text-anchor="middle">HM785</text>
+        @* The microphone and its cable. *@
+        <circle cx="33" cy="172" r="17" fill="#15191c" />
+        <circle cx="33" cy="172" r="10" fill="none" stroke="#5b666e" stroke-width="1.5" />
+        <path d="M33 172C33 226 140 206 140 240" fill="none" stroke="#15191c" stroke-width="7" stroke-linecap="round" />
+        <rect x="156" y="226" width="42" height="22" rx="6" fill="#e2571c" />
+        <rect x="28" y="274" width="22" height="92" rx="6" fill="#4a555e" />
+        <rect x="30" y="378" width="20" height="28" rx="5" fill="#15191c" />
+        <rect x="30" y="412" width="20" height="28" rx="5" fill="#15191c" />
+        <path d="M66 238H214Q238 238 238 262V516Q238 562 192 562H88Q42 562 42 516V262Q42 238 66 238Z" fill="#aab3b9" stroke="#15191c" stroke-width="2" />
+    </svg>
+
+    <TurningKnob Radio="Radio" Control="ControlKind.SmartKnob" DrawingHeight="Height" X="14" Y="68" Width="40" Bottom="110" />
+    <HoldButton Radio="Radio" Control="ControlKind.Emergency" Number="left" Label="@EmergencyLabel" Style="@Area(35, 113, 30, 30)" />
+    <div class="screen" style="@Area(73, 14, 108, 94)">
+        <HyteraScreen Radio="Radio" VisibleRows="4" />
+    </div>
+    <div class="mobile-keys hm785-keys" style="@Area(191, 8, 82, 106)">
+        <HoldButton Radio="Radio" Key="RadioKey.Back" Number="corner" Label="@Texts["KeyBack"]">╍</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.Up" Label="@Texts["KeyUp"]">▲</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P6" Number="corner" Label="P6/End">@EndSign</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.Left" Label="@Texts["KeyLeft"]">◀</HoldButton>
+        <PartNumber Model="Radio.Model" Part="RadioPart.Arrows" Class="part-arrows" />
+        <HoldButton Radio="Radio" Key="RadioKey.Right" Label="@Texts["KeyRight"]">▶</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Number="corner" Label="@Texts["KeyMenuOk"]">━</HoldButton>
+        <HoldButton Radio="Radio" Key="RadioKey.Down" Label="@Texts["KeyDown"]">▼</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P5" Number="corner" Label="P5/Answer">@AnswerSign</HoldButton>
+    </div>
+    <div class="mobile-keys" style="@Area(68, 122, 205, 28)">
+        <HoldButton Radio="Radio" Control="ControlKind.P1" Number="corner" Label="@Texts["FrontButton1"]">P1</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P2" Number="corner" Label="@Texts["FrontButton2"]">P2</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P3" Number="corner" Label="@Texts["FrontButton3"]">P3</HoldButton>
+        <HoldButton Radio="Radio" Control="ControlKind.P4" Number="corner" Label="@Texts["FrontButton4"]">P4</HoldButton>
+    </div>
+    <div class="mobile-keys hm785-power" style="@Area(72, 158, 44, 28)">
+        <HoldButton Radio="Radio" Control="ControlKind.Power" Number="corner" Label="@Texts.PowerButton(Radio.Model)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v7M4.5 3.5a5.5 5.5 0 1 0 7 0" /></svg>
+        </HoldButton>
+    </div>
+
+    @* TK, P1 and P2 are also on the microphone. The manual doesn't say that they can differ from those of the radio, so here they are the same. *@
+    <HoldButton Radio="Radio" Control="ControlKind.Emergency" Number="right" Label="@EmergencyLabel" Style="@Area(152, 214, 50, 32)" />
+    <HoldButton Radio="Radio" Control="ControlKind.Ptt" Number="left" Label="@Texts["Ptt"]" Style="@Area(14, 270, 38, 100)" />
+    <HoldButton Radio="Radio" Control="ControlKind.P1" Number="left" Label="P1" Style="@Area(14, 375, 38, 33)" />
+    <HoldButton Radio="Radio" Control="ControlKind.P2" Number="left" Label="P2" Style="@Area(14, 409, 38, 33)" />
+    <div class="keypad hp785-keypad" role="group" aria-label="@Texts["KeypadMicrophone"]" style="@Area(56, 258, 168, 284)">
+        <HoldButton Radio="Radio" Key="RadioKey.MenuOk" Number="corner" Label="@Texts["KeyMenuOk"]" Class="text-key" Style="grid-area: 1 / 1 / 2 / 5">━ OK</HoldButton>
+        <div class="nav-pad">
+            <HoldButton Radio="Radio" Key="RadioKey.Up" Label="@Texts["KeyUp"]" Style="grid-area: 1 / 2">▲</HoldButton>
+            <PartNumber Model="Radio.Model" Part="RadioPart.Arrows" Class="part-arrows" />
+            <HoldButton Radio="Radio" Key="RadioKey.Down" Label="@Texts["KeyDown"]" Style="grid-area: 3 / 2">▼</HoldButton>
+        </div>
+        <HoldButton Radio="Radio" Key="RadioKey.Back" Number="corner" Label="@Texts["KeyBack"]" Class="text-key" Style="grid-area: 1 / 9 / 2 / 13">╍ ↩</HoldButton>
+        <span class="inert-key" title="@Texts["AnswerKeyLater"]" style="grid-area: 2 / 1 / 3 / 5">@AnswerSign</span>
+        <HoldButton Radio="Radio" Key="RadioKey.End" Label="@Texts["KeyEnd"]" Style="grid-area: 2 / 9 / 3 / 13">@EndSign</HoldButton>
+        <NumberKeys Radio="Radio" />
+    </div>
+</div>
+
+@code {
+    private const int Height = 570;
+
+    private static readonly RenderFragment AnswerSign =
+        @<svg class="handset handset-answer" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l3 3-1.5 2q1.5 3 4.5 4.5l2-1.5 3 3q-2 2.5-5 1.5Q3.5 12 1.5 7q-1-3 1.5-5z" /></svg>;
+
+    private static readonly RenderFragment EndSign =
+        @<svg class="handset handset-end" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 9q7-6 14 0v3l-4-1V9q-3-1-6 0v2l-4 1z" /></svg>;
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    private string EmergencyLabel => $"{Texts["EmergencyButton"]} (TK)";
+
+    private static string Area(double x, double y, double width, double height) => FaceplateArea.Style(Height, x, y, width, height);
+}

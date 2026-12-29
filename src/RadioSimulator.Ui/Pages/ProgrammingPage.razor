@@ -246,7 +246,7 @@
         }
         var set = editor.Form.SetOf(item);
         var field = set.Fields.FirstOrDefault(field => problem.Path.StartsWith(SettingsPath.Join(item, field.Path), StringComparison.Ordinal));
-        return $"{set.Name}{(set.IsList ? $", {editor.NameOf(item)}" : "")}{(field is null ? "" : $": {field.Label}")}";
+        return $"{set.Name}{(set.IsList ? $", {editor.NameOf(item)}" : "")}{(field is null ? "" : $": {field.LabelFor(Session.RadioModel)}")}";
     }
 
     private void Replace(Action action)

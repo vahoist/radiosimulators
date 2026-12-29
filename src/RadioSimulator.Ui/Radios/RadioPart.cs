@@ -19,6 +19,8 @@ public enum RadioPart
     P2,
     P3,
     P4,
+    P5,
+    P6,
     MenuOk,
     Arrows,
     Back,

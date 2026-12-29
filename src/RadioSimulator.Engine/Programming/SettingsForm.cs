@@ -100,6 +100,7 @@ public sealed record SettingsSet(
 }
 
 /// <param name="Path">Where the value is inside the item.</param>
+/// <param name="Label">The name of the field. For a button, <c>{0}</c> stands for its name in the manual of the radio.</param>
 /// <param name="Default">What the radio uses when the file has no value.</param>
 /// <param name="Initial">What a required field gets when it appears.</param>
 /// <param name="FixedValue">The only value that the simulator supports.</param>
@@ -130,6 +131,17 @@ public sealed record SettingsField(
         Kind != SettingsKind.ButtonFunction ? Path != "password" || model.PasswordEntry is not null
         : model.Controls.Any(control => FieldReader.NameOf(control.Kind) == Path[..Path.IndexOf('.')]
             && !(control.Kind == model.PowerKey?.Control && Path.EndsWith(".longPress", StringComparison.Ordinal)));
+
+    /// <summary>The name of the field for a radio model.</summary>
+    public string LabelFor(RadioModel? model)
+    {
+        if (Kind != SettingsKind.ButtonFunction)
+        {
+            return Label;
+        }
+        var control = model?.Controls.FirstOrDefault(control => FieldReader.NameOf(control.Kind) == Path[..Path.IndexOf('.')]);
+        return Label.Replace("{0}", control?.Label ?? control?.Kind.ToString(), StringComparison.Ordinal);
+    }
 
     /// <summary>What a button of a radio model can do.</summary>
     /// <param name="label">Names a function.</param>

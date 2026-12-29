@@ -1,0 +1,160 @@
+{
+  "formatVersion": 1,
+  "general": {
+    "radioId": 8,
+    "radioAlias": "Student 8",
+    "language": "en",
+    "talkPermitTone": "analogAndDigital"
+  },
+  "buttons": {
+    "longPressMs": 1500,
+    "emergency": {
+      "shortPress": "emergencyOn",
+      "longPress": "emergencyOff"
+    },
+    "p1": {
+      "shortPress": "scan"
+    },
+    "p2": {
+      "shortPress": "zoneUp",
+      "longPress": "zoneDown"
+    },
+    "p3": {
+      "shortPress": "channelDown"
+    },
+    "p4": {
+      "shortPress": "channelUp"
+    },
+    "p5": {
+      "shortPress": "contacts"
+    },
+    "p6": {
+      "shortPress": "tightNormalSquelch"
+    }
+  },
+  "contacts": [
+    {
+      "name": "Class",
+      "callType": "group",
+      "callId": 100
+    },
+    {
+      "name": "Group A",
+      "callType": "group",
+      "callId": 101
+    },
+    {
+      "name": "Everyone",
+      "callType": "all"
+    },
+    {
+      "name": "Student 2",
+      "callType": "private",
+      "callId": 2
+    },
+    {
+      "name": "Student 1",
+      "callType": "private",
+      "callId": 1
+    }
+  ],
+  "rxGroupLists": [
+    {
+      "name": "All groups",
+      "contacts": [
+        "Class",
+        "Group A"
+      ]
+    }
+  ],
+  "scanLists": [
+    {
+      "name": "Training",
+      "channels": [
+        {
+          "zone": "Direct",
+          "channel": "Class"
+        },
+        {
+          "zone": "Direct",
+          "channel": "Analogue"
+        }
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "name": "Direct",
+      "channels": [
+        {
+          "name": "Class",
+          "type": "digital",
+          "rxFrequencyMhz": 446.025,
+          "txFrequencyMhz": 446.025,
+          "colorCode": 1,
+          "contact": "Class",
+          "rxGroupList": "All groups",
+          "scanList": "Training"
+        },
+        {
+          "name": "Group A",
+          "type": "digital",
+          "rxFrequencyMhz": 446.05,
+          "txFrequencyMhz": 446.05,
+          "colorCode": 1,
+          "contact": "Group A",
+          "power": "low"
+        },
+        {
+          "name": "Everyone",
+          "type": "digital",
+          "rxFrequencyMhz": 446.075,
+          "txFrequencyMhz": 446.075,
+          "colorCode": 1,
+          "contact": "Everyone"
+        },
+        {
+          "name": "Student 2",
+          "type": "digital",
+          "rxFrequencyMhz": 446.125,
+          "txFrequencyMhz": 446.125,
+          "colorCode": 1,
+          "contact": "Student 2"
+        },
+        {
+          "name": "Analogue",
+          "type": "analog",
+          "rxFrequencyMhz": 446.1,
+          "txFrequencyMhz": 446.1,
+          "bandwidthKhz": 12.5,
+          "scanList": "Training"
+        }
+      ]
+    },
+    {
+      "name": "Repeater",
+      "channels": [
+        {
+          "name": "Class RPT",
+          "type": "digital",
+          "rxFrequencyMhz": 456.025,
+          "txFrequencyMhz": 446.025,
+          "colorCode": 1,
+          "timeSlot": 1,
+          "contact": "Class",
+          "allowTalkaround": true
+        },
+        {
+          "name": "Listen only",
+          "type": "digital",
+          "rxFrequencyMhz": 456.025,
+          "txFrequencyMhz": 446.025,
+          "colorCode": 1,
+          "timeSlot": 2,
+          "rxGroupList": "All groups",
+          "rxOnly": true
+        }
+      ]
+    }
+  ]
+}

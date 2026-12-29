@@ -35,7 +35,8 @@ public static class RadioModelReader
             limits.Object("channelsPerZone", ReadLimit))),
         ReadBands(file),
         file.Has("powerKey")
-            ? file.Object("powerKey", key => new PowerKey(key.Choice<ControlKind>("control"), key.Choice<KeyPress>("switchesOn", KeyPress.LongPress), ReadSource(key)))
+            ? file.Object("powerKey", key => new PowerKey(key.Choice<ControlKind>("control"), 
+                key.Choice<KeyPress>("switchesOn", KeyPress.LongPress), key.Choice<KeyPress>("switchesOff", KeyPress.LongPress), ReadSource(key)))
             : null,
         file.Has("smartKnob")
             ? file.Object("smartKnob", knob => new SmartKnobRule(knob.Choice<KnobPress>("channelsAfter"), ReadSource(knob)))
