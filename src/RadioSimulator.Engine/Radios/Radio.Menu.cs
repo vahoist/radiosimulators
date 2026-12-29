@@ -41,7 +41,7 @@ public sealed partial class Radio
 
     public bool IsKeypadLocked { get; private set; }
 
-    /// <summary>The dark look of the display (HP78X manual 8.1.1; F4 manual, p. 27). How a new radio starts is our own choice.</summary>
+    /// <summary>The dark look of the display (HP78X and HM78X manuals 8.1.1; F4 manual, p. 27). How a new radio starts is our own choice.</summary>
     public bool IsNightModeOn { get; private set; }
 
     public bool IsLedOn { get; private set; } = true;
@@ -110,9 +110,9 @@ public sealed partial class Radio
         {
             PressProgrammableButton(button);
         }
-        else if (State == RadioState.SendingEmergency && key == RadioKey.End)
+        else if (State == RadioState.SendingEmergency && key == RadioKey.End && Model.Has(ControlKind.EndKey))
         {
-            // F4 manual, p. 22
+            // F4 manual, p. 22. The End key on the microphone of the HM785 doesn't do this (HM78X manual 8.15.3).
             _machine.Fire(Trigger.StopEmergency);
         }
         else if (State == RadioState.Idle)
@@ -492,7 +492,10 @@ public sealed partial class Radio
                 : () => ChooseZone(zone, index),
         })];
 
-    /// <summary>HP78X manual 4.5.1: "Set Default" selects the zone, and a channel selects itself with its zone.</summary>
+    /// <summary>
+    /// HP78X manual 4.5.1: "Set Default" selects the zone, and a channel selects itself with its zone. The HM78X manual
+    /// (4.3.1) doesn't name this row, so here the mobile radio has the same one.
+    /// </summary>
     private IReadOnlyList<MenuRow> ZoneContentRows(Zone zone, int index) =>
     [
         .. Model.Technology == Technology.Tetra ? [] : new[] { new MenuRow(MenuOption.SetDefault) { Select = () => ChooseZone(zone, index) } },

@@ -21,7 +21,7 @@
     </details>
     @if (radio.State == RadioState.Off)
     {
-        <p>@(radio.Model.PowerKey is null ? Texts["TurnOnHint"] : radio.Model.PowerKey.Control == ControlKind.Power ? Texts["PressPowerButtonHint"] : Texts["HoldPowerKeyHint"])</p>
+        <p>@Texts.SwitchOnHint(radio.Model)</p>
     }
     else if (radio.State == RadioState.Locked && radio.Model.PasswordEntry!.AfterWrongPasswords == AfterWrongPasswords.Reprogram)
     {

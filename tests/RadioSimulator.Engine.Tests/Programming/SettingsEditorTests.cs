@@ -220,7 +220,7 @@ public class SettingsEditorTests
     public void Every_button_of_a_hytera_radio_is_in_its_form()
     {
         var model = RadioModels.All.Single(model => model.Name == "HP785");
-        var labels = SettingsForm.Of(model).SetOf("buttons").Fields.Where(field => field.IsFor(model)).Select(field => field.Label).ToList();
+        var labels = SettingsForm.Of(model).SetOf("buttons").Fields.Where(field => field.IsFor(model)).Select(field => field.LabelFor(model)).ToList();
 
         Assert.Contains("On-Off/P2/End Short Press", labels);
         Assert.DoesNotContain("On-Off/P2/End Long Press", labels);

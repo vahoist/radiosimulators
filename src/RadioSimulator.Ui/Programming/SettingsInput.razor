@@ -17,7 +17,7 @@
             var choices = Field.Kind == SettingsKind.ButtonFunction
                 ? SettingsField.FunctionsOf(Model!, Texts.Name)
                 : Editor.ChoicesOf(Item, Field);
-            <label for="@id">@Field.Label</label>
+            <label for="@id">@Field.LabelFor(Model)</label>
             <select id="@id" value="@text" aria-describedby="@($"{id}-help")" @onchange="change => ChooseAsync(choices, (string)change.Value!)">
                 @foreach (var choice in choices)
                 {

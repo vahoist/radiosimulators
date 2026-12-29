@@ -40,6 +40,9 @@ public sealed record RadioModel(
 
     public bool Has(ControlKind control) => Controls.Any(item => item.Kind == control);
 
+    /// <summary>Whether the radio can show how full a battery is. A radio in a vehicle has no battery of its own.</summary>
+    public bool ShowsBattery => Parameters.Any(item => item.Parameter == Parameter.Battery) || LedFor(LedState.TransmittingOnLowBattery) is not null;
+
     /// <summary>How the LED shows a state, or null when this model's manuals don't list the state.</summary>
     public LedRule? LedFor(LedState state) => Led.FirstOrDefault(rule => rule.State == state);
 }
@@ -84,6 +87,12 @@ public enum ControlKind
     P3,
     P4,
 
+    /// <summary>Also the Answer key.</summary>
+    P5,
+
+    /// <summary>Also the End key, which closes the menu.</summary>
+    P6,
+
     /// <summary>A key that only switches the radio on and off.</summary>
     Power,
 
@@ -123,9 +132,8 @@ public sealed record FrequencyBand(
     decimal MinMhz, decimal MaxMhz, decimal LowPowerWatts, decimal HighPowerWatts,
     IReadOnlyList<decimal> ChannelSpacingsKhz, Source Source);
 
-/// <summary>The key that switches the radio off when it is held.</summary>
-/// <param name="SwitchesOn">How the same key switches the radio on.</param>
-public sealed record PowerKey(ControlKind Control, KeyPress SwitchesOn, Source Source);
+/// <summary>The key that switches the radio on and off.</summary>
+public sealed record PowerKey(ControlKind Control, KeyPress SwitchesOn, KeyPress SwitchesOff, Source Source);
 
 public enum KeyPress { ShortPress, LongPress }
 

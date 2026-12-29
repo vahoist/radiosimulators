@@ -1,14 +1,17 @@
-<p>
-    <label>
-        @Texts["Battery"]
-        <select value="@Radio.Battery" @onchange="change => Radio.SetBattery(Enum.Parse<BatteryLevel>((string)change.Value!))">
-            @foreach (var level in Enum.GetValues<BatteryLevel>().Reverse())
-            {
-                <option value="@level">@Texts.Name(level)</option>
-            }
-        </select>
-    </label>
-</p>
+@if (Radio.Model.ShowsBattery)
+{
+    <p>
+        <label>
+            @Texts["Battery"]
+            <select value="@Radio.Battery" @onchange="change => Radio.SetBattery(Enum.Parse<BatteryLevel>((string)change.Value!))">
+                @foreach (var level in Enum.GetValues<BatteryLevel>().Reverse())
+                {
+                    <option value="@level">@Texts.Name(level)</option>
+                }
+            </select>
+        </label>
+    </p>
+}
 
 @code {
     [Parameter, EditorRequired]

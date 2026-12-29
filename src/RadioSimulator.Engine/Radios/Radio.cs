@@ -13,7 +13,7 @@ namespace RadioSimulator.Engine.Radios;
 /// "Keypad guide" is the DP4801 Ex full keypad user guide. "R7 guide" is the R7 user guide, MN007848A01-AL.
 /// "Mobile guide" is the DM4000/DM4000e user guide, MN008320A01-AC.
 /// "HP78X manual" is the HP78X user manual R2.0 of Hytera, "PT580H manual" the PT580H Plus user manual, and "F4 manual" the
-/// PT580H Plus F4 owner's manual. What a Hytera radio does differently is in its model file.
+/// PT580H Plus F4 owner's manual. "HM78X manual" is the HM78X user manual R2.0. What a Hytera radio does differently is in its model file.
 /// </remarks>
 public sealed partial class Radio : IDisposable
 {
@@ -328,7 +328,7 @@ public sealed partial class Radio : IDisposable
 
         if (control == Model.PowerKey?.Control)
         {
-            if (State == RadioState.Off && Model.PowerKey!.SwitchesOn == KeyPress.ShortPress)
+            if ((State == RadioState.Off ? Model.PowerKey!.SwitchesOn : Model.PowerKey!.SwitchesOff) == KeyPress.ShortPress)
             {
                 SwitchPower();
             }
@@ -352,9 +352,9 @@ public sealed partial class Radio : IDisposable
         {
             PressSmartKnob();
         }
-        else if (State == RadioState.Menu && control == ControlKind.P2 && control == Model.PowerKey?.Control)
+        else if (State == RadioState.Menu && (control == ControlKind.P6 || (control == ControlKind.P2 && control == Model.PowerKey?.Control)))
         {
-            // HP78X manual 2.1: this key is also the End key.
+            // HP78X manual 2.1 and HM78X manual 2.1.1: this key is also the End key.
             CloseMenu();
         }
         else if (IsReady)

@@ -27,7 +27,7 @@ public class LabFileTests
         other.Lab.Open(LabFile.Read(json).File!);
 
         Assert.Equal(json, LabFile.Of(other.Lab).ToJson());
-        Assert.Equal(RadioModels.All.Count, other.Lab.Radios.Count);
+        Assert.Equal(RadioModels.All.Count, other.Lab.Devices.OfType<LabRadio>().Count());
         Assert.Equal(("Radio 2", 2), (other.Lab.Radios[1].Name, other.Lab.Radios[1].Radio.ChannelPosition));
         Assert.Same(other.Lab.Radios[1].Radio.Configuration.Zones[1], other.Lab.Radios[1].Radio.Zone);
         Assert.Equal(RadioState.Off, other.Lab.Radios[2].Radio.State);

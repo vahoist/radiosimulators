@@ -1857,4 +1857,19 @@
   <data name="Repeater" xml:space="preserve">
     <value>ретранслятор</value>
   </data>
+  <data name="FrontButton5" xml:space="preserve">
+    <value>Передняя кнопка P5</value>
+  </data>
+  <data name="FrontButton6" xml:space="preserve">
+    <value>Передняя кнопка P6</value>
+  </data>
+  <data name="PowerButtonHoldForOn" xml:space="preserve">
+    <value>Кнопка питания: удерживать – включить, нажать – выключить</value>
+  </data>
+  <data name="HoldPowerButtonHint" xml:space="preserve">
+    <value>Радиостанция выключена. Удерживайте кнопку питания, чтобы включить её. Чтобы выключить, нажмите кнопку один раз.</value>
+  </data>
+  <data name="AnswerKeyLater" xml:space="preserve">
+    <value>Ответ: только для вызовов в транкинговой сети, которой для этой радиостанции в симуляторе нет</value>
+  </data>
 </root>

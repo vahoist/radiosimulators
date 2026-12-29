@@ -45,8 +45,8 @@ public class RadioModelTests
             Assert.StartsWith("Hytera", manual.Title));
 
     [Fact]
-    public void Only_a_mobile_radio_has_no_charger() =>
-        Assert.Equal(["DM4600e"], RadioModels.All.Where(model => model.Charger.Count == 0).Select(model => model.Name));
+    public void Only_mobile_radios_have_no_charger() =>
+        Assert.Equal(["DM4600e", "HM785"], RadioModels.All.Where(model => model.Charger.Count == 0).Select(model => model.Name));
 
     [Fact]
     public void The_r7_follows_its_guide()
@@ -101,6 +101,7 @@ public class RadioModelTests
     [InlineData("PD505", "hytera-pd505.json")]
     [InlineData("PT580H Plus", "hytera-pt580h-plus.json")]
     [InlineData("HP785", "hytera-hp785.json")]
+    [InlineData("HM785", "hytera-hm785.json")]
     public void Every_model_has_samples_that_suit_it(string model, params string[] samples) =>
         Assert.Equal(samples, SampleConfigurations.Names.Where(name => ModelChecker.Check(
             Configuration(SampleConfigurations.Read(name)), RadioModels.All.Single(item => item.Name == model)).Count == 0));
@@ -142,7 +143,7 @@ public class RadioModelTests
     public void The_power_key_has_no_function_for_a_long_press()
     {
         var configuration = Configuration(SampleConfigurations.Read("student-1.json"));
-        var model = Load() with { PowerKey = new(ControlKind.Side1, KeyPress.LongPress, Load().Controls[0].Source) };
+        var model = Load() with { PowerKey = new(ControlKind.Side1, KeyPress.LongPress, KeyPress.LongPress, Load().Controls[0].Source) };
 
         Assert.Equal(
             new ConfigurationProblem("buttons.side1.longPress", ProblemKind.NotOnThisModel),

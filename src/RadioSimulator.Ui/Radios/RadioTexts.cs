@@ -12,8 +12,8 @@ public enum ScreenWord { Password, RadioLocked, Emergency, ChannelNumber, Unprog
 /// </summary>
 /// <remarks>
 /// The words of the Motorola radios follow the R7 user guide, MN007848A01-AL, in English and Russian. Its Ukrainian words
-/// aren't in the guide, so those are our own translation. The English words of the Hytera radios follow the HP78X user
-/// manual R2.0, and for TETRA the PT580H Plus F4 owner's manual. Their Russian and Ukrainian words are our own.
+/// aren't in the guide, so those are our own translation. The English words of the Hytera radios follow the HP78X and
+/// HM78X user manuals R2.0, and for TETRA the PT580H Plus F4 owner's manual. Their Russian and Ukrainian words are our own.
 /// </remarks>
 public static class RadioTexts
 {

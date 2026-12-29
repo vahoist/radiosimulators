@@ -17,7 +17,7 @@ Every device can have `"onMap": false`. Then it is only in the list of devices a
 | Field | Value | Default |
 | --- | --- | --- |
 | `name` | Text, up to 24 characters | Required |
-| `model` | `DP4400e`, `DP4800e`, `DM4600e`, `R7`, `R7a`, `HP785`, `PD505`, `PT580H Plus` | Required |
+| `model` | `DP4400e`, `DP4800e`, `DM4600e`, `R7`, `R7a`, `HP785`, `HM785`, `PD505`, `PT580H Plus` | Required |
 | `x` | -50–70. Kilometres from left to right. 10 is the middle of the map | Required |
 | `y` | -30–42. Kilometres from top to bottom. 6 is the middle of the map | Required |
 | `volume` | 0–10. 0 means that the radio is off, unless it has a power key | Required |
