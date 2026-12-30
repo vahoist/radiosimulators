@@ -1,4 +1,4 @@
-@* Who heard the last call, and why. *@
+@* Who heard the last call, and why. This is the history of the call. A result that is different now has a note. *@
 @if (Call is null)
 {
     <p>@Texts["NoCallYet"]</p>
@@ -18,7 +18,12 @@
     {
         <li @key="radio">
             <details>
-                <summary><ResultBadge Reception="reception" /> <strong>@radio.Name</strong> – @Texts.Reason(Call, reception)@(IsBlocked(radio) ? $" ({Texts["InRange"]})" : "")</summary>
+                <summary><ResultBadge Reception="reception" /> <strong>@radio.Name</strong> – @Texts.Reason(Call, reception)@(IsBlocked(radio) ? $" ({Texts["InRange"]})" : "")
+                    @if (ChangeOf(radio) is { } now)
+                    {
+                        <span class="result-now">@Texts["ResultNow", Texts.OnMap(now)]</span>
+                    }
+                </summary>
                 <p>@Texts.Explanation(reception)</p>
             </details>
         </li>
@@ -26,9 +31,13 @@
 </ul>
 
 @code {
-    /// <summary>The signal arrives, but the radio doesn't play it.</summary>
-    private bool IsBlocked(LabRadio radio) =>
-        Call!.Arrivals.GetValueOrDefault(radio) is { IsInRange: true, Reception.IsHeard: false };
+    /// <summary>The signal arrived, but the radio didn't play it.</summary>
+    private bool IsBlocked(LabRadio radio) => !Call!.IsRecalculated &&
+        Call.Arrivals.GetValueOrDefault(radio) is { IsInRange: true, Reception.IsHeard: false };
+
+    /// <summary>The result for the places of this moment, when it isn't the one of the call.</summary>
+    private Reception? ChangeOf(LabRadio radio) =>
+        Call is { IsCurrent: true } && Call.Arrivals.GetValueOrDefault(radio)?.Reception is { } now && now.Miss != Call.Receptions[radio].Miss ? now : null;
 
     [Parameter, EditorRequired]
     public required LabCall? Call { get; set; }

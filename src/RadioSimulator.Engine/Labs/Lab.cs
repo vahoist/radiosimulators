@@ -40,7 +40,10 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     private readonly Dictionary<LabRadio, LabCall> _calls = [];
 
     private readonly Dictionary<LabRadio, ITimer> _alarms = [];
+
+    // How the lab was after the last update, to see what has changed.
     private IReadOnlyList<object?> _scene = [];
+    private IReadOnlyDictionary<LabRadio, Sender> _senders = new Dictionary<LabRadio, Sender>();
     private int _lastId;
     private bool _isUpdating;
     private bool _mustRepeat;
@@ -61,9 +64,17 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     /// <summary>The newest transmission, which can already be over, or null.</summary>
     public LabCall? LastCall { get; private set; }
 
-    /// <summary>The calls to show on the map: those of this moment, or else the last one while its result is still true.</summary>
+    /// <summary>The calls to show on the map: those of this moment, or else the last one while its caller would send it again.</summary>
     public IReadOnlyList<LabCall> ShownCalls =>
         _calls.Count > 0 ? [.. _calls.Values] : LastCall is { IsCurrent: true } last ? [last] : [];
+
+    /// <summary>
+    /// What a radio does with the calls to show, or null. Two calls can be on the air, and then the one that it plays counts.
+    /// </summary>
+    public (LabCall Call, CallArrival Arrival)? ResultOf(LabRadio radio) => ShownCalls
+        .Where(call => call.Arrivals.ContainsKey(radio))
+        .Select(call => ((LabCall Call, CallArrival Arrival)?)(call, call.Arrivals[radio]))
+        .MaxBy(result => result!.Value.Arrival.Reception.IsHeard);
 
     public LabRadio AddRadio(Position position, RadioModel model, Codeplug codeplug) =>
         AddRadio(new SavedRadio(model, position, IsOn: false, Volume: 0, ZoneIndex: 0, ChannelPosition: 1, codeplug, IsOnMap: true));
@@ -377,21 +388,53 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         RaiseChanged();
     }
 
-    /// <summary>The result of a finished call stays true until something that decided it changes.</summary>
+    /// <summary>
+    /// After a call, a change of the lab can change who would receive it. So the result is recalculated, unless the caller
+    /// would now send something else, or a radio has tried another call since then.
+    /// </summary>
     private void CompareScene()
     {
+        var senders = _radios.ToDictionary(radio => radio, SenderOf);
         IReadOnlyList<object?> scene =
         [
-            .. _radios.Select(radio => (
-                radio.Radio, radio.Position, radio.Radio.IsReady, radio.Radio.Channel, radio.Radio.TransmitBlock,
-                Signal: radio.Radio.Channel is { } channel ? (radio.Radio.PowerOf(channel), radio.Radio.TransmitFrequencyOf(channel)) : default)),
+            .. _radios.Select(radio => (radio.Radio, radio.Position, radio.Radio.IsReady, radio.Radio.Channel)),
             .. _repeaters.Select(repeater => (repeater.Repeater, repeater.Position, repeater.Repeater.IsReady)),
         ];
-        if (_calls.Count == 0 && LastCall is { } call && !scene.SequenceEqual(_scene))
+        if (_calls.Count == 0 && LastCall is { IsCurrent: true } call)
         {
-            call.IsCurrent = false;
+            if (senders[call.Caller] != _senders.GetValueOrDefault(call.Caller) || _radios.Any(IsRefusedNow))
+            {
+                call.IsCurrent = false;
+            }
+            else if (!scene.SequenceEqual(_scene))
+            {
+                Recalculate(call);
+            }
         }
-        _scene = scene;
+        (_scene, _senders) = (scene, senders);
+
+        bool IsRefusedNow(LabRadio radio) =>
+            radio.Radio.TransmitBlock is { } block && _senders.GetValueOrDefault(radio)?.Block != block;
+    }
+
+    /// <summary>Everything about a radio that decides what it sends, except its place.</summary>
+    private static Sender SenderOf(LabRadio radio) => new(
+        radio.Radio, radio.Radio.IsReady, radio.Radio.Channel, radio.Radio.TransmitBlock,
+        radio.Radio.Channel is { } channel ? (radio.Radio.PowerOf(channel), radio.Radio.TransmitFrequencyOf(channel)) : default);
+
+    /// <summary>Decides who would receive a finished call, if its caller sent it again from its place of this moment.</summary>
+    private void Recalculate(LabCall call)
+    {
+        var repeaters = call.NeedsRelay ? _repeaters.Where(repeater => Hears(repeater, call)).ToList() : [];
+        IReadOnlyList<Broadcast> broadcasts =
+            repeaters.Count == 0 ? [FromRadio(call)] : [.. repeaters.Select(repeater => FromRepeater(repeater, call))];
+        call.Recalculate(
+            [.. repeaters.Select(repeater => new CallRelay(call.Caller, repeater))],
+            _radios.Where(radio => radio != call.Caller).Select(radio =>
+            {
+                var best = broadcasts.Select(broadcast => Receive(radio, broadcast)).MaxBy(arrival => Rank(arrival.Reception))!;
+                return (radio, new CallArrival(best.Reception, best.Broadcast.Source, best.Broadcast.Reaches(radio.Position)));
+            }));
     }
 
     private IReadOnlyList<CallRelay> RelaysOf(LabCall call) =>
@@ -660,6 +703,10 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
 
     /// <summary>Orders results from a clear miss to the best voice.</summary>
     private static int Rank(Reception reception) => reception.Miss is { } miss ? (int)miss : reception.IsScrambled ? 99 : 100;
+
+    /// <param name="Block">Why the radio has refused to send, or null.</param>
+    private sealed record Sender(
+        Radio Radio, bool IsReady, Channel? Channel, TransmitBlock? Block, (PowerLevel Power, decimal FrequencyMhz) Signal);
 
     /// <summary>A signal at the place where it leaves an antenna.</summary>
     /// <param name="Source">The radio or repeater that sends it.</param>

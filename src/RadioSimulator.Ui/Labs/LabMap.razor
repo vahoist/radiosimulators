@@ -76,6 +76,10 @@
     <li><i class="path-blocked"></i>@Texts["InRangeNotReceived"]</li>
     <li><i class="path-far"></i>@Texts["OutOfRange"]</li>
 </ul>
+@if (Lab.ShownCalls is [{ IsRecalculated: true } last])
+{
+    <p class="recalculated">@Texts["RecalculatedCall", last.Caller.Name]</p>
+}
 @foreach (var blocked in Lab.Radios.Where(radio => radio.Radio.TransmitBlock is not null))
 {
     <p @key="blocked"><strong>@blocked.Name</strong>: <TransmitProblem Lab="Lab" Radio="blocked" /></p>
@@ -246,18 +250,9 @@
             return IsLost(own) ? new("none", "✕", Texts["CannotTalk"], Texts.Explain(Lab.CheckRepeater(radio)))
                 : new("talking", null, own.IsActive ? Texts["Talking"] : Texts["Caller"], Texts.Describe(own));
         }
-        // Two calls can be on the air. The one that the radio plays counts.
-        var result = Lab.ShownCalls
-            .Where(call => call.Arrivals.ContainsKey(radio))
-            .Select(call => (Call: call, call.Arrivals[radio].Reception))
-            .OrderByDescending(item => item.Reception.IsHeard)
-            .FirstOrDefault();
-        return result switch
-        {
-            { Call: null } => null,
-            { Reception: var reception } => new(
-                reception.IsHeard ? "good" : "none", reception.IsHeard ? "✓" : "✕", Texts.OnMap(reception), Texts.Reason(result.Call, reception)),
-        };
+        return Lab.ResultOf(radio) is ({ } call, { Reception: var reception })
+            ? new(reception.IsHeard ? "good" : "none", reception.IsHeard ? "✓" : "✕", Texts.OnMap(reception), Texts.Reason(call, reception))
+            : null;
     }
 
     private static RenderFragment Circle(string name, ILabStation center, double kilometres) =>

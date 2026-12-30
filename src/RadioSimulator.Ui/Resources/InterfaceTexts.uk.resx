@@ -1833,4 +1833,13 @@
   <data name="LightsNote" xml:space="preserve">
     <value>Індикатори відповідають сервісному посібнику MN001437A01-AH. Мережа й зовнішній опорний сигнал не імітуються, тому їхні індикатори не світяться. Наші припущення: розташування індикаторів, час запуску і те, що індикатор передавання невикористаного слота не світиться.</value>
   </data>
+  <data name="RecalculatedCall" xml:space="preserve">
+    <value>Виклик «{0}» завершено. Карта й картки показують, хто прийняв би його зараз. «Останній виклик» показує, хто справді його прийняв.</value>
+  </data>
+  <data name="Recalculated" xml:space="preserve">
+    <value>перераховано на зараз</value>
+  </data>
+  <data name="ResultNow" xml:space="preserve">
+    <value>Зараз: {0}</value>
+  </data>
 </root>
