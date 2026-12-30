@@ -2290,3 +2290,49 @@ td {
     color: #0b4a24;
     font-weight: 700;
 }
+
+.signal-value {
+    align-self: end;
+    padding: 0 2cqw 1cqw 0;
+    font-size: 7cqw;
+    font-variant-numeric: tabular-nums;
+}
+
+.r7-screen .control-widget:has(.signal-value) {
+    flex-direction: column;
+}
+
+.notification {
+    display: flex;
+    gap: 2cqw;
+    align-items: center;
+    margin: 0 4cqw 3cqw;
+    padding: 1cqw 2cqw;
+    background: #fff;
+    line-height: 1.1;
+}
+
+.notification.marked {
+    color: #fff;
+    background: #17566f;
+}
+
+.notification svg {
+    flex: none;
+    width: 9cqw;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+}
+
+.notification span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.notification small {
+    display: block;
+    font-size: 6cqw;
+}

@@ -9,6 +9,12 @@
     {
         @Icon(Texts["IconReceiving"], "M8 2v11M3 8l5 5 5-5")
     }
+    @if (Radio is { State: RadioState.Receiving, SignalDbm: { } dbm } && Radio.Model.Has(Shortcut.SignalValue))
+    {
+        // The guide gives four bars for the strongest signal. The limits are ours.
+        var bars = dbm switch { >= -70 => 4, >= -90 => 3, >= -110 => 2, _ => 1 };
+        @Icon(Texts["IconSignal", bars], string.Concat(Enumerable.Range(1, bars).Select(bar => $"M{bar * 4 - 2} 14V{14 - bar * 3}")))
+    }
     @if (Radio.State == RadioState.SendingEmergency || Radio.IncomingCall is { IsEmergency: true })
     {
         @Icon(Texts["IconEmergency"], "M8 2l7 12H1zM8 6v4M8 12v1")

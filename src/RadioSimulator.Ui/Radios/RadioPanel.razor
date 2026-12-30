@@ -39,6 +39,14 @@
     {
         <p>@Texts["KeypadHint"]</p>
     }
+    @if (radio.Model.Has(Shortcut.SignalValue))
+    {
+        <p>@Texts["HomeKeysHint"]</p>
+    }
+    @if (radio.IsShowingSignal)
+    {
+        <p class="hint">@Texts["SignalValueNote"]</p>
+    }
     <p class="keyboard-hint">@Texts["TalkKeyHint"]</p>
 </PageSection>
 

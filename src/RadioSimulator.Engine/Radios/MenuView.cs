@@ -39,7 +39,7 @@ public sealed record MenuRow(object Label, bool IsChecked = false)
 }
 
 /// <summary>Rows that no menu item or configured name describes.</summary>
-public enum MenuOption { Enabled, TurnOn, TurnOff, NeverCloses, SetDefault, Send, Reply, Delete, DeleteAll, Empty }
+public enum MenuOption { Enabled, TurnOn, TurnOff, NeverCloses, SetDefault, Send, Reply, Delete, DeleteAll, Empty, Notifications }
 
 /// <summary>A message that the display shows for a short time.</summary>
 /// <param name="Name">The name in the message, such as the selected zone.</param>

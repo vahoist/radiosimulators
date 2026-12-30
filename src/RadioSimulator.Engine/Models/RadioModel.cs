@@ -13,7 +13,7 @@ namespace RadioSimulator.Engine.Models;
 /// <param name="Parameters">Technical data for the user to read. The simulator doesn't use it.</param>
 /// <param name="Charger">What the light of the charger shows. Empty for a radio that works from a vehicle.</param>
 /// <param name="Menu">Empty when the model has no menu.</param>
-/// <param name="Shortcuts">What the number keys do besides entering text.</param>
+/// <param name="Shortcuts">What the keys do besides moving in the menu and entering text.</param>
 public sealed record RadioModel(
     string Name,
     Maker Maker,
@@ -337,4 +337,10 @@ public enum Shortcut
 
     /// <summary>A number and Menu/OK on the home screen select the channel with this number.</summary>
     DirectChannelDial,
+
+    /// <summary>Left three times and then Right three times show the strength of the signal.</summary>
+    SignalValue,
+
+    /// <summary>The home screen shows missed calls and alarms, and Down selects them.</summary>
+    Notifications,
 }

@@ -1812,4 +1812,13 @@
   <data name="Yes" xml:space="preserve">
     <value>Да</value>
   </data>
+  <data name="IconSignal" xml:space="preserve">
+    <value>Сила сигнала: {0} из 4</value>
+  </data>
+  <data name="HomeKeysHint" xml:space="preserve">
+    <value>На главном экране трижды «Влево» и трижды «Вправо» в течение 5 секунд показывают силу сигнала (RSSI). «Вниз» выбирает пропущенный вызов или тревогу, а Меню/OK открывает их.</value>
+  </data>
+  <data name="SignalValueNote" xml:space="preserve">
+    <value>Симулятор оценивает RSSI в лаборатории по мощности и расстоянию. На настоящей радиостанции он зависит также от антенн, рельефа и зданий.</value>
+  </data>
 </root>

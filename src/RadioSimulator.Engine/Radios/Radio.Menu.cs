@@ -193,6 +193,11 @@ public sealed partial class Radio
 
     private void PressHomeKey(RadioKey key)
     {
+        FollowSignalKeys(key);
+        if (PressNotificationKey(key))
+        {
+            return;
+        }
         if (OfferedPosition is not null)
         {
             PressKeyWhileChoosing(key);
