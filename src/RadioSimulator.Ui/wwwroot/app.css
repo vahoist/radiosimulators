@@ -2399,3 +2399,21 @@ td {
     flex-basis: 100%;
     margin: 0;
 }
+
+/* A repeater next to the radios. Three lights fit next to each other. */
+.station-card {
+    align-self: start;
+}
+
+.station-card .front-panel {
+    padding: 1rem 0.75rem;
+}
+
+.station-card .front-panel li {
+    width: 4rem;
+}
+
+.station-card p,
+.station-card .slots {
+    margin: 0;
+}

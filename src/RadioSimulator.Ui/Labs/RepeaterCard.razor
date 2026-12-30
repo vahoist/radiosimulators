@@ -1,0 +1,99 @@
+@* The card of a repeater next to those of the radios: its front panel, its two slots, and what it does now. *@
+<section class="radio-card station-card @(IsSelected ? "radio-card-selected" : "")" aria-label="@Repeater.Name"
+         @onpointerdown="OnSelect" @onfocusin="OnSelect">
+    <header>
+        <h2>@Repeater.Name</h2>
+        <span>@Device.Model.Name</span>
+        <SettingsButton Station="Repeater" OnOpen="OnProgram" />
+    </header>
+    @* The lights and their order come from table 8 of the service manual MN001437A01-AH:
+       - Power is green with mains power. Off means that there is no power.
+       - Transmit is green while the repeater transmits in the slot.
+       - Receive is green for a signal that the repeater accepts. The manual says that amber, for another signal, wasn't in
+         the first release, so the simulator doesn't show it.
+       - Ethernet and Reference are off without a network and an external reference. The simulator has neither.
+       - While the repeater starts, all seven flash together.
+       The places on the panel, and that of the USB port, are ours. *@
+    <div class="front-panel @(Device.State == RepeaterState.StartingUp ? "panel-starting" : "")">
+        <strong>@Device.Model.Name</strong>
+        <ul>
+            @Light(Texts["LightPower"], Device.State != RepeaterState.Off)
+            @foreach (var slot in Device.Slots)
+            {
+                @Light(Texts["LightTransmit", slot.Number], slot.IsTransmitting)
+                @Light(Texts["LightReceive", slot.Number], slot.Call is not null)
+            }
+            @Light("Ethernet", false)
+            @Light(Texts["LightReference"], false)
+        </ul>
+        <span class="usb">USB</span>
+    </div>
+    <p role="status"><strong>@StateName</strong> – @StateMeaning</p>
+    <dl class="slots">
+        @foreach (var slot in Device.Slots)
+        {
+            <div class="@(slot.Call is not null ? "slot-busy" : "")">
+                <dt>@Texts["SlotNumber", slot.Number]</dt>
+                <dd>@Describe(slot)</dd>
+            </div>
+        }
+    </dl>
+    <p class="situations">
+        <button type="button" @onclick="() => Device.Switch(Device.State == RepeaterState.Off)">
+            @(Device.State == RepeaterState.Off ? Texts["SwitchOn"] : Texts["SwitchOff"])
+        </button>
+    </p>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Lab Lab { get; set; }
+
+    [Parameter, EditorRequired]
+    public required LabRepeater Repeater { get; set; }
+
+    [Parameter]
+    public bool IsSelected { get; set; }
+
+    [Parameter]
+    public EventCallback OnSelect { get; set; }
+
+    [Parameter]
+    public EventCallback<ILabStation> OnProgram { get; set; }
+
+    private Repeater Device => Repeater.Repeater;
+
+    private string StateName => Device.State switch
+    {
+        RepeaterState.Off => Texts["RepeaterOff"],
+        RepeaterState.StartingUp => Texts["RepeaterStartingUp"],
+        RepeaterState.Asleep => Texts["RepeaterAsleep"],
+        _ when Device.Slots.Any(slot => slot.Call is not null) => Texts["RepeaterRepeating"],
+        _ => Texts["RepeaterWaiting"],
+    };
+
+    private string StateMeaning => Device.State switch
+    {
+        RepeaterState.Off => Texts["RepeaterOffMeaning"],
+        RepeaterState.StartingUp => Texts["RepeaterStartingUpMeaning"],
+        RepeaterState.Asleep => Texts["RepeaterAsleepMeaning"],
+        _ when Device.Slots.Any(slot => slot.Call is not null) => Texts["RepeaterRepeatingMeaning"],
+        _ => Texts["RepeaterWaitingMeaning"],
+    };
+
+    private string Describe(RepeaterSlot slot) =>
+        slot.Call is { } call ? Texts["SlotCall", NameOf(call.Target!.CallerId)]
+        : slot.LastCall is { Target: { } last } ? last.CallType switch
+        {
+            CallType.Private => Texts["SlotKeptForPrivateCall", NameOf(last.CallerId), NameOf(last.CalledId)],
+            CallType.All => Texts["SlotKeptForAllCall"],
+            _ => Texts["SlotKeptForGroup", last.CalledId],
+        }
+        : Texts["SlotFree"];
+
+    private string NameOf(int radioId) =>
+        Lab.Radios.FirstOrDefault(radio => radio.Radio.Configuration.General.RadioId == radioId)?.Name ?? $"ID {radioId}";
+
+    private static RenderFragment Light(string name, bool isOn) =>
+        @<li class="@(isOn ? "light-on" : "")"><i></i>@name</li>;
+}

@@ -86,6 +86,10 @@
             </p>
         </section>
     }
+    @foreach (var device in Lab.Repeaters)
+    {
+        <RepeaterCard @key="device" Lab="Lab" Repeater="device" IsSelected="device == selected" OnSelect="() => Select(device)" OnProgram="ProgramAsync" />
+    }
 </div>
 @if (selected is LabRadio { Radio: var talking })
 {
