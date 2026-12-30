@@ -1,11 +1,17 @@
 @* The case, knobs and keys on the sides of the Hytera radios. It is our own simplified drawing: the manuals give the parts,
-   but the shapes and exact places are ours. *@
+   but the shapes and exact places are ours. The light is in front of the top key (HP78X user manual, figure in 2.1). The
+   orange line around PTT and the signs on the side keys follow Hytera's picture of the left side of the HP782. *@
 <div class="faceplate">
     <svg viewBox="0 0 280 @Height" aria-hidden="true">
         <rect x="214" y="0" width="28" height="200" rx="10" fill="#15191c" />
         @foreach (var key in SideKeys)
         {
-            <rect x="12" y="@key.Y" width="24" height="@key.Height" rx="6" fill="@(key.Control == ControlKind.Ptt ? "#4a555e" : "#15191c")" />
+            <rect x="12" y="@key.Y" width="24" height="@key.Height" rx="6" fill="@(key.Control == ControlKind.Ptt ? "#4a555e" : "#15191c")"
+                  stroke="@(key.Control == ControlKind.Ptt ? "#f28c1e" : "none")" stroke-width="2.5" />
+            @if (SignOf(key) is { } sign)
+            {
+                <path d="@sign" fill="none" stroke="#d5dbe0" stroke-width="2.5" stroke-linecap="round" />
+            }
         }
         @if (EmergencyKey is { } emergency)
         {
@@ -13,7 +19,7 @@
         }
         <rect x="262" y="270" width="14" height="100" rx="5" fill="#15191c" />
         <rect x="30" y="190" width="238" height="@(Height - 194)" rx="24" fill="#2b3136" stroke="#15191c" stroke-width="2" />
-        <rect class="led-lamp @Signals.CssClass(Radio.Led)" x="52" y="205" width="34" height="11" rx="5.5" />
+        <rect class="led-lamp @Signals.CssClass(Radio.Led)" x="157" y="187" width="26" height="13" rx="3" />
         <text x="150" y="216" fill="#d5dbe0" font-size="14" font-weight="600" text-anchor="middle">@Radio.Model.Name</text>
         @Drawing
     </svg>
@@ -66,6 +72,14 @@
     /// <summary>The display and the keys, which lie over the drawing.</summary>
     [Parameter]
     public RenderFragment? Front { get; set; }
+
+    /// <summary>One line on SK2, and two on SK3. SK1 has none.</summary>
+    private static string? SignOf(SideKey key) => key.Control switch
+    {
+        ControlKind.Side2 => $"M16 {key.Y + key.Height / 2}h9",
+        ControlKind.Side3 => $"M16 {key.Y + key.Height / 2}h2m5 0h2",
+        _ => null,
+    };
 
     /// <summary>The name in the manual is the same in every language.</summary>
     private string LabelOf(ControlKind control)
