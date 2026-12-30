@@ -15,10 +15,13 @@
             <strong>@Texts.Light(radio.Led)</strong>@(LightMeaning is { } meaning ? $" – {meaning}" : "")
         </p>
     </div>
-    <details>
-        <summary>@Texts["ChargerLight"]</summary>
-        <ChargerSignals Model="radio.Model" />
-    </details>
+    @if (!IsInLab)
+    {
+        <details>
+            <summary>@Texts["ChargerLight"]</summary>
+            <ChargerSignals Model="radio.Model" />
+        </details>
+    }
     @if (radio.State == RadioState.Off)
     {
         <p>@Texts.SwitchOnHint(radio.Model)</p>
@@ -92,38 +95,41 @@
     }
 </PageSection>
 
-<PageSection Title="@Texts["Buttons"]">
-    <div class="wide-table">
-        <table>
-            <thead>
-                <tr>
-                    <th scope="col">@Texts["Number"]</th>
-                    <th scope="col">@Texts["Button"]</th>
-                    <th scope="col">@Texts["ShortPress"]</th>
-                    <th scope="col">@Texts["LongPress", radio.Configuration.Buttons.LongPress.TotalSeconds]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var row in Texts.RowsOf(radio))
-                {
+@if (!IsInLab)
+{
+    <PageSection Title="@Texts["Buttons"]">
+        <div class="wide-table">
+            <table>
+                <thead>
                     <tr>
-                        <td><PartNumber Model="radio.Model" Part="row.Part" /></td>
-                        <th scope="row">@row.Name</th>
-                        @if (row.LongPress is { } longPress)
-                        {
-                            <td>@row.ShortPress</td>
-                            <td>@longPress</td>
-                        }
-                        else
-                        {
-                            <td colspan="2">@row.ShortPress</td>
-                        }
+                        <th scope="col">@Texts["Number"]</th>
+                        <th scope="col">@Texts["Button"]</th>
+                        <th scope="col">@Texts["ShortPress"]</th>
+                        <th scope="col">@Texts["LongPress", radio.Configuration.Buttons.LongPress.TotalSeconds]</th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</PageSection>
+                </thead>
+                <tbody>
+                    @foreach (var row in Texts.RowsOf(radio))
+                    {
+                        <tr>
+                            <td><PartNumber Model="radio.Model" Part="row.Part" /></td>
+                            <th scope="row">@row.Name</th>
+                            @if (row.LongPress is { } longPress)
+                            {
+                                <td>@row.ShortPress</td>
+                                <td>@longPress</td>
+                            }
+                            else
+                            {
+                                <td colspan="2">@row.ShortPress</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </PageSection>
+}
 
 @code {
     private const int HeardSounds = 5;
@@ -138,6 +144,10 @@
 
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
+
+    /// <summary>The lab has no charger, and its drawings explain their buttons with hints. So it needs neither of these sections.</summary>
+    [Parameter]
+    public bool IsInLab { get; set; }
 
     /// <summary>What the light tells the user, or why the light of a radio that is on is dark.</summary>
     private string? LightMeaning => (Radio.Led, Radio.State) switch

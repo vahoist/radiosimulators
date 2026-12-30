@@ -54,7 +54,6 @@
     }
 </div>
 
-<p><ButtonNumbersSwitch /></p>
 <div class="radio-cards">
     @foreach (var radio in Lab.Radios)
     {
@@ -66,7 +65,7 @@
                 <SettingsButton Station="radio" OnOpen="ProgramAsync" />
                 <p class="radio-id">ID @radio.RadioId</p>
             </header>
-            <RadioControls Radio="radio.Radio" />
+            <RadioControls Radio="radio.Radio" IsInLab="true" />
             <KeepTalking Radio="radio.Radio" />
             <p class="result">
                 @if (Lab.LastCall is { IsActive: true } call && call.Caller == radio)
@@ -122,7 +121,7 @@ else if (selected is LabRadio current)
     <h2>@Texts["SelectedRadio", current.Name]</h2>
     <div class="lab-columns">
         <div class="info-column">
-            <RadioPanel Radio="current.Radio" />
+            <RadioPanel Radio="current.Radio" IsInLab="true" />
         </div>
         <div class="info-column">
             <section>
