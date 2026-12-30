@@ -570,6 +570,11 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
             radio.Call = null;
         }
 
+        radio.Radio.SetSignal(broadcasts
+            .Where(broadcast => broadcast.Call.Caller != radio && radio.Radio.IsReady
+                && broadcast.Signal.FrequencyMhz == radio.Radio.ActiveChannel?.RxFrequencyMhz && broadcast.Reaches(radio.Position))
+            .Max(broadcast => (int?)Range.DbmAt(broadcast.Source.Position.DistanceTo(radio.Position), broadcast.Signal.Watts)));
+
         // One call can arrive twice, for example from a radio and from its repeater. The better result counts.
         var results = broadcasts
             .Where(broadcast => broadcast.Call.Caller != radio)

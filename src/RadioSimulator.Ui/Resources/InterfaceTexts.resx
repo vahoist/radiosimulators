@@ -1812,4 +1812,13 @@
   <data name="Yes" xml:space="preserve">
     <value>Yes</value>
   </data>
+  <data name="IconSignal" xml:space="preserve">
+    <value>Signal strength: {0} of 4</value>
+  </data>
+  <data name="HomeKeysHint" xml:space="preserve">
+    <value>On the home screen, Left three times and Right three times within 5 seconds show the signal strength (RSSI). Down selects a missed call or an alarm, and Menu/OK opens it.</value>
+  </data>
+  <data name="SignalValueNote" xml:space="preserve">
+    <value>The simulator estimates RSSI in the lab from the power and the distance. On a real radio it also depends on the antennas, the terrain and buildings.</value>
+  </data>
 </root>

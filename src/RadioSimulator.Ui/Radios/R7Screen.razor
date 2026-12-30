@@ -1,5 +1,5 @@
 @* The home screen of the R7 has a status bar, the date and time, the radio control widget with its lightbar, and the names
-   of P1 and P2 (R7 user guide, chapter 8, pp. 49–56). The main menu shows icons (chapter 9). The exact layout is ours. *@
+   of P1 and P2 (R7 user guide, chapter 8, pp. 49–56), and the newest notification. The main menu shows icons (chapter 9). The exact layout is ours. *@
 @implements IDisposable
 @inject TimeProvider Clock
 
@@ -36,7 +36,19 @@
             </div>
             <div class="control-widget lightbar-@Lightbar">
                 <ScreenMessage Text="@Radio.ScreenText()" />
+                @if (Radio.IsShowingSignal)
+                {
+                    <span class="signal-value">RSSI: @(Radio.SignalDbm is { } dbm ? $"{dbm} dBm" : "---")</span>
+                }
             </div>
+            @if (Radio.Notifications.FirstOrDefault() is { } newest)
+            {
+                <div class="notification @(Radio.IsNotificationSelected ? "marked" : "")">
+                    @StatusIcons.Icon(Radio.Word(newest.Kind), newest.Kind == NotificationKind.Emergency ? "M8 2l7 12H1zM8 6v4M8 12v1" : "M2 12c3-4 9-4 12 0M4 3l4 4 4-4M4 3v3M4 3h3")
+                    <span><small>@Radio.Word(newest.Kind) @newest.At.ToString("h:mm tt", CultureInfo.InvariantCulture)</small> @newest.Caller.Name</span>
+                    <strong>@(Radio.Notifications.Count > 10 ? "10+" : Radio.Notifications.Count)</strong>
+                </div>
+            }
             <div class="button-names">
                 <span>@NameOf(ProgrammableButton.P1)</span>
                 <span>@NameOf(ProgrammableButton.P2)</span>

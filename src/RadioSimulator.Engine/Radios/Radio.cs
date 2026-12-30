@@ -386,6 +386,10 @@ public sealed partial class Radio : IDisposable
             SetReply(call);
             if (call.IsEmergency)
             {
+                if (call.CallerId is { } callerId)
+                {
+                    Notify(NotificationKind.Emergency, ContactWith(CallType.Private, callerId));
+                }
                 ToneSounded?.Invoke(RadioTone.EmergencyReceived);
             }
             OnChanged();
@@ -792,6 +796,7 @@ public sealed partial class Radio : IDisposable
                 StopKeys();
                 StopSmartKnobTime();
                 ForgetReply();
+                IsShowingSignal = false;
                 _isPttRefused = false;
                 TransmitBlock = null;
             })
@@ -842,6 +847,7 @@ public sealed partial class Radio : IDisposable
             // The monitor stays on while the radio plays what it hears.
             .OnExit(transition =>
             {
+                LeaveHomeScreen();
                 IsMonitoring &= transition.Destination == RadioState.Receiving;
                 if (OffersChannels)
                 {

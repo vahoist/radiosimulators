@@ -128,6 +128,8 @@
   ],
   "shortcuts": [
     {"shortcut": "iconNumbers", "source": {"manual": "userGuide", "section": "Chapter 9 Icon-Based Menu Overview, pp. 58–59"}},
-    {"shortcut": "directChannelDial", "source": {"manual": "userGuide", "section": "10.3.4 Selecting Channels Using Direct Channel Dial, p. 64"}}
+    {"shortcut": "directChannelDial", "source": {"manual": "userGuide", "section": "10.3.4 Selecting Channels Using Direct Channel Dial, p. 64"}},
+    {"shortcut": "signalValue", "source": {"manual": "userGuide", "section": "44.1 Viewing RSSI Values, p. 156"}},
+    {"shortcut": "notifications", "source": {"manual": "userGuide", "section": "8.3 Notification Widget, p. 56, and 10.4 Responding to Notifications, p. 64"}}
   ]
 }

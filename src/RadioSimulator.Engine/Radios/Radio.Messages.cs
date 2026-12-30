@@ -129,6 +129,7 @@ public sealed partial class Radio
         {
             _unansweredCaller = null;
             HasMissedCalls = true;
+            Notify(NotificationKind.MissedCall, caller);
             Log(CallDirection.Missed, caller);
         }
     }
