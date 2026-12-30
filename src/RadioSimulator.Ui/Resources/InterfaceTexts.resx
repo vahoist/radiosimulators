@@ -1830,4 +1830,7 @@
   <data name="MapZoomHint" xml:space="preserve">
     <value>Drag the background to move the map. To zoom, use + and −, two fingers, or the mouse wheel with Ctrl.</value>
   </data>
+  <data name="LightsNote" xml:space="preserve">
+    <value>The lights follow the service manual MN001437A01-AH. The network and the external reference are not simulated, so their lights stay off. Our assumptions: the places of the lights, the time of the start, and that the transmit light of an unused slot stays off.</value>
+  </data>
 </root>
