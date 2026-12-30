@@ -166,16 +166,9 @@ public sealed class SettingsEditor
     {
         var isAbsolute = condition.Field[0] == '/';
         var path = isAbsolute ? condition.Field[1..] : SettingsPath.Join(itemPath, condition.Field);
-        var value = SettingsPath.Find(_document, path) ?? DefaultOf(path);
+        var value = SettingsPath.Find(_document, path) ?? Form.DefaultOf(SettingsPath.PatternOf(path));
         return condition.Values.Any(expected => JsonNode.DeepEquals(expected, value));
     });
-
-    private JsonNode? DefaultOf(string path)
-    {
-        var pattern = SettingsPath.PatternOf(path);
-        return Form.Sets.SelectMany(set => set.Fields.Where(field => SettingsPath.Join(set.Path, field.Path) == pattern))
-            .FirstOrDefault()?.Default;
-    }
 
     private void Write(string itemPath, string fieldPath, JsonNode? value)
     {

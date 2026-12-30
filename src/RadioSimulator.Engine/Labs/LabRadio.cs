@@ -18,6 +18,8 @@ public sealed class LabRadio : ILabStation
 
     public int Id { get; }
 
+    public string? Key { get; init; }
+
     public string Name { get; internal set; }
 
     public Position Position { get; internal set; }

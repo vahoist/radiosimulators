@@ -15,6 +15,13 @@
     return;
 }
 
+@if (Labs.Lab.Exercise is { } exercise)
+{
+    <details class="exercise">
+        <summary>@Texts["Exercise"]: @exercise.Title.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)</summary>
+        <ExerciseView Lab="Labs.Lab" Exercise="exercise" />
+    </details>
+}
 <div class="toolbar action-bar">
     <label>
         @Texts["Device"]

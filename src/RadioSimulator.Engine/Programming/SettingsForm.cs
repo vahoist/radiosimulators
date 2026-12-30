@@ -28,6 +28,11 @@ public sealed record SettingsForm(string EmptyJson, IReadOnlyList<SettingsSet> S
 
     public SettingsSet SetOf(string itemPath) => Sets.Single(set => set.Path == SettingsPath.PatternOf(itemPath));
 
+    /// <summary>What a device uses when its file has no value.</summary>
+    /// <param name="pattern">A path with <c>[]</c> in place of every number.</param>
+    internal JsonNode? DefaultOf(string pattern) =>
+        Sets.SelectMany(set => set.Fields.Where(field => SettingsPath.Join(set.Path, field.Path) == pattern)).FirstOrDefault()?.Default;
+
     private static SettingsForm Load(string file)
     {
         using var stream = typeof(SettingsForm).Assembly.GetManifestResourceStream($"Programming/{file}")!;

@@ -29,6 +29,17 @@ public static partial class SettingsPath
         return node;
     }
 
+    /// <summary>Like <see cref="Find"/>, but <c>[]</c> stands for every item of a list.</summary>
+    internal static IEnumerable<JsonNode?> FindAll(JsonNode? node, string path)
+    {
+        var end = path.IndexOf("[]", StringComparison.Ordinal);
+        if (end < 0)
+        {
+            return [Find(node, path)];
+        }
+        return Find(node, path[..end]) is JsonArray list ? list.SelectMany(item => FindAll(item, path[(end + 2)..])) : [];
+    }
+
     [GeneratedRegex(@"\[(\d+)\]")]
     private static partial Regex Index();
 

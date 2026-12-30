@@ -48,6 +48,9 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     /// <summary>Something that the user can see may have changed.</summary>
     public event Action? Changed;
 
+    /// <summary>The task that the user works on, with its results, or null.</summary>
+    public Exercise? Exercise { get; private set; }
+
     public IReadOnlyList<LabRadio> Radios => _radios;
 
     public IReadOnlyList<LabRepeater> Repeaters => _repeaters;
@@ -67,7 +70,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
 
     private LabRadio AddRadio(SavedRadio saved)
     {
-        var radio = new LabRadio(++_lastId, saved.Name, saved.Position, CreateRadio(saved), saved.Codeplug) { Stored = saved };
+        var radio = new LabRadio(++_lastId, saved.Name, saved.Position, CreateRadio(saved), saved.Codeplug) { Key = saved.Key, Stored = saved };
         _devices.Add(radio);
         Show(radio, saved.IsOnMap);
         return radio;
@@ -76,6 +79,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     /// <summary>Replaces everything in the lab with a saved one.</summary>
     public void Open(LabFile file)
     {
+        Exercise = null;
         foreach (var station in _devices.ToList())
         {
             Remove(station);
@@ -86,14 +90,30 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         }
         foreach (var saved in file.Repeaters)
         {
-            AddRepeater(saved.Name, saved.Position, saved.Model, saved.Codeplug, saved.IsOn, saved.IsOnMap);
+            AddRepeater(saved.Name, saved.Position, saved.Model, saved.Codeplug, saved.IsOn, saved.IsOnMap, saved.Key);
         }
+        Exercise = file.Exercise;
+        RaiseChanged();
     }
 
-    public LabRepeater AddRepeater(string name, Position position, RepeaterModel model, RepeaterCodeplug codeplug, bool isOn, bool isOnMap = true)
+    /// <summary>Leaves the exercise. The devices stay as they are.</summary>
+    public void EndExercise()
+    {
+        Exercise = null;
+        RaiseChanged();
+    }
+
+    private void RaiseChanged()
+    {
+        Exercise?.Update(this, _calls.Values, clock.GetUtcNow());
+        Changed?.Invoke();
+    }
+
+    public LabRepeater AddRepeater(string name, Position position, RepeaterModel model, RepeaterCodeplug codeplug, bool isOn, bool isOnMap = true, string? key = null)
     {
         var repeater = new LabRepeater(++_lastId, name, position, new Repeater(model, codeplug.Configuration, clock), codeplug)
         {
+            Key = key,
             IsOnMap = false,
             WasOn = isOn,
         };
@@ -117,7 +137,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         repeater.Codeplug = codeplug;
         if (!repeater.IsOnMap)
         {
-            Changed?.Invoke();
+            RaiseChanged();
             return;
         }
         repeater.Repeater.Changed += Update;
@@ -207,7 +227,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
             radio.Radio.Dispose();
             radio.Radio = CreateRadio(radio.Stored);
             radio.Codeplug = codeplug;
-            Changed?.Invoke();
+            RaiseChanged();
             return;
         }
         var (isOn, volume) = (radio.Radio.State != RadioState.Off, radio.Radio.Volume);
@@ -231,7 +251,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
                 repeater.Name = name;
                 break;
         }
-        Changed?.Invoke();
+        RaiseChanged();
     }
 
     /// <summary>Moves a radio or a repeater. It can't leave the map.</summary>
@@ -362,7 +382,7 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
             _isUpdating = false;
         }
         CompareScene();
-        Changed?.Invoke();
+        RaiseChanged();
     }
 
     /// <summary>The result of a finished call stays true until something that decided it changes.</summary>
