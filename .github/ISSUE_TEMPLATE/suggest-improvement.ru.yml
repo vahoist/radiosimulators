@@ -1,0 +1,25 @@
+name: "Предложить улучшение"
+description: "Идея, которая сделает симулятор полезнее для обучения."
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "Спасибо за помощь. **Это сообщение увидят все.** Не указывайте личные данные и настройки радиостанций, которые действительно используются, например частоты и ключи."
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Что вы хотите добавить или изменить?"
+    validations:
+      required: true
+  - type: textarea
+    id: benefit
+    attributes:
+      label: "Чем это поможет?"
+      description: "Например, чему научится студент или что сможет показать преподаватель."
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "Где об этом можно прочитать?"
+      description: "Для функции настоящей радиостанции укажите страницу руководства или ссылку."

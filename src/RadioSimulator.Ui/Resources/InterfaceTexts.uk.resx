@@ -1731,13 +1731,16 @@
   <data name="ReportMistake" xml:space="preserve">
     <value>Повідомити про помилку</value>
   </data>
-  <data name="ReportMistakeNote" xml:space="preserve">
-    <value>Повідомлення відкриється на GitHub. Потрібні інтернет і безкоштовний обліковий запис GitHub. Повідомлення та ваше ім’я на GitHub бачитимуть усі, тому не вказуйте особистих даних і налаштувань радіостанцій, які справді використовуються, наприклад частот і ключів.</value>
+  <data name="ReportNote" xml:space="preserve">
+    <value>Обидві форми відкриваються на GitHub. Потрібні інтернет і безкоштовний обліковий запис GitHub. Ваше повідомлення та ім’я на GitHub бачитимуть усі, тому не вказуйте особистих даних і налаштувань радіостанцій, які справді використовуються, наприклад частот і ключів.</value>
   </data>
   <data name="AboutCode" xml:space="preserve">
     <value>Код відкритий за ліцензією MIT. Ви можете переглянути його, перевірити логіку й запропонувати зміни на GitHub.</value>
   </data>
   <data name="ViewCode" xml:space="preserve">
     <value>Переглянути код</value>
+  </data>
+  <data name="SuggestImprovement" xml:space="preserve">
+    <value>Запропонувати покращення</value>
   </data>
 </root>

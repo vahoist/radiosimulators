@@ -1,0 +1,25 @@
+name: "Suggest an improvement"
+description: "An idea that would make the simulator more useful for training."
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for helping. **This report is public.** Please don’t include personal data or the settings of radios in real use, such as frequencies and keys."
+  - type: textarea
+    id: idea
+    attributes:
+      label: "What would you like to add or change?"
+    validations:
+      required: true
+  - type: textarea
+    id: benefit
+    attributes:
+      label: "How would it help?"
+      description: "For example, what a student could learn or a trainer could show."
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "Where can we read about it?"
+      description: "For a function of a real radio, the page of the user guide or a link."

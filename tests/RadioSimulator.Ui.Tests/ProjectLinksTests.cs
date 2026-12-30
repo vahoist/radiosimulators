@@ -13,12 +13,15 @@ public class ProjectLinksTests
     [MemberData(nameof(Languages))]
     public void The_mistake_form_exists_and_lists_every_radio(string language)
     {
-        var form = ProjectLinks.ReportForm(new(language));
-
-        var lines = File.ReadLines(Path.Combine(FormFolder(), form)).Select(line => line.Trim()).ToList();
+        var lines = File.ReadLines(FormOf(ProjectLinks.ReportMistake(new(language)))).Select(line => line.Trim()).ToList();
 
         Assert.All(RadioModels.All, model => Assert.Contains($"- {model.Name}", lines));
     }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void The_improvement_form_exists(string language) =>
+        Assert.True(File.Exists(FormOf(ProjectLinks.SuggestImprovement(new(language)))));
 
     [Fact]
     public void The_mistake_link_opens_the_form_of_the_language() =>
@@ -26,6 +29,6 @@ public class ProjectLinksTests
             "https://github.com/vahoist/radiosimulators/issues/new?template=report-mistake.uk.yml",
             ProjectLinks.ReportMistake(new("uk")));
 
-    private static string FormFolder([CallerFilePath] string thisFile = "") =>
-        Path.Combine(Path.GetDirectoryName(thisFile)!, "..", "..", ".github", "ISSUE_TEMPLATE");
+    private static string FormOf(string link, [CallerFilePath] string thisFile = "") =>
+        Path.Combine(Path.GetDirectoryName(thisFile)!, "..", "..", ".github", "ISSUE_TEMPLATE", link.Split("template=")[1]);
 }
