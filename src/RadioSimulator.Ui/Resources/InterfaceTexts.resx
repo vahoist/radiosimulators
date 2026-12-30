@@ -1731,13 +1731,16 @@
   <data name="ReportMistake" xml:space="preserve">
     <value>Report a mistake</value>
   </data>
-  <data name="ReportMistakeNote" xml:space="preserve">
-    <value>The report opens on GitHub. You need the internet and a free GitHub account. Everyone can read the report and see your GitHub name, so don’t include personal data or the settings of radios in real use, such as frequencies and keys.</value>
+  <data name="ReportNote" xml:space="preserve">
+    <value>Both forms open on GitHub. You need the internet and a free GitHub account. Everyone can read what you send and see your GitHub name, so don’t include personal data or the settings of radios in real use, such as frequencies and keys.</value>
   </data>
   <data name="AboutCode" xml:space="preserve">
     <value>The code is open under the MIT licence. You can read it, check the logic and suggest changes on GitHub.</value>
   </data>
   <data name="ViewCode" xml:space="preserve">
     <value>View the code</value>
+  </data>
+  <data name="SuggestImprovement" xml:space="preserve">
+    <value>Suggest an improvement</value>
   </data>
 </root>
