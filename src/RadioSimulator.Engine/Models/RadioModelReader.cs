@@ -21,8 +21,10 @@ public static class RadioModelReader
         file.Choice<Maker>("maker"),
         ReadManuals(file),
         file.Has("display")
-            ? file.Object("display", display => new Display(
-                display.WholeNumber("widthPixels", 1, 10000), display.WholeNumber("heightPixels", 1, 10000), ReadSource(display)))
+            ? file.Object("display", display => display.Has("diagonalInches")
+                ? new Display(null, display.Number("diagonalInches", 0, 100, step: null), ReadSource(display))
+                : new Display(
+                    new(display.WholeNumber("widthPixels", 1, 10000), display.WholeNumber("heightPixels", 1, 10000)), null, ReadSource(display)))
             : null,
         RequiredList(file, "controls", control => new Control(
             control.Choice<ControlKind>("kind"), control.OptionalText("label", AnyLength), ReadSource(control))),

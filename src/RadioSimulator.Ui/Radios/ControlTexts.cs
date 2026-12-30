@@ -24,14 +24,20 @@ public static class ControlTexts
 
     /// <summary>The key that only switches the radio, with what it needs.</summary>
     public static string PowerButton(this IStringLocalizer<InterfaceTexts> texts, RadioModel model) =>
-        model.PowerKey is { SwitchesOff: KeyPress.ShortPress } ? texts["PowerButtonHoldForOn"] : texts["PowerButton"];
+        model.PowerKey switch
+        {
+            { SwitchesOff: KeyPress.ShortPress } => texts["PowerButtonHoldForOn"],
+            { SwitchesOn: KeyPress.LongPress } => texts["PowerButtonHold"],
+            _ => texts["PowerButton"],
+        };
 
     /// <summary>How to switch on a radio that is off.</summary>
     public static string SwitchOnHint(this IStringLocalizer<InterfaceTexts> texts, RadioModel model) => model.PowerKey switch
     {
         null => texts["TurnOnHint"],
         { SwitchesOff: KeyPress.ShortPress } => texts["HoldPowerButtonHint"],
-        { Control: ControlKind.Power } => texts["PressPowerButtonHint"],
+        { Control: ControlKind.Power, SwitchesOn: KeyPress.ShortPress } => texts["PressPowerButtonHint"],
+        { Control: ControlKind.Power } => texts["HoldPowerButtonForBothHint"],
         _ => texts["HoldPowerKeyHint"],
     };
 

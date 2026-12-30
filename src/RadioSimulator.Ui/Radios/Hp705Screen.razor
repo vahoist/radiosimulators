@@ -1,0 +1,53 @@
+@* The OLED display of the HP705. The icons and their order follow the HP70X user manual, 5.1. Hytera's picture of the radio shows
+   the number and the name of the channel in the one line under them. The manual doesn't say what this line shows in a call. *@
+@if (Radio.State is not RadioState.Off)
+{
+    <div class="screen-content oled-screen" lang="@Radio.Language.Code()">
+        <div class="status-icons">
+            @if (Radio.State == RadioState.Receiving)
+            {
+                @StatusIcons.Icon(Texts["IconReceiving"], "M1 2h8L5 6zM5 2v12M9 14v-2M11 14v-5M13 14V6M15 14V3")
+            }
+            else
+            {
+                @StatusIcons.Icon(Texts["IconNoSignal"], "M1 2h8L5 6zM5 2v12M10 9l5 5M15 9l-5 5")
+            }
+            @if (Radio.State == RadioState.SendingEmergency || Radio.IncomingCall is { IsEmergency: true })
+            {
+                @StatusIcons.Icon(Texts["IconEmergency"], "M8 2l7 12H1zM8 6v4M8 12v1")
+            }
+            @if (Radio.IsScanning)
+            {
+                @StatusIcons.Icon(Texts["IconScan"], "M3 6a5.5 5.5 0 0 1 10 0M13 2v4H9M13 10a5.5 5.5 0 0 1-10 0M3 14v-4h4")
+            }
+            @if (Radio.Channel is { } channel)
+            {
+                if (Radio.PowerOf(channel) == PowerLevel.Low)
+                {
+                    @StatusIcons.Icon(Texts["IconLowPower"], "M1 1h14v14H1zM6 4v8h5")
+                }
+                else
+                {
+                    @StatusIcons.Icon(Texts["IconHighPower"], "M1 1h14v14H1zM5 4v8M11 4v8M5 8h6")
+                }
+            }
+            <span class="battery-icon">
+                <abbr title="@Texts["IconConventional"]">C</abbr>
+                @StatusIcons.BatteryIcon(Texts.Name(Radio.Battery), Radio.Battery)
+            </span>
+        </div>
+        <div class="oled-line" style="font-size: @FontSize">@Line</div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    private string Line => Radio is { State: RadioState.Idle, Notice: null, Channel: not null }
+        ? $"{Radio.ChannelPosition} {Radio.ScreenText().Main}"
+        : Radio.ScreenText().Main;
+
+    /// <summary>A long line gets smaller letters, so that all of it is on the display.</summary>
+    private string FontSize => FormattableString.Invariant($"{Math.Min(13, 150.0 / Math.Max(1, Line.Length)):0.#}cqw");
+}

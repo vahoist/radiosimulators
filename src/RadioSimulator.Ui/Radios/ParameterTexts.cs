@@ -25,10 +25,14 @@ public static class ParameterTexts
         (texts["NumberOfZones"],
             model.Limits.Zones.Count.ToString(), model.Limits.Zones.Source),
         .. model.Display is { } display
-            ? [(texts["DisplaySize"].Value, texts["DisplaySizeValue", display.WidthPixels, display.HeightPixels].Value, display.Source)]
+            ? [(texts["DisplaySize"].Value, texts.SizeOf(display), display.Source)]
             : Array.Empty<(string, string, Source)>(),
         .. model.Parameters.Select(item => (texts.Name(item.Parameter), texts.ValueOf(item), item.Source)),
     ];
+
+    private static string SizeOf(this IStringLocalizer<InterfaceTexts> texts, Display display) => display.Pixels is { } pixels
+        ? texts["DisplaySizeValue", pixels.Width, pixels.Height]
+        : texts["DisplayDiagonalValue", display.DiagonalInches!];
 
     private static string PowerOf(FrequencyBand band) => band.LowPowerWatts == band.HighPowerWatts
         ? $"{band.HighPowerWatts}"

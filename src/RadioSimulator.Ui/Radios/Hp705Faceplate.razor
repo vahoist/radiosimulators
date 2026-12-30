@@ -1,0 +1,72 @@
+@* The parts follow the HP70X user manual (2.1 Product Layout, pp. 3–4). It is our own drawing. The places, sizes and signs of the
+   keys follow Hytera's pictures of the front and the left side. The display is larger than on the radio, so that it can be read,
+   and the side keys are turned to the front. *@
+<div class="faceplate hp705-faceplate">
+    <svg viewBox="0 0 280 @Height" aria-hidden="true">
+        <path d="M206 8q0-8 8-8h22q8 0 8 8l4 130 8 54h-58l8-54z" fill="#15191c" />
+        @* The key on the top, and the light in front of it. *@
+        <rect x="129" y="172" width="44" height="22" rx="9" fill="#f28c1e" />
+        <rect x="248" y="230" width="28" height="178" rx="7" fill="#15191c" />
+        <rect x="2" y="222" width="42" height="300" rx="16" fill="#15191c" />
+        <path d="M54 190h190q24 0 24 24v530q0 24-24 24H54q-24 0-24-24V214q0-24 24-24z" fill="#2b3136" stroke="#15191c" stroke-width="2" />
+        <rect class="led-lamp @Signals.CssClass(Radio.Led)" x="138" y="187" width="26" height="13" rx="3" />
+
+        <rect x="51" y="210" width="196" height="110" rx="12" fill="#1c2125" stroke="#0b0d0f" stroke-width="2" />
+        <rect x="123" y="217" width="56" height="5" rx="2.5" fill="#0b0d0f" />
+        <text x="149" y="243" fill="#d5dbe0" font-size="15" font-weight="600" text-anchor="middle">@Radio.Model.Name</text>
+        <path d="M51 332h196v14q-98 22-196 0z" fill="#23292d" />
+        <g fill="#1c2125" stroke="#0b0d0f" stroke-width="2">
+            @foreach (var y in new[] { 558, 612, 666 })
+            {
+                <rect x="53" y="@y" width="194" height="34" rx="7" />
+            }
+        </g>
+        <g stroke="#59636b" stroke-width="5" stroke-dasharray="2 3">
+            @foreach (var y in new[] { 575, 629, 683 })
+            {
+                <path d="M62 @(y)h176" />
+            }
+        </g>
+
+        @* The keys of the left side, with the signs that they have on the radio. *@
+        <g fill="#2b3136" stroke="#5b666e" stroke-width="1.5">
+            <circle cx="23" cy="252" r="17" />
+            <rect x="7" y="286" width="32" height="122" rx="16" stroke="#f28c1e" stroke-width="3" />
+            <circle cx="23" cy="441" r="17" />
+            <circle cx="23" cy="490" r="17" />
+        </g>
+        <g fill="none" stroke="#d5dbe0" stroke-width="2.5" stroke-linecap="round">
+            <path d="M23 243v9M18 246a8 8 0 1 0 10 0" />
+            <path d="M16 441h14" />
+            <path d="M14 490h6M26 490h6" />
+        </g>
+        <g fill="#8a959d">
+            @for (var y = 316; y <= 378; y += 15)
+            {
+                <circle cx="18" cy="@y" r="2" />
+                <circle cx="28" cy="@y" r="2" />
+            }
+        </g>
+    </svg>
+
+    <TurningKnob Radio="Radio" Control="ControlKind.SmartKnob" DrawingHeight="Height" X="40" Y="122" Width="74" />
+    <HoldButton Radio="Radio" Control="ControlKind.Emergency" Number="top" Label="@EmergencyLabel" Style="@Area(124, 160, 54, 36)" />
+    <HoldButton Radio="Radio" Control="ControlKind.Power" Number="left" Label="@Texts.PowerButton(Radio.Model)" Style="@Area(2, 231, 42, 42)" />
+    <HoldButton Radio="Radio" Control="ControlKind.Ptt" Number="left" Label="@Texts["Ptt"]" Style="@Area(2, 282, 42, 130)" />
+    <HoldButton Radio="Radio" Control="ControlKind.Side1" Number="left" Label="SK1" Style="@Area(2, 420, 42, 42)" />
+    <HoldButton Radio="Radio" Control="ControlKind.Side2" Number="left" Label="SK2" Style="@Area(2, 469, 42, 42)" />
+    <div class="screen" style="@Area(57, 256, 184, 52)">
+        <Hp705Screen Radio="Radio" />
+    </div>
+</div>
+
+@code {
+    private const int Height = 772;
+
+    [Parameter, EditorRequired]
+    public required Radio Radio { get; set; }
+
+    private string EmergencyLabel => $"{Texts["EmergencyButton"]} (TK)";
+
+    private static string Area(double x, double y, double width, double height) => FaceplateArea.Style(Height, x, y, width, height);
+}

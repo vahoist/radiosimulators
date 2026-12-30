@@ -1743,4 +1743,22 @@
   <data name="SuggestImprovement" xml:space="preserve">
     <value>Предложить улучшение</value>
   </data>
+  <data name="PowerButtonHold" xml:space="preserve">
+    <value>Кнопка питания: удерживать, чтобы включить или выключить</value>
+  </data>
+  <data name="HoldPowerButtonForBothHint" xml:space="preserve">
+    <value>Радиостанция выключена. Удерживайте кнопку питания, чтобы включить её. Чтобы выключить, удерживайте кнопку ещё раз.</value>
+  </data>
+  <data name="IconHighPower" xml:space="preserve">
+    <value>Высокая мощность</value>
+  </data>
+  <data name="IconNoSignal" xml:space="preserve">
+    <value>Нет сигнала</value>
+  </data>
+  <data name="IconConventional" xml:space="preserve">
+    <value>Конвенциональный режим</value>
+  </data>
+  <data name="DisplayDiagonalValue" xml:space="preserve">
+    <value>{0} дюйма</value>
+  </data>
 </root>
