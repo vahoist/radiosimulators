@@ -58,7 +58,7 @@ public sealed class LabSession
 
     /// <summary>The settings that a new device gets when the user doesn't program it.</summary>
     public string DefaultSettingsOf(string modelName) =>
-        RadioModels.All.FirstOrDefault(model => model.Name == modelName) is { } model ? Lab.NewRadioCodeplug(_texts["RadioNumber"], model).Json
+        RadioModels.All.FirstOrDefault(model => model.Name == modelName) is { } model ? Lab.NewRadioCodeplug(model).Json
         : RepeaterCodeplug.Sample.Json;
 
     /// <summary>Adds a device with a free name. It is on the map when there is room.</summary>
@@ -67,7 +67,7 @@ public sealed class LabSession
     {
         if (RadioModels.All.FirstOrDefault(model => model.Name == modelName) is { } radio)
         {
-            return Lab.AddNewRadio(_texts["RadioNumber"], radio, json is null ? null : Codeplug.Read(json, radio).Codeplug);
+            return Lab.AddNewRadio(radio, json is null ? null : Codeplug.Read(json, radio).Codeplug);
         }
         return Lab.AddNewRepeater(_texts["RepeaterNumber"], json is null ? null : RepeaterCodeplug.Read(json, RepeaterModel.Slr5500).Codeplug);
     }

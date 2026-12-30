@@ -53,12 +53,12 @@ public class ProgrammingSessionTests
         var (session, labs) = await StartAsync();
         session.Read(labs.Lab.Radios[1]);
         ChangeAlias(session, "New name");
-        labs.Lab.Rename(labs.Lab.Radios[0], "First");
         await PassAsync(1);
         // The first radio is a model that a newer version no longer has.
         var key = _browser.Texts.Single(text => text.Value.Contains("\"radios\"")).Key;
         var lab = JsonNode.Parse(_browser.Texts[key])!;
         lab["radios"]![0]!["model"] = "PD505";
+        lab["radios"]![0]!["name"] = "First";
         _browser.Texts[key] = lab.ToJsonString();
 
         var (next, nextLabs) = await StartAsync();

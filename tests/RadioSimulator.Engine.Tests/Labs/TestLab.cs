@@ -28,8 +28,8 @@ internal sealed class TestLab
         string model, string sample, int radioId, double kilometres = 0, params (string Path, string? Value)[] changes)
     {
         var radio = Lab.AddRadio(
-            $"Radio {radioId}", new(kilometres, 0), ModelOf(model),
-            Codeplug(model, sample, [("general.radioId", radioId.ToString()), .. changes]));
+            new(kilometres, 0), ModelOf(model),
+            Codeplug(model, sample, [("general.radioId", radioId.ToString()), ("general.radioAlias", $"\"Student {radioId}\""), .. changes]));
         radio.Radio.SwitchOn(5);
         Clock.Advance(Radio.StartUpTime);
         return radio;

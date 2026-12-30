@@ -26,7 +26,7 @@
     @if (_file is not null)
     {
         <div role="alert">
-            <p>@Texts["LabFileContains", ListOf([.. _file.Radios.Select(radio => $"{radio.Name} ({radio.Model.Name})"), .. _file.Repeaters.Select(repeater => $"{repeater.Name} ({repeater.Model.Name})")])]</p>
+            <p>@Texts["LabFileContains", ListOf([.. _file.Radios.Select(radio => $"{radio.Codeplug.Configuration.General.RadioAlias} ({radio.Model.Name})"), .. _file.Repeaters.Select(repeater => $"{repeater.Name} ({repeater.Model.Name})")])]</p>
             @if (_file.Exercise is { } exercise)
             {
                 <p>@Texts["Exercise"]: @exercise.Title.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)</p>

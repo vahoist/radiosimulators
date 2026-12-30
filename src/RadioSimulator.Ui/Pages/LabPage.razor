@@ -61,9 +61,10 @@
         <section @key="radio" class="radio-card @(radio == selected ? "radio-card-selected" : "")" aria-label="@radio.Name"
                  @onpointerdown="() => Select(radio)" @onfocusin="() => Select(radio)">
             <header>
-                <h2>@radio.Name</h2>
+                <h2>@radio.Alias</h2>
                 <span>@radio.Radio.Model.Name</span>
                 <SettingsButton Station="radio" OnOpen="ProgramAsync" />
+                <p class="radio-id">ID @radio.RadioId</p>
             </header>
             <RadioControls Radio="radio.Radio" />
             <KeepTalking Radio="radio.Radio" />
@@ -120,12 +121,6 @@ else if (selected is LabRadio current)
         </div>
         <div class="info-column">
             <section>
-                <p>
-                    <label>
-                        @Texts["RadioName"]
-                        <input value="@current.Name" maxlength="24" @onchange="change => Rename(current, (string)change.Value!)" />
-                    </label>
-                </p>
                 <BatterySelect Radio="current.Radio" />
                 @if (_removing == current)
                 {
@@ -203,14 +198,6 @@ else if (selected is LabRadio current)
         {
             _removing = null;
             Session.Selected = station;
-        }
-    }
-
-    private void Rename(LabRadio radio, string name)
-    {
-        if (!string.IsNullOrWhiteSpace(name))
-        {
-            Lab.Rename(radio, name.Trim());
         }
     }
 

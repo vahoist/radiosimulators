@@ -159,7 +159,7 @@ public class HyteraTests
     public void A_saved_lab_keeps_the_power_of_a_radio_with_a_power_key(bool isOn)
     {
         var lab = new TestLab();
-        var radio = lab.Lab.AddNewRadio("Radio {0}", TestLab.ModelOf("HP785"));
+        var radio = lab.Lab.AddNewRadio(TestLab.ModelOf("HP785"));
         radio.Radio.TurnVolumeKnob(0);
         if (!isOn)
         {

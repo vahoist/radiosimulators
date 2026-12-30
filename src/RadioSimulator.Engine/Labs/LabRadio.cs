@@ -4,13 +4,15 @@ using RadioSimulator.Engine.Radios;
 
 namespace RadioSimulator.Engine.Labs;
 
-/// <summary>One radio of the lab, with its name and place.</summary>
+/// <summary>One radio of the lab, with its place.</summary>
 public sealed class LabRadio : ILabStation
 {
-    internal LabRadio(int id, string name, Position position, Radio radio, Codeplug codeplug)
+    private readonly Lab _lab;
+
+    internal LabRadio(Lab lab, int id, Position position, Radio radio, Codeplug codeplug)
     {
+        _lab = lab;
         Id = id;
-        Name = name;
         Position = position;
         Radio = radio;
         Codeplug = codeplug;
@@ -20,7 +22,12 @@ public sealed class LabRadio : ILabStation
 
     public string? Key { get; init; }
 
-    public string Name { get; internal set; }
+    /// <summary>The Radio Alias of the settings, with more to it when another radio of the lab has the same one.</summary>
+    public string Name => _lab.NameOf(this);
+
+    public string Alias => Radio.Configuration.General.RadioAlias;
+
+    public int RadioId => Radio.Configuration.General.RadioId;
 
     public Position Position { get; internal set; }
 

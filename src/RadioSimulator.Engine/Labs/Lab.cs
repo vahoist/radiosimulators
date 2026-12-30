@@ -65,12 +65,12 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
     public IReadOnlyList<LabCall> ShownCalls =>
         _calls.Count > 0 ? [.. _calls.Values] : LastCall is { IsCurrent: true } last ? [last] : [];
 
-    public LabRadio AddRadio(string name, Position position, RadioModel model, Codeplug codeplug) =>
-        AddRadio(new SavedRadio(name, model, position, IsOn: false, Volume: 0, ZoneIndex: 0, ChannelPosition: 1, codeplug, IsOnMap: true));
+    public LabRadio AddRadio(Position position, RadioModel model, Codeplug codeplug) =>
+        AddRadio(new SavedRadio(model, position, IsOn: false, Volume: 0, ZoneIndex: 0, ChannelPosition: 1, codeplug, IsOnMap: true));
 
     private LabRadio AddRadio(SavedRadio saved)
     {
-        var radio = new LabRadio(++_lastId, saved.Name, saved.Position, CreateRadio(saved), saved.Codeplug) { Key = saved.Key, Stored = saved };
+        var radio = new LabRadio(this, ++_lastId, saved.Position, CreateRadio(saved), saved.Codeplug) { Key = saved.Key, Stored = saved };
         _devices.Add(radio);
         Show(radio, saved.IsOnMap);
         return radio;
@@ -170,24 +170,30 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         _ => null,
     };
 
-    /// <summary>Adds a radio with a free name and place. It is switched on, and on the map when there is room.</summary>
-    /// <param name="codeplug">Null for a sample configuration with a free radio ID.</param>
-    public LabRadio AddNewRadio(string namePattern, RadioModel model, Codeplug? codeplug = null) => AddRadio(new SavedRadio(
-        codeplug is null ? NameOf(namePattern, FreeNumber(namePattern)) : FreeName(namePattern),
+    /// <summary>Adds a radio with a free place. It is switched on, and on the map when there is room.</summary>
+    /// <param name="codeplug">Null for a sample configuration with a free radio ID and alias.</param>
+    public LabRadio AddNewRadio(RadioModel model, Codeplug? codeplug = null) => AddRadio(new SavedRadio(
         model, FreePlace(RadioPlaces), IsOn: true, Volume: Radio.MaxVolume / 2, ZoneIndex: 0, ChannelPosition: 1,
-        codeplug ?? NewRadioCodeplug(namePattern, model), IsOnMap: _radios.Count < MaxRadios));
+        codeplug ?? NewRadioCodeplug(model), IsOnMap: _radios.Count < MaxRadios));
 
-    /// <summary>A sample configuration with a radio ID that no other radio has.</summary>
-    public Codeplug NewRadioCodeplug(string namePattern, RadioModel model) => Codeplug.ForNewRadio(model, FreeNumber(namePattern));
-
-    /// <summary>The first number that is free as a radio ID and in the name.</summary>
-    private int FreeNumber(string namePattern)
+    /// <summary>A sample configuration with a radio ID and an alias that no other radio has.</summary>
+    public Codeplug NewRadioCodeplug(RadioModel model)
     {
         var radios = _devices.OfType<LabRadio>().ToList();
-        var names = radios.Select(radio => radio.Name).ToHashSet();
-        var ids = radios.Select(radio => radio.Radio.Configuration.General.RadioId).ToHashSet();
-        return Enumerable.Range(1, int.MaxValue).First(
-            number => !names.Contains(NameOf(namePattern, number)) && !ids.Contains(number));
+        return Codeplug.ForNewRadio(model, Enumerable.Range(1, int.MaxValue).First(
+            number => radios.All(radio => radio.RadioId != number && radio.Alias != Codeplug.AliasOf(number))));
+    }
+
+    /// <summary>The ID tells radios with the same alias apart. After loading one file twice, only a number can.</summary>
+    internal string NameOf(LabRadio radio)
+    {
+        var same = _devices.OfType<LabRadio>().Where(other => other.Alias == radio.Alias).ToList();
+        if (same.Count < 2)
+        {
+            return radio.Alias;
+        }
+        var equal = same.Where(other => other.RadioId == radio.RadioId).ToList();
+        return $"{radio.Alias} (ID {radio.RadioId}{(equal.Count < 2 ? "" : $", {equal.IndexOf(radio) + 1}")})";
     }
 
     private string FreeName(string namePattern) => Enumerable.Range(1, int.MaxValue)
@@ -238,20 +244,6 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         Connect(radio);
         SetPower(radio.Radio, isOn, volume);
         Update();
-    }
-
-    public void Rename(ILabStation station, string name)
-    {
-        switch (station)
-        {
-            case LabRadio radio:
-                radio.Name = name;
-                break;
-            case LabRepeater repeater:
-                repeater.Name = name;
-                break;
-        }
-        RaiseChanged();
     }
 
     /// <summary>Moves a radio or a repeater. It can't leave the map.</summary>
