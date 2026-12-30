@@ -205,10 +205,6 @@
                 {
                     yield return new(radio, check.Repeater, ClassOf(check));
                 }
-                if (radio.Radio.TransmitBlock == TransmitBlock.NoNetwork && Lab.CheckBaseStation(radio) is { } network)
-                {
-                    yield return new(radio, network.Station, network.Miss == BaseStationMiss.OutOfRange ? Far : Blocked);
-                }
             }
         }
     }

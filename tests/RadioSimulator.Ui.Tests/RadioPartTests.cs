@@ -10,9 +10,9 @@ public class RadioPartTests
     [Fact]
     public void Numbers_follow_the_parts_that_a_radio_has()
     {
-        Assert.Equal([RadioPart.VolumeKnob, RadioPart.ChannelKnob, RadioPart.Side1, RadioPart.Ptt], RadioParts.Of(Model("PD505")));
-        Assert.Equal(3, RadioParts.NumberOf(Model("PD505"), RadioPart.Side1));
-        Assert.Throws<ArgumentException>(() => RadioParts.NumberOf(Model("PD505"), RadioPart.NumberKeys));
+        Assert.Equal([RadioPart.VolumeKnob, RadioPart.ChannelKnob, RadioPart.Emergency, RadioPart.Side1, RadioPart.Ptt, RadioPart.Side2, RadioPart.Side3], RadioParts.Of(Model("DP4400e")));
+        Assert.Equal(4, RadioParts.NumberOf(Model("DP4400e"), RadioPart.Side1));
+        Assert.Throws<ArgumentException>(() => RadioParts.NumberOf(Model("DP4400e"), RadioPart.NumberKeys));
     }
 
     [Fact]

@@ -51,7 +51,7 @@ public sealed partial class Radio
 
     /// <summary>The power on a channel in watts.</summary>
     public decimal WattsOf(Channel channel) =>
-        Air.Range.WattsOf(Model.Bands, channel.Tetra?.Mode == TetraMode.Tmo ? 0 : TransmitFrequencyOf(channel), PowerOf(channel));
+        Air.Range.WattsOf(Model.Bands, TransmitFrequencyOf(channel), PowerOf(channel));
 
     public PowerLevel PowerOf(Channel channel) => _changedPower.GetValueOrDefault(channel, channel.Power);
 
@@ -205,9 +205,6 @@ public sealed partial class Radio
             case ButtonFunction.Scan:
                 SwitchScan();
                 break;
-            case ButtonFunction.SelectMode:
-                Confirm(SelectMode(Channel?.Tetra?.Mode == TetraMode.Tmo ? TetraMode.Dmo : TetraMode.Tmo));
-                break;
             case ButtonFunction.TightNormalSquelch:
                 Confirm(SwitchToTightSquelch());
                 break;
@@ -317,7 +314,7 @@ public sealed partial class Radio
 
     private void StartEmergency()
     {
-        if (Channel is null or { RxOnly: true } || IsOutOfService)
+        if (Channel is null or { RxOnly: true })
         {
             Confirm(false);
             return;

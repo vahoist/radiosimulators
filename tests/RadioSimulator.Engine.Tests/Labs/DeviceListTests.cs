@@ -1,4 +1,3 @@
-using RadioSimulator.Engine.BaseStations;
 using RadioSimulator.Engine.Labs;
 using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Radios;
@@ -47,19 +46,15 @@ public class DeviceListTests
     }
 
     [Fact]
-    public void Repeaters_and_base_stations_keep_their_power()
+    public void A_repeater_starts_again_on_the_map()
     {
-        var (repeater, station) = (Lab.AddNewRepeater("Repeater {0}"), Lab.AddNewBaseStation("Base {0}"));
-        station.Station.Switch(false);
+        var repeater = Lab.AddNewRepeater("Repeater {0}");
 
         foreach (var isOnMap in new[] { false, true })
         {
             Lab.SetOnMap(repeater, isOnMap);
-            Lab.SetOnMap(station, isOnMap);
             Assert.Equal(isOnMap ? RepeaterState.StartingUp : RepeaterState.Off, repeater.Repeater.State);
         }
-
-        Assert.Equal(BaseStationState.Off, station.Station.State);
     }
 
     [Fact]
@@ -85,7 +80,7 @@ public class DeviceListTests
     [Fact]
     public void A_device_off_the_map_can_be_programmed_saved_and_removed()
     {
-        var (radio, repeater, station) = (_lab.Add(1), Lab.AddNewRepeater("Repeater {0}"), Lab.AddNewBaseStation("Base {0}"));
+        var (radio, repeater) = (_lab.Add(1), Lab.AddNewRepeater("Repeater {0}"));
         foreach (var device in Lab.Devices)
         {
             Lab.SetOnMap(device, false);
@@ -93,14 +88,13 @@ public class DeviceListTests
 
         Lab.Program(radio, TestLab.Codeplug("DP4400e", "student-1.json", ("general.radioId", "77")));
         Lab.Program(repeater, repeater.Codeplug);
-        Lab.Program(station, station.Codeplug);
         var (file, problems) = LabFile.Read(LabFile.Of(Lab).ToJson());
 
         Assert.Empty(problems);
         using var opened = new Lab(_lab.Clock);
         opened.Open(file!);
         Assert.Empty(opened.Stations);
-        Assert.Equal(3, opened.Devices.Count);
+        Assert.Equal(2, opened.Devices.Count);
         Assert.Equal(LabFile.Of(Lab).ToJson(), LabFile.Of(opened).ToJson());
         var copy = opened.Devices.OfType<LabRadio>().Single();
         Assert.Equal(77, copy.Radio.Configuration.General.RadioId);
@@ -108,8 +102,7 @@ public class DeviceListTests
         Assert.Equal(5, copy.Radio.Volume);
 
         opened.Remove(copy);
-        opened.Remove(opened.Devices[0]);
-        Assert.Single(opened.Devices);
+        Assert.IsType<LabRepeater>(Assert.Single(opened.Devices));
     }
 
     [Fact]

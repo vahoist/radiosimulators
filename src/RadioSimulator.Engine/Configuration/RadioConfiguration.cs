@@ -1,11 +1,9 @@
 namespace RadioSimulator.Engine.Configuration;
 
-// Section numbers in this folder refer to the CPS 2.0 Online Help, MN006055A01-AB (July 2019). The TETRA settings are from the
-// PT580H Plus user manual and the PT580H Plus F4 owner's manual of Hytera ("F4 manual").
+// Section numbers in this folder refer to the CPS 2.0 Online Help, MN006055A01-AB (July 2019).
 
 /// <summary>The settings that a student writes to one radio.</summary>
 /// <param name="RasKeys">The keys that open repeaters with Restricted Access to System (2.10.5).</param>
-/// <param name="Tetra">Null on a radio that isn't for TETRA.</param>
 public sealed record RadioConfiguration(
     GeneralSettings General,
     ButtonSettings Buttons,
@@ -15,8 +13,7 @@ public sealed record RadioConfiguration(
     IReadOnlyList<Contact> Contacts,
     IReadOnlyList<RxGroupList> RxGroupLists,
     IReadOnlyList<ScanList> ScanLists,
-    IReadOnlyList<Zone> Zones,
-    TetraNetwork? Tetra)
+    IReadOnlyList<Zone> Zones)
 {
     /// <summary>The version of the file format that this program reads.</summary>
     public const int FormatVersion = 1;
@@ -56,7 +53,7 @@ public sealed record ButtonSettings(
     TimeSpan EmergencyShortPress,
     IReadOnlyDictionary<ProgrammableButton, ButtonFunctions> Functions);
 
-public enum ProgrammableButton { Side1, Side2, Side3, Emergency, P1, P2, P3, P4, P5, P6, Up, Down, Left, Right }
+public enum ProgrammableButton { Side1, Side2, Side3, Emergency, P1, P2, P3, P4, P5, P6, Up, Down }
 
 public sealed record ButtonFunctions(ButtonFunction ShortPress, ButtonFunction LongPress);
 
@@ -80,9 +77,6 @@ public enum ButtonFunction
     Monitor,
     RepeaterTalkaround,
     Scan,
-
-    /// <summary>Changes between TMO and DMO.</summary>
-    SelectMode,
 
     TightNormalSquelch,
     VoiceAnnouncement,
@@ -140,7 +134,7 @@ public sealed record ScanList(string Name, TimeSpan HangTime, IReadOnlyList<Scan
 
 public sealed record ScanMember(string Zone, string Channel);
 
-/// <summary>The channels that the channel knob selects, in knob order. On a TETRA radio, a folder with talk groups.</summary>
+/// <summary>The channels that the channel knob selects, in knob order.</summary>
 public sealed record Zone(string Name, IReadOnlyList<Channel> Channels);
 
 /// <param name="RxFrequencyMhz">2.46.3.1</param>
@@ -153,7 +147,6 @@ public sealed record Zone(string Name, IReadOnlyList<Channel> Channels);
 /// <param name="AdmitCriteria">2.46.3.39</param>
 /// <param name="Digital">The digital settings, or null on an analogue channel.</param>
 /// <param name="Analog">The analogue settings, or null on a digital channel.</param>
-/// <param name="Tetra">The settings of a TETRA talk group, or null on a channel. A talk group of a network has no frequency, so both are 0.</param>
 public sealed record Channel(
     string Name,
     decimal RxFrequencyMhz,
@@ -166,10 +159,9 @@ public sealed record Channel(
     AdmitCriteria AdmitCriteria,
     string? ScanList,
     DigitalSettings? Digital,
-    AnalogSettings? Analog,
-    TetraSettings? Tetra);
+    AnalogSettings? Analog);
 
-public enum ChannelType { Analog, Digital, Tetra }
+public enum ChannelType { Analog, Digital }
 
 public enum PowerLevel { Low, High }
 
@@ -211,27 +203,3 @@ public sealed record AnalogSettings(
     decimal BandwidthKhz, Squelch Squelch, decimal? RxTplHz, decimal? TxTplHz, string? RxDpl, string? TxDpl);
 
 public enum Squelch { Normal, Tight }
-
-/// <param name="Contact">The talk group.</param>
-public sealed record TetraSettings(TetraMode Mode, string Contact);
-
-public enum TetraMode
-{
-    /// <summary>Trunked mode: calls go through the base station of a network.</summary>
-    Tmo,
-
-    /// <summary>Direct mode: radios talk to each other on one frequency.</summary>
-    Dmo,
-}
-
-/// <summary>The network of a TETRA radio (F4 manual, p. 30, My Info).</summary>
-/// <param name="Mcc">The code of the country.</param>
-/// <param name="Mnc">The code of the network in that country.</param>
-/// <param name="Puk">Unlocks the radio after wrong PINs. The PIN itself is the password of the general settings.</param>
-/// <param name="EmergencyContact">Who gets an emergency call in TMO, or null for the selected talk group (user manual, pp. 6–7).</param>
-public sealed record TetraNetwork(
-    int Mcc, int Mnc, string Puk, string? EmergencyContact, IReadOnlyList<StatusMessage> StatusMessages);
-
-/// <summary>A message that the dealer defines, so that the user sends it without typing (F4 manual, p. 23).</summary>
-/// <param name="Number">What goes through the air. Every radio shows its own name for it.</param>
-public sealed record StatusMessage(string Name, int Number);

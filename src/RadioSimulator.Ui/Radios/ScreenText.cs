@@ -24,8 +24,6 @@ public static class ScreenTextExtensions
             RadioState.Off => new(""),
             RadioState.StartingUp => new(radio.Model.Name),
             RadioState.EnteringPassword => Code(ScreenWord.Password, 4),
-            RadioState.EnteringPuk => Code(ScreenWord.Puk, 8),
-            RadioState.ChoosingPassword => Code(ScreenWord.NewPassword, 4),
             RadioState.Locked => new(radio.Word(ScreenWord.RadioLocked)),
             RadioState.SendingEmergency => new(radio.Word(ScreenWord.Emergency), radio.Zone.Name, radio.Channel?.Name ?? ""),
             RadioState.Transmitting or RadioState.WakingRepeater => WhileTransmitting(radio.Transmission!),
@@ -34,18 +32,12 @@ public static class ScreenTextExtensions
             _ when radio.OfferedPosition is { } position => new(
                 radio.Zone.Channels.ElementAtOrDefault(position - 1)?.Name ?? radio.Word(ScreenWord.Unprogrammed),
                 $"{radio.Word(ScreenWord.ChannelNumber)}: {position}/{radio.KnobPositions}"),
-            _ when radio.DialedNumber.Length > 0 => new(radio.DialedNumber + "_", radio.Word(
-                radio.Model.Has(Shortcut.IndividualDial) ? ScreenWord.RadioNumber : ScreenWord.ChannelNumber)),
-            _ when radio.IsOutOfService => new(radio.Word(ScreenWord.NoService), radio.Zone.Name),
-            // PT580H Plus user manual, p. 6: the home screen shows the number of the group.
-            _ when radio.Channel is { Tetra: { } tetra } group => new(group.Name, radio.Zone.Name, NumberOf(tetra.Contact)),
+            _ when radio.DialedNumber.Length > 0 => new(radio.DialedNumber + "_", radio.Word(ScreenWord.ChannelNumber)),
             // The guides don't give the words for an empty position, so these are ours.
             _ => new(radio.Channel?.Name ?? radio.Word(ScreenWord.Unprogrammed), radio.Zone.Name),
         };
 
         ScreenText Code(ScreenWord word, int length) => new(new string('*', radio.EnteredDigits).PadRight(length, '_'), radio.Word(word));
-
-        string NumberOf(string contact) => radio.Configuration.Contacts.First(item => item.Name == contact).CallId.ToString();
     }
 
     /// <summary>Keypad guide, p. 29: the alias of the called group or radio.</summary>

@@ -47,10 +47,35 @@ public class ProgrammingSessionTests
         Assert.Same(nextLabs.Lab.Radios[1], next.Source);
     }
 
+    [Fact]
+    public async Task Unwritten_changes_find_their_radio_when_removed_devices_are_gone()
+    {
+        var (session, labs) = await StartAsync();
+        session.Read(labs.Lab.Radios[1]);
+        ChangeAlias(session, "New name");
+        labs.Lab.Rename(labs.Lab.Radios[0], "First");
+        await PassAsync(1);
+        // The first radio is a model that a newer version no longer has.
+        var key = _browser.Texts.Single(text => text.Value.Contains("\"radios\"")).Key;
+        var lab = JsonNode.Parse(_browser.Texts[key])!;
+        lab["radios"]![0]!["model"] = "PD505";
+        _browser.Texts[key] = lab.ToJsonString();
+
+        var (next, nextLabs) = await StartAsync();
+
+        Assert.Equal(["First"], nextLabs.RemovedDevices);
+        Assert.Equal(2, nextLabs.Lab.Devices.Count);
+        Assert.Same(nextLabs.Lab.Radios[0], next.Source);
+
+        nextLabs.ForgetRemoved();
+        await PassAsync(1);
+        Assert.DoesNotContain("PD505", _browser.Texts[key]);
+        Assert.Empty((await StartAsync()).Labs.RemovedDevices);
+    }
+
     [Theory]
     [InlineData("R7")]
     [InlineData("SLR 5500")]
-    [InlineData("TETRA")]
     public async Task A_new_device_joins_the_lab_when_it_is_written(string start)
     {
         var modelName = ProgrammingSession.Models.First(name => name.StartsWith(start));
@@ -128,7 +153,7 @@ public class ProgrammingSessionTests
         session.CreateNew("DP4400e");
         ChangeAlias(session, "New name");
 
-        session.ChangeModel("PD505");
+        session.ChangeModel("HP785");
 
         Assert.Same(SettingsForm.HyteraRadio, session.Editor!.Form);
         Assert.Contains("New name", session.Editor.ToJson());

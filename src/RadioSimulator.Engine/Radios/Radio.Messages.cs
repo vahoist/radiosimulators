@@ -4,12 +4,12 @@ using RadioSimulator.Engine.Models;
 namespace RadioSimulator.Engine.Radios;
 
 /// <summary>
-/// Text messages, status messages and the call log. "HP78X manual" is chapter 7 and 6.1–6.6 there, and "F4 manual" is
-/// pp. 23–25 there.
+/// Text messages and the call log (HP78X manual, chapter 7 and 6.1–6.6). That manual gives no sizes, so the four numbers come
+/// from the PT580H Plus F4 owner's manual of Hytera, pp. 23–25 ("F4 manual").
 /// </summary>
 public sealed partial class Radio
 {
-    /// <summary>F4 manual, p. 24. The HP78X manual gives no number, so it is the same there.</summary>
+    /// <summary>F4 manual, p. 24</summary>
     public const int MaxReceivedMessages = 50;
 
     /// <summary>F4 manual, p. 24</summary>
@@ -53,13 +53,13 @@ public sealed partial class Radio
     /// <param name="senderId">The number of the radio that sends the message.</param>
     /// <param name="groupId">The group that the message is for, or null when it is only for this radio.</param>
     /// <returns>Whether the radio keeps the message. A full inbox takes no more (F4 manual, p. 24).</returns>
-    public bool ReceiveMessage(int senderId, int? groupId, string text, int? status = null)
+    public bool ReceiveMessage(int senderId, int? groupId, string text)
     {
         if (!IsReady || !HasMessages || IsInboxFull)
         {
             return false;
         }
-        _inbox.Insert(0, new(ContactWith(CallType.Private, senderId), text, status, _clock.GetLocalNow())
+        _inbox.Insert(0, new(ContactWith(CallType.Private, senderId), text, _clock.GetLocalNow())
         {
             Group = groupId is { } id ? ContactWith(CallType.Group, id) : null,
         });
@@ -72,22 +72,17 @@ public sealed partial class Radio
         return true;
     }
 
-    private void SendMessage(Contact contact, string text, int? status)
+    private void SendMessage(Contact contact, string text)
     {
         CloseMenu();
-        var message = new RadioMessage(contact, text, status, _clock.GetLocalNow()) { IsRead = true };
+        var message = new RadioMessage(contact, text, _clock.GetLocalNow()) { IsRead = true };
         var isSent = Channel is { Analog: null, RxOnly: false } channel
-            && !IsOutOfService
             && DeliverMessage?.Invoke(channel, message) != false;
         _outbox.Insert(0, message);
         RemoveAfter(_outbox, MaxSentMessages);
         Confirm(isSent);
         Show(isSent ? NoticeKind.MessageSent : NoticeKind.MessageNotSent);
     }
-
-    /// <summary>What a message says. The name of a status comes from the radio's own settings.</summary>
-    private string TextOf(RadioMessage message) => message.Status is not { } status ? message.Text
-        : Configuration.Tetra?.StatusMessages.FirstOrDefault(item => item.Number == status)?.Name ?? status.ToString();
 
     private void LogOutgoingCall(Contact? contact)
     {
@@ -158,32 +153,26 @@ public sealed partial class Radio
         }
     }
 
-    private MenuScreen CallLogScreen(MenuItem item, CallDirection? direction)
+    private MenuScreen CallLogScreen(MenuItem item)
     {
-        if (direction is null or CallDirection.Missed)
-        {
-            HasMissedCalls = false;
-        }
-        return new(item, () => OrEmpty([.. _callLog.Where(call => direction is null || call.Direction == direction).Select(call =>
+        HasMissedCalls = false;
+        return new(item, () => OrEmpty([.. _callLog.Select(call =>
             new MenuRow(call.Contact.Name)
             {
                 Contact = call.Contact,
                 Select = () => Open(new(call.Contact.Name, () =>
                 [
-                    // A list of every call says what kind each one was.
-                    .. direction is null ? [new MenuRow(call.Direction)] : Array.Empty<MenuRow>(),
+                    new(call.Direction),
                     new(call.Contact.CallType) { Contact = call.Contact },
                     new(call.Contact.CallId.ToString()) { Contact = call.Contact },
                     new(call.At.ToString("HH:mm")),
-                    .. direction is null ? [] : DeleteRows(
-                        () => _callLog.Remove(call), () => _callLog.RemoveAll(other => other.Direction == direction)),
                 ])),
             })]));
     }
 
     private static IReadOnlyList<MenuRow> OrEmpty(IReadOnlyList<MenuRow> rows) => rows.Count > 0 ? rows : [new(MenuOption.Empty)];
 
-    /// <summary>F4 manual, pp. 24–25: every list has these two.</summary>
+    /// <summary>HP78X manual 7.3</summary>
     private MenuRow[] DeleteRows(Action delete, Action deleteAll) =>
     [
         new(MenuOption.Delete)
@@ -204,7 +193,7 @@ public sealed partial class Radio
         },
     ];
 
-    /// <summary>Who can get a message: one radio or a group (F4 manual, p. 24; HP78X manual 7.1).</summary>
+    /// <summary>Who can get a message: one radio or a group (HP78X manual 7.1).</summary>
     private MenuScreen RecipientScreen(object title, Action<Contact> choose) => new(title, () => OrEmpty([.. Configuration.Contacts
         .Where(contact => contact.CallType != CallType.All)
         .OrderBy(contact => contact.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -221,7 +210,7 @@ public sealed partial class Radio
             {
                 if (screen!.Search.Length > 0)
                 {
-                    SendMessage(contact, screen.Search, status: null);
+                    SendMessage(contact, screen.Search);
                 }
             } }])
         {
@@ -231,27 +220,7 @@ public sealed partial class Radio
         Open(screen);
     }
 
-    /// <summary>The dealer defines the status messages (F4 manual, p. 23).</summary>
-    private MenuScreen StatusScreen(MenuItem item) => new(item, () => OrEmpty([.. (Configuration.Tetra?.StatusMessages ?? []).Select(status =>
-        new MenuRow(status.Name) { Select = () => Open(RecipientScreen(status.Name, contact => SendMessage(contact, status.Name, status.Number))) })]));
-
-    private MenuScreen MessageListScreen(MenuItem item, List<RadioMessage> messages) => new(item, () => OrEmpty([.. messages.Select(message =>
-        new MenuRow(LabelOf(message)) { Select = () => OpenMessage(message, messages) })]));
-
     private static string LabelOf(RadioMessage message) => (message.IsRead ? "" : "● ") + message.Contact.Name;
-
-    private void OpenMessage(RadioMessage message, List<RadioMessage> messages)
-    {
-        message.IsRead = true;
-        Open(new(message.Group is { } group ? $"{message.Contact.Name}, {group.Name}" : message.Contact.Name, () =>
-        [
-            .. messages == _inbox ? [new MenuRow(MenuOption.Reply) { Select = () => OpenTextEditor(message.Contact) }] : Array.Empty<MenuRow>(),
-            .. DeleteRows(() => messages.Remove(message), messages.Clear),
-        ])
-        {
-            Text = () => TextOf(message),
-        });
-    }
 
     /// <summary>HP78X manual 7.2 and 7.3: the messages with one contact are together. "Delete All" removes all of them.</summary>
     private MenuScreen ConversationsScreen(MenuItem item) => new(item, () => OrEmpty([.. _inbox.Concat(_outbox)
@@ -279,7 +248,7 @@ public sealed partial class Radio
         ])
         {
             Text = () => string.Join("\n", ConversationWith(contact).Select(message =>
-                (_outbox.Contains(message) ? "→ " : "← ") + TextOf(message))),
+                (_outbox.Contains(message) ? "→ " : "← ") + message.Text)),
         });
     }
 
@@ -298,14 +267,11 @@ public sealed partial class Radio
 
 /// <summary>A message in the memory of a radio. Two equal messages are still two, so this is a class.</summary>
 /// <param name="contact">Who sent it, or who gets it.</param>
-/// <param name="status">The number of a status message, or null for a text.</param>
-public sealed class RadioMessage(Contact contact, string text, int? status, DateTimeOffset at)
+public sealed class RadioMessage(Contact contact, string text, DateTimeOffset at)
 {
     public Contact Contact => contact;
 
     public string Text => text;
-
-    public int? Status => status;
 
     public DateTimeOffset At => at;
 

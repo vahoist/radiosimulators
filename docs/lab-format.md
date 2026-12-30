@@ -8,16 +8,17 @@ A lab file (`.trbosim`) is a JSON file with all radios of a lab. The browser kee
 | `samplesVersion` | `2`. Without it, the channels "Group A", "Everyone", "Student 1" and "Student 2" of the first samples get their own frequencies |
 | `radios` | List, up to 8 on the map |
 | `repeaters` | List, up to 2 on the map, optional |
-| `baseStations` | List of TETRA base stations, up to 2 on the map, optional |
 
 Every device can have `"onMap": false`. Then it is only in the list of devices and takes no part in calls. A lab has up to 30 devices.
+
+Older files can have radios of the models `PD505` and `PT580H Plus`, and a list `baseStations` with TETRA base stations. The simulator no longer has them, so it opens such a file without them and names the devices that it left out.
 
 ## `radios`
 
 | Field | Value | Default |
 | --- | --- | --- |
 | `name` | Text, up to 24 characters | Required |
-| `model` | `DP4400e`, `DP4800e`, `DM4600e`, `R7`, `R7a`, `HP785`, `HM785`, `PD505`, `PT580H Plus` | Required |
+| `model` | `DP4400e`, `DP4800e`, `DM4600e`, `R7`, `R7a`, `HP785`, `HM785` | Required |
 | `x` | -50–70. Kilometres from left to right. 10 is the middle of the map | Required |
 | `y` | -30–42. Kilometres from top to bottom. 6 is the middle of the map | Required |
 | `volume` | 0–10. 0 means that the radio is off, unless it has a power key | Required |
@@ -52,23 +53,3 @@ The names and allowed values follow the Motorola CPS 2.0 Online Help, MN006055A0
 | `security.rasKey` | 6–24 letters, digits or the signs `-` `_` `$` `#`. Required unless the authentication is `disabled` |
 | `security.radioIdRangeCheck` | `true`, `false`. The default is `false` |
 | `security.radioIdRanges` | Up to 64 items: `name`, `min`, `max` (1–16776415), `allow` (`true` by default). A blocked range wins. An allowed range blocks all other IDs. The help of CPS doesn't describe these two cases, so they are our choice |
-
-## `baseStations`
-
-A TETRA base station for radios in TMO. It is a general one of our own, not a model of any manufacturer. Two base stations with the same `mcc` and `mnc` are one network.
-
-| Field | Value | Default |
-| --- | --- | --- |
-| `name`, `x`, `y` | Like a radio | Required |
-| `isOn` | `true`, `false` | `true` |
-| `configuration` | The settings of the base station, described below | Required |
-
-### `configuration` of a base station
-
-| Field | Value |
-| --- | --- |
-| `formatVersion` | `1` |
-| `general.alias` | Text, up to 16 characters |
-| `general.mcc`, `general.mnc` | 1–999 and 0–16383. The radios need the same codes |
-| `general.callHangTimeMs` | 0–7000, step 500. How long a slot is kept for the answer |
-| `carrier.rxFrequencyMhz`, `carrier.txFrequencyMhz` | 136–527. The radios find them themselves |

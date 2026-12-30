@@ -19,11 +19,7 @@ public static class HelpTexts
         // All buttons share two texts.
         var path = field.Kind == SettingsKind.ButtonFunction ? field.Path[(field.Path.IndexOf('.') + 1)..] : field.Path;
         var key = $"{set.Path}.{path}";
-        // The TETRA form has its own text only where the setting means something else.
-        return form == SettingsForm.Repeater ? $"repeater:{key}"
-            : form == SettingsForm.BaseStation ? $"baseStation:{key}"
-            : form == SettingsForm.TetraRadio && Texts.ContainsKey($"tetra:{key}") ? $"tetra:{key}"
-            : key;
+        return form == SettingsForm.Repeater ? $"repeater:{key}" : key;
     }
 
     private static Dictionary<string, Dictionary<string, string>> Load()

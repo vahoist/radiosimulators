@@ -83,26 +83,13 @@ public sealed partial class Radio
                         _ => LedState.BatteryLow,
                     };
                 }
-                // PT580H manual, LED Indicator, p. 3: only DMO has a light for a busy channel.
-                if (ChannelActivity != ChannelActivity.None && Channel?.Tetra?.Mode != TetraMode.Tmo)
+                if (ChannelActivity != ChannelActivity.None)
                 {
                     yield return LedState.ChannelActivity;
                 }
                 if (_reply is not null)
                 {
                     yield return LedState.CallHangTime;
-                }
-                if (Battery == BatteryLevel.Low)
-                {
-                    yield return LedState.BatteryWarning;
-                }
-                if (IsOutOfService)
-                {
-                    yield return LedState.OutOfService;
-                }
-                if (Channel is { Tetra: not null, RxOnly: true })
-                {
-                    yield return LedState.TransmitProhibited;
                 }
                 if (IsMonitoring)
                 {
@@ -111,10 +98,6 @@ public sealed partial class Radio
                 if (IsScanning)
                 {
                     yield return LedState.Scanning;
-                }
-                if (Channel?.Tetra?.Mode == TetraMode.Dmo)
-                {
-                    yield return LedState.DirectModeFree;
                 }
                 break;
         }

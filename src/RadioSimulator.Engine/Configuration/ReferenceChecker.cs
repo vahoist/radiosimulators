@@ -56,37 +56,6 @@ internal static class ReferenceChecker
             }
         }
 
-        CheckTetra();
-
-        void CheckTetra()
-        {
-            var talkGroups =
-                from zone in configuration.Zones.Select((zone, index) => (zone, index))
-                from channel in zone.zone.Channels.Select((channel, index) => (channel, index))
-                where channel.channel.Tetra is not null
-                select (zone.zone, Settings: channel.channel.Tetra!, Path: $"zones[{zone.index}].channels[{channel.index}]");
-            foreach (var (zone, settings, path) in talkGroups)
-            {
-                ExpectGroup(settings.Contact, $"{path}.contact");
-                if (settings.Mode != zone.Channels.Select(channel => channel.Tetra).OfType<TetraSettings>().First().Mode)
-                {
-                    problems.Add(new($"{path}.mode", ProblemKind.OneModePerFolder));
-                }
-            }
-            if (talkGroups.Any() && configuration.Tetra is null)
-            {
-                problems.Add(new("tetra", ProblemKind.Missing));
-            }
-            var statuses = configuration.Tetra?.StatusMessages ?? [];
-            FindDuplicates("tetra.statusMessages", statuses, status => status.Name);
-            problems.AddRange(statuses
-                .Select((status, index) => (status.Number, index))
-                .Where(item => statuses.Take(item.index).Any(status => status.Number == item.Number))
-                .Select(item => new ConfigurationProblem($"tetra.statusMessages[{item.index}].number", ProblemKind.Duplicate, item.Number)));
-            var emergency = configuration.Tetra?.EmergencyContact;
-            Expect(contacts.Contains(emergency ?? ""), emergency, "tetra.emergencyContact");
-        }
-
         void ExpectGroup(string name, string path)
         {
             Expect(contacts.Contains(name), name, path);

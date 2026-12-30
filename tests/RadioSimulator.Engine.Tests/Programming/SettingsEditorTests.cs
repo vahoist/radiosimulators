@@ -1,5 +1,4 @@
 using System.Text.Json;
-using RadioSimulator.Engine.BaseStations;
 using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Programming;
@@ -23,7 +22,6 @@ public class SettingsEditorTests
     {
         Assert.All(RadioModels.All, model => Assert.Empty(Codeplug.Read(SettingsForm.Of(model).EmptyJson, model).Problems));
         Assert.Empty(RepeaterCodeplug.Read(SettingsForm.Repeater.EmptyJson, RepeaterModel.Slr5500).Problems);
-        Assert.Empty(BaseStationCodeplug.Read(SettingsForm.BaseStation.EmptyJson).Problems);
     }
 
     /// <summary>The form says what a missing value means, and the reader decides it. They must agree.</summary>
@@ -55,9 +53,7 @@ public class SettingsEditorTests
         {
             (SettingsForm.Radio, SampleConfigurations.Read("student-1.json"), text => ConfigurationReader.Read(text).Problems),
             (SettingsForm.HyteraRadio, SampleConfigurations.Read("hytera-hp785.json"), text => ConfigurationReader.Read(text).Problems),
-            (SettingsForm.TetraRadio, SampleConfigurations.Read("hytera-pt580h-plus.json"), text => ConfigurationReader.Read(text).Problems),
             (SettingsForm.Repeater, SettingsForm.Repeater.EmptyJson, text => RepeaterCodeplug.Read(text, RepeaterModel.Slr5500).Problems),
-            (SettingsForm.BaseStation, SettingsForm.BaseStation.EmptyJson, text => BaseStationCodeplug.Read(text).Problems),
         })
         {
             foreach (var set in form.Sets)
@@ -227,14 +223,14 @@ public class SettingsEditorTests
         Assert.Contains("Up Long Press", labels);
     }
 
-    [Theory]
-    [InlineData("PD505", false)]
-    [InlineData("HP785", true)]
-    public void Only_a_radio_with_a_password_has_the_field(string name, bool hasPassword)
+    [Fact]
+    public void Only_a_radio_with_a_password_has_the_field()
     {
-        var model = RadioModels.All.Single(model => model.Name == name);
+        var model = RadioModels.All.Single(model => model.Name == "HP785");
+        var password = SettingsForm.Of(model).SetOf("general").Fields.Single(field => field.Path == "password");
 
-        Assert.Equal(hasPassword, SettingsForm.Of(model).SetOf("general").Fields.Single(field => field.Path == "password").IsFor(model));
+        Assert.True(password.IsFor(model));
+        Assert.False(password.IsFor(model with { PasswordEntry = null }));
     }
 
     private SettingsField Field(string item, string path) => _editor.Form.SetOf(item).Fields.Single(field => field.Path == path);

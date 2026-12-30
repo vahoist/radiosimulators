@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Localization;
-using RadioSimulator.Engine.BaseStations;
 using RadioSimulator.Engine.Labs;
 using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Repeaters;
@@ -36,7 +35,10 @@ public sealed class LabSession
     /// <summary>The text of a saved lab that this version can't open, or null. It isn't overwritten without the user's wish.</summary>
     public string? UnreadableJson { get; private set; }
 
-    /// <summary>The radio, repeater or base station that the user works with, or null when the lab is empty.</summary>
+    /// <summary>The devices of the saved lab that this version no longer has, until the user has read about them.</summary>
+    public IReadOnlyList<string> RemovedDevices { get; private set; } = [];
+
+    /// <summary>The radio or repeater that the user works with, or null when the lab is empty.</summary>
     public ILabStation? Selected
     {
         get => field is not null && Lab.Stations.Contains(field) ? field : Lab.Stations.FirstOrDefault();
@@ -49,7 +51,6 @@ public sealed class LabSession
     /// <summary>The settings that a new device gets when the user doesn't program it.</summary>
     public string DefaultSettingsOf(string modelName) =>
         RadioModels.All.FirstOrDefault(model => model.Name == modelName) is { } model ? Lab.NewRadioCodeplug(_texts["RadioNumber"], model).Json
-        : modelName == BaseStationCodeplug.ModelName ? BaseStationCodeplug.Sample.Json
         : RepeaterCodeplug.Sample.Json;
 
     /// <summary>Adds a device with a free name. It is on the map when there is room.</summary>
@@ -60,9 +61,7 @@ public sealed class LabSession
         {
             return Lab.AddNewRadio(_texts["RadioNumber"], radio, json is null ? null : Codeplug.Read(json, radio).Codeplug);
         }
-        return modelName == BaseStationCodeplug.ModelName
-            ? Lab.AddNewBaseStation(_texts["BaseStationNumber"], json is null ? null : BaseStationCodeplug.Read(json).Codeplug)
-            : Lab.AddNewRepeater(_texts["RepeaterNumber"], json is null ? null : RepeaterCodeplug.Read(json, RepeaterModel.Slr5500).Codeplug);
+        return Lab.AddNewRepeater(_texts["RepeaterNumber"], json is null ? null : RepeaterCodeplug.Read(json, RepeaterModel.Slr5500).Codeplug);
     }
 
     private async Task LoadOnceAsync()
@@ -71,6 +70,7 @@ public sealed class LabSession
         if (json is not null && LabFile.Read(json).File is { } file)
         {
             Lab.Open(file);
+            RemovedDevices = file.RemovedDevices;
         }
         else
         {
@@ -78,6 +78,13 @@ public sealed class LabSession
             Array.ForEach(FirstModels, model => AddDevice(model));
         }
         Lab.Changed += SaveLater;
+    }
+
+    /// <summary>The user has read about the removed devices, so the lab is saved without them.</summary>
+    public void ForgetRemoved()
+    {
+        RemovedDevices = [];
+        _autoSave.Start();
     }
 
     public void ForgetUnreadable()

@@ -32,7 +32,6 @@
 
     private string CallsOf(Channel channel) =>
         channel.RxOnly ? Texts["ReceiveOnly"]
-        : channel.Tetra is { } tetra ? $"{tetra.Contact} ({tetra.Mode.ToString().ToUpperInvariant()})"
         : channel.Digital is null ? Texts["EverybodyOnFrequency"]
         : channel.Digital.Contact ?? Texts["Nobody"];
 }

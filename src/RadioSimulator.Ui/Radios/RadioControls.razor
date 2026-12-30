@@ -14,7 +14,7 @@ else
 {
     <KnobControl Label="@Texts["VolumeKnob"]" Value="Radio.Volume" Min="0" Max="Radio.MaxVolume"
                  Text="@(Radio.Volume == 0 ? Texts["LightOff"] : Radio.Volume.ToString())" OnTurn="click => Radio.TurnVolumeKnob(Radio.Volume + click)" />
-    <KnobControl Label="@Texts.ChannelKnob(Radio.Model)" Value="Radio.ChannelPosition" Min="1" Max="Radio.KnobPositions" IsEndless="Radio.IsChannelKnobEndless"
+    <KnobControl Label="@Texts["ChannelKnob"]" Value="Radio.ChannelPosition" Min="1" Max="Radio.KnobPositions" IsEndless="Radio.IsChannelKnobEndless"
                  Text="@Radio.ChannelPosition.ToString()" OnTurn="Radio.TurnChannelKnobBy" />
 }
 

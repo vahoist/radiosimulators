@@ -123,21 +123,6 @@
   <data name="ProblemFourDigitsExpected" xml:space="preserve">
     <value>Введите ровно четыре цифры. В файле поставьте их в кавычки.</value>
   </data>
-  <data name="ProblemEightDigitsExpected" xml:space="preserve">
-    <value>Используйте ровно восемь цифр. В файле возьмите их в кавычки.</value>
-  </data>
-  <data name="ProblemTetraOnly" xml:space="preserve">
-    <value>Эта настройка есть только у разговорной группы TETRA. Удалите её.</value>
-  </data>
-  <data name="ProblemNotOnTetra" xml:space="preserve">
-    <value>У разговорной группы TETRA нет этой настройки. Удалите её.</value>
-  </data>
-  <data name="ProblemDmoOnly" xml:space="preserve">
-    <value>Частота есть только у группы для DMO. В TMO её выбирает сеть. Удалите её или выберите DMO.</value>
-  </data>
-  <data name="ProblemOneModePerFolder" xml:space="preserve">
-    <value>Папка содержит группы только одного режима. Перенесите эту группу в другую папку или измените её режим.</value>
-  </data>
   <data name="ProblemDigitalOnly" xml:space="preserve">
     <value>Это работает только на цифровом канале. Удалите или измените тип канала.</value>
   </data>
@@ -212,12 +197,6 @@
   </data>
   <data name="RadioWaitsForPassword" xml:space="preserve">
     <value>Включена, ждёт пароль</value>
-  </data>
-  <data name="RadioWaitsForPuk" xml:space="preserve">
-    <value>Включена, ждёт PUK</value>
-  </data>
-  <data name="RadioWaitsForNewPin" xml:space="preserve">
-    <value>Включена, ждёт новый PIN</value>
   </data>
   <data name="RadioWakesRepeater" xml:space="preserve">
     <value>Пробуждает ретранслятор</value>
@@ -420,9 +399,6 @@
   <data name="ChannelKnob" xml:space="preserve">
     <value>Ручка выбора канала</value>
   </data>
-  <data name="TalkGroupKnob" xml:space="preserve">
-    <value>Ручка выбора группы (Group Selector Knob)</value>
-  </data>
   <data name="SmartKnob" xml:space="preserve">
     <value>Ручка Smart Knob</value>
   </data>
@@ -509,9 +485,6 @@
   </data>
   <data name="SampleMessage" xml:space="preserve">
     <value>Где вы?</value>
-  </data>
-  <data name="BaseStationAnswers" xml:space="preserve">
-    <value>Базовая станция отвечает</value>
   </data>
   <data name="EmergencyCall" xml:space="preserve">
     <value>Вызов тревоги</value>
@@ -621,9 +594,6 @@
   <data name="FunctionScan" xml:space="preserve">
     <value>Включить/выключить сканирование</value>
   </data>
-  <data name="FunctionSelectMode" xml:space="preserve">
-    <value>Переключить TMO/DMO</value>
-  </data>
   <data name="FunctionTightNormalSquelch" xml:space="preserve">
     <value>Усиленное/обычное шумоподавление</value>
   </data>
@@ -663,18 +633,6 @@
   <data name="StateCallHangTime" xml:space="preserve">
     <value>Вызов только что закончился, и PTT ещё отвечает на него</value>
   </data>
-  <data name="StateDirectModeFree" xml:space="preserve">
-    <value>DMO: на этой частоте никто не говорит</value>
-  </data>
-  <data name="StateOutOfService" xml:space="preserve">
-    <value>TMO: ни одна базовая станция не отвечает</value>
-  </data>
-  <data name="StateTransmitProhibited" xml:space="preserve">
-    <value>В этой разговорной группе говорить нельзя</value>
-  </data>
-  <data name="StateBatteryWarning" xml:space="preserve">
-    <value>Аккумулятор почти разряжен</value>
-  </data>
   <data name="KeyUp" xml:space="preserve">
     <value>Вверх</value>
   </data>
@@ -695,15 +653,6 @@
   </data>
   <data name="KeyEnd" xml:space="preserve">
     <value>Завершение</value>
-  </data>
-  <data name="CallKeyLater" xml:space="preserve">
-    <value>Ответ/вызов: дуплексных вызовов в симуляторе ещё нет</value>
-  </data>
-  <data name="IconNetwork" xml:space="preserve">
-    <value>Соединено с базовой станцией</value>
-  </data>
-  <data name="TetraBaseStation" xml:space="preserve">
-    <value>Базовая станция TETRA</value>
   </data>
   <data name="IconUnread" xml:space="preserve">
     <value>Непрочитанное сообщение</value>
@@ -750,15 +699,6 @@
   <data name="KeypadPasswordHint" xml:space="preserve">
     <value>Введите четырёхзначный пароль на клавиатуре. Введено: {0} из 4.</value>
   </data>
-  <data name="PukHint" xml:space="preserve">
-    <value>Три неверных PIN. Введите PUK из восьми цифр. В образцах настроек это 12345678. Введено: {0} из 8.</value>
-  </data>
-  <data name="NewPinHint" xml:space="preserve">
-    <value>Теперь выберите новый PIN из четырёх цифр. Введено: {0} из 4.</value>
-  </data>
-  <data name="IndividualDialHint" xml:space="preserve">
-    <value>Нажмите Func/OK, чтобы открыть меню. Чтобы вызвать одну радиостанцию, введите её номер или отметьте её в телефонной книге и удерживайте PTT.</value>
-  </data>
   <data name="KeypadHint" xml:space="preserve">
     <value>Нажмите «Меню/OK», чтобы открыть меню. Выделите контакт и удерживайте PTT, чтобы вызвать его.</value>
   </data>
@@ -785,12 +725,6 @@
   </data>
   <data name="BlockNoRepeater" xml:space="preserve">
     <value>Радиостанция не получает ответа от ретранслятора.</value>
-  </data>
-  <data name="BlockNoNetwork" xml:space="preserve">
-    <value>В TMO радиостанции нужна базовая станция, но ни одна не отвечает. DMO работает без неё.</value>
-  </data>
-  <data name="BlockNetworkBusy" xml:space="preserve">
-    <value>Все три интервала базовой станции для вызовов заняты. Подождите, пока какой-нибудь вызов завершится.</value>
   </data>
   <data name="CallInLab" xml:space="preserve">
     <value>Для вызовов между радиостанциями откройте лабораторию.</value>
@@ -889,7 +823,7 @@
     <value>«{0}» слабее. Её сигнал доходит до «{1}» только внутри тёмной пунктирной линии, до {2} км.</value>
   </data>
   <data name="ZoneOfOthers" xml:space="preserve">
-    <value>Синяя пунктирная линия – граница зоны ретранслятора или базовой станции, которую этот канал не использует.</value>
+    <value>Синяя пунктирная линия – граница зоны ретранслятора, который этот канал не использует.</value>
   </data>
   <data name="Caller" xml:space="preserve">
     <value>Вызывала</value>
@@ -1002,48 +936,6 @@
   <data name="MissDifferentMode" xml:space="preserve">
     <value>Одна радиостанция цифровая, а другая аналоговая</value>
   </data>
-  <data name="MissDifferentTechnology" xml:space="preserve">
-    <value>Одна радиостанция – TETRA, а другая – нет</value>
-  </data>
-  <data name="WhyDifferentTechnology" xml:space="preserve">
-    <value>Вызов – {0}, а эта радиостанция – {1}. Они никогда не услышат друг друга.</value>
-  </data>
-  <data name="MissDifferentTetraMode" xml:space="preserve">
-    <value>Одна радиостанция работает в TMO, а другая – в DMO</value>
-  </data>
-  <data name="WhyDifferentTetraMode" xml:space="preserve">
-    <value>Вызов идёт через {0}, а эта радиостанция работает в {1}. Измените режим в меню одной из радиостанций.</value>
-  </data>
-  <data name="TmoCallDetails" xml:space="preserve">
-    <value>TETRA TMO, через базовую станцию</value>
-  </data>
-  <data name="DmoCallDetails" xml:space="preserve">
-    <value>{0} МГц, TETRA DMO</value>
-  </data>
-  <data name="MissNotRegistered" xml:space="preserve">
-    <value>Радиостанция не в этой сети</value>
-  </data>
-  <data name="WhyNotRegistered" xml:space="preserve">
-    <value>Вызов идёт через сеть {0} (MCC-MNC), а эта радиостанция настроена на {1}. Коды должны совпадать, а базовая станция должна быть достаточно близко.</value>
-  </data>
-  <data name="WhyNoBaseStationInLab" xml:space="preserve">
-    <value>В лаборатории нет базовой станции TETRA. Добавьте её или используйте DMO.</value>
-  </data>
-  <data name="WhyBaseStationOff" xml:space="preserve">
-    <value>{0} выключена или ещё запускается. Включите её и подождите.</value>
-  </data>
-  <data name="WhyAnotherNetwork" xml:space="preserve">
-    <value>{0} относится к сети {1} (MCC-MNC), а радиостанция настроена на {2}. Сделайте коды одинаковыми.</value>
-  </data>
-  <data name="WhyBaseStationOutOfRange" xml:space="preserve">
-    <value>{0} слишком далеко. Передвиньте радиостанцию или базовую станцию на карте.</value>
-  </data>
-  <data name="BaseStationReadyNow" xml:space="preserve">
-    <value>{0} теперь отвечает. Отпустите PTT и нажмите снова.</value>
-  </data>
-  <data name="DmrOrAnalogue" xml:space="preserve">
-    <value>DMR или аналоговая</value>
-  </data>
   <data name="WhyDifferentMode" xml:space="preserve">
     <value>Вызов {0}, а этот канал {1}.</value>
   </data>
@@ -1146,6 +1038,9 @@
   <data name="SavedLabUnreadable" xml:space="preserve">
     <value>Лабораторию, сохранённую в этом браузере, нельзя открыть в этой версии симулятора. Вы можете сохранить её в файл. Новое не сохраняется, пока вы не начнёте новую лабораторию.</value>
   </data>
+  <data name="OpensWithoutDevices" xml:space="preserve">
+    <value>В симуляторе больше нет PD505, PT580H Plus и базовой станции TETRA, поэтому лаборатория открывается без таких устройств: {0}.</value>
+  </data>
   <data name="StartNewLab" xml:space="preserve">
     <value>Начать новую лабораторию</value>
   </data>
@@ -1160,48 +1055,6 @@
   </data>
   <data name="RemoveRepeater" xml:space="preserve">
     <value>Удалить этот ретранслятор</value>
-  </data>
-  <data name="BaseStationNumber" xml:space="preserve">
-    <value>Базовая станция {0}</value>
-  </data>
-  <data name="RemoveBaseStation" xml:space="preserve">
-    <value>Удалить эту базовую станцию</value>
-  </data>
-  <data name="BaseStationReady" xml:space="preserve">
-    <value>Готова</value>
-  </data>
-  <data name="BaseStationReadyMeaning" xml:space="preserve">
-    <value>Радиостанции в TMO с такими же MCC и MNC могут её использовать</value>
-  </data>
-  <data name="BaseStationOffMeaning" xml:space="preserve">
-    <value>Радиостанции в TMO без сети, если не отвечает другая базовая станция</value>
-  </data>
-  <data name="BaseStationStartingUpMeaning" xml:space="preserve">
-    <value>Радиостанции смогут зарегистрироваться после запуска</value>
-  </data>
-  <data name="ControlSlot" xml:space="preserve">
-    <value>Управляет сетью</value>
-  </data>
-  <data name="SlotEmergencyCall" xml:space="preserve">
-    <value>Экстренный вызов от {0}</value>
-  </data>
-  <data name="RegisteredRadios" xml:space="preserve">
-    <value>Зарегистрированные радиостанции</value>
-  </data>
-  <data name="NoRegisteredRadios" xml:space="preserve">
-    <value>Нет. Переведите радиостанцию TETRA в TMO.</value>
-  </data>
-  <data name="BaseStationOurOwn" xml:space="preserve">
-    <value>Это обобщённая базовая станция нашей разработки, а не модель какого-то производителя.</value>
-  </data>
-  <data name="BaseStationSettings" xml:space="preserve">
-    <value>Настройки этой базовой станции</value>
-  </data>
-  <data name="NetworkCode" xml:space="preserve">
-    <value>Сеть (MCC-MNC)</value>
-  </data>
-  <data name="BaseStationHangTime" xml:space="preserve">
-    <value>Интервал хранится для ответа (мс)</value>
   </data>
   <data name="SwitchOn" xml:space="preserve">
     <value>Включить</value>
@@ -1491,12 +1344,6 @@
   <data name="NumberOfZones" xml:space="preserve">
     <value>Количество зон</value>
   </data>
-  <data name="NumberOfTalkGroups" xml:space="preserve">
-    <value>Количество разговорных групп</value>
-  </data>
-  <data name="NumberOfFolders" xml:space="preserve">
-    <value>Количество папок</value>
-  </data>
   <data name="DisplaySize" xml:space="preserve">
     <value>Дисплей</value>
   </data>
@@ -1707,9 +1554,6 @@
   <data name="ChargerAbove" xml:space="preserve">
     <value>Заряжен на {0}% или больше</value>
   </data>
-  <data name="ChargerSlow" xml:space="preserve">
-    <value>Зарядка малым током</value>
-  </data>
   <data name="ChargerFull" xml:space="preserve">
     <value>Полностью заряжен</value>
   </data>
@@ -1807,7 +1651,7 @@
     <value>Радиостанции {0}</value>
   </data>
   <data name="FixedStations" xml:space="preserve">
-    <value>Ретрансляторы и базовые станции</value>
+    <value>Ретрансляторы</value>
   </data>
   <data name="UseDefaultSettings" xml:space="preserve">
     <value>Настройки по умолчанию</value>
@@ -1828,7 +1672,7 @@
     <value>Запрограммированных устройств ещё нет.</value>
   </data>
   <data name="MapIsFull" xml:space="preserve">
-    <value>На карте может быть до {0} радиостанций, {1} ретрансляторов и {2} базовых станций. Снимите отметку с одного устройства, чтобы освободить место для другого.</value>
+    <value>На карте может быть до {0} радиостанций и {1} ретрансляторов. Снимите отметку с одного устройства, чтобы освободить место для другого.</value>
   </data>
   <data name="AboutDevices" xml:space="preserve">
     <value>Как работает список устройств</value>
@@ -1837,7 +1681,7 @@
     <value>В списке только запрограммированные устройства: у каждого свои настройки, название и место.</value>
   </data>
   <data name="AboutDevicesCheck" xml:space="preserve">
-    <value>Отметьте устройство, чтобы оно появилось на карте. Снимите отметку, чтобы убрать его: оно исчезнет из эфира, но сохранит настройки и место. На карте может быть до {0} радиостанций, {1} ретрансляторов и {2} базовых станций.</value>
+    <value>Отметьте устройство, чтобы оно появилось на карте. Снимите отметку, чтобы убрать его: оно исчезнет из эфира, но сохранит настройки и место. На карте может быть до {0} радиостанций и {1} ретрансляторов.</value>
   </data>
   <data name="AboutDevicesAdd" xml:space="preserve">
     <value>«Добавить новое устройство» открывает список поддерживаемых моделей. Выберите настройки по умолчанию, чтобы устройство сразу появилось на карте, или сначала запрограммируйте его.</value>

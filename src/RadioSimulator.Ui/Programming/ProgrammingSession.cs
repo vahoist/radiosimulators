@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using RadioSimulator.Engine.BaseStations;
 using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Labs;
 using RadioSimulator.Engine.Models;
@@ -30,7 +29,7 @@ public sealed class ProgrammingSession
 
     /// <summary>The names of all models that can be programmed.</summary>
     public static IReadOnlyList<string> Models { get; } =
-        [.. RadioModels.All.Select(model => model.Name), .. RepeaterModel.All.Select(model => model.Name), BaseStationCodeplug.ModelName];
+        [.. RadioModels.All.Select(model => model.Name), .. RepeaterModel.All.Select(model => model.Name)];
 
     /// <summary>Null when nothing is open.</summary>
     public SettingsEditor? Editor { get; private set; }
@@ -84,7 +83,6 @@ public sealed class ProgrammingSession
     {
         LabRadio radio => radio.Radio.State is not (RadioState.Off or RadioState.StartingUp),
         LabRepeater repeater => repeater.Repeater.IsReady,
-        LabBaseStation baseStation => baseStation.Station.IsReady,
         _ => false,
     };
 
@@ -92,22 +90,21 @@ public sealed class ProgrammingSession
     {
         LabRadio radio => radio.Radio.Model.Name,
         LabRepeater repeater => repeater.Repeater.Model.Name,
-        LabBaseStation => BaseStationCodeplug.ModelName,
         _ => "",
     };
 
     public void Read(ILabStation station)
     {
-        var json = station switch
-        {
-            LabRadio radio => radio.Codeplug.Json,
-            LabRepeater repeater => repeater.Codeplug.Json,
-            LabBaseStation baseStation => baseStation.Codeplug.Json,
-            _ => throw new ArgumentException("The device has no settings.", nameof(station)),
-        };
-        Open(json, ModelOf(station));
+        Open(SettingsOf(station), ModelOf(station));
         Source = station;
     }
+
+    private static string SettingsOf(ILabStation station) => station switch
+    {
+        LabRadio radio => radio.Codeplug.Json,
+        LabRepeater repeater => repeater.Codeplug.Json,
+        _ => throw new ArgumentException("The device has no settings.", nameof(station)),
+    };
 
     public void CreateNew(string modelName) => Open(FormOf(modelName).EmptyJson, modelName);
 
@@ -176,10 +173,6 @@ public sealed class ProgrammingSession
         {
             _labs.Lab.Program(repeater, RepeaterCodeplug.Read(json, repeater.Repeater.Model).Codeplug!);
         }
-        else if (Source is LabBaseStation baseStation)
-        {
-            _labs.Lab.Program(baseStation, BaseStationCodeplug.Read(json).Codeplug!);
-        }
         MarkSaved();
     }
 
@@ -201,13 +194,11 @@ public sealed class ProgrammingSession
 
     private static SettingsForm FormOf(string modelName) =>
         RadioModels.All.FirstOrDefault(model => model.Name == modelName) is { } model ? SettingsForm.Of(model)
-        : modelName == BaseStationCodeplug.ModelName ? SettingsForm.BaseStation
         : SettingsForm.Repeater;
 
     private static (Codeplug? Codeplug, IReadOnlyList<ConfigurationProblem> Problems) Check(string json, string modelName) =>
         RadioModels.All.FirstOrDefault(model => model.Name == modelName) is { } model
             ? Engine.Models.Codeplug.Read(json, model)
-            : modelName == BaseStationCodeplug.ModelName ? (null, BaseStationCodeplug.Read(json).Problems)
             : (null, RepeaterCodeplug.Read(json, RepeaterModel.All.Single(model => model.Name == modelName)).Problems);
 
     private void Open(string json, string modelName)
@@ -233,8 +224,10 @@ public sealed class ProgrammingSession
             FileName = (string?)saved["fileName"];
             Selected = (string)saved["selected"]!;
             IsNewDevice = (bool?)saved["newDevice"] ?? false;
-            Source = saved["source"] is { } index ? _labs.Lab.Devices.ElementAtOrDefault((int)index) : null;
-            Source = Source is not null && ModelOf(Source) == modelName ? Source : null;
+            // The lab can change while this session isn't loaded, so the number of the source is only the first place to look.
+            Source = (int?)saved["source"] is { } index
+                ? _labs.Lab.Devices.OrderBy(device => device != _labs.Lab.Devices.ElementAtOrDefault(index)).FirstOrDefault(HasCleanSettings)
+                : null;
         }
         // The place of the source in the lab can change, and it belongs to the saved text.
         _labs.Lab.Changed += () =>
@@ -246,6 +239,9 @@ public sealed class ProgrammingSession
             }
         };
     }
+
+    private bool HasCleanSettings(ILabStation device) =>
+        ModelOf(device) == ModelName && new SettingsEditor(Editor!.Form, SettingsOf(device)).ToJson() == _cleanJson;
 
     private string ToSavedText() => new JsonObject
     {

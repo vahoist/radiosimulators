@@ -5,17 +5,6 @@
     {
         <p>@Way(check.Repeater.Name, check.Miss is null, Texts.Explain(check))</p>
     }
-    else if (Channel.Tetra?.Mode == TetraMode.Tmo)
-    {
-        if (Lab.ExpectBaseStation(Source, Codeplug.Configuration, Channel) is { } station)
-        {
-            <p>@Way(station.Station.Name, station.Miss is null, Texts.Explain(station))</p>
-        }
-        else
-        {
-            <p>@Texts.Explain((BaseStationCheck?)null)</p>
-        }
-    }
     else if (NeedsRepeater)
     {
         <p>@Texts.Explain((RepeaterCheck?)null)</p>

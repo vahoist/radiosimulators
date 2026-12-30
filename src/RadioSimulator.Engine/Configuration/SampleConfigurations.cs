@@ -7,7 +7,7 @@ namespace RadioSimulator.Engine.Configuration;
 public static class SampleConfigurations
 {
     /// <summary>The file names of the samples.</summary>
-    public static IReadOnlyList<string> Names { get; } = ["student-1.json", "student-2.json", "student-3.json", "student-4-mobile.json", "hytera-hp785.json", "hytera-hm785.json", "hytera-pd505.json", "hytera-pt580h-plus.json"];
+    public static IReadOnlyList<string> Names { get; } = ["student-1.json", "student-2.json", "student-3.json", "student-4-mobile.json", "hytera-hp785.json", "hytera-hm785.json"];
 
     public static string Read(string name)
     {

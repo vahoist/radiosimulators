@@ -33,9 +33,6 @@ public sealed class LabRadio : ILabStation
     /// <summary>The state to go on with when the radio comes back to the map, or null while it is there.</summary>
     internal SavedRadio? Stored { get; set; }
 
-    /// <summary>The TETRA base station where this radio is registered, or null.</summary>
-    public LabBaseStation? BaseStation { get; internal set; }
-
     /// <summary>The call that this radio plays, or null.</summary>
     public LabCall? Call { get; internal set; }
 
@@ -68,11 +65,11 @@ public sealed class LabCall
     /// </summary>
     public IReadOnlyDictionary<LabRadio, CallArrival> Arrivals => _arrivals;
 
-    /// <summary>The repeaters and base stations that send the call on, or did until its end.</summary>
+    /// <summary>The repeaters that send the call on, or did until its end.</summary>
     public IReadOnlyList<CallRelay> Relays { get; internal set; } = [];
 
-    /// <summary>The call goes through a repeater or a network, not from radio to radio.</summary>
-    public bool NeedsRelay => Signal.Digital?.TimeSlot is not null || Signal.Tetra?.Mode == Configuration.TetraMode.Tmo;
+    /// <summary>The call goes through a repeater, not from radio to radio.</summary>
+    public bool NeedsRelay => Signal.Digital?.TimeSlot is not null;
 
     /// <summary>False when the call is over and the lab has changed since then, so the result may no longer be true.</summary>
     public bool IsCurrent { get; internal set; } = true;
@@ -98,9 +95,9 @@ public sealed class LabCall
 
 public sealed record CallResult(LabCall Call, Reception Reception);
 
-/// <param name="Source">The radio, repeater or base station whose signal decided the result.</param>
+/// <param name="Source">The radio or repeater whose signal decided the result.</param>
 /// <param name="IsInRange">The signal arrives at the place of the radio, even if the radio doesn't play it.</param>
 public sealed record CallArrival(Reception Reception, ILabStation Source, bool IsInRange);
 
-/// <summary>One step of a call to a repeater or base station.</summary>
+/// <summary>One step of a call to a repeater.</summary>
 public sealed record CallRelay(ILabStation From, ILabStation Station);

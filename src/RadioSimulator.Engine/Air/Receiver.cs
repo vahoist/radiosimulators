@@ -1,5 +1,4 @@
 using RadioSimulator.Engine.Configuration;
-using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Radios;
 
 namespace RadioSimulator.Engine.Air;
@@ -39,25 +38,9 @@ public static class Receiver
             return new(MissReason.OutOfRange);
         }
         var channel = listener.Channel;
-        if ((signal.Tetra is null) != (channel.Tetra is null))
-        {
-            return new(
-                MissReason.DifferentTechnology,
-                signal.Tetra is null ? Technology.Dmr : Technology.Tetra,
-                channel.Tetra is null ? Technology.Dmr : Technology.Tetra);
-        }
-        if (signal.Tetra?.Mode != channel.Tetra?.Mode)
-        {
-            return new(MissReason.DifferentTetraMode, signal.Tetra!.Mode, channel.Tetra!.Mode);
-        }
-        // In TMO, the network and the radio choose the frequency themselves.
-        if (signal.Tetra is not { Mode: TetraMode.Tmo } && signal.FrequencyMhz != channel.RxFrequencyMhz)
+        if (signal.FrequencyMhz != channel.RxFrequencyMhz)
         {
             return new(MissReason.DifferentFrequency, signal.FrequencyMhz, channel.RxFrequencyMhz);
-        }
-        if (signal.Tetra is { } tetra)
-        {
-            return JudgeTetra(tetra.Target, listener);
         }
         if ((signal.Digital is null) != (channel.Digital is null))
         {
@@ -94,14 +77,6 @@ public static class Receiver
         }
         // An alarm has no voice, so it always arrives.
         return settings.IgnoresClearVoice && !isEmergency ? new(MissReason.ClearVoiceIgnored) : new(null);
-    }
-
-    /// <summary>A TETRA radio hears its selected talk group and the calls to itself (PT580H Plus user manual, p. 6).</summary>
-    private static Reception JudgeTetra(CallTarget target, Listener listener)
-    {
-        var configuration = listener.Configuration;
-        var group = configuration.Contacts.First(contact => contact.Name == listener.Channel.Tetra!.Contact).CallId;
-        return JudgeTarget(target, configuration, [group]) ?? new(null);
     }
 
     /// <returns>Null when the call is for this radio.</returns>

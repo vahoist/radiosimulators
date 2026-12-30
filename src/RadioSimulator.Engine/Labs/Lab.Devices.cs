@@ -1,4 +1,3 @@
-using RadioSimulator.Engine.BaseStations;
 using RadioSimulator.Engine.Radios;
 using RadioSimulator.Engine.Repeaters;
 
@@ -15,16 +14,15 @@ public sealed partial class Lab
 
     private readonly List<ILabStation> _devices = [];
 
-    /// <summary>Every programmed device, also those that aren't on the map: the radios, the repeaters and the base stations.</summary>
+    /// <summary>Every programmed device, also those that aren't on the map: the radios and the repeaters.</summary>
     public IReadOnlyList<ILabStation> Devices =>
-        [.. _devices.OfType<LabRadio>(), .. _devices.OfType<LabRepeater>(), .. _devices.OfType<LabBaseStation>()];
+        [.. _devices.OfType<LabRadio>(), .. _devices.OfType<LabRepeater>()];
 
     /// <summary>Whether one more device of this kind fits on the map.</summary>
     public bool HasRoomFor(ILabStation device) => device switch
     {
         LabRadio => _radios.Count < MaxRadios,
-        LabRepeater => _repeaters.Count < MaxRepeaters,
-        _ => _baseStations.Count < MaxBaseStations,
+        _ => _repeaters.Count < MaxRepeaters,
     };
 
     /// <summary>Puts a device on the map, or takes it away. It comes back at the same place and with the same power.</summary>
@@ -80,12 +78,6 @@ public sealed partial class Lab
                 repeater.Repeater.Changed += Update;
                 repeater.Repeater.Switch(repeater.WasOn);
                 break;
-            case LabBaseStation station:
-                station.IsOnMap = true;
-                Insert(_baseStations, station);
-                station.Station.Changed += Update;
-                station.Station.Switch(station.WasOn);
-                break;
         }
         Update();
 
@@ -117,13 +109,6 @@ public sealed partial class Lab
                 _repeaters.Remove(repeater);
                 Disconnect(repeater);
                 repeater.Repeater = new Repeater(repeater.Repeater.Model, repeater.Codeplug.Configuration, clock);
-                break;
-            case LabBaseStation station:
-                station.WasOn = station.Station.State != BaseStationState.Off;
-                station.IsOnMap = false;
-                _baseStations.Remove(station);
-                Disconnect(station);
-                station.Station = new BaseStation(station.Codeplug.Configuration, clock);
                 break;
         }
     }
