@@ -1,0 +1,48 @@
+name: "Сообщить об ошибке"
+description: "Симулятор ведёт себя не так, как настоящая радиостанция, или в нём что-то неправильно."
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Спасибо за помощь. **Это сообщение увидят все.** Не указывайте личные данные и настройки радиостанций, которые действительно используются, например частоты и ключи."
+  - type: dropdown
+    id: radio
+    attributes:
+      label: "Радиостанция"
+      options:
+        - DP4400e
+        - DP4800e
+        - DM4600e
+        - R7
+        - R7a
+        - HP785
+        - HM785
+        - SLR 5500
+        - "Другая часть симулятора"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Что вы делали?"
+      description: "Какие кнопки вы нажимали и в каком порядке. Если ошибка в тексте, укажите, на какой странице."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "Что сделал симулятор?"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Что должно было произойти?"
+      description: "Что делает настоящая радиостанция. Если не уверены, так и напишите."
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "Откуда вы это знаете?"
+      description: "Например, из собственной радиостанции или со страницы руководства."

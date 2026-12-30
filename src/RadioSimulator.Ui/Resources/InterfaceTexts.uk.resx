@@ -1716,4 +1716,28 @@
   <data name="AnswerKeyLater" xml:space="preserve">
     <value>Відповідь: лише для викликів у транкінговій мережі, якої для цієї радіостанції в симуляторі немає</value>
   </data>
+  <data name="About" xml:space="preserve">
+    <value>Про проєкт</value>
+  </data>
+  <data name="AboutSources" xml:space="preserve">
+    <value>Кнопки, меню та сигнали відтворено за опублікованими посібниками виробників. Симулятор не містить програмного забезпечення справжніх радіостанцій, тому деякі деталі можуть відрізнятися.</value>
+  </data>
+  <data name="AboutHelp" xml:space="preserve">
+    <value>Допоможіть покращити симулятор</value>
+  </data>
+  <data name="AboutMistake" xml:space="preserve">
+    <value>Знаєте справжню радіостанцію або знайшли помилку? Розкажіть, що робить симулятор і що має робити радіостанція. Про помилки в перекладі теж пишіть.</value>
+  </data>
+  <data name="ReportMistake" xml:space="preserve">
+    <value>Повідомити про помилку</value>
+  </data>
+  <data name="ReportMistakeNote" xml:space="preserve">
+    <value>Повідомлення відкриється на GitHub. Потрібні інтернет і безкоштовний обліковий запис GitHub. Повідомлення та ваше ім’я на GitHub бачитимуть усі, тому не вказуйте особистих даних і налаштувань радіостанцій, які справді використовуються, наприклад частот і ключів.</value>
+  </data>
+  <data name="AboutCode" xml:space="preserve">
+    <value>Код відкритий за ліцензією MIT. Ви можете переглянути його, перевірити логіку й запропонувати зміни на GitHub.</value>
+  </data>
+  <data name="ViewCode" xml:space="preserve">
+    <value>Переглянути код</value>
+  </data>
 </root>

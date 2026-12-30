@@ -38,6 +38,10 @@ The voice in a call is a recording. See [how the recordings were made](docs/voic
 
 Each radio model is a data file. See [the format](docs/model-format.md).
 
+## Mistake reports
+
+The About page links to a GitHub issue form, one per interface language, in [.github/ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE). A new radio model must be added to the list in each form. A test fails if one is missing.
+
 ## Publishing
 
 Every push to `main` is tested and published to GitHub Pages at https://vhstdomain.pp.ua. The app also works offline after the first visit, and can be installed from the browser. When there is internet, it downloads a new version in the background and asks before it switches to it. The browser allows this only on the `https` address.

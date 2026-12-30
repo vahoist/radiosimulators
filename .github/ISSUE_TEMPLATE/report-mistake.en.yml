@@ -1,0 +1,48 @@
+name: "Report a mistake"
+description: "The simulator behaves differently from the real radio, or something is wrong in it."
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for helping. **This report is public.** Please don’t include personal data or the settings of radios in real use, such as frequencies and keys."
+  - type: dropdown
+    id: radio
+    attributes:
+      label: "Radio"
+      options:
+        - DP4400e
+        - DP4800e
+        - DM4600e
+        - R7
+        - R7a
+        - HP785
+        - HM785
+        - SLR 5500
+        - "Another part of the simulator"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "What did you do?"
+      description: "The buttons you pressed, in order. For a mistake in a text, say which page it is on."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "What did the simulator do?"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What should happen?"
+      description: "What the real radio does. If you are not sure, say so."
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "How do you know?"
+      description: "For example, your own radio, or the page of the user guide."

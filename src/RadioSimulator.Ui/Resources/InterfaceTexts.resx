@@ -1716,4 +1716,28 @@
   <data name="AnswerKeyLater" xml:space="preserve">
     <value>Answer: only for calls in a trunking network, which the simulator doesn’t have for this radio</value>
   </data>
+  <data name="About" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="AboutSources" xml:space="preserve">
+    <value>The buttons, menus and signals follow the makers’ published user guides. The simulator does not contain the software of the real radios, so some details can differ from them.</value>
+  </data>
+  <data name="AboutHelp" xml:space="preserve">
+    <value>Help us improve it</value>
+  </data>
+  <data name="AboutMistake" xml:space="preserve">
+    <value>Do you know the real radio, or have you found a mistake? Tell us what the simulator does and what the radio should do. Mistakes in the translation count too.</value>
+  </data>
+  <data name="ReportMistake" xml:space="preserve">
+    <value>Report a mistake</value>
+  </data>
+  <data name="ReportMistakeNote" xml:space="preserve">
+    <value>The report opens on GitHub. You need the internet and a free GitHub account. Everyone can read the report and see your GitHub name, so don’t include personal data or the settings of radios in real use, such as frequencies and keys.</value>
+  </data>
+  <data name="AboutCode" xml:space="preserve">
+    <value>The code is open under the MIT licence. You can read it, check the logic and suggest changes on GitHub.</value>
+  </data>
+  <data name="ViewCode" xml:space="preserve">
+    <value>View the code</value>
+  </data>
 </root>
