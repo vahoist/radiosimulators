@@ -222,6 +222,7 @@ public class SignalTests
     [InlineData("R7a", RadioTone.Key)]
     [InlineData("HP785")]
     [InlineData("HM785")]
+    [InlineData("HP705", RadioTone.Key, RadioTone.PasswordPrompt)]
     public void A_model_has_no_tones_for_parts_that_it_does_not_have(string model, params RadioTone[] missing)
     {
         Assert.Equal(missing.Order(), Enum.GetValues<RadioTone>().Except(Radio.TonesOf(TestRadio.ModelOf(model))).Order());

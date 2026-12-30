@@ -962,6 +962,43 @@ td {
     font-size: 7cqw;
 }
 
+/* One line of white letters under the icons, as on the small OLED display of the HP705. */
+.oled-screen {
+    color: #fff;
+    background: #000;
+}
+
+.oled-screen .status-icons {
+    flex: none;
+    height: 11cqw;
+    background: none;
+}
+
+.oled-screen .status-icons svg {
+    width: 9cqw;
+    height: 9cqw;
+}
+
+.oled-screen .battery-icon {
+    gap: 2cqw;
+    align-items: center;
+}
+
+.oled-screen abbr {
+    font-size: 9cqw;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.oled-line {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
 .faceplate .hp785-keypad {
     grid-template-rows: repeat(2, 1.4fr) repeat(4, 1.15fr);
 }

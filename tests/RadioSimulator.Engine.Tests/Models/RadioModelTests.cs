@@ -40,7 +40,7 @@ public class RadioModelTests
     {
         var model = RadioModels.All.Single(model => model.Name == "R7");
 
-        Assert.Equal((240, 320), (model.Display!.WidthPixels, model.Display.HeightPixels));
+        Assert.Equal(new(240, 320), model.Display!.Pixels);
         Assert.Equal((1000, 250, 160), (model.Limits.Channels.Count, model.Limits.Zones.Count, model.Limits.ChannelsPerZone.Count));
         Assert.Equal("3-Dot", model.Controls.Single(control => control.Kind == ControlKind.Side1).Label);
         Assert.True(model.Has(Shortcut.IconNumbers) && model.Has(Shortcut.DirectChannelDial));
@@ -87,6 +87,7 @@ public class RadioModelTests
     [InlineData("R7a", "student-1.json", "student-2.json")]
     [InlineData("HP785", "hytera-hp785.json")]
     [InlineData("HM785", "hytera-hm785.json")]
+    [InlineData("HP705", "hytera-hp705.json")]
     public void Every_model_has_samples_that_suit_it(string model, params string[] samples) =>
         Assert.Equal(samples, SampleConfigurations.Names.Where(name => ModelChecker.Check(
             Configuration(SampleConfigurations.Read(name)), RadioModels.All.Single(item => item.Name == model)).Count == 0));
@@ -96,7 +97,7 @@ public class RadioModelTests
     {
         var model = RadioModelReader.Read(RadioModels.Read("dp4800e.json")).Model!;
 
-        Assert.Equal((132, 90), (model.Display!.WidthPixels, model.Display.HeightPixels));
+        Assert.Equal(new(132, 90), model.Display!.Pixels);
         Assert.True(model.Has(ControlKind.Keypad));
         Assert.Equal(PasswordMethod.Keypad, model.PasswordEntry!.Method);
         Assert.Equal((1000, 250, 160), (model.Limits.Channels.Count, model.Limits.Zones.Count, model.Limits.ChannelsPerZone.Count));

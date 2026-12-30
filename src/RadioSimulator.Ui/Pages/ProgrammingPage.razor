@@ -107,7 +107,7 @@
     </p>
 }
 <div class="programming">
-    <SettingsTree Editor="editor" Selected="@selected" HasDisplay="Session.RadioModel?.Display is not null" Wrong="wrongItems" OnSelect="Select" />
+    <SettingsTree Editor="editor" Selected="@selected" HasMenu="Session.RadioModel is { Menu.Count: > 0 }" Wrong="wrongItems" OnSelect="Select" />
 
     <section class="settings-form">
         @if (isItem)

@@ -1,7 +1,7 @@
 @* The sets of the settings. An open list also shows its items. *@
 <nav class="settings-tree" aria-label="@Texts["SettingsGroups"]">
     <ul>
-        @foreach (var set in Editor.Form.Sets.Where(set => Editor.IsVisible(set) && !IsInside(set) && (!set.NeedsDisplay || HasDisplay)))
+        @foreach (var set in Editor.Form.Sets.Where(set => Editor.IsVisible(set) && !IsInside(set) && (!set.NeedsMenu || HasMenu)))
         {
             <li>
                 @Item(set.Path.TrimEnd('[', ']'), set.Name)
@@ -22,7 +22,7 @@
     public required string Selected { get; set; }
 
     [Parameter]
-    public bool HasDisplay { get; set; }
+    public bool HasMenu { get; set; }
 
     /// <summary>The paths of the items with problems.</summary>
     [Parameter, EditorRequired]

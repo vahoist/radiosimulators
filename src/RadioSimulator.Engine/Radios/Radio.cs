@@ -531,7 +531,13 @@ public sealed partial class Radio : IDisposable
     private void StepZone(int step)
     {
         var count = Configuration.Zones.Count;
+        var before = Zone;
         SelectZone((Configuration.Zones.ToList().IndexOf(Zone) + step + count) % count);
+        // A display without a menu has one line for the channel, so the zone is shown for a moment. The HP70X manual doesn't say this.
+        if (Zone != before && Model.Menu.Count == 0)
+        {
+            Show(NoticeKind.ZoneSelected, Zone.Name);
+        }
     }
 
     private void PressPtt()

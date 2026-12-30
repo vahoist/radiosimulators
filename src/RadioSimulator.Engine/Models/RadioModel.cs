@@ -55,7 +55,11 @@ public sealed record Manual(string Id, string Title, string Link);
 /// <summary>Where a rule comes from.</summary>
 public sealed record Source(string Manual, string Section);
 
-public sealed record Display(int WidthPixels, int HeightPixels, Source Source);
+/// <param name="Pixels">Null when the maker doesn't publish the number of pixels. Then the diagonal is known.</param>
+/// <param name="DiagonalInches">Null when the pixels are known.</param>
+public sealed record Display(PixelSize? Pixels, decimal? DiagonalInches, Source Source);
+
+public sealed record PixelSize(int Width, int Height);
 
 /// <param name="Label">The name that the model's manual gives to this control, when it differs from the usual one.</param>
 public sealed record Control(ControlKind Kind, string? Label, Source Source);

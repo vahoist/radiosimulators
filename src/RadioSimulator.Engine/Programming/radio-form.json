@@ -33,7 +33,7 @@
       {"path": "p4.shortPress", "label": "Front Button P4 Short Press", "kind": "buttonFunction", "section": "2.6.2", "default": "unassigned"},
       {"path": "p4.longPress", "label": "Front Button P4 Long Press", "kind": "buttonFunction", "section": "2.6.2", "default": "unassigned"}
     ]},
-    {"path": "menu", "name": "Menu", "needsDisplay": true, "fields": [
+    {"path": "menu", "name": "Menu", "needsMenu": true, "fields": [
       {"path": "hangTimeSeconds", "label": "Menu Hang Time (sec)", "kind": "choice", "section": "2.9.1.2", "choices": [{"value": 5, "label": "5"}, {"value": 10, "label": "10"}, {"value": 15, "label": "15"}, {"value": 20, "label": "20"}, {"value": 25, "label": "25"}, {"value": 30, "label": "30"}, {"value": 60, "label": "60"}, {"value": 120, "label": "120"}, {"value": "infinite", "label": "Infinite"}], "default": 10},
       {"path": "items", "label": "Menu Items", "kind": "flags", "choices": [{"value": "zone", "label": "Zone"}, {"value": "contacts", "label": "Contacts"}, {"value": "scan", "label": "Scan"}, {"value": "utilities", "label": "Utilities"}]}
     ]},

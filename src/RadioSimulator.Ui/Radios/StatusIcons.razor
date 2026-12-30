@@ -60,12 +60,7 @@
         @ChildContent
         @if (Radio.Model.ShowsBattery)
         {
-            @Icon(Texts.Name(Radio.Battery), Radio.Battery switch
-            {
-                BatteryLevel.High => "M1 4h12v8H1zM14 6v4M4 6v4M7 6v4M10 6v4",
-                BatteryLevel.Fair => "M1 4h12v8H1zM14 6v4M4 6v4M7 6v4",
-                _ => "M1 4h12v8H1zM14 6v4",
-            })
+            @BatteryIcon(Texts.Name(Radio.Battery), Radio.Battery)
         }
     </span>
 </div>
@@ -78,6 +73,13 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    private static RenderFragment Icon(string label, string path) =>
+    internal static RenderFragment BatteryIcon(string label, BatteryLevel level) => Icon(label, level switch
+    {
+        BatteryLevel.High => "M1 4h12v8H1zM14 6v4M4 6v4M7 6v4M10 6v4",
+        BatteryLevel.Fair => "M1 4h12v8H1zM14 6v4M4 6v4M7 6v4",
+        _ => "M1 4h12v8H1zM14 6v4",
+    });
+
+    internal static RenderFragment Icon(string label, string path) =>
         @<svg viewBox="0 0 16 16" role="img" aria-label="@label"><title>@label</title><path d="@path" /></svg>;
 }

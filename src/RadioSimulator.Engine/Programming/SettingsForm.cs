@@ -44,7 +44,7 @@ public sealed record SettingsForm(string EmptyJson, IReadOnlyList<SettingsSet> S
             set.OptionalText("itemName", int.MaxValue),
             set.Has("new") ? set.NestedJson("new") : null,
             set.Has("maxItems") ? set.WholeNumber("maxItems", 1, int.MaxValue) : null,
-            set.YesOrNo("needsDisplay", false),
+            set.YesOrNo("needsMenu", false),
             ReadConditions(set),
             set.Objects("fields", ReadField))));
 
@@ -79,14 +79,14 @@ public sealed record SettingsForm(string EmptyJson, IReadOnlyList<SettingsSet> S
 /// <param name="Path">Where the settings are. <c>[]</c> stands for every item of a list, as in <c>zones[].channels[]</c>.</param>
 /// <param name="ItemName">The name of a new item, with <c>{0}</c> for its number. Null when the set isn't a list.</param>
 /// <param name="NewItemJson">A new item of the list.</param>
-/// <param name="NeedsDisplay">Only radios with a display have this set.</param>
+/// <param name="NeedsMenu">Only radios with a menu have this set.</param>
 public sealed record SettingsSet(
     string Path,
     string Name,
     string? ItemName,
     string? NewItemJson,
     int? MaxItems,
-    bool NeedsDisplay,
+    bool NeedsMenu,
     IReadOnlyList<SettingsCondition> When,
     IReadOnlyList<SettingsField> Fields)
 {

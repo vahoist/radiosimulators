@@ -1,0 +1,75 @@
+{
+  "formatVersion": 1,
+  "name": "HP705",
+  "maker": "hytera",
+  "manuals": [
+    {"id": "userManual", "title": "Hytera HP70X Digital Portable Radio User Manual R2.0", "link": "https://www.hytera.us/wp-content/uploads/2022/11/Hytera-HP70X-Digital-Portable-Radio-User-Manual-R2.0_eng.pdf"},
+    {"id": "productPage", "title": "Hytera HP705, product page with specifications", "link": "https://www.hytera.com/eu/products/dmr-radio/hp705"},
+    {"id": "dataSheet", "title": "Hytera HP702, product page with specifications", "link": "https://www.hytera.us/products/hp702-h-series-dmr-two-way-radio/"}
+  ],
+  "display": {"diagonalInches": 0.91, "source": {"manual": "productPage", "section": "Specifications, OLED display"}},
+  "controls": [
+    {"kind": "smartKnob", "source": {"manual": "userManual", "section": "2.1 Product Layout, pp. 3–4"}},
+    {"kind": "ptt", "source": {"manual": "userManual", "section": "2.1 Product Layout, pp. 3–4"}},
+    {"kind": "side1", "label": "SK1", "source": {"manual": "userManual", "section": "2.2 Programmable Keys, p. 4"}},
+    {"kind": "side2", "label": "SK2", "source": {"manual": "userManual", "section": "2.2 Programmable Keys, p. 4"}},
+    {"kind": "emergency", "label": "TK", "source": {"manual": "userManual", "section": "2.2 Programmable Keys, p. 4"}},
+    {"kind": "power", "label": "On-Off", "source": {"manual": "userManual", "section": "2.1 Product Layout, pp. 3–4"}}
+  ],
+  "functions": [
+    {"function": "channelDown", "source": {"manual": "userManual", "section": "4.3.1 Conventional Mode, p. 10"}},
+    {"function": "channelUp", "source": {"manual": "userManual", "section": "4.3.1 Conventional Mode, p. 10"}},
+    {"function": "emergencyOff", "source": {"manual": "userManual", "section": "7.13.3 Ending an Emergency Call, p. 24"}},
+    {"function": "emergencyOn", "source": {"manual": "userManual", "section": "7.13.1 Initiating an Emergency Call, p. 24"}},
+    {"function": "highLowPower", "source": {"manual": "userManual", "section": "7.3 Power Level, p. 18"}},
+    {"function": "repeaterTalkaround", "source": {"manual": "userManual", "section": "7.9 Talk Around, p. 22"}},
+    {"function": "scan", "source": {"manual": "userManual", "section": "7.4.1 Conventional Mode, p. 18"}},
+    {"function": "tightNormalSquelch", "source": {"manual": "userManual", "section": "7.10 Squelch Level, p. 22"}},
+    {"function": "zoneDown", "source": {"manual": "userManual", "section": "4.3.1 Conventional Mode, p. 10"}},
+    {"function": "zoneUp", "source": {"manual": "userManual", "section": "4.3.1 Conventional Mode, p. 10"}}
+  ],
+  "limits": {
+    "channels": {"count": 1024, "source": {"manual": "productPage", "section": "Specifications, channel capacity"}},
+    "zones": {"count": 64, "source": {"manual": "productPage", "section": "Specifications, zone capacity"}},
+    "channelsPerZone": {"count": 256, "source": {"manual": "dataSheet", "section": "Specifications, zone capacity"}}
+  },
+  "bands": [
+    {"minMhz": 136, "maxMhz": 174, "lowPowerWatts": 1, "highPowerWatts": 5, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "Specifications, transmitter"}},
+    {"minMhz": 350, "maxMhz": 470, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "dataSheet", "section": "Specifications, transmitter"}},
+    {"minMhz": 450, "maxMhz": 527, "lowPowerWatts": 1, "highPowerWatts": 4, "channelSpacingsKhz": [12.5, 20, 25], "source": {"manual": "productPage", "section": "Specifications, frequency range. The power is the UHF power of the HP702 page"}}
+  ],
+  "powerKey": {"control": "power", "source": {"manual": "userManual", "section": "4.1 Turning the Radio On or Off, p. 10"}},
+  "parameters": [
+    {"parameter": "dimensions", "values": ["132", "55", "29.5"], "source": {"manual": "productPage", "section": "Specifications, dimensions, 2400 mAh battery"}},
+    {"parameter": "weight", "values": ["290"], "source": {"manual": "productPage", "section": "Specifications, weight, 2400 mAh battery"}},
+    {"parameter": "battery", "values": ["Li-Po", "2400"], "source": {"manual": "productPage", "section": "Specifications, battery"}},
+    {"parameter": "batteryLife", "values": ["24"], "source": {"manual": "productPage", "section": "Specifications, battery life, 2400 mAh, GNSS off"}},
+    {"parameter": "supplyVoltage", "values": ["7.7"], "source": {"manual": "productPage", "section": "Specifications, operating voltage"}},
+    {"parameter": "analogSensitivity", "values": ["0.18"], "source": {"manual": "dataSheet", "section": "Specifications, receiver, 12 dB SINAD"}},
+    {"parameter": "digitalSensitivity", "values": ["0.18"], "source": {"manual": "dataSheet", "section": "Specifications, receiver, 5% BER"}},
+    {"parameter": "frequencyStability", "values": ["0.5"], "source": {"manual": "dataSheet", "section": "Specifications, frequency stability"}},
+    {"parameter": "audioPower", "values": ["0.5"], "source": {"manual": "dataSheet", "section": "Specifications, rated audio power output"}},
+    {"parameter": "bluetooth", "values": ["some"], "source": {"manual": "userManual", "section": "7.6 BT, p. 21"}},
+    {"parameter": "gnss", "values": ["some"], "source": {"manual": "userManual", "section": "7.5 Positioning, p. 20"}},
+    {"parameter": "operatingTemperature", "values": ["-20", "60"], "source": {"manual": "productPage", "section": "Specifications, operating temperature, standard battery"}},
+    {"parameter": "protection", "values": ["IP68"], "source": {"manual": "productPage", "section": "Specifications, dust and water protection"}}
+  ],
+  "led": [
+    {"state": "poweringUp", "color": "green", "pattern": "blinking", "source": {"manual": "userManual", "section": "5.2 LED Indications, p. 13"}},
+    {"state": "transmitting", "color": "red", "pattern": "solid", "source": {"manual": "userManual", "section": "5.2 LED Indications, p. 13"}},
+    {"state": "receivingCall", "color": "green", "pattern": "solid", "source": {"manual": "userManual", "section": "5.2 LED Indications, p. 13"}},
+    {"state": "callHangTime", "color": "orange", "pattern": "solid", "source": {"manual": "userManual", "section": "5.2 LED Indications, p. 13"}},
+    {"state": "scanning", "color": "orange", "pattern": "slowBlinking", "source": {"manual": "userManual", "section": "5.2 LED Indications, p. 13"}},
+    {"state": "sendingAlertOrEmergency", "color": "orange", "pattern": "fastBlinking", "source": {"manual": "userManual", "section": "5.2 LED Indications, p. 13"}},
+    {"state": "receivingEmergency", "color": "orange", "pattern": "fastBlinking", "source": {"manual": "userManual", "section": "5.2 LED Indications, p. 13"}}
+  ],
+  "charger": [
+    {"state": "empty", "color": "red", "pattern": "slowBlinking", "source": {"manual": "userManual", "section": "3.1 Charging the Battery, p. 5"}},
+    {"state": "charging", "color": "red", "pattern": "solid", "source": {"manual": "userManual", "section": "3.1 Charging the Battery, p. 5"}},
+    {"state": "chargedTo90", "color": "orange", "pattern": "solid", "source": {"manual": "userManual", "section": "3.1 Charging the Battery, p. 5"}},
+    {"state": "charged", "color": "green", "pattern": "solid", "source": {"manual": "userManual", "section": "3.1 Charging the Battery, p. 5"}},
+    {"state": "failed", "color": "red", "pattern": "fastBlinking", "source": {"manual": "userManual", "section": "3.1 Charging the Battery, p. 5"}}
+  ],
+  "menu": [],
+  "shortcuts": []
+}
