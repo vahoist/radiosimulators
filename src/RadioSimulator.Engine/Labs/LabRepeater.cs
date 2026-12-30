@@ -36,7 +36,7 @@ public sealed class LabRepeater : ILabStation
 
     public string? Key { get; init; }
 
-    public string Name { get; internal set; }
+    public string Name { get; }
 
     public Position Position { get; internal set; }
 

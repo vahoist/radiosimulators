@@ -62,12 +62,12 @@ public class DeviceListTests
     {
         for (var count = 0; count < Lab.MaxRadios; count++)
         {
-            Lab.AddNewRadio("Radio {0}", RadioModels.All[0]);
+            Lab.AddNewRadio(RadioModels.All[0]);
         }
 
-        var extra = Lab.AddNewRadio("Radio {0}", RadioModels.All[0]);
+        var extra = Lab.AddNewRadio(RadioModels.All[0]);
 
-        Assert.Equal("Radio 9", extra.Name);
+        Assert.Equal("Student 9", extra.Name);
         Assert.False(extra.IsOnMap);
         Assert.False(Lab.SetOnMap(extra, true));
         Lab.SetOnMap(Lab.Radios[0], false);
@@ -110,7 +110,7 @@ public class DeviceListTests
     {
         for (var count = 0; count < Lab.MaxRadios + 2; count++)
         {
-            Lab.AddNewRadio("Radio {0}", RadioModels.All[0]);
+            Lab.AddNewRadio(RadioModels.All[0]);
         }
         var json = LabFile.Of(Lab).ToJson();
 

@@ -741,9 +741,6 @@
   <data name="LabIntro" xml:space="preserve">
     <value>Утримуйте PTT на одній радіостанції й дивіться, які інші чують виклик і чому решта його не чує.</value>
   </data>
-  <data name="RadioNumber" xml:space="preserve">
-    <value>Радіо {0}</value>
-  </data>
   <data name="Radios" xml:space="preserve">
     <value>Радіостанції</value>
   </data>
@@ -755,9 +752,6 @@
   </data>
   <data name="KeepTalking" xml:space="preserve">
     <value>Утримувати PTT</value>
-  </data>
-  <data name="RadioName" xml:space="preserve">
-    <value>Назва в лабораторії</value>
   </data>
   <data name="RemoveRadio" xml:space="preserve">
     <value>Вилучити цю радіостанцію</value>

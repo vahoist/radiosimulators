@@ -39,5 +39,8 @@ public sealed record Codeplug(string Json, RadioConfiguration Configuration)
 
     /// <summary>The first sample that suits the model, for a radio with the given ID.</summary>
     public static Codeplug ForNewRadio(RadioModel model, int radioId) =>
-        Read(WithIdentity(SampleConfigurations.Read(SamplesFor(model)[0]), radioId, $"Student {radioId}"), model).Codeplug!;
+        Read(WithIdentity(SampleConfigurations.Read(SamplesFor(model)[0]), radioId, AliasOf(radioId)), model).Codeplug!;
+
+    /// <summary>The contacts of the samples have these names too.</summary>
+    internal static string AliasOf(int radioId) => $"Student {radioId}";
 }

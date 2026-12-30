@@ -14,7 +14,7 @@ public class LabTests
         var lab = new TestLab();
         for (var count = 0; count < Lab.MaxRadios; count++)
         {
-            lab.Lab.AddNewRadio("Radio {0}", RadioModels.All[0]);
+            lab.Lab.AddNewRadio(RadioModels.All[0]);
         }
         for (var count = 0; count < Lab.MaxRepeaters; count++)
         {
@@ -29,19 +29,19 @@ public class LabTests
         Assert.All(places.Take(3), place => Assert.All(places.Take(3), other => Assert.True(place.DistanceTo(other) <= range)));
 
         lab.Lab.Remove(lab.Lab.Radios[4]);
-        Assert.Equal(places[4], lab.Lab.AddNewRadio("Radio {0}", RadioModels.All[0]).Position);
+        Assert.Equal(places[4], lab.Lab.AddNewRadio(RadioModels.All[0]).Position);
     }
 
     [Fact]
     public void New_radios_of_every_model_hear_each_other()
     {
         var lab = new TestLab();
-        var radios = RadioModels.All.Select(model => lab.Lab.AddNewRadio("Radio {0}", model)).ToList();
+        var radios = RadioModels.All.Select(model => lab.Lab.AddNewRadio(model)).ToList();
         lab.Clock.Advance(Radio.StartUpTime);
 
         radios[0].Talk();
 
-        Assert.Equal(Enumerable.Range(1, radios.Count).Select(number => $"Radio {number}"), radios.Select(radio => radio.Name));
+        Assert.Equal(Enumerable.Range(1, radios.Count).Select(number => $"Student {number}"), radios.Select(radio => radio.Name));
         Assert.All(radios.Skip(1), radio => Assert.Equal(RadioState.Receiving, radio.Radio.State));
     }
 
@@ -50,14 +50,31 @@ public class LabTests
     {
         var lab = new TestLab();
         var model = TestLab.ModelOf("DP4400e");
-        var first = lab.Lab.AddNewRadio("Radio {0}", model);
-        lab.Lab.AddNewRadio("Radio {0}", model);
+        var first = lab.Lab.AddNewRadio(model);
+        lab.Lab.AddNewRadio(model);
 
         lab.Lab.Remove(first);
-        var third = lab.Lab.AddNewRadio("Radio {0}", model);
+        var third = lab.Lab.AddNewRadio(model);
 
-        Assert.Equal(("Radio 1", 1), (third.Name, third.Radio.Configuration.General.RadioId));
+        Assert.Equal(("Student 1", 1), (third.Name, third.Radio.Configuration.General.RadioId));
         Assert.NotEqual(first.Id, third.Id);
+    }
+
+    [Fact]
+    public void The_name_of_a_radio_is_its_alias_and_radios_with_the_same_one_differ()
+    {
+        var lab = new TestLab();
+        var (first, second) = (lab.Add(1), lab.Add(2));
+        Assert.Equal(["Student 1", "Student 2"], lab.Lab.Radios.Select(radio => radio.Name));
+
+        lab.Lab.Program(second, TestLab.Codeplug("DP4400e", "student-1.json", ("general.radioId", "7")));
+        Assert.Equal(["Student 1 (ID 1)", "Student 1 (ID 7)"], lab.Lab.Radios.Select(radio => radio.Name));
+
+        lab.Lab.Program(second, first.Codeplug);
+        Assert.Equal(["Student 1 (ID 1, 1)", "Student 1 (ID 1, 2)"], lab.Lab.Radios.Select(radio => radio.Name));
+
+        lab.Lab.Remove(first);
+        Assert.Equal("Student 1", second.Name);
     }
 
     [Fact]

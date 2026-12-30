@@ -741,9 +741,6 @@
   <data name="LabIntro" xml:space="preserve">
     <value>Hold PTT on one radio and see which other radios hear the call, and why the others don’t.</value>
   </data>
-  <data name="RadioNumber" xml:space="preserve">
-    <value>Radio {0}</value>
-  </data>
   <data name="Radios" xml:space="preserve">
     <value>Radios</value>
   </data>
@@ -755,9 +752,6 @@
   </data>
   <data name="KeepTalking" xml:space="preserve">
     <value>Keep PTT pressed</value>
-  </data>
-  <data name="RadioName" xml:space="preserve">
-    <value>Name in the lab</value>
   </data>
   <data name="RemoveRadio" xml:space="preserve">
     <value>Remove this radio</value>

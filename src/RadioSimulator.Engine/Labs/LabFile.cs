@@ -70,7 +70,8 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
     {
         var json = new JsonObject
         {
-            ["name"] = radio.Name,
+            // Not read. Older versions of the simulator need it.
+            ["name"] = radio.Codeplug.Configuration.General.RadioAlias,
             ["model"] = radio.Model.Name,
             ["x"] = radio.Position.X,
             ["y"] = radio.Position.Y,
@@ -225,7 +226,8 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
             removed.Add(NameOfRemoved(radio));
             return null;
         }
-        var name = radio.Text("name", MaxNameLength);
+        // The user could give a radio a name of the lab before. Now its alias is its name.
+        _ = radio.Has("name");
         var model = ReadModel(radio, RadioModels.All, model => model.Name);
         var position = ReadPosition(radio);
         var volume = radio.WholeNumber("volume", 0, Radio.MaxVolume);
@@ -259,17 +261,16 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
             radio.Report("channel", ProblemKind.OutOfRange, 1, knobPositions);
             return null;
         }
-        return new(name, model, position, isOn, volume, zone - 1, channel, codeplug, isOnMap, key);
+        return new(model, position, isOn, volume, zone - 1, channel, codeplug, isOnMap, key);
     }
 }
 
 /// <param name="Volume">0 when a radio without a power key is off.</param>
 public sealed record SavedRadio(
-    string Name, RadioModel Model, Position Position, bool IsOn, int Volume, int ZoneIndex, int ChannelPosition, Codeplug Codeplug,
+    RadioModel Model, Position Position, bool IsOn, int Volume, int ZoneIndex, int ChannelPosition, Codeplug Codeplug,
     bool IsOnMap, string? Key = null)
 {
-    internal static SavedRadio Of(LabRadio radio) => radio.Stored is { } stored ? stored with { Name = radio.Name } : new(
-        radio.Name,
+    internal static SavedRadio Of(LabRadio radio) => radio.Stored ?? new(
         radio.Radio.Model,
         radio.Position,
         radio.Radio.State != RadioState.Off,

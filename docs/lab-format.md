@@ -18,7 +18,7 @@ Older files can have radios of the models `PD505` and `PT580H Plus`, and a list 
 
 | Field | Value | Default |
 | --- | --- | --- |
-| `name` | Text, up to 24 characters | Required |
+| `name` | The Radio Alias. The simulator writes it for its older versions, and doesn't read it: the name of a radio is `general.radioAlias` of its `configuration` | Optional |
 | `model` | `DP4400e`, `DP4800e`, `DM4600e`, `R7`, `R7a`, `HP705`, `HP785`, `HM785` | Required |
 | `x` | -50–70. Kilometres from left to right. 10 is the middle of the map | Required |
 | `y` | -30–42. Kilometres from top to bottom. 6 is the middle of the map | Required |
@@ -32,7 +32,8 @@ Older files can have radios of the models `PD505` and `PT580H Plus`, and a list 
 
 | Field | Value | Default |
 | --- | --- | --- |
-| `name`, `x`, `y` | Like a radio | Required |
+| `name` | Text, up to 24 characters | Required |
+| `x`, `y` | Like a radio | Required |
 | `model` | `SLR 5500` | Required |
 | `isOn` | `true`, `false` | `true` |
 | `configuration` | The settings of the repeater, described below | Required |

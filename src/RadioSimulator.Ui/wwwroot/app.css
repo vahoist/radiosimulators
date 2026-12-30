@@ -2336,3 +2336,8 @@ td {
     display: block;
     font-size: 6cqw;
 }
+
+.radio-card .radio-id {
+    flex-basis: 100%;
+    margin: 0;
+}
