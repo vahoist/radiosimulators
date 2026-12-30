@@ -1,7 +1,6 @@
 @* Saves the lab as a file, shares it, and opens another one. *@
 @implements IAsyncDisposable
 @inject FileStore Files
-@inject TimeProvider Clock
 
 <section>
     <h2>@Texts["LabFile"]</h2>
@@ -11,16 +10,16 @@
         <div role="alert">
             <p>@Texts["SavedLabUnreadable"]</p>
             <p class="situations">
-                <button type="button" @onclick="() => Files.DownloadAsync(FileName, unreadable)">@Texts["SaveLab"]</button>
+                <button type="button" @onclick="() => Files.DownloadAsync(Session.FileName, unreadable)">@Texts["SaveLab"]</button>
                 <button type="button" @onclick="Session.ForgetUnreadable">@Texts["StartNewLab"]</button>
             </p>
         </div>
     }
     <p class="situations">
-        <button type="button" @onclick="() => Files.DownloadAsync(FileName, CurrentJson)">@Texts["SaveLab"]</button>
+        <button type="button" @onclick="() => Files.DownloadAsync(Session.FileName, Session.CurrentJson)">@Texts["SaveLab"]</button>
         @if (_canShare)
         {
-            <button type="button" @onclick="() => Files.ShareAsync(FileName, CurrentJson)">@Texts["ShareLab"]</button>
+            <button type="button" @onclick="() => Files.ShareAsync(Session.FileName, Session.CurrentJson)">@Texts["ShareLab"]</button>
         }
     </p>
     <ConfigurationFileInput Label="@Texts["OpenLab"]" Accept="@($"{LabFile.Extension},.json,.txt")" OnRead="file => Check(file.Name, file.Json)" />
@@ -28,6 +27,10 @@
     {
         <div role="alert">
             <p>@Texts["LabFileContains", ListOf([.. _file.Radios.Select(radio => $"{radio.Name} ({radio.Model.Name})"), .. _file.Repeaters.Select(repeater => $"{repeater.Name} ({repeater.Model.Name})")])]</p>
+            @if (_file.Exercise is { } exercise)
+            {
+                <p>@Texts["Exercise"]: @exercise.Title.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)</p>
+            }
             @if (_file.RemovedDevices.Count > 0)
             {
                 <p>@Texts["OpensWithoutDevices", string.Join(", ", _file.RemovedDevices)]</p>
@@ -58,10 +61,6 @@
 
     [Parameter, EditorRequired]
     public required LabSession Session { get; set; }
-
-    private string FileName => $"lab-{Clock.GetLocalNow():yyyy-MM-dd}{LabFile.Extension}";
-
-    private string CurrentJson => LabFile.Of(Session.Lab).ToJson();
 
     [JSInvokable]
     public void ReceiveDrop(string fileName, string json)

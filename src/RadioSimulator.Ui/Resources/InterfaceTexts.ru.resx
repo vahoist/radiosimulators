@@ -1761,4 +1761,55 @@
   <data name="DisplayDiagonalValue" xml:space="preserve">
     <value>{0} дюйма</value>
   </data>
+  <data name="Exercise" xml:space="preserve">
+    <value>Упражнение</value>
+  </data>
+  <data name="Exercises" xml:space="preserve">
+    <value>Упражнения</value>
+  </data>
+  <data name="ExercisesIntro" xml:space="preserve">
+    <value>Упражнение заменяет лабораторию своими радиостанциями. Программа сама проверяет настройки и вызовы.</value>
+  </data>
+  <data name="ExerciseFromTeacher" xml:space="preserve">
+    <value>Если преподаватель прислал вам файл с упражнением, откройте его в разделе «Файл лаборатории» внизу страницы.</value>
+  </data>
+  <data name="ExerciseChecks" xml:space="preserve">
+    <value>Выполнено: {0} из {1}</value>
+  </data>
+  <data name="CheckDone" xml:space="preserve">
+    <value>Выполнено</value>
+  </data>
+  <data name="CheckNotDone" xml:space="preserve">
+    <value>Ещё не выполнено</value>
+  </data>
+  <data name="ExerciseDeviceMissing" xml:space="preserve">
+    <value>Устройства для этой проверки уже нет в лаборатории. Начните упражнение сначала.</value>
+  </data>
+  <data name="ExerciseCompleted" xml:space="preserve">
+    <value>Упражнение выполнено ({0}).</value>
+  </data>
+  <data name="ExerciseFileHint" xml:space="preserve">
+    <value>Результаты сохраняются в файле лаборатории. Сохраните его и отправьте преподавателю: он увидит их, когда откроет файл.</value>
+  </data>
+  <data name="StartExercise" xml:space="preserve">
+    <value>Начать</value>
+  </data>
+  <data name="StartAgain" xml:space="preserve">
+    <value>Начать сначала</value>
+  </data>
+  <data name="EndExercise" xml:space="preserve">
+    <value>Завершить упражнение</value>
+  </data>
+  <data name="StartExerciseQuestion" xml:space="preserve">
+    <value>Начать упражнение? Оно заменит устройства вашей лаборатории: {0}. Чтобы не потерять их, сначала сохраните лабораторию в файл.</value>
+  </data>
+  <data name="StartAgainQuestion" xml:space="preserve">
+    <value>Начать сначала? Результаты и ваши изменения будут потеряны.</value>
+  </data>
+  <data name="EndExerciseQuestion" xml:space="preserve">
+    <value>Завершить упражнение? Его результаты будут потеряны, а устройства останутся в лаборатории.</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Да</value>
+  </data>
 </root>

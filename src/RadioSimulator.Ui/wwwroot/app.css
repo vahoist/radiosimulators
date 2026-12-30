@@ -2233,3 +2233,60 @@ td {
     padding: 0;
     font-weight: 600;
 }
+
+.exercise,
+.exercise-list {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid #cbd2d9;
+    border-radius: 0.5rem;
+}
+
+.exercise {
+    max-width: 60rem;
+    border-left: 0.375rem solid #1f4e5f;
+}
+
+.exercise h2,
+.exercise h3 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.exercise summary,
+.exercise-list summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.exercise-list ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.exercise-list li p {
+    margin: 0.25rem 0 0.5rem;
+}
+
+.exercise-checks {
+    padding: 0;
+    list-style: none;
+}
+
+.exercise-checks li {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.exercise-checks small {
+    margin-left: 0.25rem;
+    color: #52606d;
+}
+
+.exercise-checks .check-met > span:first-child {
+    color: #0b4a24;
+    font-weight: 700;
+}

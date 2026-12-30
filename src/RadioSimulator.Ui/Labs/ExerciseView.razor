@@ -1,0 +1,49 @@
+@* The task of an exercise, its steps, and what the student has already done. *@
+<p>@In(Exercise.Task)</p>
+@if (Exercise.Steps.Count > 0)
+{
+    <ol>
+        @foreach (var step in Exercise.Steps)
+        {
+            <li>@In(step)</li>
+        }
+    </ol>
+}
+<h3>@Texts["ExerciseChecks", Exercise.Checks.Count(check => check.IsMet), Exercise.Checks.Count]</h3>
+<ul class="exercise-checks">
+    @foreach (var check in Exercise.Checks)
+    {
+        <li class="@(check.IsMet ? "check-met" : "")">
+            <span role="img" aria-label="@(check.IsMet ? Texts["CheckDone"] : Texts["CheckNotDone"])">@(check.IsMet ? "✓" : "○")</span>
+            <span>
+                @In(check.Text)
+                @if (check is CallCheck { PassedAt: { } time })
+                {
+                    <small>@Time(time)</small>
+                }
+                else if (!check.IsMet && check.Devices.Any(key => Lab.Devices.All(device => device.Key != key)))
+                {
+                    <small>@Texts["ExerciseDeviceMissing"]</small>
+                }
+            </span>
+        </li>
+    }
+</ul>
+<div role="status">
+    @if (Exercise.CompletedAt is { } completedAt)
+    {
+        <p class="message"><strong>@Texts["ExerciseCompleted", Time(completedAt)]</strong></p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Lab Lab { get; set; }
+
+    [Parameter, EditorRequired]
+    public required Exercise Exercise { get; set; }
+
+    private static string In(LocalizedText text) => text.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+
+    private static string Time(DateTimeOffset time) => time.ToLocalTime().ToString("g", CultureInfo.CurrentUICulture);
+}

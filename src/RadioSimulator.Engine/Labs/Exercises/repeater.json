@@ -1,0 +1,364 @@
+{
+  "formatVersion": 1,
+  "samplesVersion": 2,
+  "exercise": {
+    "id": "repeater",
+    "title": {
+      "en": "Connect two radios through a repeater",
+      "uk": "З’єднайте дві радіостанції через ретранслятор",
+      "ru": "Соедините две радиостанции через ретранслятор"
+    },
+    "task": {
+      "en": "Student 1 and Student 2 are 7 km apart, and each of them reaches only 4 km. The repeater stands between them, but the channel Class RPT of both radios isn’t set up for it.",
+      "uk": "Між Student 1 і Student 2 7 км, а дальність кожного лише 4 км. Ретранслятор стоїть між ними, але канал Class RPT обох радіостанцій для нього не налаштований.",
+      "ru": "Между Student 1 и Student 2 7 км, а дальность каждого только 4 км. Ретранслятор стоит между ними, но канал Class RPT обеих радиостанций для него не настроен."
+    },
+    "steps": [
+      {
+        "en": "Select the repeater in the lab, and read on which frequencies it receives and transmits.",
+        "uk": "Виберіть ретранслятор у лабораторії та прочитайте, на яких частотах він приймає і передає.",
+        "ru": "Выберите ретранслятор в лаборатории и прочитайте, на каких частотах он принимает и передаёт."
+      },
+      {
+        "en": "In the settings of each radio, open the channel Class RPT of the zone Repeater. TX Frequency is the one that the repeater receives, and RX Frequency is the one that it transmits.",
+        "uk": "У налаштуваннях кожної радіостанції відкрийте канал Class RPT зони Repeater. TX Frequency – це частота, на якій ретранслятор приймає, а RX Frequency – частота, на якій він передає.",
+        "ru": "В настройках каждой радиостанции откройте канал Class RPT зоны Repeater. TX Frequency – это частота, на которой ретранслятор принимает, а RX Frequency – частота, на которой он передаёт."
+      },
+      {
+        "en": "Press Write for each radio, go back to the lab, and call from both radios. A sleeping repeater wakes up after the first press of PTT.",
+        "uk": "Натисніть Write для кожної радіостанції, поверніться до лабораторії та зробіть виклик з обох. Ретранслятор, що спить, прокидається після першого натискання PTT.",
+        "ru": "Нажмите Write для каждой радиостанции, вернитесь в лабораторию и сделайте вызов с обеих. Спящий ретранслятор просыпается после первого нажатия PTT."
+      }
+    ],
+    "checks": [
+      {
+        "text": {
+          "en": "Student 2 has heard Student 1 through the repeater",
+          "uk": "Student 2 почув Student 1 через ретранслятор",
+          "ru": "Student 2 услышал Student 1 через ретранслятор"
+        },
+        "call": {
+          "from": "first",
+          "to": "second",
+          "through": "repeater"
+        }
+      },
+      {
+        "text": {
+          "en": "Student 1 has heard Student 2 through the repeater",
+          "uk": "Student 1 почув Student 2 через ретранслятор",
+          "ru": "Student 1 услышал Student 2 через ретранслятор"
+        },
+        "call": {
+          "from": "second",
+          "to": "first",
+          "through": "repeater"
+        }
+      }
+    ]
+  },
+  "radios": [
+    {
+      "key": "first",
+      "name": "Student 1",
+      "model": "DP4400e",
+      "x": 6.5,
+      "y": 6,
+      "volume": 5,
+      "zone": 1,
+      "channel": 1,
+      "configuration": {
+        "formatVersion": 1,
+        "general": {
+          "radioId": 1,
+          "radioAlias": "Student 1",
+          "language": "en",
+          "talkPermitTone": "analogAndDigital"
+        },
+        "buttons": {
+          "longPressMs": 1500,
+          "side1": {
+            "shortPress": "monitor",
+            "longPress": "zoneToggle"
+          },
+          "side2": {
+            "shortPress": "channelAnnouncement",
+            "longPress": "highLowPower"
+          },
+          "side3": {
+            "shortPress": "scan",
+            "longPress": "batteryIndicator"
+          },
+          "emergency": {
+            "shortPress": "emergencyOn",
+            "longPress": "emergencyOff"
+          }
+        },
+        "contacts": [
+          {
+            "name": "Class",
+            "callType": "group",
+            "callId": 100
+          },
+          {
+            "name": "Group A",
+            "callType": "group",
+            "callId": 101
+          },
+          {
+            "name": "Everyone",
+            "callType": "all"
+          }
+        ],
+        "rxGroupLists": [
+          {
+            "name": "All groups",
+            "contacts": [
+              "Class",
+              "Group A"
+            ]
+          }
+        ],
+        "scanLists": [
+          {
+            "name": "Training",
+            "channels": [
+              {
+                "zone": "Direct",
+                "channel": "Class"
+              },
+              {
+                "zone": "Direct",
+                "channel": "Analogue"
+              }
+            ]
+          }
+        ],
+        "zones": [
+          {
+            "name": "Repeater",
+            "channels": [
+              {
+                "name": "Class RPT",
+                "type": "digital",
+                "rxFrequencyMhz": 446.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "timeSlot": 1,
+                "contact": "Class"
+              }
+            ]
+          },
+          {
+            "name": "Direct",
+            "channels": [
+              {
+                "name": "Class",
+                "type": "digital",
+                "rxFrequencyMhz": 446.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "contact": "Class",
+                "rxGroupList": "All groups",
+                "scanList": "Training"
+              },
+              {
+                "name": "Group A",
+                "type": "digital",
+                "rxFrequencyMhz": 446.05,
+                "txFrequencyMhz": 446.05,
+                "colorCode": 1,
+                "contact": "Group A",
+                "power": "low"
+              },
+              {
+                "name": "Everyone",
+                "type": "digital",
+                "rxFrequencyMhz": 446.075,
+                "txFrequencyMhz": 446.075,
+                "colorCode": 1,
+                "contact": "Everyone"
+              },
+              {
+                "name": "Analogue",
+                "type": "analog",
+                "rxFrequencyMhz": 446.1,
+                "txFrequencyMhz": 446.1,
+                "bandwidthKhz": 12.5,
+                "scanList": "Training"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "second",
+      "name": "Student 2",
+      "model": "DP4800e",
+      "x": 13.5,
+      "y": 6,
+      "volume": 5,
+      "zone": 1,
+      "channel": 1,
+      "configuration": {
+        "formatVersion": 1,
+        "general": {
+          "radioId": 2,
+          "radioAlias": "Student 2",
+          "language": "en",
+          "talkPermitTone": "analogAndDigital"
+        },
+        "buttons": {
+          "longPressMs": 1500,
+          "side1": {
+            "shortPress": "monitor",
+            "longPress": "repeaterTalkaround"
+          },
+          "side2": {
+            "shortPress": "channelAnnouncement",
+            "longPress": "highLowPower"
+          },
+          "side3": {
+            "shortPress": "scan",
+            "longPress": "voiceAnnouncement"
+          },
+          "emergency": {
+            "shortPress": "emergencyOn",
+            "longPress": "emergencyOff"
+          },
+          "p1": {
+            "shortPress": "zoneSelection",
+            "longPress": "keypadLock"
+          },
+          "p2": {
+            "shortPress": "contacts"
+          }
+        },
+        "contacts": [
+          {
+            "name": "Class",
+            "callType": "group",
+            "callId": 100
+          },
+          {
+            "name": "Group A",
+            "callType": "group",
+            "callId": 101
+          },
+          {
+            "name": "Everyone",
+            "callType": "all"
+          }
+        ],
+        "rxGroupLists": [
+          {
+            "name": "All groups",
+            "contacts": [
+              "Class",
+              "Group A"
+            ]
+          }
+        ],
+        "scanLists": [
+          {
+            "name": "Training",
+            "channels": [
+              {
+                "zone": "Direct",
+                "channel": "Class"
+              },
+              {
+                "zone": "Direct",
+                "channel": "Analogue"
+              }
+            ]
+          }
+        ],
+        "zones": [
+          {
+            "name": "Repeater",
+            "channels": [
+              {
+                "name": "Class RPT",
+                "type": "digital",
+                "rxFrequencyMhz": 446.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "timeSlot": 1,
+                "contact": "Class"
+              }
+            ]
+          },
+          {
+            "name": "Direct",
+            "channels": [
+              {
+                "name": "Class",
+                "type": "digital",
+                "rxFrequencyMhz": 446.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "contact": "Class",
+                "rxGroupList": "All groups",
+                "scanList": "Training"
+              },
+              {
+                "name": "Group A",
+                "type": "digital",
+                "rxFrequencyMhz": 446.05,
+                "txFrequencyMhz": 446.05,
+                "colorCode": 1,
+                "contact": "Group A",
+                "power": "low"
+              },
+              {
+                "name": "Everyone",
+                "type": "digital",
+                "rxFrequencyMhz": 446.075,
+                "txFrequencyMhz": 446.075,
+                "colorCode": 1,
+                "contact": "Everyone"
+              },
+              {
+                "name": "Analogue",
+                "type": "analog",
+                "rxFrequencyMhz": 446.1,
+                "txFrequencyMhz": 446.1,
+                "bandwidthKhz": 12.5,
+                "scanList": "Training"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "repeaters": [
+    {
+      "key": "repeater",
+      "name": "Repeater",
+      "model": "SLR 5500",
+      "x": 10,
+      "y": 6,
+      "isOn": true,
+      "configuration": {
+        "formatVersion": 1,
+        "general": {
+          "alias": "Repeater",
+          "inactivityTimerMs": 6000,
+          "groupCallHangTimeMs": 3000,
+          "privateCallHangTimeMs": 4000,
+          "emergencyCallHangTimeMs": 4000
+        },
+        "channel": {
+          "name": "Class RPT",
+          "rxFrequencyMhz": 446.025,
+          "txFrequencyMhz": 456.025,
+          "colorCode": 1,
+          "power": "high"
+        }
+      }
+    }
+  ]
+}

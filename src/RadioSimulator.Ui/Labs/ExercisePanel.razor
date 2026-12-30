@@ -1,0 +1,81 @@
+@* The exercise that the user works on, and the ones to choose from. *@
+@inject FileStore Files
+
+@if (Lab.Exercise is { } exercise)
+{
+    <section class="exercise" aria-label="@Texts["Exercise"]">
+        <h2>@Texts["Exercise"]: @In(exercise.Title)</h2>
+        <ExerciseView Lab="Lab" Exercise="exercise" />
+        <p class="hint">@Texts["ExerciseFileHint"]</p>
+        <p class="situations">
+            <button type="button" @onclick="() => Files.DownloadAsync(Session.FileName, Session.CurrentJson)">@Texts["SaveLab"]</button>
+            @if (exercise.Id is { } id && SampleExercises.Ids.Contains(id))
+            {
+                <button type="button" @onclick="@(() => Ask(Texts["StartAgainQuestion"], () => Start(id)))">@Texts["StartAgain"]</button>
+            }
+            <button type="button" @onclick="@(() => Ask(Texts["EndExerciseQuestion"], Lab.EndExercise))">@Texts["EndExercise"]</button>
+        </p>
+    </section>
+}
+else
+{
+    <details class="exercise-list">
+        <summary>@Texts["Exercises"]</summary>
+        <p>@Texts["ExercisesIntro"]</p>
+        <ul>
+            @foreach (var sample in _samples)
+            {
+                <li @key="sample.Id">
+                    <strong>@In(sample.Title)</strong>
+                    <p>@In(sample.Task)</p>
+                    <button type="button" aria-label="@Texts["StartExercise"]: @In(sample.Title)" @onclick="() => Ask(ReplaceQuestion, () => Start(sample.Id!))">@Texts["StartExercise"]</button>
+                </li>
+            }
+        </ul>
+        <p class="hint">@Texts["ExerciseFromTeacher"]</p>
+    </details>
+}
+@if (_question is not null)
+{
+    <div role="alert">
+        <p>@_question</p>
+        <p class="situations">
+            <button type="button" @onclick="Agree">@Texts["Yes"]</button>
+            <button type="button" @onclick="() => _question = null">@Texts["Cancel"]</button>
+        </p>
+    </div>
+}
+
+@code {
+    private readonly IReadOnlyList<Exercise> _samples = [.. SampleExercises.Ids.Select(id => SampleExercises.Read(id).Exercise!)];
+    private string? _question;
+    private Action? _action;
+
+    [Parameter, EditorRequired]
+    public required LabSession Session { get; set; }
+
+    private Lab Lab => Session.Lab;
+
+    /// <summary>An empty lab has nothing to lose.</summary>
+    private string? ReplaceQuestion => Lab.Devices.Count == 0
+        ? null : Texts["StartExerciseQuestion", string.Join(", ", Lab.Devices.Select(device => device.Name))].Value;
+
+    private static string In(LocalizedText text) => text.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+
+    private void Ask(string? question, Action action)
+    {
+        (_question, _action) = (question, action);
+        if (question is null)
+        {
+            action();
+        }
+    }
+
+    private void Agree()
+    {
+        _question = null;
+        _action!();
+    }
+
+    private void Start(string id) => Lab.Open(SampleExercises.Read(id));
+}

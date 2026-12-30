@@ -14,17 +14,25 @@ public sealed class LabSession
     private static readonly string[] FirstModels = ["DP4400e", "DP4800e", "R7"];
 
     private readonly IStringLocalizer<InterfaceTexts> _texts;
+    private readonly TimeProvider _clock;
     private readonly AutoSave _autoSave;
     private Task? _loading;
 
     public LabSession(TimeProvider clock, FileStore files, IStringLocalizer<InterfaceTexts> texts)
     {
         _texts = texts;
+        _clock = clock;
         Lab = new(clock);
-        _autoSave = new(files, clock, "lab", () => LabFile.Of(Lab).ToJson());
+        _autoSave = new(files, clock, "lab", () => CurrentJson);
     }
 
     public Lab Lab { get; }
+
+    /// <summary>The text of the lab as it is now, with the results of its exercise.</summary>
+    public string CurrentJson => LabFile.Of(Lab).ToJson();
+
+    /// <summary>A name for a file with the lab.</summary>
+    public string FileName => $"lab-{_clock.GetLocalNow():yyyy-MM-dd}{LabFile.Extension}";
 
     /// <summary>The width of the map in kilometres, as the user has set it.</summary>
     public double MapWidth { get; set; } = 20;

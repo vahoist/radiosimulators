@@ -9,6 +9,7 @@
     <EmbeddedResource Include="Configuration\Samples\*.json" LogicalName="Samples/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Programming\*.json" LogicalName="Programming/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Repeaters\*.json" LogicalName="Repeaters/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Labs\Exercises\*.json" LogicalName="Exercises/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Models\Files\*.json" LogicalName="Models/%(Filename)%(Extension)" />
   </ItemGroup>
 

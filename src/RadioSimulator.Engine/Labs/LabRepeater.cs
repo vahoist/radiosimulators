@@ -9,6 +9,9 @@ public interface ILabStation
     /// <summary>Stays the same as long as the station is in the lab, even after new settings.</summary>
     int Id { get; }
 
+    /// <summary>The name that the checks of an exercise use, or null. The user doesn't see it.</summary>
+    string? Key { get; }
+
     string Name { get; }
 
     Position Position { get; }
@@ -30,6 +33,8 @@ public sealed class LabRepeater : ILabStation
     }
 
     public int Id { get; }
+
+    public string? Key { get; init; }
 
     public string Name { get; internal set; }
 

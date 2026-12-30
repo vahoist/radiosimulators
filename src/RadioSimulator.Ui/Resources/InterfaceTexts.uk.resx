@@ -1761,4 +1761,55 @@
   <data name="DisplayDiagonalValue" xml:space="preserve">
     <value>{0} дюйма</value>
   </data>
+  <data name="Exercise" xml:space="preserve">
+    <value>Вправа</value>
+  </data>
+  <data name="Exercises" xml:space="preserve">
+    <value>Вправи</value>
+  </data>
+  <data name="ExercisesIntro" xml:space="preserve">
+    <value>Вправа замінює лабораторію власними радіостанціями. Програма сама перевіряє налаштування та виклики.</value>
+  </data>
+  <data name="ExerciseFromTeacher" xml:space="preserve">
+    <value>Якщо викладач надіслав вам файл із вправою, відкрийте його в розділі «Файл лабораторії» внизу сторінки.</value>
+  </data>
+  <data name="ExerciseChecks" xml:space="preserve">
+    <value>Виконано: {0} з {1}</value>
+  </data>
+  <data name="CheckDone" xml:space="preserve">
+    <value>Виконано</value>
+  </data>
+  <data name="CheckNotDone" xml:space="preserve">
+    <value>Ще не виконано</value>
+  </data>
+  <data name="ExerciseDeviceMissing" xml:space="preserve">
+    <value>Пристрою для цієї перевірки вже немає в лабораторії. Почніть вправу спочатку.</value>
+  </data>
+  <data name="ExerciseCompleted" xml:space="preserve">
+    <value>Вправу виконано ({0}).</value>
+  </data>
+  <data name="ExerciseFileHint" xml:space="preserve">
+    <value>Результати зберігаються у файлі лабораторії. Збережіть його та надішліть викладачеві: він побачить їх, коли відкриє файл.</value>
+  </data>
+  <data name="StartExercise" xml:space="preserve">
+    <value>Почати</value>
+  </data>
+  <data name="StartAgain" xml:space="preserve">
+    <value>Почати спочатку</value>
+  </data>
+  <data name="EndExercise" xml:space="preserve">
+    <value>Завершити вправу</value>
+  </data>
+  <data name="StartExerciseQuestion" xml:space="preserve">
+    <value>Почати вправу? Вона замінить пристрої вашої лабораторії: {0}. Щоб не втратити їх, спершу збережіть лабораторію у файл.</value>
+  </data>
+  <data name="StartAgainQuestion" xml:space="preserve">
+    <value>Почати спочатку? Результати та ваші зміни буде втрачено.</value>
+  </data>
+  <data name="EndExerciseQuestion" xml:space="preserve">
+    <value>Завершити вправу? Її результати буде втрачено, а пристрої залишаться в лабораторії.</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Так</value>
+  </data>
 </root>

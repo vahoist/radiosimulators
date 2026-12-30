@@ -1,0 +1,505 @@
+{
+  "formatVersion": 1,
+  "samplesVersion": 2,
+  "exercise": {
+    "id": "color-code",
+    "title": {
+      "en": "Find the wrong color code",
+      "uk": "Знайдіть неправильний Color Code",
+      "ru": "Найдите неправильный Color Code"
+    },
+    "task": {
+      "en": "The three radios are on the same channel, but one of them doesn’t hear the others. Find out which one, and correct its settings.",
+      "uk": "Три радіостанції на одному каналі, але одна з них не чує інших. Дізнайтеся, яка саме, і виправте її налаштування.",
+      "ru": "Три радиостанции на одном канале, но одна из них не слышит других. Узнайте, какая именно, и исправьте её настройки."
+    },
+    "steps": [
+      {
+        "en": "Hold PTT of Student 1, and read under Last call who doesn’t hear it, and why.",
+        "uk": "Утримуйте PTT на Student 1 і прочитайте у розділі «Останній виклик», хто його не чує і чому.",
+        "ru": "Удерживайте PTT на Student 1 и прочитайте в разделе «Последний вызов», кто его не слышит и почему."
+      },
+      {
+        "en": "Open the settings of that radio, correct the Color Code of the channel Class, and press Write. The other two radios are right.",
+        "uk": "Відкрийте налаштування цієї радіостанції, виправте Color Code каналу Class і натисніть Write. Дві інші радіостанції налаштовані правильно.",
+        "ru": "Откройте настройки этой радиостанции, исправьте Color Code канала Class и нажмите Write. Две другие радиостанции настроены правильно."
+      },
+      {
+        "en": "Go back to the lab and call again.",
+        "uk": "Поверніться до лабораторії та викличте ще раз.",
+        "ru": "Вернитесь в лабораторию и вызовите ещё раз."
+      }
+    ],
+    "checks": [
+      {
+        "text": {
+          "en": "The radios have the same color code",
+          "uk": "Радіостанції мають однаковий Color Code",
+          "ru": "У радиостанций одинаковый Color Code"
+        },
+        "setting": {
+          "device": "wrong",
+          "path": "zones[0].channels[0].colorCode",
+          "value": 1
+        }
+      },
+      {
+        "text": {
+          "en": "The corrected radio has heard Student 1",
+          "uk": "Виправлена радіостанція почула Student 1",
+          "ru": "Исправленная радиостанция услышала Student 1"
+        },
+        "call": {
+          "from": "caller",
+          "to": "wrong",
+          "callType": "group"
+        }
+      }
+    ]
+  },
+  "radios": [
+    {
+      "key": "caller",
+      "name": "Student 1",
+      "model": "DP4400e",
+      "x": 10,
+      "y": 6,
+      "volume": 5,
+      "zone": 1,
+      "channel": 1,
+      "configuration": {
+        "formatVersion": 1,
+        "general": {
+          "radioId": 1,
+          "radioAlias": "Student 1",
+          "language": "en",
+          "talkPermitTone": "analogAndDigital"
+        },
+        "buttons": {
+          "longPressMs": 1500,
+          "side1": {
+            "shortPress": "monitor",
+            "longPress": "zoneToggle"
+          },
+          "side2": {
+            "shortPress": "channelAnnouncement",
+            "longPress": "highLowPower"
+          },
+          "side3": {
+            "shortPress": "scan",
+            "longPress": "batteryIndicator"
+          },
+          "emergency": {
+            "shortPress": "emergencyOn",
+            "longPress": "emergencyOff"
+          }
+        },
+        "contacts": [
+          {
+            "name": "Class",
+            "callType": "group",
+            "callId": 100
+          },
+          {
+            "name": "Group A",
+            "callType": "group",
+            "callId": 101
+          },
+          {
+            "name": "Everyone",
+            "callType": "all"
+          }
+        ],
+        "rxGroupLists": [
+          {
+            "name": "All groups",
+            "contacts": [
+              "Class",
+              "Group A"
+            ]
+          }
+        ],
+        "scanLists": [
+          {
+            "name": "Training",
+            "channels": [
+              {
+                "zone": "Direct",
+                "channel": "Class"
+              },
+              {
+                "zone": "Direct",
+                "channel": "Analogue"
+              }
+            ]
+          }
+        ],
+        "zones": [
+          {
+            "name": "Direct",
+            "channels": [
+              {
+                "name": "Class",
+                "type": "digital",
+                "rxFrequencyMhz": 446.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "contact": "Class",
+                "rxGroupList": "All groups",
+                "scanList": "Training"
+              },
+              {
+                "name": "Group A",
+                "type": "digital",
+                "rxFrequencyMhz": 446.05,
+                "txFrequencyMhz": 446.05,
+                "colorCode": 1,
+                "contact": "Group A",
+                "power": "low"
+              },
+              {
+                "name": "Everyone",
+                "type": "digital",
+                "rxFrequencyMhz": 446.075,
+                "txFrequencyMhz": 446.075,
+                "colorCode": 1,
+                "contact": "Everyone"
+              },
+              {
+                "name": "Analogue",
+                "type": "analog",
+                "rxFrequencyMhz": 446.1,
+                "txFrequencyMhz": 446.1,
+                "bandwidthKhz": 12.5,
+                "scanList": "Training"
+              }
+            ]
+          },
+          {
+            "name": "Repeater",
+            "channels": [
+              {
+                "name": "Class RPT",
+                "type": "digital",
+                "rxFrequencyMhz": 456.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "timeSlot": 1,
+                "contact": "Class",
+                "allowTalkaround": true
+              },
+              {
+                "name": "Listen only",
+                "type": "digital",
+                "rxFrequencyMhz": 456.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "timeSlot": 2,
+                "rxGroupList": "All groups",
+                "rxOnly": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "right",
+      "name": "Student 2",
+      "model": "DP4400e",
+      "x": 8.6,
+      "y": 4.5,
+      "volume": 5,
+      "zone": 1,
+      "channel": 1,
+      "configuration": {
+        "formatVersion": 1,
+        "general": {
+          "radioId": 2,
+          "radioAlias": "Student 2",
+          "language": "en",
+          "talkPermitTone": "analogAndDigital"
+        },
+        "buttons": {
+          "longPressMs": 1500,
+          "side1": {
+            "shortPress": "monitor",
+            "longPress": "zoneToggle"
+          },
+          "side2": {
+            "shortPress": "channelAnnouncement",
+            "longPress": "highLowPower"
+          },
+          "side3": {
+            "shortPress": "scan",
+            "longPress": "batteryIndicator"
+          },
+          "emergency": {
+            "shortPress": "emergencyOn",
+            "longPress": "emergencyOff"
+          }
+        },
+        "contacts": [
+          {
+            "name": "Class",
+            "callType": "group",
+            "callId": 100
+          },
+          {
+            "name": "Group A",
+            "callType": "group",
+            "callId": 101
+          },
+          {
+            "name": "Everyone",
+            "callType": "all"
+          }
+        ],
+        "rxGroupLists": [
+          {
+            "name": "All groups",
+            "contacts": [
+              "Class",
+              "Group A"
+            ]
+          }
+        ],
+        "scanLists": [
+          {
+            "name": "Training",
+            "channels": [
+              {
+                "zone": "Direct",
+                "channel": "Class"
+              },
+              {
+                "zone": "Direct",
+                "channel": "Analogue"
+              }
+            ]
+          }
+        ],
+        "zones": [
+          {
+            "name": "Direct",
+            "channels": [
+              {
+                "name": "Class",
+                "type": "digital",
+                "rxFrequencyMhz": 446.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "contact": "Class",
+                "rxGroupList": "All groups",
+                "scanList": "Training"
+              },
+              {
+                "name": "Group A",
+                "type": "digital",
+                "rxFrequencyMhz": 446.05,
+                "txFrequencyMhz": 446.05,
+                "colorCode": 1,
+                "contact": "Group A",
+                "power": "low"
+              },
+              {
+                "name": "Everyone",
+                "type": "digital",
+                "rxFrequencyMhz": 446.075,
+                "txFrequencyMhz": 446.075,
+                "colorCode": 1,
+                "contact": "Everyone"
+              },
+              {
+                "name": "Analogue",
+                "type": "analog",
+                "rxFrequencyMhz": 446.1,
+                "txFrequencyMhz": 446.1,
+                "bandwidthKhz": 12.5,
+                "scanList": "Training"
+              }
+            ]
+          },
+          {
+            "name": "Repeater",
+            "channels": [
+              {
+                "name": "Class RPT",
+                "type": "digital",
+                "rxFrequencyMhz": 456.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "timeSlot": 1,
+                "contact": "Class",
+                "allowTalkaround": true
+              },
+              {
+                "name": "Listen only",
+                "type": "digital",
+                "rxFrequencyMhz": 456.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "timeSlot": 2,
+                "rxGroupList": "All groups",
+                "rxOnly": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "wrong",
+      "name": "Student 3",
+      "model": "DP4800e",
+      "x": 11.4,
+      "y": 4.5,
+      "volume": 5,
+      "zone": 1,
+      "channel": 1,
+      "configuration": {
+        "formatVersion": 1,
+        "general": {
+          "radioId": 3,
+          "radioAlias": "Student 3",
+          "language": "en",
+          "talkPermitTone": "analogAndDigital"
+        },
+        "buttons": {
+          "longPressMs": 1500,
+          "side1": {
+            "shortPress": "monitor",
+            "longPress": "repeaterTalkaround"
+          },
+          "side2": {
+            "shortPress": "channelAnnouncement",
+            "longPress": "highLowPower"
+          },
+          "side3": {
+            "shortPress": "scan",
+            "longPress": "voiceAnnouncement"
+          },
+          "emergency": {
+            "shortPress": "emergencyOn",
+            "longPress": "emergencyOff"
+          },
+          "p1": {
+            "shortPress": "zoneSelection",
+            "longPress": "keypadLock"
+          },
+          "p2": {
+            "shortPress": "contacts"
+          }
+        },
+        "contacts": [
+          {
+            "name": "Class",
+            "callType": "group",
+            "callId": 100
+          },
+          {
+            "name": "Group A",
+            "callType": "group",
+            "callId": 101
+          },
+          {
+            "name": "Everyone",
+            "callType": "all"
+          }
+        ],
+        "rxGroupLists": [
+          {
+            "name": "All groups",
+            "contacts": [
+              "Class",
+              "Group A"
+            ]
+          }
+        ],
+        "scanLists": [
+          {
+            "name": "Training",
+            "channels": [
+              {
+                "zone": "Direct",
+                "channel": "Class"
+              },
+              {
+                "zone": "Direct",
+                "channel": "Analogue"
+              }
+            ]
+          }
+        ],
+        "zones": [
+          {
+            "name": "Direct",
+            "channels": [
+              {
+                "name": "Class",
+                "type": "digital",
+                "rxFrequencyMhz": 446.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 5,
+                "contact": "Class",
+                "rxGroupList": "All groups",
+                "scanList": "Training"
+              },
+              {
+                "name": "Group A",
+                "type": "digital",
+                "rxFrequencyMhz": 446.05,
+                "txFrequencyMhz": 446.05,
+                "colorCode": 1,
+                "contact": "Group A",
+                "power": "low"
+              },
+              {
+                "name": "Everyone",
+                "type": "digital",
+                "rxFrequencyMhz": 446.075,
+                "txFrequencyMhz": 446.075,
+                "colorCode": 1,
+                "contact": "Everyone"
+              },
+              {
+                "name": "Analogue",
+                "type": "analog",
+                "rxFrequencyMhz": 446.1,
+                "txFrequencyMhz": 446.1,
+                "bandwidthKhz": 12.5,
+                "scanList": "Training"
+              }
+            ]
+          },
+          {
+            "name": "Repeater",
+            "channels": [
+              {
+                "name": "Class RPT",
+                "type": "digital",
+                "rxFrequencyMhz": 456.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "timeSlot": 1,
+                "contact": "Class",
+                "allowTalkaround": true
+              },
+              {
+                "name": "Listen only",
+                "type": "digital",
+                "rxFrequencyMhz": 456.025,
+                "txFrequencyMhz": 446.025,
+                "colorCode": 1,
+                "timeSlot": 2,
+                "rxGroupList": "All groups",
+                "rxOnly": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "repeaters": []
+}
