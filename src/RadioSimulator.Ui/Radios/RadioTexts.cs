@@ -5,7 +5,7 @@ using RadioSimulator.Engine.Radios;
 namespace RadioSimulator.Ui.Radios;
 
 /// <summary>Words of the display that no setting has.</summary>
-public enum ScreenWord { Password, RadioLocked, Emergency, ChannelNumber, Unprogrammed, Monitor, Puk, NewPassword, NoService, RadioNumber }
+public enum ScreenWord { Password, RadioLocked, Emergency, ChannelNumber, Unprogrammed, Monitor }
 
 /// <summary>
 /// The words on the radio's display. They follow the radio's own language, not the language of the interface.
@@ -13,7 +13,7 @@ public enum ScreenWord { Password, RadioLocked, Emergency, ChannelNumber, Unprog
 /// <remarks>
 /// The words of the Motorola radios follow the R7 user guide, MN007848A01-AL, in English and Russian. Its Ukrainian words
 /// aren't in the guide, so those are our own translation. The English words of the Hytera radios follow the HP78X and
-/// HM78X user manuals R2.0, and for TETRA the PT580H Plus F4 owner's manual. Their Russian and Ukrainian words are our own.
+/// HM78X user manuals R2.0. Their Russian and Ukrainian words are our own.
 /// </remarks>
 public static class RadioTexts
 {
@@ -51,20 +51,10 @@ public static class RadioTexts
             [MenuItem.CallSettings] = ("Call Settings", "Вызовы", "Виклики"),
             [MenuItem.DeviceInformation] = ("Device Information", "Об устройстве", "Про пристрій"),
             [MenuItem.NightMode] = ("Night Mode", "Ночной режим", "Нічний режим"),
-            [MenuItem.Mode] = ("Mode", "Режим", "Режим"),
-            [MenuItem.Options] = ("Options", "Опции", "Опції"),
-            [MenuItem.Others] = ("Others", "Прочее", "Інше"),
             [MenuItem.Messages] = ("Message", "Сообщения", "Повідомлення"),
             [MenuItem.NewMessage] = ("Msg New", "Новое сообщ.", "Нове повід."),
-            [MenuItem.StatusMessage] = ("Status Msg", "Статус", "Статус"),
-            [MenuItem.UserMessage] = ("User Msg", "Текст", "Текст"),
-            [MenuItem.Inbox] = ("Inbox", "Входящие", "Вхідні"),
-            [MenuItem.Outbox] = ("Outbox", "Исходящие", "Вихідні"),
             [MenuItem.Conversations] = ("Msg", "Переписка", "Листування"),
             [MenuItem.CallLog] = ("Call Logs", "Журнал вызовов", "Журнал викликів"),
-            [MenuItem.DialedCalls] = ("Dialed Calls", "Исх. вызовы", "Вих. виклики"),
-            [MenuItem.ReceivedCalls] = ("Received Calls", "Принятые", "Прийняті"),
-            [MenuItem.MissedCalls] = ("Missed Calls", "Пропущенные", "Пропущені"),
             [MenuOption.Send] = ("Send", "Отправить", "Надіслати"),
             [MenuOption.Reply] = ("Reply", "Ответить", "Відповісти"),
             [MenuOption.Delete] = ("Delete", "Удалить", "Видалити"),
@@ -73,8 +63,6 @@ public static class RadioTexts
             [CallDirection.Dialed] = ("Dialed", "Исходящий", "Вихідний"),
             [CallDirection.Received] = ("Received", "Принятый", "Прийнятий"),
             [CallDirection.Missed] = ("Missed", "Пропущенный", "Пропущений"),
-            [TetraMode.Tmo] = ("TMO", "TMO", "TMO"),
-            [TetraMode.Dmo] = ("DMO", "DMO", "DMO"),
             [MenuOption.SetDefault] = ("Set Default", "По умолчанию", "За замовчуванням"),
             [MenuOption.NeverCloses] = ("Infinite", "Без огранич.", "Без обмежень"),
             [PowerLevel.High] = ("High", "Большая", "Висока"),
@@ -97,10 +85,6 @@ public static class RadioTexts
             [ScreenWord.ChannelNumber] = ("Channel", "Канал", "Канал"),
             [ScreenWord.Unprogrammed] = ("Unprogrammed", "Не запрогр.", "Не запрогр."),
             [ScreenWord.Monitor] = ("Monitor", "Монитор", "Монітор"),
-            [ScreenWord.Puk] = ("PUK Code", "PUK-код", "PUK-код"),
-            [ScreenWord.NewPassword] = ("New PIN Code", "Новый PIN-код", "Новий PIN-код"),
-            [ScreenWord.NoService] = ("No Service", "Нет сети", "Немає мережі"),
-            [ScreenWord.RadioNumber] = ("Private No.", "Частный номер", "Приватний номер"),
         };
 
     /// <summary>What the Hytera radios call differently.</summary>
@@ -121,22 +105,6 @@ public static class RadioTexts
             [ScreenWord.RadioLocked] = ("Locked. Contact your dealer", "Заблокировано. Обратитесь к дилеру", "Заблоковано. Зверніться до дилера"),
         };
 
-    /// <summary>What the Hytera radio for TETRA calls differently from the ones for DMR.</summary>
-    private static readonly IReadOnlyDictionary<object, (string En, string Ru, string Uk)> HyteraTetraWords =
-        new Dictionary<object, (string, string, string)>
-        {
-            [MenuItem.Contacts] = ("PhoneBook", "Телефонная книга", "Телефонна книга"),
-            [MenuItem.NewMessage] = ("New Msg", "Новое сообщ.", "Нове повід."),
-            [MenuItem.CallLog] = ("Call Log", "Журнал вызовов", "Журнал викликів"),
-            [MenuItem.Zone] = ("Talk Group", "Группы", "Групи"),
-            [MenuItem.KeypadLock] = ("KP Lock", "Блокир. клав.", "Блок. клав."),
-            [MenuItem.NightMode] = ("Invert Disp", "Инверсия", "Інверсія"),
-            [MenuItem.MyId] = ("My Info", "О радиостанции", "Про радіостанцію"),
-            [CallType.Group] = ("Group Call", "Групповой вызов", "Груповий виклик"),
-            [CallType.Private] = ("Private No.", "Частный номер", "Приватний номер"),
-            [ScreenWord.Password] = ("PIN Code", "PIN-код", "PIN-код"),
-        };
-
     /// <summary>A word on the display of a radio, in its language.</summary>
     public static string Word(this Radio radio, object label) => Name(label, radio.Language, radio.Model);
 
@@ -145,7 +113,6 @@ public static class RadioTexts
     {
         string text => text,
         TimeSpan time => $"{time.TotalSeconds} {In(language, ("s", "с", "с"))}",
-        _ when model is { Maker: Maker.Hytera, Technology: Technology.Tetra } && HyteraTetraWords.TryGetValue(label, out var words) => In(language, words),
         _ when model is { Maker: Maker.Hytera } && HyteraWords.TryGetValue(label, out var words) => In(language, words),
         _ => In(language, Words[label]),
     };
@@ -165,7 +132,6 @@ public static class RadioTexts
         ButtonFunction.Monitor => Name(ScreenWord.Monitor, language),
         ButtonFunction.RepeaterTalkaround => Name(MenuItem.Talkaround, language),
         ButtonFunction.Scan => Name(MenuItem.Scan, language),
-        ButtonFunction.SelectMode => Name(MenuItem.Mode, language),
         ButtonFunction.TightNormalSquelch => Name(MenuItem.Squelch, language),
         ButtonFunction.ZoneSelection or ButtonFunction.ZoneToggle or ButtonFunction.ZoneUp or ButtonFunction.ZoneDown => Name(MenuItem.Zone, language),
         _ => throw new ArgumentOutOfRangeException(nameof(function)),
@@ -177,7 +143,6 @@ public static class RadioTexts
         NoticeKind.ScanOn => ("Scan On", "Скан. вкл.", "Скан. увімк."),
         NoticeKind.ScanOff => ("Scan Off", "Скан. выкл.", "Скан. вимк."),
         NoticeKind.WrongPassword => ("Wrong Password", "Неверный пароль", "Неправильний пароль"),
-        NoticeKind.WrongPuk => ("Wrong PUK", "Неверный PUK", "Неправильний PUK"),
         NoticeKind.MessageSent => ("Message Sent", "Сообщение отправлено", "Повідомлення надіслано"),
         NoticeKind.MessageNotSent => ("Send Failed", "Не отправлено", "Не надіслано"),
         NoticeKind.NewMessage => ("New Message", "Новое сообщение", "Нове повідомлення"),

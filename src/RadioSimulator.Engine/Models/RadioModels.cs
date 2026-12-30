@@ -20,8 +20,14 @@ public static class RadioModels
         ["R7 without keypad"] = "R7a",
     };
 
+    /// <summary>Models that older versions had. A saved lab opens without them.</summary>
+    private static readonly IReadOnlySet<string> RemovedNames = new HashSet<string> { "PD505", "PT580H Plus" };
+
     /// <summary>The name that a model has now.</summary>
     public static string CurrentName(string name) => FormerNames.GetValueOrDefault(name, name);
+
+    /// <summary>Whether an older version had a model that this one no longer has.</summary>
+    public static bool IsRemoved(string name) => RemovedNames.Contains(name);
 
     public static string Read(string fileName)
     {

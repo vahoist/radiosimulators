@@ -85,7 +85,7 @@
     private string Label => Control switch
     {
         ControlKind.SmartKnob => Texts.SmartKnob(Radio.Model),
-        ControlKind.ChannelKnob => Texts.ChannelKnob(Radio.Model),
+        ControlKind.ChannelKnob => Texts["ChannelKnob"],
         _ => Texts["VolumeKnob"],
     };
 

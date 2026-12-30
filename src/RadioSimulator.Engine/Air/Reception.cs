@@ -25,15 +25,6 @@ public enum MissReason
 
     OutOfRange,
 
-    /// <summary>One is TETRA, and the other is DMR or analogue. They can't hear each other at all.</summary>
-    DifferentTechnology,
-
-    /// <summary>One uses the network (TMO), and the other talks directly (DMO).</summary>
-    DifferentTetraMode,
-
-    /// <summary>In TMO, the radio isn't registered at a base station that sends the call.</summary>
-    NotRegistered,
-
     DifferentFrequency,
 
     /// <summary>One is digital and the other analogue.</summary>

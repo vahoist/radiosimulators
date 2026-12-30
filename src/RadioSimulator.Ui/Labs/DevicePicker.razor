@@ -17,7 +17,7 @@
                         <label>
                             <input type="checkbox" checked="@device.IsOnMap" disabled="@(!device.IsOnMap && !Lab.HasRoomFor(device))"
                                    @onchange="change => Lab.SetOnMap(device, change.Value is true)" />
-                            <span><strong>@device.Name</strong> <small>@ModelOf(device)</small></span>
+                            <span><strong>@device.Name</strong> <small>@ProgrammingSession.ModelOf(device)</small></span>
                         </label>
                         <SettingsButton Station="device" OnOpen="OnProgram" />
                     </li>
@@ -25,7 +25,7 @@
             </ul>
             @if (Lab.Devices.Any(device => !device.IsOnMap && !Lab.HasRoomFor(device)))
             {
-                <p class="hint">@Texts["MapIsFull", Lab.MaxRadios, Lab.MaxRepeaters, Lab.MaxBaseStations]</p>
+                <p class="hint">@Texts["MapIsFull", Lab.MaxRadios, Lab.MaxRepeaters]</p>
             }
             @if (Lab.Devices.Count < Lab.MaxDevices)
             {
@@ -51,7 +51,7 @@
     <h2>@Texts["AboutDevices"]</h2>
     <ul>
         <li>@Texts["AboutDevicesList"]</li>
-        <li>@Texts["AboutDevicesCheck", Lab.MaxRadios, Lab.MaxRepeaters, Lab.MaxBaseStations]</li>
+        <li>@Texts["AboutDevicesCheck", Lab.MaxRadios, Lab.MaxRepeaters]</li>
         <li>@Texts["AboutDevicesAdd"]</li>
         <li>@Texts["AboutDevicesSettings"]</li>
         <li>@Texts["AboutDevicesCall"]</li>
@@ -74,8 +74,6 @@
 
     [Parameter]
     public EventCallback<ILabStation> OnProgram { get; set; }
-
-    private string ModelOf(ILabStation device) => device is LabBaseStation ? Texts["TetraBaseStation"] : ProgrammingSession.ModelOf(device);
 
     private Task AddAsync()
     {

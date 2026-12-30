@@ -35,17 +35,6 @@ public class CallTextsTests
         lab.Dispose();
     }
 
-    [Fact]
-    public void Every_base_station_problem_has_an_explanation()
-    {
-        using var lab = new Lab(TimeProvider.System);
-        var station = lab.AddNewBaseStation("Base {0}");
-
-        BaseStationMiss?[] misses = [null, .. Enum.GetValues<BaseStationMiss>()];
-        Assert.All(misses, miss => Assert.Contains("Base 1", TestTexts.Localizer.Explain(new BaseStationCheck(station, miss, "1-1", "1-2"))));
-        Assert.NotEmpty(TestTexts.Localizer.Explain((BaseStationCheck?)null));
-    }
-
     private static void AssertTexts(Reception reception)
     {
         Assert.NotEmpty(TestTexts.Localizer.Result(reception));

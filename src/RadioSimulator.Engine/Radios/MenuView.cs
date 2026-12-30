@@ -45,4 +45,4 @@ public enum MenuOption { Enabled, TurnOn, TurnOff, NeverCloses, SetDefault, Send
 /// <param name="Name">The name in the message, such as the selected zone.</param>
 public sealed record Notice(NoticeKind Kind, string? Name = null);
 
-public enum NoticeKind { ZoneSelected, ScanOn, ScanOff, WrongPassword, WrongPuk, CallEnded, KeypadLocked, MessageSent, MessageNotSent, NewMessage }
+public enum NoticeKind { ZoneSelected, ScanOn, ScanOff, WrongPassword, CallEnded, KeypadLocked, MessageSent, MessageNotSent, NewMessage }

@@ -27,19 +27,6 @@ public class RadioModelTests
     }
 
     [Fact]
-    public void The_pd505_follows_its_manual()
-    {
-        var model = RadioModels.All.Single(model => model.Name == "PD505");
-
-        Assert.Equal(Maker.Hytera, model.Maker);
-        Assert.Null(model.Display);
-        Assert.Null(model.PasswordEntry);
-        Assert.Equal(
-            [ControlKind.VolumeKnob, ControlKind.ChannelKnob, ControlKind.Ptt, ControlKind.Side1], model.Controls.Select(control => control.Kind));
-        Assert.Equal((256, 16, 16), (model.Limits.Channels.Count, model.Limits.Zones.Count, model.Limits.ChannelsPerZone.Count));
-    }
-
-    [Fact]
     public void Hytera_rules_come_only_from_hytera_documents() =>
         Assert.All(RadioModels.All.Where(model => model.Maker == Maker.Hytera).SelectMany(model => model.Manuals), manual =>
             Assert.StartsWith("Hytera", manual.Title));
@@ -98,8 +85,6 @@ public class RadioModelTests
     [InlineData("R7", "student-3.json")]
     [InlineData("DM4600e", "student-4-mobile.json")]
     [InlineData("R7a", "student-1.json", "student-2.json")]
-    [InlineData("PD505", "hytera-pd505.json")]
-    [InlineData("PT580H Plus", "hytera-pt580h-plus.json")]
     [InlineData("HP785", "hytera-hp785.json")]
     [InlineData("HM785", "hytera-hm785.json")]
     public void Every_model_has_samples_that_suit_it(string model, params string[] samples) =>

@@ -14,6 +14,13 @@
     return;
 }
 
+@if (Session.RemovedDevices.Count > 0)
+{
+    <div role="alert">
+        <p>@Texts["OpensWithoutDevices", string.Join(", ", Session.RemovedDevices)]</p>
+        <p><button type="button" @onclick="Session.ForgetRemoved">OK</button></p>
+    </div>
+}
 <DevicePicker Lab="Lab" OnAdd="() => _isAdding = true" OnProgram="ProgramAsync" />
 @if (_isAdding)
 {
@@ -102,10 +109,6 @@
 @if (selected is LabRepeater repeater)
 {
     <RepeaterPanel @key="repeater" Lab="Lab" Repeater="repeater" OnProgram="() => ProgramAsync(repeater)" />
-}
-else if (selected is LabBaseStation baseStation)
-{
-    <BaseStationPanel @key="baseStation" Lab="Lab" Station="baseStation" OnProgram="() => ProgramAsync(baseStation)" />
 }
 else if (selected is LabRadio current)
 {

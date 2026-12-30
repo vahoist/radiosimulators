@@ -1,7 +1,6 @@
 @* The status bar. The meanings come from the DP4801 Ex user guide, pp. 16–18, the R7 user guide, 8.1.1,
    and the HP78X and HM78X user manuals, 5.1. The HM78X manual has no icon for a battery. The pictures are our own. *@
 <div class="status-icons">
-    @Start
     @if (Radio.State is RadioState.Transmitting or RadioState.WakingRepeater or RadioState.SendingEmergency)
     {
         @Icon(Texts["IconTransmitting"], "M8 14V3M3 8l5-5 5 5")
@@ -74,10 +73,6 @@
 @code {
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
-
-    /// <summary>What comes before all icons.</summary>
-    [Parameter]
-    public RenderFragment? Start { get; set; }
 
     /// <summary>More text before the battery.</summary>
     [Parameter]

@@ -28,6 +28,10 @@
     {
         <div role="alert">
             <p>@Texts["LabFileContains", ListOf([.. _file.Radios.Select(radio => $"{radio.Name} ({radio.Model.Name})"), .. _file.Repeaters.Select(repeater => $"{repeater.Name} ({repeater.Model.Name})")])]</p>
+            @if (_file.RemovedDevices.Count > 0)
+            {
+                <p>@Texts["OpensWithoutDevices", string.Join(", ", _file.RemovedDevices)]</p>
+            }
             <p>@Texts["OpenLabQuestion", _fileName, ListOf(Session.Lab.Devices.Select(station => station.Name))]</p>
             <p class="situations">
                 <button type="button" @onclick="Open">@Texts["Open"]</button>

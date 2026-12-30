@@ -9,31 +9,11 @@ public static class ModelChecker
     public static IReadOnlyList<ConfigurationProblem> Check(RadioConfiguration configuration, RadioModel model)
     {
         var problems = new List<ConfigurationProblem>();
-        if (!CheckTechnology(configuration, model.Technology, problems))
-        {
-            // The other settings of a radio of another technology don't matter.
-            return problems;
-        }
         CheckPassword(configuration.General.Password, model.PasswordEntry, problems);
         CheckButtons(configuration.Buttons, model, problems);
         CheckLimits(configuration.Zones, model.Limits, problems);
         CheckFrequencies(configuration.Zones, model.Bands, problems);
         return problems;
-    }
-
-    private static bool CheckTechnology(
-        RadioConfiguration configuration, Technology technology, List<ConfigurationProblem> problems)
-    {
-        if (technology == Technology.Dmr && configuration.Tetra is not null)
-        {
-            problems.Add(new("tetra", ProblemKind.NotOnThisModel));
-        }
-        problems.AddRange(
-            from zone in configuration.Zones.Select((zone, index) => (zone, index))
-            from channel in zone.zone.Channels.Select((channel, index) => (channel, index))
-            where channel.channel.Tetra is null == (technology == Technology.Tetra)
-            select new ConfigurationProblem($"zones[{zone.index}].channels[{channel.index}].type", ProblemKind.NotOnThisModel));
-        return problems.Count == 0;
     }
 
     private static void CheckPassword(string? password, PasswordEntry? entry, List<ConfigurationProblem> problems)
@@ -102,25 +82,16 @@ public static class ModelChecker
         IReadOnlyList<Zone> zones, IReadOnlyList<FrequencyBand> bands, List<ConfigurationProblem> problems)
     {
         var frequencies = new List<(decimal Frequency, string Path)>();
-        var withFrequency = zones.SelectMany(zone => zone.Channels).FirstOrDefault(HasFrequency);
-        if (withFrequency is null)
+        if (zones.SelectMany(zone => zone.Channels).FirstOrDefault() is not { } first)
         {
             return;
         }
-        var band = BandOf(bands, withFrequency.RxFrequencyMhz);
+        var band = BandOf(bands, first.RxFrequencyMhz);
         foreach (var (zone, zoneIndex) in zones.Select((zone, index) => (zone, index)))
         {
             foreach (var (channel, index) in zone.Channels.Select((channel, index) => (channel, index)))
             {
                 var path = $"zones[{zoneIndex}].channels[{index}]";
-                if (channel.Tetra is not null)
-                {
-                    if (HasFrequency(channel))
-                    {
-                        frequencies.Add((channel.RxFrequencyMhz, $"{path}.frequencyMhz"));
-                    }
-                    continue;
-                }
                 frequencies.Add((channel.RxFrequencyMhz, $"{path}.rxFrequencyMhz"));
                 frequencies.Add((channel.TxFrequencyMhz, $"{path}.txFrequencyMhz"));
                 if (band is not null && channel.Analog is { } analog && !band.ChannelSpacingsKhz.Contains(analog.BandwidthKhz))
@@ -132,9 +103,6 @@ public static class ModelChecker
 
         CheckFrequencies(bands, frequencies, problems);
     }
-
-    /// <summary>A talk group of a TETRA network gets its frequency from the base station.</summary>
-    private static bool HasFrequency(Channel channel) => channel.Tetra is not { Mode: TetraMode.Tmo };
 
     /// <summary>The first frequency decides which band this radio or repeater is made for. The others must be in the same one.</summary>
     internal static void CheckFrequencies(

@@ -42,7 +42,7 @@ public static class RadioParts
 
     public static RadioPart PartOf(ControlKind control) => control switch
     {
-        ControlKind.Up or ControlKind.Down or ControlKind.Left or ControlKind.Right or ControlKind.ChannelKeys => RadioPart.Arrows,
+        ControlKind.Up or ControlKind.Down or ControlKind.ChannelKeys => RadioPart.Arrows,
         ControlKind.EndKey => RadioPart.End,
         ControlKind.Keypad => RadioPart.NumberKeys,
         ControlKind.MenuKeys => throw new ArgumentException("The menu keys are several parts.", nameof(control)),

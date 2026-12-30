@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Labs;
 using RadioSimulator.Engine.Models;
@@ -44,6 +45,33 @@ public class LabFileTests
         var json = JsonEditor.Change(LabFile.Of(lab.Lab).ToJson(), "radios[0].model", $"\"{formerName}\"");
 
         Assert.Equal(name, LabFile.Read(json).File!.Radios.Single().Model.Name);
+    }
+
+    [Fact]
+    public void A_lab_with_removed_devices_opens_without_them()
+    {
+        var lab = new TestLab();
+        for (var count = 0; count < Lab.MaxRadios; count++)
+        {
+            lab.Lab.AddNewRadio("Radio {0}", RadioModels.All[0]);
+        }
+        lab.Lab.AddNewRepeater("Repeater {0}");
+        var kept = LabFile.Of(lab.Lab).ToJson();
+        var json = JsonNode.Parse(kept)!;
+        var radios = json["radios"]!.AsArray();
+        // The settings of a removed radio have fields that the reader no longer knows.
+        radios.Insert(0, JsonNode.Parse("""{ "name": "Guard", "model": "PD505", "x": 1, "y": 2, "volume": 5, "configuration": { "formatVersion": 1 } }"""));
+        radios.Insert(3, JsonNode.Parse("""{ "name": "Driver", "model": "PT580H Plus", "x": 3, "y": 2, "volume": 5, "configuration": { "tetra": { "mcc": 1 } } }"""));
+        json["baseStations"] = JsonNode.Parse("""[{ "name": "Mast", "x": 4, "y": 4, "isOn": true, "configuration": { "carrier": {} } }]""");
+
+        var (file, problems) = LabFile.Read(json.ToJsonString());
+
+        Assert.Empty(problems);
+        Assert.Equal(["Guard", "Driver", "Mast"], file!.RemovedDevices);
+        var other = new TestLab();
+        other.Lab.Open(file);
+        Assert.Equal(kept, LabFile.Of(other.Lab).ToJson());
+        Assert.Empty(LabFile.Read(kept).File!.RemovedDevices);
     }
 
     [Theory]

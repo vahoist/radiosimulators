@@ -17,7 +17,6 @@ namespace RadioSimulator.Engine.Models;
 public sealed record RadioModel(
     string Name,
     Maker Maker,
-    Technology Technology,
     IReadOnlyList<Manual> Manuals,
     Display? Display,
     IReadOnlyList<Control> Controls,
@@ -48,14 +47,6 @@ public sealed record RadioModel(
 }
 
 public enum Maker { Motorola, Hytera }
-
-public enum Technology
-{
-    /// <summary>DMR and analogue channels.</summary>
-    Dmr,
-
-    Tetra,
-}
 
 /// <param name="Id">The short name that <see cref="Source.Manual"/> refers to.</param>
 /// <param name="Link">Where the manual can be read.</param>
@@ -109,12 +100,6 @@ public enum ControlKind
 
     /// <summary>The Down key of the menu, when it can also be programmed.</summary>
     Down,
-
-    /// <summary>The Left key, when it can be programmed.</summary>
-    Left,
-
-    /// <summary>The Right key, when it can be programmed.</summary>
-    Right,
 
     Keypad,
 }
@@ -223,9 +208,6 @@ public enum AfterWrongPasswords
 
     /// <summary>The dealer resets the radio. In the simulator, new settings do that.</summary>
     Reprogram,
-
-    /// <summary>The PUK, and then a new password.</summary>
-    Puk,
 }
 
 public sealed record LedRule(LedState State, LedColor Color, LedPattern Pattern, Source Source);
@@ -260,18 +242,6 @@ public enum LedState
 
     /// <summary>A call has just ended, and PTT still answers it.</summary>
     CallHangTime,
-
-    /// <summary>Nobody talks on the frequency of DMO.</summary>
-    DirectModeFree,
-
-    /// <summary>In TMO, no base station answers.</summary>
-    OutOfService,
-
-    /// <summary>The user can't talk in the selected talk group.</summary>
-    TransmitProhibited,
-
-    /// <summary>The battery is nearly empty. No key is needed to see it.</summary>
-    BatteryWarning,
 }
 
 /// <param name="OtherColor">The second colour of a light that changes between two, or null.</param>
@@ -290,9 +260,7 @@ public enum ChargerState
     WaitingToCharge,
 
     Charging,
-    ChargedTo85,
     ChargedTo90,
-    ChargingSlowly,
     ChargedTo95,
     Charged,
 
@@ -348,27 +316,12 @@ public enum MenuItem
     DeviceInformation,
     NightMode,
 
-    /// <summary>TMO or DMO.</summary>
-    Mode,
-
-    Options,
-    Others,
     Messages,
     NewMessage,
-    StatusMessage,
-    UserMessage,
-    Inbox,
-    Outbox,
-
     /// <summary>The sent and received messages, together for each contact.</summary>
     Conversations,
 
-    /// <summary>All calls, or a menu with the three lists below.</summary>
     CallLog,
-
-    DialedCalls,
-    ReceivedCalls,
-    MissedCalls,
 }
 
 public sealed record KeypadShortcut(Shortcut Shortcut, Source Source);
@@ -380,7 +333,4 @@ public enum Shortcut
 
     /// <summary>A number and Menu/OK on the home screen select the channel with this number.</summary>
     DirectChannelDial,
-
-    /// <summary>PTT calls the radio whose number is typed on the home screen.</summary>
-    IndividualDial,
 }

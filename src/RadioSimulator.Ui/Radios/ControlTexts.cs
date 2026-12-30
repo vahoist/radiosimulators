@@ -10,10 +10,6 @@ namespace RadioSimulator.Ui.Radios;
 /// <summary>Names the buttons and their functions, and says why the user can't talk.</summary>
 public static class ControlTexts
 {
-    /// <summary>The name of the knob for the channels. On a TETRA radio it selects talk groups.</summary>
-    public static string ChannelKnob(this IStringLocalizer<InterfaceTexts> texts, RadioModel model) =>
-        model.Technology == Technology.Tetra ? texts["TalkGroupKnob"] : texts["ChannelKnob"];
-
     /// <summary>The name of the one knob for the volume and the channels.</summary>
     public static string SmartKnob(this IStringLocalizer<InterfaceTexts> texts, RadioModel model) =>
         IsHeldForChannels(model) ? texts["VolumeChannelKnob"] : texts["SmartKnob"];
@@ -64,7 +60,7 @@ public static class ControlTexts
             RadioPart.Power => new(part, texts.PowerButton(model), texts["PowerOnOff"]),
             RadioPart.VolumeKnob => new(part, texts["VolumeKnob"], texts["VolumeKnobHint"]),
             RadioPart.SmartKnob => new(part, texts.SmartKnob(model), texts.SmartKnobHint(model)),
-            RadioPart.ChannelKnob => new(part, texts.ChannelKnob(model), texts["ChannelKnobHint"]),
+            RadioPart.ChannelKnob => new(part, texts["ChannelKnob"], texts["ChannelKnobHint"]),
             RadioPart.Ptt => new(part, texts["Ptt"], texts["HoldToTalk"]),
             RadioPart.MenuOk => new(part, texts["KeyMenuOk"], texts["MenuOkUse"]),
             RadioPart.Arrows => new(part, texts["ArrowKeys"], texts["ArrowKeysUse"]),
@@ -95,8 +91,6 @@ public static class ControlTexts
         ProgrammableButton.P6 => texts["FrontButton6"],
         ProgrammableButton.Up => texts["KeyUp"],
         ProgrammableButton.Down => texts["KeyDown"],
-        ProgrammableButton.Left => texts["KeyLeft"],
-        ProgrammableButton.Right => texts["KeyRight"],
         _ => throw new UnreachableException(),
     };
 
@@ -116,7 +110,6 @@ public static class ControlTexts
         ButtonFunction.Monitor => texts["FunctionMonitor"],
         ButtonFunction.RepeaterTalkaround => texts["FunctionRepeaterTalkaround"],
         ButtonFunction.Scan => texts["FunctionScan"],
-        ButtonFunction.SelectMode => texts["FunctionSelectMode"],
         ButtonFunction.TightNormalSquelch => texts["FunctionTightNormalSquelch"],
         ButtonFunction.VoiceAnnouncement => texts["FunctionVoiceAnnouncement"],
         ButtonFunction.ZoneDown => texts["FunctionZoneDown"],
@@ -143,8 +136,6 @@ public static class ControlTexts
         TransmitBlock.ChannelBusy => texts["BlockChannelBusy"],
         TransmitBlock.SlotBusy => texts["BlockSlotBusy"],
         TransmitBlock.NoRepeater => texts["BlockNoRepeater"],
-        TransmitBlock.NetworkBusy => texts["BlockNetworkBusy"],
-        TransmitBlock.NoNetwork => texts["BlockNoNetwork"],
         _ => throw new UnreachableException(),
     };
 }

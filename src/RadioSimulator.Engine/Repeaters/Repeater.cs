@@ -143,7 +143,7 @@ public sealed class Repeater(RepeaterModel model, RepeaterConfiguration configur
     }
 }
 
-/// <summary>A time slot of a repeater or a TETRA base station, which carries one call.</summary>
+/// <summary>A time slot of a repeater, which carries one call.</summary>
 public sealed class RepeaterSlot(int number)
 {
     private ITimer? _hangTimer;

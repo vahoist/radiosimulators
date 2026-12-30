@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using RadioSimulator.Engine.BaseStations;
 using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Models;
 using RadioSimulator.Engine.Radios;
@@ -9,9 +8,11 @@ using RadioSimulator.Engine.Repeaters;
 namespace RadioSimulator.Engine.Labs;
 
 /// <summary>A saved lab. The format is in docs/lab-format.md.</summary>
-public sealed record LabFile(
-    IReadOnlyList<SavedRadio> Radios, IReadOnlyList<SavedRepeater> Repeaters, IReadOnlyList<SavedBaseStation> BaseStations)
+public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<SavedRepeater> Repeaters)
 {
+    /// <summary>The names of saved devices that this version no longer has. The lab opens without them.</summary>
+    public IReadOnlyList<string> RemovedDevices { get; private init; } = [];
+
     public const string Extension = ".trbosim";
     public const int MaxNameLength = 24;
     private const int FormatVersion = 1;
@@ -30,10 +31,7 @@ public sealed record LabFile(
         [.. lab.Devices.OfType<LabRadio>().Select(SavedRadio.Of)],
         [.. lab.Devices.OfType<LabRepeater>().Select(repeater => new SavedRepeater(
             repeater.Name, repeater.Repeater.Model, repeater.Position, 
-            repeater.IsOnMap ? repeater.Repeater.State != RepeaterState.Off : repeater.WasOn, repeater.Codeplug, repeater.IsOnMap))],
-        [.. lab.Devices.OfType<LabBaseStation>().Select(station => new SavedBaseStation(
-            station.Name, station.Position, 
-            station.IsOnMap ? station.Station.State != BaseStationState.Off : station.WasOn, station.Codeplug, station.IsOnMap))]);
+            repeater.IsOnMap ? repeater.Repeater.State != RepeaterState.Off : repeater.WasOn, repeater.Codeplug, repeater.IsOnMap))]);
 
     /// <returns>The lab, or null when the text has problems.</returns>
     public static (LabFile? File, IReadOnlyList<ConfigurationProblem> Problems) Read(string json) =>
@@ -52,14 +50,6 @@ public sealed record LabFile(
             ["y"] = repeater.Position.Y,
             ["isOn"] = repeater.IsOn,
             ["configuration"] = ParseConfiguration(repeater.Codeplug.Json),
-        }))]),
-        ["baseStations"] = new JsonArray([.. BaseStations.Select(station => WithPlace(station.IsOnMap, new()
-        {
-            ["name"] = station.Name,
-            ["x"] = station.Position.X,
-            ["y"] = station.Position.Y,
-            ["isOn"] = station.IsOn,
-            ["configuration"] = ParseConfiguration(station.Codeplug.Json),
         }))]),
     }.ToJsonString(new() { WriteIndented = true });
 
@@ -98,8 +88,9 @@ public sealed record LabFile(
     private static LabFile ReadLab(FieldReader file)
     {
         var hasOldSamples = file.WholeNumber("samplesVersion", 1, SamplesVersion, fallback: 1) < SamplesVersion;
-        var radios = file.Objects("radios", radio => ReadRadio(radio, hasOldSamples));
-        if (radios.Count(radio => radio is not { IsOnMap: false }) > Lab.MaxRadios)
+        var removed = new List<string>();
+        var radios = file.Objects("radios", radio => ReadRadio(radio, hasOldSamples, removed));
+        if (radios.Count(radio => radio is not { IsOnMap: false }) - removed.Count > Lab.MaxRadios)
         {
             file.Report("radios", ProblemKind.TooMany, Lab.MaxRadios);
         }
@@ -108,18 +99,14 @@ public sealed record LabFile(
         {
             file.Report("repeaters", ProblemKind.TooMany, Lab.MaxRepeaters);
         }
-        var baseStations = file.Objects("baseStations", ReadBaseStation);
-        if (baseStations.Count(station => station is not { IsOnMap: false }) > Lab.MaxBaseStations)
-        {
-            file.Report("baseStations", ProblemKind.TooMany, Lab.MaxBaseStations);
-        }
-        if (radios.Count + repeaters.Count + baseStations.Count > Lab.MaxDevices)
+        // Older versions had a TETRA base station.
+        removed.AddRange(file.Objects("baseStations", NameOfRemoved));
+        if (radios.Count + repeaters.Count > Lab.MaxDevices)
         {
             file.Report("radios", ProblemKind.TooMany, Lab.MaxDevices);
         }
         // After a problem the whole lab is dropped, so the missing radios don't matter.
-        return new(
-            [.. radios.OfType<SavedRadio>()], [.. repeaters.OfType<SavedRepeater>()], [.. baseStations.OfType<SavedBaseStation>()]);
+        return new([.. radios.OfType<SavedRadio>()], [.. repeaters.OfType<SavedRepeater>()]) { RemovedDevices = removed };
     }
 
     private static Position ReadPosition(FieldReader station) => new(
@@ -145,6 +132,12 @@ public sealed record LabFile(
         }
     }
 
+    private static string NameOfRemoved(FieldReader device)
+    {
+        device.IgnoreOtherFields();
+        return device.Text("name", MaxNameLength);
+    }
+
     private static SavedRepeater? ReadRepeater(FieldReader repeater)
     {
         var name = repeater.Text("name", MaxNameLength);
@@ -159,21 +152,6 @@ public sealed record LabFile(
         var (codeplug, problems) = RepeaterCodeplug.Read(json, model);
         ReportInside(repeater, problems);
         return codeplug is null ? null : new(name, model, position, isOn, codeplug, isOnMap);
-    }
-
-    private static SavedBaseStation? ReadBaseStation(FieldReader station)
-    {
-        var name = station.Text("name", MaxNameLength);
-        var position = ReadPosition(station);
-        var isOn = station.YesOrNo("isOn", true);
-        var isOnMap = station.YesOrNo("onMap", true);
-        if (station.NestedJson("configuration") is not { } json)
-        {
-            return null;
-        }
-        var (codeplug, problems) = BaseStationCodeplug.Read(json);
-        ReportInside(station, problems);
-        return codeplug is null ? null : new(name, position, isOn, codeplug, isOnMap);
     }
 
     /// <summary>Gives the channels of the old samples their own frequencies. Channels with other names or frequencies stay as they are.</summary>
@@ -206,8 +184,13 @@ public sealed record LabFile(
             node is JsonValue value && value.TryGetValue(out decimal number) && number == SharedFrequency;
     }
 
-    private static SavedRadio? ReadRadio(FieldReader radio, bool hasOldSamples)
+    private static SavedRadio? ReadRadio(FieldReader radio, bool hasOldSamples, List<string> removed)
     {
+        if (radio.Has("model") && RadioModels.IsRemoved(radio.Text("model", int.MaxValue)))
+        {
+            removed.Add(NameOfRemoved(radio));
+            return null;
+        }
         var name = radio.Text("name", MaxNameLength);
         var model = ReadModel(radio, RadioModels.All, model => model.Name);
         var position = ReadPosition(radio);
@@ -263,5 +246,3 @@ public sealed record SavedRadio(
 }
 
 public sealed record SavedRepeater(string Name, RepeaterModel Model, Position Position, bool IsOn, RepeaterCodeplug Codeplug, bool IsOnMap);
-
-public sealed record SavedBaseStation(string Name, Position Position, bool IsOn, BaseStationCodeplug Codeplug, bool IsOnMap);

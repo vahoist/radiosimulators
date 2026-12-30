@@ -20,9 +20,9 @@ public static class ParameterTexts
         (texts["ChannelSpacing"],
             texts["ChannelSpacingValue", string.Join("; ", model.Bands.SelectMany(band => band.ChannelSpacingsKhz).Distinct().Order())],
             model.Bands[0].Source),
-        (model.Technology == Technology.Tetra ? texts["NumberOfTalkGroups"] : texts["NumberOfChannels"],
+        (texts["NumberOfChannels"],
             model.Limits.Channels.Count.ToString(), model.Limits.Channels.Source),
-        (model.Technology == Technology.Tetra ? texts["NumberOfFolders"] : texts["NumberOfZones"],
+        (texts["NumberOfZones"],
             model.Limits.Zones.Count.ToString(), model.Limits.Zones.Source),
         .. model.Display is { } display
             ? [(texts["DisplaySize"].Value, texts["DisplaySizeValue", display.WidthPixels, display.HeightPixels].Value, display.Source)]

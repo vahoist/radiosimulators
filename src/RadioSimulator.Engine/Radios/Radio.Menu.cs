@@ -41,7 +41,7 @@ public sealed partial class Radio
 
     public bool IsKeypadLocked { get; private set; }
 
-    /// <summary>The dark look of the display (HP78X and HM78X manuals 8.1.1; F4 manual, p. 27). How a new radio starts is our own choice.</summary>
+    /// <summary>The dark look of the display (HP78X and HM78X manuals 8.1.1). How a new radio starts is our own choice.</summary>
     public bool IsNightModeOn { get; private set; }
 
     public bool IsLedOn { get; private set; } = true;
@@ -85,7 +85,7 @@ public sealed partial class Radio
         {
             throw new ArgumentException($"The {Model.Name} has no {control}.", nameof(key));
         }
-        if (!_pressedKeys.Add(key) || !(IsReady || IsEnteringCode))
+        if (!_pressedKeys.Add(key) || !(IsReady || State == RadioState.EnteringPassword))
         {
             return;
         }
@@ -98,7 +98,7 @@ public sealed partial class Radio
         {
             PressLockedKey(key);
         }
-        else if (IsEnteringCode)
+        else if (State == RadioState.EnteringPassword)
         {
             EnterPasswordKey(key);
         }
@@ -109,11 +109,6 @@ public sealed partial class Radio
         else if (ButtonOf(key) is { } button)
         {
             PressProgrammableButton(button);
-        }
-        else if (State == RadioState.SendingEmergency && key == RadioKey.End && Model.Has(ControlKind.EndKey))
-        {
-            // F4 manual, p. 22. The End key on the microphone of the HM785 doesn't do this (HM78X manual 8.15.3).
-            _machine.Fire(Trigger.StopEmergency);
         }
         else if (State == RadioState.Idle)
         {
@@ -141,8 +136,6 @@ public sealed partial class Radio
     {
         RadioKey.Up when Model.Has(ControlKind.Up) => ControlKind.Up,
         RadioKey.Down when Model.Has(ControlKind.Down) => ControlKind.Down,
-        RadioKey.Left when Model.Has(ControlKind.Left) => ControlKind.Left,
-        RadioKey.Right when Model.Has(ControlKind.Right) => ControlKind.Right,
         _ => null,
     };
 
@@ -187,7 +180,7 @@ public sealed partial class Radio
         {
             Notice = null;
             _enteredPassword += (int)key;
-            if (_enteredPassword.Length == (State == RadioState.EnteringPuk ? Configuration.Tetra!.Puk.Length : 4))
+            if (_enteredPassword.Length == 4)
             {
                 CheckPassword();
             }
@@ -256,8 +249,8 @@ public sealed partial class Radio
         }
     }
 
-    /// <summary>The longest channel number, or the longest number of a radio.</summary>
-    private int MaxDialedDigits => Model.Has(Shortcut.DirectChannelDial) ? 4 : Model.Has(Shortcut.IndividualDial) ? 8 : 0;
+    /// <summary>The longest channel number.</summary>
+    private int MaxDialedDigits => Model.Has(Shortcut.DirectChannelDial) ? 4 : 0;
 
     private void Dial(string number)
     {
@@ -457,27 +450,9 @@ public sealed partial class Radio
             MenuItem.MenuTimer => new(entry.Item, () => [.. MenuTimes.Select(time =>
                 new MenuRow(time ?? (object)MenuOption.NeverCloses, time == _menuHangTime) { Select = () => ChangeMenuTime(time) })]),
             MenuItem.BatteryInfo => new(entry.Item, () => [new(Battery)]),
-            MenuItem.NewMessage or MenuItem.UserMessage => RecipientScreen(entry.Item, OpenTextEditor),
-            MenuItem.StatusMessage => StatusScreen(entry.Item),
-            MenuItem.Inbox => MessageListScreen(entry.Item, _inbox),
-            MenuItem.Outbox => MessageListScreen(entry.Item, _outbox),
+            MenuItem.NewMessage => RecipientScreen(entry.Item, OpenTextEditor),
             MenuItem.Conversations => ConversationsScreen(entry.Item),
-            MenuItem.CallLog => CallLogScreen(entry.Item, null),
-            MenuItem.DialedCalls => CallLogScreen(entry.Item, CallDirection.Dialed),
-            MenuItem.ReceivedCalls => CallLogScreen(entry.Item, CallDirection.Received),
-            MenuItem.MissedCalls => CallLogScreen(entry.Item, CallDirection.Missed),
-            MenuItem.Mode => new(entry.Item, () => [.. Enum.GetValues<TetraMode>().Select(mode =>
-                new MenuRow(mode, Channel?.Tetra?.Mode == mode)
-                {
-                    Select = () =>
-                    {
-                        CloseMenu();
-                        Confirm(SelectMode(mode));
-                    },
-                })]),
-            // F4 manual, p. 30: the terms are the same in every language.
-            MenuItem.MyId when Configuration.Tetra is { } tetra => new(entry.Item, () =>
-                [new(Configuration.General.RadioAlias), new($"ISSI {Configuration.General.RadioId}"), new($"MCC {tetra.Mcc}"), new($"MNC {tetra.Mnc}")]),
+            MenuItem.CallLog => CallLogScreen(entry.Item),
             MenuItem.MyId => new(entry.Item, () =>
                 [new(Configuration.General.RadioAlias), new(Configuration.General.RadioId.ToString())]),
             _ => throw new NotSupportedException($"The menu item {entry.Item} needs its own items."),
@@ -498,7 +473,7 @@ public sealed partial class Radio
     /// </summary>
     private IReadOnlyList<MenuRow> ZoneContentRows(Zone zone, int index) =>
     [
-        .. Model.Technology == Technology.Tetra ? [] : new[] { new MenuRow(MenuOption.SetDefault) { Select = () => ChooseZone(zone, index) } },
+        new(MenuOption.SetDefault) { Select = () => ChooseZone(zone, index) },
         .. zone.Channels.Select((channel, position) => new MenuRow(channel.Name, ReferenceEquals(channel, Channel))
         {
             Select = () =>
@@ -517,12 +492,8 @@ public sealed partial class Radio
         Show(NoticeKind.ZoneSelected, zone.Name);
     }
 
-    /// <summary>
-    /// The contacts are in alphabetical order (Keypad guide, p. 50; R7 guide, chapter 24). The PhoneBook of a TETRA radio is
-    /// for individual calls, because the knob selects the groups (PT580H manual, pp. 5–6).
-    /// </summary>
+    /// <summary>The contacts are in alphabetical order (Keypad guide, p. 50; R7 guide, chapter 24).</summary>
     private IReadOnlyList<MenuRow> ContactRows() => [.. Configuration.Contacts
-        .Where(contact => Model.Technology != Technology.Tetra || contact.CallType == CallType.Private)
         .OrderBy(contact => contact.Name, StringComparer.CurrentCultureIgnoreCase)
         .Select(contact => new MenuRow(contact.Name)
         {

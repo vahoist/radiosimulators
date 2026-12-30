@@ -20,10 +20,6 @@ public class LabTests
         {
             lab.Lab.AddNewRepeater("Repeater {0}");
         }
-        for (var count = 0; count < Lab.MaxBaseStations; count++)
-        {
-            lab.Lab.AddNewBaseStation("Base {0}");
-        }
 
         var places = lab.Lab.Stations.Select(station => station.Position).ToList();
         Assert.All(places, place => Assert.All(places.Where(other => other != place), other =>
@@ -37,11 +33,10 @@ public class LabTests
     }
 
     [Fact]
-    public void New_radios_of_every_dmr_model_hear_each_other()
+    public void New_radios_of_every_model_hear_each_other()
     {
         var lab = new TestLab();
-        var radios = RadioModels.All.Where(model => model.Technology == Technology.Dmr)
-            .Select(model => lab.Lab.AddNewRadio("Radio {0}", model)).ToList();
+        var radios = RadioModels.All.Select(model => lab.Lab.AddNewRadio("Radio {0}", model)).ToList();
         lab.Clock.Advance(Radio.StartUpTime);
 
         radios[0].Talk();

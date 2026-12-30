@@ -13,7 +13,7 @@ public static class Range
 
     public static double KilometresOf(decimal watts) => (double)watts * KilometresPerWatt;
 
-    /// <summary>The power in the first band that has the frequency. TETRA radios in TMO have no frequency, so their first band counts.</summary>
+    /// <summary>The power in the band that has the frequency. For a frequency outside all bands, the first band counts.</summary>
     internal static decimal WattsOf(IReadOnlyList<FrequencyBand> bands, decimal frequencyMhz, PowerLevel level)
     {
         var band = bands.FirstOrDefault(band => band.MinMhz <= frequencyMhz && frequencyMhz <= band.MaxMhz) ?? bands[0];

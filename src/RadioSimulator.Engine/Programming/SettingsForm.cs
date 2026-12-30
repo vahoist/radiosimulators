@@ -18,16 +18,10 @@ public sealed record SettingsForm(string EmptyJson, IReadOnlyList<SettingsSet> S
 
     public static SettingsForm HyteraRadio { get; } = Load("hytera-radio-form.json");
 
-    public static SettingsForm TetraRadio { get; } = Load("tetra-radio-form.json");
-
     public static SettingsForm Repeater { get; } = Load("repeater-form.json");
-
-    /// <summary>For the base station of our own. Its names are usual words of TETRA.</summary>
-    public static SettingsForm BaseStation { get; } = Load("base-station-form.json");
 
     public static SettingsForm Of(RadioModel model) => model switch
     {
-        { Technology: Technology.Tetra } => TetraRadio,
         { Maker: Maker.Hytera } => HyteraRadio,
         _ => Radio,
     };

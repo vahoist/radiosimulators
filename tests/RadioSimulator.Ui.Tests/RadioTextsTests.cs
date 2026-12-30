@@ -42,7 +42,7 @@ public class RadioTextsTests
         var labels = new[]
         {
             typeof(MenuItem), typeof(MenuOption), typeof(PowerLevel), typeof(Squelch),
-            typeof(CallType), typeof(BatteryLevel), typeof(RadioLanguage), typeof(ScreenWord), typeof(TetraMode), typeof(CallDirection),
+            typeof(CallType), typeof(BatteryLevel), typeof(RadioLanguage), typeof(ScreenWord), typeof(CallDirection),
         }.SelectMany(type => Enum.GetValues(type).Cast<object>()).ToList();
 
         foreach (var language in Enum.GetValues<RadioLanguage>())
