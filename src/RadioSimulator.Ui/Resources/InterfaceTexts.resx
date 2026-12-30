@@ -1629,9 +1629,6 @@
   <data name="OutsideMap" xml:space="preserve">
     <value>Outside this part of the map: {0}.</value>
   </data>
-  <data name="ShowAll" xml:space="preserve">
-    <value>Show all</value>
-  </data>
   <data name="OpenSettingsOf" xml:space="preserve">
     <value>Settings of {0}</value>
   </data>
@@ -1814,5 +1811,23 @@
   </data>
   <data name="SignalValueNote" xml:space="preserve">
     <value>The simulator estimates RSSI in the lab from the power and the distance. On a real radio it also depends on the antennas, the terrain and buildings.</value>
+  </data>
+  <data name="FitAll" xml:space="preserve">
+    <value>Fit all</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="DefaultSize" xml:space="preserve">
+    <value>Default size</value>
+  </data>
+  <data name="MapSize" xml:space="preserve">
+    <value>Size of the map: drag or press the arrow keys</value>
+  </data>
+  <data name="MapZoomHint" xml:space="preserve">
+    <value>Drag the background to move the map. To zoom, use + and −, two fingers, or the mouse wheel with Ctrl.</value>
   </data>
 </root>

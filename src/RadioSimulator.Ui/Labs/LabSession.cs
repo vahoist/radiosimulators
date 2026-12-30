@@ -34,8 +34,8 @@ public sealed class LabSession
     /// <summary>A name for a file with the lab.</summary>
     public string FileName => $"lab-{_clock.GetLocalNow():yyyy-MM-dd}{LabFile.Extension}";
 
-    /// <summary>The width of the map in kilometres, as the user has set it.</summary>
-    public double MapWidth { get; set; } = 20;
+    /// <summary>The part of the area that the map shows, as the user has set it.</summary>
+    public MapView MapView { get; set; } = MapView.Default;
 
     /// <summary>False when the browser blocks its storage.</summary>
     public bool IsSaved => _autoSave.IsSaved;

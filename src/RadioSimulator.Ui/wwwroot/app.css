@@ -1512,17 +1512,75 @@ td {
     font-size: 1.25rem;
 }
 
-/* The map shows 10 to 120 km, so one square is 0.5 to 6 km. */
+/* On a wide screen the map takes two thirds of the row until the user resizes it. The last call goes below the map when
+   there is no room for it in the row. */
+.map-columns {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.map-columns > section {
+    flex: 1 1 18rem;
+    min-width: 0;
+}
+
+.map-columns > .map-section {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+}
+
+.map-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.map-tools button {
+    min-width: 2.75rem;
+}
+
+.map-section:not(.map-resized) .map-default-size {
+    display: none;
+}
+
+/* One finger moves the map to the sides and scrolls the page up and down. map.js handles two fingers. */
 .map {
     position: relative;
     overflow: hidden;
     aspect-ratio: 20 / 12;
     border: 1px solid #9aa5ad;
     border-radius: 0.5rem;
-    background:
-        linear-gradient(#dde5ea 1px, transparent 1px) 0 0 / 5% calc(100% / 12),
-        linear-gradient(90deg, #dde5ea 1px, transparent 1px) 0 0 / 5% calc(100% / 12),
-        #f7f9fa;
+    background: #f7f9fa;
+    touch-action: pan-y;
+    user-select: none;
+    cursor: move;
+}
+
+.map .map-grid {
+    stroke: #dde5ea;
+    stroke-width: 1px;
+}
+
+.map-handle {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem 0 0.4rem;
+    background: linear-gradient(135deg, transparent 50%, #1f4e5f 50%);
+    touch-action: none;
+    cursor: nwse-resize;
+}
+
+/* The map of a phone already has its smallest size. */
+@media (max-width: 27rem) {
+    .map-handle {
+        display: none;
+    }
 }
 
 .map svg {
@@ -1884,8 +1942,8 @@ td {
 }
 
 @media (min-width: 60rem) {
-    .map-columns {
-        grid-template-columns: 2fr 1fr;
+    .map-columns > .map-section {
+        width: calc((100% - 3rem) * 2 / 3);
     }
 }
 
