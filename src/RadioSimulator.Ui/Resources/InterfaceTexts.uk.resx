@@ -1842,4 +1842,16 @@
   <data name="ResultNow" xml:space="preserve">
     <value>Зараз: {0}</value>
   </data>
+  <data name="WhatDoesButtonDo" xml:space="preserve">
+    <value>Що робить ця кнопка?</value>
+  </data>
+  <data name="PositionWithoutChannel" xml:space="preserve">
+    <value>у цьому положенні немає каналу</value>
+  </data>
+  <data name="AskHint" xml:space="preserve">
+    <value>Натисніть кнопку цієї радіостанції, щоб прочитати, що вона робить. Її кнопки не працюють, поки ви не вимкнете цей режим.</value>
+  </data>
+  <data name="ArrowKeysChannelUse" xml:space="preserve">
+    <value>Переміщення по меню. На головному екрані «Вгору» і «Вниз» перемикають канал</value>
+  </data>
 </root>

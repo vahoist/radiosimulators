@@ -1,26 +1,79 @@
-@* The drawing of a radio, with its knobs and a large button for talking. *@
-@implements IDisposable
+@* The drawing of a radio, with its knobs and a large button for talking. In the lab, hints explain the buttons (hints.js). *@
+@implements IAsyncDisposable
 @inject ButtonNumbers Numbers
+@inject IJSRuntime Js
 
-<div class="@(Numbers.AreShown ? "drawing" : "drawing drawing-without-numbers")">
-    <Faceplate Radio="Radio" />
-</div>
-<HoldButton Radio="Radio" Control="ControlKind.Ptt" Class="hold-talk">@Texts["HoldToTalk"]</HoldButton>
-@if (Radio.Model.Has(ControlKind.SmartKnob))
-{
-    <SmartKnobControl Radio="Radio" />
-}
-else
-{
-    <KnobControl Label="@Texts["VolumeKnob"]" Value="Radio.Volume" Min="0" Max="Radio.MaxVolume"
-                 Text="@(Radio.Volume == 0 ? Texts["LightOff"] : Radio.Volume.ToString())" OnTurn="click => Radio.TurnVolumeKnob(Radio.Volume + click)" />
-    <KnobControl Label="@Texts["ChannelKnob"]" Value="Radio.ChannelPosition" Min="1" Max="Radio.KnobPositions" IsEndless="Radio.IsChannelKnobEndless"
-                 Text="@Radio.ChannelPosition.ToString()" OnTurn="Radio.TurnChannelKnobBy" />
-}
+<CascadingValue Value="_hints" IsFixed="true">
+    <div class="radio-controls @(_isAsking ? "radio-asks" : "")" @ref="_controls">
+        <div class="@(Numbers.AreShown && !IsInLab ? "drawing" : "drawing drawing-without-numbers")">
+            <Faceplate Radio="Radio" />
+        </div>
+        @if (IsInLab)
+        {
+            <button type="button" class="ask-button" aria-pressed="@(_isAsking ? "true" : "false")" @onclick="() => _isAsking = !_isAsking">@Texts["WhatDoesButtonDo"]</button>
+            @if (_isAsking)
+            {
+                <p class="hint" role="status">@Texts["AskHint"]</p>
+            }
+        }
+        <HoldButton Radio="Radio" Control="ControlKind.Ptt" Class="hold-talk">@Texts["HoldToTalk"]</HoldButton>
+        @if (Radio.Model.Has(ControlKind.SmartKnob))
+        {
+            <SmartKnobControl Radio="Radio">@ChannelLine</SmartKnobControl>
+        }
+        else
+        {
+            <KnobControl Label="@Texts["VolumeKnob"]" Value="Radio.Volume" Min="0" Max="Radio.MaxVolume"
+                         Text="@(Radio.Volume == 0 ? Texts["LightOff"] : Radio.Volume.ToString())" OnTurn="click => Radio.TurnVolumeKnob(Radio.Volume + click)" />
+            <KnobControl Label="@Texts["ChannelKnob"]" Value="Radio.ChannelPosition" Min="1" Max="Radio.KnobPositions" IsEndless="Radio.IsChannelKnobEndless"
+                         Text="@Radio.ChannelPosition.ToString()" OnTurn="Radio.TurnChannelKnobBy" />
+            @ChannelLine
+        }
+        @if (IsInLab)
+        {
+            @* hints.js fills it. Screen readers get the same text as the description of the button. *@
+            <div class="button-hint" aria-hidden="true" hidden><strong></strong><span></span></div>
+        }
+    </div>
+</CascadingValue>
 
 @code {
+    private ButtonHints? _hints;
+    private bool _isAsking;
+    private ElementReference _controls;
+    private IJSObjectReference? _module;
+
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
+
+    /// <summary>
+    /// The lab has no table of the buttons. So the drawing has no numbers, and hints say what a button does. Several radios
+    /// stand next to each other there, so each one also names its channel. It never changes for a drawing.
+    /// </summary>
+    [Parameter]
+    public bool IsInLab { get; set; }
+
+    /// <summary>The channel that the knob has selected. The same number exists in every zone, so the zone has its name here too.</summary>
+    private RenderFragment ChannelLine => @<text>
+        @if (IsInLab)
+        {
+            <p class="channel-line">
+                <strong>@Radio.ChannelPosition · @(Radio.Channel?.Name ?? Texts["PositionWithoutChannel"])</strong>
+                <span>@Texts["Zone"]: @Radio.Zone.Name</span>
+            </p>
+        }
+    </text>;
+
+    protected override void OnInitialized() => _hints = IsInLab ? new(Texts) : null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && IsInLab)
+        {
+            _module = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/RadioSimulator.Ui/hints.js");
+            await _module.InvokeVoidAsync("listen", _controls);
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -28,5 +81,12 @@ else
         await Numbers.LoadAsync();
     }
 
-    public void Dispose() => Numbers.Changed -= StateHasChanged;
+    public async ValueTask DisposeAsync()
+    {
+        Numbers.Changed -= StateHasChanged;
+        if (_module is not null)
+        {
+            await _module.DisposeAsync();
+        }
+    }
 }

@@ -1,18 +1,23 @@
 @implements IDisposable
 @* A button or key of the radio. It works while it is held, with a mouse, a finger or the keyboard. *@
-<button type="button" class="hold @Class" style="@Style" aria-label="@Label" title="@Label" aria-pressed="@(IsPressed switch { true => "true", false => "false", null => null })"
+<button type="button" class="hold @Class" style="@Style" aria-label="@Label" title="@(Hints is null ? Label : null)" data-hint-name="@_hint?.Name" data-hint="@_hint?.Text" aria-description="@_hint?.Text" aria-pressed="@(IsPressed switch { true => "true", false => "false", null => null })"
         @onpointerdown="Press" @onpointerup="Release" @onpointerleave="Release" @onpointercancel="Release"
         @onkeydown="PressKey" @onkeyup="ReleaseKey" @onblur="Release"
         @oncontextmenu="() => { }" @oncontextmenu:preventDefault>
     @ChildContent
     @if (Number is { } place)
     {
-        <PartNumber Model="Radio.Model" Part="@(Key is { } key ? RadioParts.PartOf(key) : RadioParts.PartOf(Control))" Class="@($"part-{place}")" />
+        <PartNumber Model="Radio.Model" Part="Part" Class="@($"part-{place}")" />
     }
 </button>
 
 @code {
     private bool _isHeld;
+    private ButtonHint? _hint;
+
+    /// <summary>Set where the drawing explains its buttons with hints.</summary>
+    [CascadingParameter]
+    public ButtonHints? Hints { get; set; }
 
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
@@ -44,6 +49,16 @@
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    private RadioPart Part => Key is { } key ? RadioParts.PartOf(key) : RadioParts.PartOf(Control);
+
+    protected override void OnParametersSet() => _hint = Hints?.Of(Radio, Part, Label, Key switch
+    {
+        RadioKey.Up => ProgrammableButton.Up,
+        RadioKey.Down => ProgrammableButton.Down,
+        null when Enum.TryParse<ProgrammableButton>(Control.ToString(), out var button) => button,
+        _ => null,
+    });
 
     private static bool IsPressKey(KeyboardEventArgs input) => input.Key is " " or "Enter";
 

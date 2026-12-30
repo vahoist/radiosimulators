@@ -7,7 +7,7 @@
     var (value, min, max) = IsOnChannels ? (Radio.KnobPosition, 1, Radio.KnobPositions) : (Radio.Volume, 0, Radio.MaxVolume);
     var degrees = DialDegrees * (value - min) / Math.Max(1, max - min);
 }
-<div class="turning-knob @(Control == ControlKind.SmartKnob && Radio.IsSmartKnobPressed ? "turning-knob-pressed" : "")" @ref="_knob" role="slider" tabindex="0" title="@Hint"
+<div class="turning-knob @(Control == ControlKind.SmartKnob && Radio.IsSmartKnobPressed ? "turning-knob-pressed" : "")" @ref="_knob" role="slider" tabindex="0" title="@(Hints is null ? Hint : null)" data-hint-name="@(Hints is null ? null : Label)" data-hint="@(Hints is null ? null : Hint)" aria-description="@(Hints is null ? null : Hint)"
      aria-label="@Label" aria-valuemin="@min" aria-valuemax="@max" aria-valuenow="@value" aria-valuetext="@ValueText(value, max)"
      style="@FaceplateArea.Style(DrawingHeight, X - Margin, Y - DialHeight, Width + 2 * Margin, Bottom - Y + DialHeight)">
     <svg class="knob-dial" viewBox="0 0 56 56" aria-hidden="true">
@@ -44,6 +44,10 @@
     private ElementReference _knob;
     private DotNetObjectReference<TurningKnob>? _self;
     private IJSObjectReference? _module;
+
+    /// <summary>Set where the drawing explains its buttons with hints.</summary>
+    [CascadingParameter]
+    public ButtonHints? Hints { get; set; }
 
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }

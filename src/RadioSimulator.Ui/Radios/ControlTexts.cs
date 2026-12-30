@@ -42,7 +42,18 @@ public static class ControlTexts
     };
 
     /// <param name="LongPress">Null when a long press does the same as a short one.</param>
-    public sealed record PartRow(RadioPart Part, string Name, string ShortPress, string? LongPress = null);
+    /// <param name="Button">The button of the settings, or null for a part whose use never changes.</param>
+    public sealed record PartRow(RadioPart Part, string Name, string ShortPress, string? LongPress = null, ProgrammableButton? Button = null);
+
+    /// <summary>What one button or knob does, for the hint next to it. It has a line for each kind of press.</summary>
+    /// <param name="button">The button of the settings that a key works as, or null.</param>
+    public static string HintOf(this IStringLocalizer<InterfaceTexts> texts, Radio radio, RadioPart part, ProgrammableButton? button) => string.Join("\n",
+        texts.RowsOf(radio, part).Where(row => row.Button is null || row.Button == button).SelectMany(row => row.LongPress is null || row.LongPress == row.ShortPress
+            ? (string[])[row.ShortPress]
+            : [$"{texts["ShortPress"]}: {row.ShortPress}", $"{texts["LongPress", radio.Configuration.Buttons.LongPress.TotalSeconds]}: {row.LongPress}"]));
+
+    /// <summary>The name of a part that has no label of its own in the drawing.</summary>
+    public static string NameOf(this IStringLocalizer<InterfaceTexts> texts, Radio radio, RadioPart part) => texts.RowsOf(radio, part).First().Name;
 
     /// <summary>What each numbered part of a radio does, with the functions of its settings.</summary>
     public static IEnumerable<PartRow> RowsOf(this IStringLocalizer<InterfaceTexts> texts, Radio radio) =>
@@ -57,7 +68,7 @@ public static class ControlTexts
             if (RadioParts.PartOf(kind) == part && model.Controls.FirstOrDefault(control => control.Kind == kind) is { } control)
             {
                 yield return new(part, texts.Name(button) + (control.Label is { } label ? $" ({label})" : ""), texts.Name(functions.ShortPress),
-                    kind == model.PowerKey?.Control ? texts["PowerOnOff"] : texts.Name(functions.LongPress));
+                    kind == model.PowerKey?.Control ? texts["PowerOnOff"] : texts.Name(functions.LongPress), button);
             }
         }
 
@@ -69,7 +80,7 @@ public static class ControlTexts
             RadioPart.ChannelKnob => new(part, texts["ChannelKnob"], texts["ChannelKnobHint"]),
             RadioPart.Ptt => new(part, texts["Ptt"], texts["HoldToTalk"]),
             RadioPart.MenuOk => new(part, texts["KeyMenuOk"], texts["MenuOkUse"]),
-            RadioPart.Arrows => new(part, texts["ArrowKeys"], texts["ArrowKeysUse"]),
+            RadioPart.Arrows => new(part, texts["ArrowKeys"], model.Has(ControlKind.ChannelKeys) ? texts["ArrowKeysChannelUse"] : texts["ArrowKeysUse"]),
             RadioPart.Back => new(part, texts["KeyBackOnly"], texts["BackUse"], texts["EndUse"]),
             RadioPart.End => new(part, IsHomeKey(model) ? texts["KeyHome"] : texts["KeyEnd"], texts["EndUse"]),
             RadioPart.NumberKeys => new(part, texts["NumberKeys"], texts["NumberKeysUse"]),

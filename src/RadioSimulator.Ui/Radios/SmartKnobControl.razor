@@ -8,10 +8,15 @@
     </output>
     <button type="button" aria-label="@Texts["TurnUp", Texts.SmartKnob(Radio.Model)]" @onclick="() => Radio.TurnSmartKnob(1)">+</button>
 </div>
+@ChildContent
 <HoldButton Radio="Radio" Control="ControlKind.SmartKnob" Class="press-knob"
             IsPressed="@(Radio.Model.SmartKnob is null ? Radio.IsSmartKnobPressed : null)">@Texts.SmartKnobPress(Radio.Model)</HoldButton>
 
 @code {
     [Parameter, EditorRequired]
     public required Radio Radio { get; set; }
+
+    /// <summary>What stands right under the knob.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 }

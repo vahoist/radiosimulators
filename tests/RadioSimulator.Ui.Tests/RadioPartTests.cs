@@ -25,12 +25,45 @@ public class RadioPartTests
     public void The_table_explains_every_number_of_every_model() =>
         Assert.All(RadioModels.All, model =>
         {
-            var sample = Codeplug.SamplesFor(model)[0];
-            var configuration = Codeplug.Read(SampleConfigurations.Read(sample), model).Codeplug!.Configuration;
-            using var radio = new Radio(model, configuration, TimeProvider.System);
+            using var radio = RadioOf(model);
 
             Assert.Equal(RadioParts.Of(model), TestTexts.Localizer.RowsOf(radio).Select(row => row.Part).Distinct());
         });
+
+    [Fact]
+    public void A_hint_says_what_each_press_of_a_button_does()
+    {
+        using var radio = RadioOf(Model("DP4400e"));
+        var functions = radio.Configuration.Buttons.Functions[ProgrammableButton.Side2];
+        Assert.NotEqual(functions.ShortPress, functions.LongPress);
+        var texts = TestTexts.Localizer;
+
+        var hint = new ButtonHints(texts).Of(radio, RadioPart.Side2, null, ProgrammableButton.Side2);
+
+        Assert.Equal(texts.Name(ProgrammableButton.Side2), hint.Name);
+        Assert.Equal(2, hint.Text.Split('\n').Length);
+        Assert.Contains(texts.Name(functions.ShortPress), hint.Text);
+        Assert.Contains(texts.Name(functions.LongPress), hint.Text);
+        Assert.DoesNotContain('\n', new ButtonHints(texts).Of(radio, RadioPart.Ptt, null, null).Text);
+    }
+
+    [Fact]
+    public void Every_part_of_every_model_has_a_hint() =>
+        Assert.All(RadioModels.All, model =>
+        {
+            using var radio = RadioOf(model);
+            var hints = new ButtonHints(TestTexts.Localizer);
+            Assert.All(RadioParts.Of(model), part =>
+            {
+                ProgrammableButton? button = Enum.TryParse<ProgrammableButton>(part.ToString(), out var same) ? same : null;
+                var hint = hints.Of(radio, part, null, button);
+                Assert.NotEmpty(hint.Name);
+                Assert.NotEmpty(hint.Text);
+            });
+        });
+
+    private static Radio RadioOf(RadioModel model) => new(
+        model, Codeplug.Read(SampleConfigurations.Read(Codeplug.SamplesFor(model)[0]), model).Codeplug!.Configuration, TimeProvider.System);
 
     private static RadioModel Model(string name) => RadioModels.All.Single(model => model.Name == name);
 }

@@ -1842,4 +1842,16 @@
   <data name="ResultNow" xml:space="preserve">
     <value>Now: {0}</value>
   </data>
+  <data name="WhatDoesButtonDo" xml:space="preserve">
+    <value>What does this button do?</value>
+  </data>
+  <data name="PositionWithoutChannel" xml:space="preserve">
+    <value>no channel at this position</value>
+  </data>
+  <data name="AskHint" xml:space="preserve">
+    <value>Press a button of this radio to read what it does. Its buttons don’t work until you switch this off.</value>
+  </data>
+  <data name="ArrowKeysChannelUse" xml:space="preserve">
+    <value>Move through the menu. On the home screen, Up and Down change the channel</value>
+  </data>
 </root>
