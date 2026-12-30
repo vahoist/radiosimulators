@@ -8,7 +8,8 @@
     </output>
     <button type="button" aria-label="@Texts["TurnUp", Texts.SmartKnob(Radio.Model)]" @onclick="() => Radio.TurnSmartKnob(1)">+</button>
 </div>
-<HoldButton Radio="Radio" Control="ControlKind.SmartKnob" Class="press-knob">@Texts.SmartKnobPress(Radio.Model)</HoldButton>
+<HoldButton Radio="Radio" Control="ControlKind.SmartKnob" Class="press-knob"
+            IsPressed="@(Radio.Model.SmartKnob is null ? Radio.IsSmartKnobPressed : null)">@Texts.SmartKnobPress(Radio.Model)</HoldButton>
 
 @code {
     [Parameter, EditorRequired]
