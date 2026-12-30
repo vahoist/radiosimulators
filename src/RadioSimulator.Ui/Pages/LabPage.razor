@@ -93,9 +93,9 @@
 }
 
 <div class="lab-columns map-columns">
-    <section>
+    <section class="map-section">
         <h2>@Texts["Map"]</h2>
-        <LabMap Lab="Lab" @bind-Width="Session.MapWidth" Selected="selected" OnSelect="Select" />
+        <LabMap Lab="Lab" @bind-View="Session.MapView" Selected="selected" OnSelect="Select" />
         @if (selected is LabRadio { Radio: var caller })
         {
             @* The radios are too tall to see their PTT and the map at once. *@

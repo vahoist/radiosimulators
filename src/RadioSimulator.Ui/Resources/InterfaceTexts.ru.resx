@@ -1629,9 +1629,6 @@
   <data name="OutsideMap" xml:space="preserve">
     <value>За пределами этой части карты: {0}.</value>
   </data>
-  <data name="ShowAll" xml:space="preserve">
-    <value>Показать все</value>
-  </data>
   <data name="OpenSettingsOf" xml:space="preserve">
     <value>Настройки «{0}»</value>
   </data>
@@ -1814,5 +1811,23 @@
   </data>
   <data name="SignalValueNote" xml:space="preserve">
     <value>Симулятор оценивает RSSI в лаборатории по мощности и расстоянию. На настоящей радиостанции он зависит также от антенн, рельефа и зданий.</value>
+  </data>
+  <data name="FitAll" xml:space="preserve">
+    <value>Уместить все</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Приблизить</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Отдалить</value>
+  </data>
+  <data name="DefaultSize" xml:space="preserve">
+    <value>Обычный размер</value>
+  </data>
+  <data name="MapSize" xml:space="preserve">
+    <value>Размер карты: перетащите или нажимайте стрелки</value>
+  </data>
+  <data name="MapZoomHint" xml:space="preserve">
+    <value>Перетаскивайте фон, чтобы сдвинуть карту. Масштаб меняют кнопки + и −, два пальца или колесо мыши с Ctrl.</value>
   </data>
 </root>

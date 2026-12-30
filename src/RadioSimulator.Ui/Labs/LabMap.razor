@@ -1,22 +1,29 @@
-@* The places of the radios, the zones where they are heard, and who receives the call. map.js moves them with a finger, a mouse or the arrow keys. *@
+@using System.Text
+@* The places of the radios, the zones where they are heard, and who receives the call. map.js moves them with a finger, a mouse or the arrow keys, and it also zooms, moves and resizes the map. *@
 @implements IAsyncDisposable
 @inject IJSRuntime Js
 
 <label class="map-width">
-    <span>@Texts["MapWidth"]: <strong>@Texts["Kilometres", Width]</strong></span>
-    <input type="range" min="@MinWidth" max="@MaxWidth" step="@WidthStep" value="@Number(Width)" aria-valuetext="@Texts["Kilometres", Width]"
-           @oninput="change => SetWidthAsync(double.Parse((string)change.Value!, CultureInfo.InvariantCulture))" />
-    <span class="map-width-ends" aria-hidden="true"><span>@Texts["Kilometres", MinWidth]</span><span>@Texts["Kilometres", MaxWidth]</span></span>
+    <span>@Texts["MapWidth"]: <strong>@Texts["Kilometres", View.Width]</strong></span>
+    <input type="range" min="@MapView.MinWidth" max="@MapView.MaxWidth" step="@MapView.WidthStep" value="@Number(View.Width)" aria-valuetext="@Texts["Kilometres", View.Width]"
+           @oninput="change => ShowAsync(View.ZoomTo(double.Parse((string)change.Value!, CultureInfo.InvariantCulture)))" />
+    <span class="map-width-ends" aria-hidden="true"><span>@Texts["Kilometres", MapView.MinWidth]</span><span>@Texts["Kilometres", MapView.MaxWidth]</span></span>
 </label>
-@if (Lab.Stations.Where(station => !IsInView(station)).ToList() is { Count: > 0 } outside)
+<div class="map-tools">
+    <button type="button" aria-label="@Texts["ZoomOut"]" title="@Texts["ZoomOut"]" disabled="@(View.Width >= MapView.MaxWidth)"
+            @onclick="() => ShowAsync(View.ZoomOut())">−</button>
+    <button type="button" aria-label="@Texts["ZoomIn"]" title="@Texts["ZoomIn"]" disabled="@(View.Width <= MapView.MinWidth)"
+            @onclick="() => ShowAsync(View.ZoomIn())">+</button>
+    <button type="button" @onclick="() => ShowAsync(View.Fit([.. Lab.Stations.Select(station => station.Position)]))">@Texts["FitAll"]</button>
+    <button type="button" class="map-default-size">@Texts["DefaultSize"]</button>
+</div>
+@if (Lab.Stations.Where(station => !View.Shows(station.Position)).ToList() is { Count: > 0 } outside)
 {
-    <p class="map-outside" role="status">
-        @Texts["OutsideMap", string.Join(", ", outside.Select(station => station.Name))]
-        <button type="button" @onclick="() => SetWidthAsync(SmallestWidth)">@Texts["ShowAll"]</button>
-    </p>
+    <p class="map-outside" role="status">@Texts["OutsideMap", string.Join(", ", outside.Select(station => station.Name))]</p>
 }
-<div class="map" @ref="_map">
-    <svg viewBox="@Number(Start.X) @Number(Start.Y) @Number(Width) @Number(Height)" aria-hidden="true">
+<div class="map" @ref="_map" tabindex="0" role="group" aria-label="@Texts["Map"]" data-width="@Number(View.Width)">
+    <svg viewBox="@Number(View.Start.X) @Number(View.Start.Y) @Number(View.Width) @Number(View.Height)" aria-hidden="true">
+        <path class="map-grid" d="@Grid" />
         @foreach (var station in Lab.Stations.Where(station => station is not LabRadio && station != ZoneCenter))
         {
             if (Lab.RangeOf(station) is { } border)
@@ -39,16 +46,16 @@
                   x1="@Number(from.X)" y1="@Number(from.Y)" x2="@Number(to.X)" y2="@Number(to.Y)" />
             @if (path.Class == Blocked)
             {
-                var (x, y, half) = ((from.X + to.X) / 2, (from.Y + to.Y) / 2, Width / 100);
+                var (x, y, half) = ((from.X + to.X) / 2, (from.Y + to.Y) / 2, View.Width / 100);
                 <path class="path-cross" d="M @Number(x - half) @Number(y - half) l @Number(2 * half) @Number(2 * half) m 0 @Number(-2 * half) l @Number(-2 * half) @Number(2 * half)" />
             }
         }
     </svg>
-    @foreach (var station in Lab.Stations.Where(IsInView))
+    @foreach (var station in Lab.Stations.Where(station => View.Shows(station.Position)))
     {
         <button type="button" @key="station" class="marker @(station == Selected ? "marker-selected" : station is not LabRadio ? "marker-repeater" : "")"
                 data-id="@station.Id" aria-pressed="@(station == Selected ? "true" : "false")"
-                style="left: @Percent((station.Position.X - Start.X) / Width); top: @Percent((station.Position.Y - Start.Y) / Height)"
+                style="left: @Percent((station.Position.X - View.Start.X) / View.Width); top: @Percent((station.Position.Y - View.Start.Y) / View.Height)"
                 @onclick="() => OnSelect.InvokeAsync(station)">
             <strong>@station.Name</strong>
             @if (Selected is not null && station != Selected)
@@ -61,6 +68,8 @@
             }
         </button>
     }
+    <span class="map-handle" role="slider" tabindex="0" aria-label="@Texts["MapSize"]" title="@Texts["MapSize"]"
+          aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></span>
 </div>
 <ul class="map-legend">
     <li><i class="path-received"></i>@Texts["Received"]</li>
@@ -74,7 +83,8 @@
 @if (ZoneCenter is { } middle)
 {
     <p class="hint">
-        @Texts["MapHint", Width / 20]
+        @Texts["MapHint", Square]
+        @(" " + Texts["MapZoomHint"])
         @if (Lab.RangeOf(middle) is { } range)
         {
             @(" " + Texts["ZoneOf", middle.Name, range])
@@ -96,21 +106,6 @@
     private const string Blocked = "path-blocked";
     private const string Far = "path-far";
 
-    // In kilometres. The middle of the map stays the same, and the largest width shows the whole map. With this step, a
-    // square is always a round number.
-    private const double MinWidth = 10;
-    private const double WidthStep = 2;
-    private static readonly double MaxWidth = Lab.MapEnd.X - Lab.MapStart.X;
-
-    private static readonly Position Middle = new((Lab.MapStart.X + Lab.MapEnd.X) / 2, (Lab.MapStart.Y + Lab.MapEnd.Y) / 2);
-    private const double Rounding = 1e-6;
-
-    // Shares of the half width and half height, for the labels.
-    private const double SideMargin = 0.08;
-    private const double TopMargin = 0.12;
-
-    private static readonly double HeightToWidth = (Lab.MapEnd.Y - Lab.MapStart.Y) / (Lab.MapEnd.X - Lab.MapStart.X);
-
     private ElementReference _map;
     private DotNetObjectReference<LabMap>? _self;
     private IJSObjectReference? _module;
@@ -118,12 +113,12 @@
     [Parameter, EditorRequired]
     public required Lab Lab { get; set; }
 
-    /// <summary>How many kilometres the map shows from left to right.</summary>
+    /// <summary>The part of the area that the map shows.</summary>
     [Parameter, EditorRequired]
-    public double Width { get; set; }
+    public required MapView View { get; set; }
 
     [Parameter]
-    public EventCallback<double> WidthChanged { get; set; }
+    public EventCallback<MapView> ViewChanged { get; set; }
 
     [Parameter]
     public ILabStation? Selected { get; set; }
@@ -135,35 +130,57 @@
     /// <param name="y">From 0 at the top to 1 at the bottom.</param>
     [JSInvokable]
     public void MoveTo(int id, double x, double y) =>
-        Move(id, _ => new(Math.Round(Start.X + x * Width, 1), Math.Round(Start.Y + y * Height, 1)));
+        Move(id, _ => new(Math.Round(View.PlaceAt(x, y).X, 1), Math.Round(View.PlaceAt(x, y).Y, 1)));
 
     [JSInvokable]
     public void MoveBy(int id, int stepsRight, int stepsDown) =>
-        Move(id, position => new(position.X + stepsRight * Width / 40, position.Y + stepsDown * Width / 40));
+        Move(id, position => new(position.X + stepsRight * View.Width / 40, position.Y + stepsDown * View.Width / 40));
+
+    /// <summary>Moves the area under the map, by shares of the width and height of the map.</summary>
+    [JSInvokable]
+    public Task MoveArea(double x, double y) => ShowAsync(View.MoveArea(x, y));
+
+    /// <summary>Zooms one step, and the place at x and y stays where it is.</summary>
+    [JSInvokable]
+    public Task Zoom(bool isIn, double x, double y) => ShowAsync(isIn ? View.ZoomIn(x, y) : View.ZoomOut(x, y));
+
+    /// <param name="width">How many kilometres the map has to show. The place at x and y stays where it is.</param>
+    [JSInvokable]
+    public Task ZoomTo(double width, double x, double y) => ShowAsync(View.ZoomTo(width, x, y));
 
     private bool IsCallActive => Lab.ShownCalls.Any(call => call.IsActive);
 
-    /// <summary>The smallest width that hides no station.</summary>
-    private double SmallestWidth => Lab.Stations
-        .Select(station => 2 * Math.Max(
-            Math.Abs(station.Position.X - Middle.X) / (1 - SideMargin),
-            Math.Abs(station.Position.Y - Middle.Y) / (1 - TopMargin) / HeightToWidth))
-        .Append(MinWidth)
-        .Max(width => Math.Min(Math.Ceiling(Math.Round(width / WidthStep, 6)) * WidthStep, MaxWidth));
+    private async Task ShowAsync(MapView view)
+    {
+        if (view != View)
+        {
+            // The next message of map.js can come before the page passes the new view on.
+            View = view;
+            await ViewChanged.InvokeAsync(view);
+        }
+    }
 
-    private bool IsInView(ILabStation station) =>
-        Math.Abs(station.Position.X - Middle.X) <= Visible.X + Rounding && Math.Abs(station.Position.Y - Middle.Y) <= Visible.Y + Rounding;
+    /// <summary>The side of a square in kilometres.</summary>
+    private double Square => View.Width / 20;
 
-    /// <summary>How far from the middle a station can be, so that its label isn't cut off. The widest map shows everything up to its edge.</summary>
-    private Position Visible => Width >= MaxWidth
-        ? new(Width / 2, Height / 2)
-        : new(Width / 2 * (1 - SideMargin), Height / 2 * (1 - TopMargin));
-
-    private Task SetWidthAsync(double width) => WidthChanged.InvokeAsync(width);
-
-    private double Height => Width * HeightToWidth;
-
-    private Position Start => new(Middle.X - Width / 2, Middle.Y - Height / 2);
+    /// <summary>The lines of the squares. They belong to the area, so they move together with it.</summary>
+    private string Grid
+    {
+        get
+        {
+            var (start, end) = (View.Start, View.PlaceAt(1, 1));
+            var lines = new StringBuilder();
+            for (var x = Math.Ceiling(start.X / Square) * Square; x <= end.X; x += Square)
+            {
+                lines.Append(CultureInfo.InvariantCulture, $"M{x:0.###} {start.Y:0.###}V{end.Y:0.###}");
+            }
+            for (var y = Math.Ceiling(start.Y / Square) * Square; y <= end.Y; y += Square)
+            {
+                lines.Append(CultureInfo.InvariantCulture, $"M{start.X:0.###} {y:0.###}H{end.X:0.###}");
+            }
+            return lines.ToString();
+        }
+    }
 
     /// <summary>The radio whose range matters now: the one that talks, or else the selected one.</summary>
     private LabRadio? Focus => Lab.ShownCalls.FirstOrDefault(call => call.IsActive)?.Caller ?? Selected as LabRadio;
@@ -270,9 +287,7 @@
         if (Lab.Stations.FirstOrDefault(station => station.Id == id) is { } station)
         {
             // A station can't be moved out of the visible part, where the user would lose it.
-            var (x, y) = (place(station.Position).X, place(station.Position).Y);
-            Lab.Move(station, new(
-                Math.Clamp(x, Middle.X - Visible.X, Middle.X + Visible.X), Math.Clamp(y, Middle.Y - Visible.Y, Middle.Y + Visible.Y)));
+            Lab.Move(station, View.Keep(place(station.Position)));
         }
     }
 
