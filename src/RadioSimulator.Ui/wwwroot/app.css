@@ -1041,8 +1041,13 @@ td {
 .hm785-power svg {
     width: 1rem;
     fill: none;
-    stroke: #5fe08c;
+    stroke: #fff;
     stroke-width: 1.8;
+}
+
+/* It is red on Hytera's picture of the HM782. */
+.mobile-keys.hm785-power .hold {
+    background: #c62828;
 }
 
 .mobile-faceplate .handset {
