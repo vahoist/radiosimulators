@@ -69,6 +69,27 @@ public class HyteraTests
     }
 
     [Fact]
+    public void The_pressed_smart_knob_goes_out_with_a_second_press_or_after_five_seconds()
+    {
+        var hp785 = new TestRadio("HP785", "hytera-hp785.json");
+        var radio = hp785.Radio;
+        Click(radio, ControlKind.SmartKnob);
+        Assert.False(radio.IsSmartKnobPressed);
+
+        hp785.Start();
+        Click(radio, ControlKind.SmartKnob);
+        Assert.True(radio.IsSmartKnobPressed);
+        Click(radio, ControlKind.SmartKnob);
+        Assert.False(radio.IsSmartKnobPressed);
+        radio.TurnSmartKnob(1);
+        Assert.Equal((6, 1), (radio.Volume, radio.ChannelPosition));
+
+        Click(radio, ControlKind.SmartKnob);
+        hp785.Clock.Advance(Radio.SmartKnobTime);
+        Assert.False(radio.IsSmartKnobPressed);
+    }
+
+    [Fact]
     public void The_smart_knob_turns_past_the_loudest_volume_and_while_the_radio_is_off()
     {
         var radio = new TestRadio("HP785", "hytera-hp785.json").Start();

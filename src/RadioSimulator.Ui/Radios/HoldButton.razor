@@ -1,6 +1,6 @@
 @implements IDisposable
 @* A button or key of the radio. It works while it is held, with a mouse, a finger or the keyboard. *@
-<button type="button" class="hold @Class" style="@Style" aria-label="@Label" title="@Label"
+<button type="button" class="hold @Class" style="@Style" aria-label="@Label" title="@Label" aria-pressed="@(IsPressed switch { true => "true", false => "false", null => null })"
         @onpointerdown="Press" @onpointerup="Release" @onpointerleave="Release" @onpointercancel="Release"
         @onkeydown="PressKey" @onkeyup="ReleaseKey" @onblur="Release"
         @oncontextmenu="() => { }" @oncontextmenu:preventDefault>
@@ -27,6 +27,10 @@
 
     [Parameter]
     public string? Label { get; set; }
+
+    /// <summary>For a button that stays pressed: whether it is now. Null for any other button.</summary>
+    [Parameter]
+    public bool? IsPressed { get; set; }
 
     [Parameter]
     public string? Class { get; set; }

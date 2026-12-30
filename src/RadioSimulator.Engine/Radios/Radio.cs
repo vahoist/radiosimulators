@@ -174,6 +174,9 @@ public sealed partial class Radio : IDisposable
     /// <summary>What a channel knob or a Smart Knob on the channels shows.</summary>
     public int KnobPosition => OfferedPosition ?? ChannelPosition;
 
+    /// <summary>The Smart Knob is pressed in, and the next press lets it out. A knob that is held for the channels never stays in.</summary>
+    public bool IsSmartKnobPressed => IsSmartKnobOnChannels && !OffersChannels;
+
     private bool OffersChannels => Model.SmartKnob is { ChannelsAfter: KnobPress.Hold };
 
     /// <summary>
@@ -447,7 +450,12 @@ public sealed partial class Radio : IDisposable
     {
         if (!OffersChannels)
         {
-            if (IsReady)
+            // The manual doesn't mention a second press. Here it lets the knob out again.
+            if (IsSmartKnobOnChannels)
+            {
+                StopSmartKnobTime();
+            }
+            else if (IsReady)
             {
                 StartSmartKnobTime();
             }

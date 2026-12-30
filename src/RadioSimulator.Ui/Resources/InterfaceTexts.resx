@@ -409,7 +409,7 @@
     <value>Swipe right for the next position, or left for the previous one.</value>
   </data>
   <data name="SmartKnobHint" xml:space="preserve">
-    <value>Swipe right or left to turn the knob. Tap it to press it.</value>
+    <value>Swipe right or left to turn the knob: it changes the volume. Tap it to press it: it then changes the channel, until you tap it again or don’t turn it for 5 seconds.</value>
   </data>
   <data name="KnobPosition" xml:space="preserve">
     <value>{0} of {1}</value>

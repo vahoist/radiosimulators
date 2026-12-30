@@ -16,7 +16,7 @@ Every rule has a `source`: `{ "manual": "<id from manuals>", "section": "<sectio
 | `limits` | `channels`, `zones` that the user can select, and `channelsPerZone`, each with a `count` |
 | `bands` | List of `minMhz`, `maxMhz`, `lowPowerWatts`, `highPowerWatts`, `channelSpacingsKhz`. One radio works in one band |
 | `powerKey` | `control`: the key that switches the radio on and off when it is held. With `switchesOn` or `switchesOff`: `shortPress`, a press is enough for that. Leave it out when the volume knob does that |
-| `smartKnob` | `channelsAfter`: `press` (the knob changes channels for 5 seconds) or `hold` (the knob offers channels, and a press selects one). The default is `press` |
+| `smartKnob` | `channelsAfter`: `press` (the knob changes channels for 5 seconds, or until the next press) or `hold` (the knob offers channels, and a press selects one). The default is `press` |
 | `passwordEntry` | `method`: `knobAndSideButtons` or `keypad`. `afterWrongPasswords`: `wait` (the radio unlocks after 15 minutes) or `reprogram` (only new settings unlock it). Leave it out for a model without a password |
 | `parameters` | Technical data for the user to read: list of `parameter` and `values`. The names and units are in [`RadioModel.cs`](../src/RadioSimulator.Engine/Models/RadioModel.cs) |
 | `led` | List of `state`, `color` (`green`, `yellow`, `orange`, `red`), `pattern` (`solid`, `blinking`, `slowBlinking`, `fastBlinking`, `doubleBlinking`). The states are in [`RadioModel.cs`](../src/RadioSimulator.Engine/Models/RadioModel.cs) |
