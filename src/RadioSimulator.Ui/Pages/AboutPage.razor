@@ -1,0 +1,16 @@
+@page "/about"
+
+<PageTitle>@Texts["About"]</PageTitle>
+
+<h1>@Texts["About"]</h1>
+<div class="about-text">
+    <p>@Texts["HomeIntro"]</p>
+    <p>@Texts["AboutSources"]</p>
+
+    <h2>@Texts["AboutHelp"]</h2>
+    <p>@Texts["AboutMistake"]</p>
+    <p><a class="link-button" href="@ProjectLinks.ReportMistake(CultureInfo.CurrentUICulture)" target="_blank" rel="noopener">@Texts["ReportMistake"]</a></p>
+    <p>@Texts["ReportMistakeNote"]</p>
+    <p>@Texts["AboutCode"]</p>
+    <p><a href="@ProjectLinks.Repository" target="_blank" rel="noopener">@Texts["ViewCode"]</a></p>
+</div>
