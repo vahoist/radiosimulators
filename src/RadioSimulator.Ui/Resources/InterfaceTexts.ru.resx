@@ -1833,4 +1833,13 @@
   <data name="LightsNote" xml:space="preserve">
     <value>Индикаторы соответствуют сервисному руководству MN001437A01-AH. Сеть и внешний опорный сигнал не имитируются, поэтому их индикаторы не горят. Наши допущения: расположение индикаторов, время запуска и то, что индикатор передачи неиспользуемого слота не горит.</value>
   </data>
+  <data name="RecalculatedCall" xml:space="preserve">
+    <value>Вызов «{0}» завершён. Карта и карточки показывают, кто принял бы его сейчас. «Последний вызов» показывает, кто действительно его принял.</value>
+  </data>
+  <data name="Recalculated" xml:space="preserve">
+    <value>пересчитано на сейчас</value>
+  </data>
+  <data name="ResultNow" xml:space="preserve">
+    <value>Сейчас: {0}</value>
+  </data>
 </root>

@@ -45,7 +45,7 @@ public sealed class LabRadio : ILabStation
     /// <summary>The call that this radio plays, or null.</summary>
     public LabCall? Call { get; internal set; }
 
-    /// <summary>What this radio did with the last call of another radio, or null.</summary>
+    /// <summary>What this radio did with the last call of another radio, or null. It stays the same when the lab changes later.</summary>
     public CallResult? LastResult { get; internal set; }
 }
 
@@ -70,18 +70,34 @@ public sealed class LabCall
     public IReadOnlyDictionary<LabRadio, Reception> Receptions => _receptions;
 
     /// <summary>
-    /// The result of this moment, or of the end of the call. A radio that has heard a part and then moved away is a miss here.
+    /// The result for the places and settings of this moment. After the call it says who would receive the same call now.
+    /// A radio that has heard a part and then moved away is a miss here.
     /// </summary>
     public IReadOnlyDictionary<LabRadio, CallArrival> Arrivals => _arrivals;
 
-    /// <summary>The repeaters that send the call on, or did until its end.</summary>
+    /// <summary>The repeaters that send the call on, or would do it now.</summary>
     public IReadOnlyList<CallRelay> Relays { get; internal set; } = [];
 
     /// <summary>The call goes through a repeater, not from radio to radio.</summary>
     public bool NeedsRelay => Signal.Digital?.TimeSlot is not null;
 
-    /// <summary>False when the call is over and the lab has changed since then, so the result may no longer be true.</summary>
+    /// <summary>The call is over, and something that decides its result has changed since then. So the arrivals are new.</summary>
+    public bool IsRecalculated { get; private set; }
+
+    /// <summary>False when the call is over and its caller wouldn't send it again, for example on another channel.</summary>
     public bool IsCurrent { get; internal set; } = true;
+
+    /// <summary>Replaces the result, but not what the radios really did with the call.</summary>
+    internal void Recalculate(IReadOnlyList<CallRelay> relays, IEnumerable<(LabRadio Radio, CallArrival Arrival)> arrivals)
+    {
+        IsRecalculated = true;
+        Relays = relays;
+        _arrivals.Clear();
+        foreach (var (radio, arrival) in arrivals)
+        {
+            _arrivals[radio] = arrival;
+        }
+    }
 
     /// <summary>A radio that heard a part of the call keeps that result.</summary>
     internal void Record(LabRadio radio, CallArrival arrival)

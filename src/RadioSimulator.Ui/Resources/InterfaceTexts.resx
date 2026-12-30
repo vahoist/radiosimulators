@@ -1833,4 +1833,13 @@
   <data name="LightsNote" xml:space="preserve">
     <value>The lights follow the service manual MN001437A01-AH. The network and the external reference are not simulated, so their lights stay off. Our assumptions: the places of the lights, the time of the start, and that the transmit light of an unused slot stays off.</value>
   </data>
+  <data name="RecalculatedCall" xml:space="preserve">
+    <value>The call of {0} is over. The map and the cards show who would receive it now. “Last call” shows who really received it.</value>
+  </data>
+  <data name="Recalculated" xml:space="preserve">
+    <value>recalculated for now</value>
+  </data>
+  <data name="ResultNow" xml:space="preserve">
+    <value>Now: {0}</value>
+  </data>
 </root>

@@ -78,10 +78,11 @@
                 {
                     <TransmitProblem Lab="Lab" Radio="radio" />
                 }
-                else if (radio.LastResult is { } result && result.Call == Lab.LastCall)
+                else if (Lab.ResultOf(radio) is ({ } heard, { Reception: var reception }))
                 {
-                    <ResultBadge Reception="result.Reception" />
-                    @Texts.Reason(result.Call, result.Reception)
+                    <ResultBadge Reception="reception" />
+                    @Texts.Reason(heard, reception)
+                    @(heard.IsRecalculated ? $" ({Texts["Recalculated"]})" : "")
                 }
             </p>
         </section>

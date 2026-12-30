@@ -2417,3 +2417,15 @@ td {
 .station-card .slots {
     margin: 0;
 }
+
+.recalculated {
+    margin: 0.5rem 0;
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid #1f4e5f;
+    background: #eef4f6;
+}
+
+.result-now {
+    display: block;
+    color: #52606d;
+}
