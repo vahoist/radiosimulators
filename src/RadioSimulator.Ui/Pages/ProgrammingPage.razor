@@ -15,165 +15,160 @@
     return;
 }
 
-@if (Labs.Lab.Exercise is { } exercise)
-{
-    <details class="exercise">
-        <summary>@Texts["Exercise"]: @exercise.Title.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)</summary>
-        <ExerciseView Lab="Labs.Lab" Exercise="exercise" />
-    </details>
-}
-<div class="toolbar action-bar">
-    <label>
-        @Texts["Device"]
-        <select @bind="_deviceId" @bind:after="DeviceChosen">
-            @foreach (var station in Labs.Lab.Devices)
-            {
-                <option value="@station.Id">@station.Name (@ProgrammingSession.ModelOf(station))</option>
-            }
-        </select>
-    </label>
-    <button type="button" disabled="@(Device is null)" @onclick="() => Read(Device!)">Read</button>
-    <button type="button" disabled="@(Session.Editor is null)" @onclick="Write">Write</button>
-    <button type="button" disabled="@(Session.Editor is null || Session.RadioModel is null)" @onclick="() => OpenClone(false)">Clone</button>
-    <button type="button" disabled="@(Session.Editor is null || Session.RadioModel is null)" @onclick="() => OpenClone(true)">Clone Express</button>
-</div>
-<div class="toolbar">
-    <label>
-        @Texts["NewSettings"]
-        <select @bind="_newModel">
-            @foreach (var name in ProgrammingSession.Models)
-            {
-                <option value="@name">@name</option>
-            }
-        </select>
-    </label>
-    <button type="button" @onclick="() => Replace(() => Session.CreateNew(_newModel))">@Texts["Create"]</button>
-    <ConfigurationFileInput Label="@Texts["OpenSettings"]" OnRead="file => Replace(() => OpenFile(file))" />
-    <button type="button" disabled="@(Session.Editor is null)" @onclick="SaveAsync">@Texts["SaveLab"]</button>
-</div>
-
-<div role="status">
-    @if (_message is not null)
-    {
-        <p class="message">@_message</p>
-    }
-    @if (_isReadAdvised && Device is { } chosen && chosen != Session.Source)
-    {
-        <p class="message">
-            @Texts["ReadReminder", chosen.Name]
-            @if (Session.Source is { } open)
-            {
-                @($" {Texts["ReadReminderOther", open.Name]}")
-            }
-        </p>
-    }
-</div>
-@if (_replace is not null)
-{
-    <div class="dialog" role="alert">
-        <p>@Texts["DiscardQuestion"]</p>
-        <p class="situations">
-            <button type="button" @onclick="Discard">@Texts["Discard"]</button>
-            <button type="button" @onclick="() => _replace = null">@Texts["Keep"]</button>
-        </p>
-    </div>
-}
-@if (_fileProblems.Count > 0)
-{
-    <div role="alert">
-        <p>@Texts["ConfigurationNotLoaded", _rejectedFileName]</p>
-        <ProblemList Problems="_fileProblems" />
-    </div>
-}
-@if (_clone is { } isExpress)
-{
-    <CloneDialog @key="isExpress" Session="Session" IsExpress="isExpress" OnCloned="Cloned" OnUnreachable="Unreachable" OnClose="() => _clone = null" />
-}
-
-@if (Session.Editor is not { } editor)
-{
-    <p>@Texts["NothingOpen"]</p>
-    return;
-}
-
-@{
-    var selected = Selected(editor);
-    var isItem = !IsListPath(editor, selected);
-    var wrongItems = Session.Problems.Select(problem => editor.FindItem(problem.Path)).OfType<string>().ToHashSet();
-}
-<p>
-    <strong>@Title</strong> – @(Session.HasChanges ? Texts["UnwrittenChanges"] : Texts["NoChanges"])
-</p>
-@if (Session is { Source: null, RadioModel: not null })
-{
-    <p>
+<ExerciseFrame Session="Labs">
+    <div class="toolbar action-bar">
         <label>
-            @Texts["SettingsFor"]
-            <select value="@Session.ModelName" @onchange="change => Session.ChangeModel((string)change.Value!)">
-                @foreach (var maker in RadioModels.All.GroupBy(model => model.Maker))
+            @Texts["Device"]
+            <select @bind="_deviceId" @bind:after="DeviceChosen">
+                @foreach (var station in Labs.Lab.Devices)
                 {
-                    <optgroup label="@maker.Key">
-                        @foreach (var model in maker)
-                        {
-                            <option value="@model.Name">@model.Name</option>
-                        }
-                    </optgroup>
+                    <option value="@station.Id">@station.Name (@ProgrammingSession.ModelOf(station))</option>
                 }
             </select>
         </label>
-    </p>
-}
-<div class="programming">
-    <SettingsTree Editor="editor" Selected="@selected" HasMenu="Session.RadioModel is { Menu.Count: > 0 }" Wrong="wrongItems" OnSelect="Select" />
-
-    <section class="settings-form">
-        @if (isItem)
-        {
-            var set = editor.Form.SetOf(selected);
-            <h2>@(set.IsList ? editor.NameOf(selected) : set.Name)</h2>
-            @foreach (var field in set.Fields.Where(field => editor.IsVisible(selected, field) && (Session.RadioModel is null || field.IsFor(Session.RadioModel))))
-            {
-                <SettingsInput @key="@($"{selected}/{field.Path}")" Editor="editor" Set="set" Field="field" Item="@selected" Model="Session.RadioModel"
-                               Problems="ProblemsOf(selected, field)" OnChange="Session.Check" />
-            }
-            @if (set.Path == "zones[]")
-            {
-                <h3>@editor.Form.SetOf("zones[0].channels[0]").Name</h3>
-                <SettingsList Editor="editor" ListPath="@($"{selected}.channels")" OnSelect="Select" OnChange="Session.Check" />
-            }
-        }
-        else
-        {
-            <h2>@editor.Form.SetOf($"{selected}[0]").Name</h2>
-            <SettingsList Editor="editor" ListPath="@selected" OnSelect="Select" OnChange="Session.Check" />
-        }
-    </section>
-
-    <div>
-        <section>
-            <h2>@Texts["Problems"]</h2>
-            @if (Session.Problems.Count == 0)
-            {
-                <p>@Texts["NoProblems"]</p>
-            }
-            <ul class="problems">
-                @foreach (var problem in Session.Problems)
+        <button type="button" disabled="@(Device is null)" @onclick="() => Read(Device!)">Read</button>
+        <button type="button" disabled="@(Session.Editor is null)" @onclick="Write">Write</button>
+        <button type="button" disabled="@(Session.Editor is null || Session.RadioModel is null)" @onclick="() => OpenClone(false)">Clone</button>
+        <button type="button" disabled="@(Session.Editor is null || Session.RadioModel is null)" @onclick="() => OpenClone(true)">Clone Express</button>
+    </div>
+    <div class="toolbar">
+        <label>
+            @Texts["NewSettings"]
+            <select @bind="_newModel">
+                @foreach (var name in ProgrammingSession.Models)
                 {
-                    var item = editor.FindItem(problem.Path);
-                    <li>
-                        <button type="button" class="settings-link" disabled="@(item is null)" @onclick="() => Select(item!)">@Describe(editor, problem)</button>
-                        @Texts.Describe(problem)
-                    </li>
+                    <option value="@name">@name</option>
                 }
-            </ul>
-        </section>
-        @if (isItem && Session is { Codeplug: { } codeplug, Source: LabRadio source } && SettingsPath.PatternOf(selected) == "zones[].channels[]")
+            </select>
+        </label>
+        <button type="button" @onclick="() => Replace(() => Session.CreateNew(_newModel))">@Texts["Create"]</button>
+        <ConfigurationFileInput Label="@Texts["OpenSettings"]" OnRead="file => Replace(() => OpenFile(file))" />
+        <button type="button" disabled="@(Session.Editor is null)" @onclick="SaveAsync">@Texts["SaveLab"]</button>
+    </div>
+
+    <div role="status">
+        @if (_message is not null)
         {
-            <ReachPanel Lab="Labs.Lab" Source="source" Codeplug="codeplug"
-                        ZoneIndex="SettingsPath.LastIndex(selected[..selected.LastIndexOf('.')])" ChannelIndex="SettingsPath.LastIndex(selected)" />
+            <p class="message">@_message</p>
+        }
+        @if (_isReadAdvised && Device is { } chosen && chosen != Session.Source)
+        {
+            <p class="message">
+                @Texts["ReadReminder", chosen.Name]
+                @if (Session.Source is { } open)
+                {
+                    @($" {Texts["ReadReminderOther", open.Name]}")
+                }
+            </p>
         }
     </div>
-</div>
+    @if (_replace is not null)
+    {
+        <div class="dialog" role="alert">
+            <p>@Texts["DiscardQuestion"]</p>
+            <p class="situations">
+                <button type="button" @onclick="Discard">@Texts["Discard"]</button>
+                <button type="button" @onclick="() => _replace = null">@Texts["Keep"]</button>
+            </p>
+        </div>
+    }
+    @if (_fileProblems.Count > 0)
+    {
+        <div role="alert">
+            <p>@Texts["ConfigurationNotLoaded", _rejectedFileName]</p>
+            <ProblemList Problems="_fileProblems" />
+        </div>
+    }
+    @if (_clone is { } isExpress)
+    {
+        <CloneDialog @key="isExpress" Session="Session" IsExpress="isExpress" OnCloned="Cloned" OnUnreachable="Unreachable" OnClose="() => _clone = null" />
+    }
+
+    @if (Session.Editor is not { } editor)
+    {
+        <p>@Texts["NothingOpen"]</p>
+        return;
+    }
+
+    @{
+        var selected = Selected(editor);
+        var isItem = !IsListPath(editor, selected);
+        var wrongItems = Session.Problems.Select(problem => editor.FindItem(problem.Path)).OfType<string>().ToHashSet();
+    }
+    <p>
+        <strong>@Title</strong> – @(Session.HasChanges ? Texts["UnwrittenChanges"] : Texts["NoChanges"])
+    </p>
+    @if (Session is { Source: null, RadioModel: not null })
+    {
+        <p>
+            <label>
+                @Texts["SettingsFor"]
+                <select value="@Session.ModelName" @onchange="change => Session.ChangeModel((string)change.Value!)">
+                    @foreach (var maker in RadioModels.All.GroupBy(model => model.Maker))
+                    {
+                        <optgroup label="@maker.Key">
+                            @foreach (var model in maker)
+                            {
+                                <option value="@model.Name">@model.Name</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </label>
+        </p>
+    }
+    <div class="programming">
+        <SettingsTree Editor="editor" Selected="@selected" HasMenu="Session.RadioModel is { Menu.Count: > 0 }" Wrong="wrongItems" OnSelect="Select" />
+
+        <section class="settings-form">
+            @if (isItem)
+            {
+                var set = editor.Form.SetOf(selected);
+                <h2>@(set.IsList ? editor.NameOf(selected) : set.Name)</h2>
+                @foreach (var field in set.Fields.Where(field => editor.IsVisible(selected, field) && (Session.RadioModel is null || field.IsFor(Session.RadioModel))))
+                {
+                    <SettingsInput @key="@($"{selected}/{field.Path}")" Editor="editor" Set="set" Field="field" Item="@selected" Model="Session.RadioModel"
+                                   Problems="ProblemsOf(selected, field)" OnChange="Session.Check" />
+                }
+                @if (set.Path == "zones[]")
+                {
+                    <h3>@editor.Form.SetOf("zones[0].channels[0]").Name</h3>
+                    <SettingsList Editor="editor" ListPath="@($"{selected}.channels")" OnSelect="Select" OnChange="Session.Check" />
+                }
+            }
+            else
+            {
+                <h2>@editor.Form.SetOf($"{selected}[0]").Name</h2>
+                <SettingsList Editor="editor" ListPath="@selected" OnSelect="Select" OnChange="Session.Check" />
+            }
+        </section>
+
+        <div>
+            <section>
+                <h2>@Texts["Problems"]</h2>
+                @if (Session.Problems.Count == 0)
+                {
+                    <p>@Texts["NoProblems"]</p>
+                }
+                <ul class="problems">
+                    @foreach (var problem in Session.Problems)
+                    {
+                        var item = editor.FindItem(problem.Path);
+                        <li>
+                            <button type="button" class="settings-link" disabled="@(item is null)" @onclick="() => Select(item!)">@Describe(editor, problem)</button>
+                            @Texts.Describe(problem)
+                        </li>
+                    }
+                </ul>
+            </section>
+            @if (isItem && Session is { Codeplug: { } codeplug, Source: LabRadio source } && SettingsPath.PatternOf(selected) == "zones[].channels[]")
+            {
+                <ReachPanel Lab="Labs.Lab" Source="source" Codeplug="codeplug"
+                            ZoneIndex="SettingsPath.LastIndex(selected[..selected.LastIndexOf('.')])" ChannelIndex="SettingsPath.LastIndex(selected)" />
+            }
+        </div>
+    </div>
+</ExerciseFrame>
 
 @code {
     private bool _isLoaded;

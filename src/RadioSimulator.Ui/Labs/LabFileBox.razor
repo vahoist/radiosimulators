@@ -35,12 +35,27 @@
             {
                 <p>@Texts["OpensWithoutDevices", string.Join(", ", _file.RemovedDevices)]</p>
             }
-            <p>@Texts["OpenLabQuestion", _fileName, ListOf(Session.Lab.Devices.Select(station => station.Name))]</p>
+            @if (_file.Exercise is null)
+            {
+                <p>@Texts["OpenLabQuestion", _fileName, ListOf(Session.Lab.Devices.Select(station => station.Name))]</p>
+                @if (Session.Lab.Exercise is not null)
+                {
+                    <p>@Texts["OpenLabEndsExercise"]</p>
+                }
+            }
+            else
+            {
+                <p>@Texts["OpenExerciseQuestion", _fileName]</p>
+            }
             <p class="situations">
                 <button type="button" @onclick="Open">@Texts["Open"]</button>
                 <button type="button" @onclick="() => _file = null">@Texts["Cancel"]</button>
             </p>
         </div>
+    }
+    @if (_waiting is { } waiting && Session.Lab.Exercise is not null)
+    {
+        <StartExerciseDialog Session="Session" File="waiting" OnStart="() => Start(waiting)" OnClose="() => _waiting = null" />
     }
     @if (_problems.Count > 0)
     {
@@ -55,6 +70,9 @@
     private bool _canShare;
     private string _fileName = "";
     private LabFile? _file;
+
+    /// <summary>The exercise that starts when the user agrees to end the current one.</summary>
+    private LabFile? _waiting;
     private IReadOnlyList<ConfigurationProblem> _problems = [];
     private DotNetObjectReference<LabFileBox>? _self;
     private IJSObjectReference? _drops;
@@ -100,7 +118,20 @@
     {
         var file = _file!;
         _file = null;
-        Session.Lab.Open(file);
+        if (file.Exercise is not null && Session.Lab.Exercise is not null)
+        {
+            _waiting = file;
+        }
+        else
+        {
+            Session.Open(file);
+        }
+    }
+
+    private void Start(LabFile file)
+    {
+        _waiting = null;
+        Session.Start(file);
     }
 
     private string ListOf(IEnumerable<string> names) => names.Any() ? string.Join(", ", names) : Texts["NothingInside"];

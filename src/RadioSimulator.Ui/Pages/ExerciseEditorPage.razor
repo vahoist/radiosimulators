@@ -1,0 +1,275 @@
+@page "/exercises/{Id}"
+@inject LabSession Session
+@inject ExerciseLibrary Library
+@inject FileStore Files
+@inject NavigationManager Navigation
+@inject IJSRuntime Js
+
+<PageTitle>@Texts["EditExerciseTitle"]</PageTitle>
+
+<p><a href="exercises">← @Texts["BackToExercises"]</a></p>
+<h1>@Texts["EditExerciseTitle"]</h1>
+
+@if (!_isLoaded)
+{
+    return;
+}
+@if (Library.Find(Id) is not { } draft)
+{
+    <p>@Texts["ExerciseNotFound"]</p>
+    return;
+}
+
+@{
+    var problems = draft.Problems;
+}
+<p class="guid">
+    GUID <code>@draft.Id</code>
+    <button type="button" class="quiet-button" @onclick="() => CopyIdAsync(draft)">@(_isCopied ? Texts["GuidCopied"] : Texts["CopyGuid"])</button>
+</p>
+<p class="hint">@(Library.IsSaved ? Texts["EditExerciseHint"] : Texts["LabNotSaved"])</p>
+<div class="editor-actions">
+    <button type="button" class="main-button" disabled="@(problems.Count > 0)" @onclick="() => SaveAsync(draft)">@Texts["SaveLab"]</button>
+    <button type="button" class="second-button" disabled="@(problems.Count > 0)" @onclick="() => Try(draft)">@Texts["TryInLab"]</button>
+    <a class="quiet-button editor-preview-link" href="@($"exercises/{draft.Id}#preview")">@Texts["Preview"]</a>
+</div>
+@if (problems.Count > 0)
+{
+    <div class="message">
+        <strong>@Texts["ExerciseMissing"]</strong>
+        <ul>
+            @foreach (var problem in problems)
+            {
+                <li>@Describe(problem)</li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="exercise-editor">
+    <div>
+        <div class="language-tabs" role="group" aria-label="@Texts["TextLanguage"]">
+            @foreach (var language in InterfaceLanguages.All)
+            {
+                var code = language.TwoLetterISOLanguageName;
+                <button type="button" aria-pressed="@(code == _language ? "true" : "false")" @onclick="() => _language = code">
+                    @InterfaceLanguages.NameOf(language) <small>@StateOf(draft, code)</small>
+                </button>
+            }
+        </div>
+        <p class="hint">@Texts["TextLanguageHint"]</p>
+
+        <section>
+            <h2>@Texts["ExerciseTask"]</h2>
+            <p class="hint">@Texts["ExerciseTaskHint"]</p>
+            <label class="text-field" for="exercise-title">@Texts["ExerciseTitle"]</label>
+            <DraftTextInput Id="exercise-title" Text="draft.Title" Language="@_language" OnChange="Library.Save" />
+            <label class="text-field" for="exercise-task">@Texts["ExerciseTask"]</label>
+            <DraftTextInput Id="exercise-task" Text="draft.Task" Language="@_language" Rows="4" OnChange="Library.Save" />
+        </section>
+
+        <section>
+            <h2>@Texts["StartLab"]</h2>
+            <p class="hint">@Texts["StartLabHint"]</p>
+            @if (draft.Lab.Devices.Count == 0)
+            {
+                <p>@Texts["NoDevices"]</p>
+            }
+            <ul class="start-devices">
+                @foreach (var device in draft.Lab.Devices)
+                {
+                    <li>
+                        <strong>@device.Name</strong>
+                        <span>@device.ModelName@(draft.Lab.Radios.FirstOrDefault(radio => radio.Key == device.Key) is { } radio ? $", ID {radio.Codeplug.Configuration.General.RadioId}" : "")</span>
+                    </li>
+                }
+            </ul>
+            <div class="situations">
+                <button type="button" class="second-button" @onclick="() => ChangeInLab(draft)">@Texts["ChangeInLab"]</button>
+                <button type="button" class="second-button" @onclick="() => AskReplace(Session.OwnLab)">@Texts["UseOwnLab"]</button>
+            </div>
+            <ConfigurationFileInput Label="@Texts["UseLabFile"]" Accept="@($"{LabFile.Extension},.json,.txt")" OnRead="OpenLabFile" />
+            @if (_labProblems.Count > 0)
+            {
+                <div role="alert">
+                    <p>@Texts["LabFileNotOpened", _fileName]</p>
+                    <ProblemList Problems="_labProblems" />
+                </div>
+            }
+        </section>
+
+        <section>
+            <h2>@Texts["ExerciseSteps"]</h2>
+            <p class="hint">@Texts["ExerciseStepsHint"]</p>
+            <ol class="step-editors">
+                @foreach (var (index, step) in draft.Steps.Index())
+                {
+                    <li @key="step">
+                        <span aria-hidden="true">@(index + 1)</span>
+                        <DraftTextInput Text="step" Language="@_language" Rows="2" Label="@Texts["StepNumber", index + 1]" OnChange="Library.Save" />
+                        <span class="step-tools">
+                            <button type="button" class="icon-button" disabled="@(index == 0)" aria-label="@Texts["MoveStepUp", index + 1]" title="@Texts["MoveStepUp", index + 1]" @onclick="() => Move(draft, index, -1)">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+                            </button>
+                            <button type="button" class="icon-button" disabled="@(index == draft.Steps.Count - 1)" aria-label="@Texts["MoveStepDown", index + 1]" title="@Texts["MoveStepDown", index + 1]" @onclick="() => Move(draft, index, 1)">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                            </button>
+                            <button type="button" class="icon-button danger-button" aria-label="@Texts["DeleteStep", index + 1]" title="@Texts["DeleteStep", index + 1]" @onclick="() => Change(() => draft.Steps.Remove(step))">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                            </button>
+                        </span>
+                    </li>
+                }
+            </ol>
+            <button type="button" class="second-button" @onclick="() => Change(() => draft.Steps.Add(new()))">+ @Texts["AddStep"]</button>
+        </section>
+
+        <section>
+            <h2>@Texts["WhatLabChecks"]</h2>
+            <p class="hint">@Texts["WhatLabChecksHint"]</p>
+            <ul class="check-editors">
+                @foreach (var (index, check) in draft.Checks.Index())
+                {
+                    <CheckEditor @key="check" Draft="draft" Check="check" Number="index + 1" Language="@_language" OnChange="Library.Save" OnDelete="() => Change(() => draft.Checks.Remove(check))" />
+                }
+            </ul>
+            <button type="button" class="second-button" @onclick="() => Change(() => draft.Checks.Add(new()))">+ @Texts["AddCheck"]</button>
+        </section>
+    </div>
+    <aside id="preview" class="editor-preview">
+        <h2>@Texts["WhatStudentSees"]</h2>
+        <div class="guide-look">
+            <h2>@(draft.Title.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) is { Length: > 0 } title ? title : Texts["ExerciseWithoutTitle"])</h2>
+            <ExerciseView Exercise="draft.ToExercise()" />
+        </div>
+    </aside>
+</div>
+
+@if (_newLab is { } newLab)
+{
+    <Dialog Title="@Texts["ReplaceStartQuestion"]" OnClose="() => _newLab = null">
+        <p>@Texts["ReplaceStartWarning", ListOf(draft.Lab), ListOf(newLab)]</p>
+        <p class="situations">
+            <button type="button" @onclick="() => Change(() => (draft.Lab, _newLab) = (newLab, null))">@Texts["Replace"]</button>
+            <button type="button" @onclick="() => _newLab = null">@Texts["Cancel"]</button>
+        </p>
+    </Dialog>
+}
+@if (_waiting is { } waiting && Session.Lab.Exercise is not null)
+{
+    <StartExerciseDialog Session="Session" File="waiting" OnStart="() => Start(waiting)" OnClose="() => _waiting = null" />
+}
+
+@code {
+    private bool _isLoaded;
+    private bool _isCopied;
+    private string _language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    private string _fileName = "";
+    private IReadOnlyList<ConfigurationProblem> _labProblems = [];
+
+    /// <summary>Waits until the user agrees to replace the start.</summary>
+    private LabFile? _newLab;
+
+    /// <summary>The exercise that starts when the user agrees to end the current one.</summary>
+    private LabFile? _waiting;
+
+    /// <summary>The GUID of the exercise.</summary>
+    [Parameter]
+    public required string Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.LoadAsync();
+        // The user can leave the lab without the button that ends the preparation.
+        Session.FinishPreparing();
+        _isLoaded = true;
+    }
+
+    private static IEnumerable<DraftText> TextsOf(ExerciseDraft draft) =>
+        [draft.Title, draft.Task, .. draft.Steps, .. draft.Checks.Select(check => check.Text)];
+
+    private string StateOf(ExerciseDraft draft, string language)
+    {
+        var texts = TextsOf(draft).ToList();
+        var count = texts.Count(text => text.IsWrittenIn(language));
+        return count == 0 ? Texts["TextsEmpty"] : count == texts.Count ? Texts["TextsComplete"] : Texts["TextsWritten", count, texts.Count];
+    }
+
+    private string Describe(DraftProblem problem)
+    {
+        var text = problem.Kind switch
+        {
+            DraftProblemKind.NoTitle => Texts["MissingTitle"],
+            DraftProblemKind.NoTask => Texts["MissingTask"],
+            DraftProblemKind.NoChecks => Texts["MissingChecks"],
+            DraftProblemKind.NoCheckText => Texts["MissingCheckText"],
+            DraftProblemKind.NoDevice => Texts["MissingDevice"],
+            DraftProblemKind.NoSetting => Texts["MissingSetting"],
+            DraftProblemKind.WrongValue => Texts["MissingValue"],
+            _ => Texts["MissingOtherRadio"],
+        };
+        return problem.Check > 0 ? $"{Texts["CheckNumber", problem.Check]}: {text}" : text;
+    }
+
+    private static string ListOf(LabFile lab) => lab.Devices.Count == 0 ? "–" : string.Join(", ", lab.Devices.Select(device => device.Name));
+
+    private void Change(Action change)
+    {
+        change();
+        Library.Save();
+    }
+
+    private void Move(ExerciseDraft draft, int index, int steps) => Change(() =>
+        (draft.Steps[index], draft.Steps[index + steps]) = (draft.Steps[index + steps], draft.Steps[index]));
+
+    private async Task CopyIdAsync(ExerciseDraft draft)
+    {
+        try
+        {
+            await Js.InvokeVoidAsync("navigator.clipboard.writeText", draft.Id);
+            _isCopied = true;
+        }
+        catch (JSException)
+        {
+            // The browser doesn't allow it. The user can still select the text.
+        }
+    }
+
+    private void ChangeInLab(ExerciseDraft draft)
+    {
+        Session.Prepare(draft);
+        Navigation.NavigateTo("lab");
+    }
+
+    private void AskReplace(LabFile lab) => (_newLab, _labProblems) = (lab, []);
+
+    private void OpenLabFile(ConfigurationFile opened)
+    {
+        (var file, _labProblems) = LabFile.Read(opened.Json);
+        _fileName = opened.Name;
+        _newLab = file;
+    }
+
+    private Task SaveAsync(ExerciseDraft draft) =>
+        Files.DownloadAsync(LabSession.FileNameOf(draft.Title.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)), draft.ToFile()!.ToJson());
+
+    private void Try(ExerciseDraft draft)
+    {
+        var file = draft.ToFile()!;
+        // Trying the same exercise again loses only the teacher's own try.
+        if (Session.Lab.Exercise is { } current && current.Id != draft.Id)
+        {
+            _waiting = file;
+        }
+        else
+        {
+            Start(file);
+        }
+    }
+
+    private void Start(LabFile file)
+    {
+        Session.Start(file);
+        Navigation.NavigateTo("lab");
+    }
+}

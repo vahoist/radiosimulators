@@ -128,13 +128,14 @@ public class ExerciseTests
     [Fact]
     public void Every_sample_exercise_has_all_languages_and_starts_unsolved()
     {
-        foreach (var id in SampleExercises.Ids)
+        foreach (var name in SampleExercises.Names)
         {
-            var file = SampleExercises.Read(id);
+            var file = SampleExercises.Read(name);
             var exercise = file.Exercise!;
             var keys = file.Radios.Select(radio => radio.Key).Concat(file.Repeaters.Select(repeater => repeater.Key)).ToHashSet();
 
-            Assert.Equal(id, exercise.Id);
+            Assert.True(Guid.TryParse(exercise.Id, out _));
+            Assert.Equal(exercise.Id, SampleExercises.Find(exercise.Id)!.Exercise!.Id);
             Assert.All([exercise.Title, exercise.Task, .. exercise.Steps, .. exercise.Checks.Select(check => check.Text)],
                 text => Assert.Equal(3, text.Texts.Count));
             Assert.All(exercise.Checks.SelectMany(check => check.Devices), key => Assert.Contains(key, keys));
@@ -143,7 +144,29 @@ public class ExerciseTests
         }
     }
 
+    [Fact]
+    public void The_ticks_of_the_steps_are_in_the_file()
+    {
+        Start("color-code");
+        Lab.ToggleStep(1);
+        Lab.ToggleStep(3);
+        Lab.ToggleStep(1);
+
+        var exercise = LabFile.Read(LabFile.Of(Lab).ToJson()).File!.Exercise!;
+
+        Assert.Equal([3], exercise.StepsDone);
+        Assert.True(exercise.HasResults);
+    }
+
     [Theory]
+    [InlineData("\"color-code\"", "d2458ab6-0f7c-4b91-b3e8-58ca1f69e704")]
+    [InlineData("\"D2458AB6-0F7C-4B91-B3E8-58CA1F69E704\"", "d2458ab6-0f7c-4b91-b3e8-58ca1f69e704")]
+    [InlineData("\"my exercise\"", "my exercise")]
+    public void Older_ids_still_open(string id, string expected) =>
+        Assert.Equal(expected, LabFile.Read(JsonEditor.Change(FileOf("color-code"), "exercise.id", id)).File!.Exercise!.Id);
+
+    [Theory]
+    [InlineData("exercise.stepsDone", "[4]", "exercise.stepsDone", ProblemKind.OutOfRange)]
     [InlineData("exercise.checks", "[]", "exercise.checks", ProblemKind.Missing)]
     [InlineData("exercise.title", "{}", "exercise.title.en", ProblemKind.Missing)]
     [InlineData("exercise.checks[0].setting.path", "\"zones[0].colour\"", "exercise.checks[0].setting.path", ProblemKind.NotFound)]

@@ -1,81 +1,88 @@
-@* The exercise that the user works on, and the ones to choose from. *@
+@* The exercise that the student works on. On a narrow screen it is a bar at the bottom with the current step, which opens the rest. *@
 @inject FileStore Files
-
-@if (Lab.Exercise is { } exercise)
+@inject ExerciseLibrary Library
+@{
+    var current = ExerciseView.CurrentStep(Exercise);
+    var title = current >= 0 ? Texts["CurrentStepOf", current + 1, Exercise.Steps.Count] : Exercise.CompletedAt is not null ? Texts["ExerciseIsCompleted"] : Texts["LookAtChecks"];
+    var step = current >= 0 ? ExerciseView.In(Exercise.Steps[current]) : ExerciseView.In(Exercise.Title);
+}
+@if (_isOpen)
 {
-    <section class="exercise" aria-label="@Texts["Exercise"]">
-        <h2>@Texts["Exercise"]: @In(exercise.Title)</h2>
-        <ExerciseView Lab="Lab" Exercise="exercise" />
-        <p class="hint">@Texts["ExerciseFileHint"]</p>
-        <p class="situations">
-            <button type="button" @onclick="() => Files.DownloadAsync(Session.FileName, Session.CurrentJson)">@Texts["SaveLab"]</button>
-            @if (exercise.Id is { } id && SampleExercises.Ids.Contains(id))
+    <div class="guide-backdrop" @onclick="() => _isOpen = false"></div>
+}
+<aside class="guide @(Session.IsGuideHidden ? "guide-hidden" : "") @(_isOpen ? "guide-open" : "")" aria-label="@Texts["Exercise"]">
+    <button type="button" class="guide-bar" aria-expanded="@(_isOpen ? "true" : "false")" @onclick="() => _isOpen = !_isOpen">
+        <span><strong>@title</strong><span>@step</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="@(_isOpen ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6")" /></svg>
+    </button>
+    <header>
+        <h2>@ExerciseView.In(Exercise.Title)</h2>
+        <button type="button" class="quiet-button guide-toggle" aria-expanded="@(Session.IsGuideHidden ? "false" : "true")" @onclick="() => Session.IsGuideHidden = !Session.IsGuideHidden">
+            @(Session.IsGuideHidden ? Texts["Show"] : Texts["Hide"])
+        </button>
+    </header>
+    <p class="guide-current"><strong>@title.</strong> @(current >= 0 ? step : "")</p>
+    <div class="guide-body">
+        <div role="status">
+            @if (Exercise.CompletedAt is { } completedAt)
             {
-                <button type="button" @onclick="@(() => Ask(Texts["StartAgainQuestion"], () => Start(id)))">@Texts["StartAgain"]</button>
+                <p class="guide-completed"><strong>@Texts["ExerciseCompleted", ExerciseView.Time(completedAt)]</strong> @Texts["ExerciseFileHint"]</p>
             }
-            <button type="button" @onclick="@(() => Ask(Texts["EndExerciseQuestion"], Lab.EndExercise))">@Texts["EndExercise"]</button>
+        </div>
+        <ExerciseView Lab="Session.Lab" Exercise="Exercise" />
+        <p class="situations guide-actions">
+            <button type="button" class="main-button" @onclick="SaveAsync">@Texts["SaveResult"]</button>
+            @if (Session.CanStartAgain)
+            {
+                <button type="button" class="quiet-button" @onclick="() => _question = Question.StartAgain">@Texts["StartAgain"]</button>
+            }
+            @if (Library.Find(Exercise.Id) is { } draft)
+            {
+                <a class="quiet-button" href="@($"exercises/{draft.Id}")">@Texts["EditExercise"]</a>
+            }
+            <button type="button" class="quiet-button danger-button" @onclick="() => _question = Question.End">@Texts["EndExercise"]</button>
         </p>
-    </section>
-}
-else
+        <p class="hint">@(Session.KeepsOwnLab ? Texts["OwnLabWaits"] : "")</p>
+    </div>
+</aside>
+@if (_question is { } question)
 {
-    <details class="exercise-list">
-        <summary>@Texts["Exercises"]</summary>
-        <p>@Texts["ExercisesIntro"]</p>
-        <ul>
-            @foreach (var sample in _samples)
-            {
-                <li @key="sample.Id">
-                    <strong>@In(sample.Title)</strong>
-                    <p>@In(sample.Task)</p>
-                    <button type="button" aria-label="@Texts["StartExercise"]: @In(sample.Title)" @onclick="() => Ask(ReplaceQuestion, () => Start(sample.Id!))">@Texts["StartExercise"]</button>
-                </li>
-            }
-        </ul>
-        <p class="hint">@Texts["ExerciseFromTeacher"]</p>
-    </details>
-}
-@if (_question is not null)
-{
-    <div role="alert">
-        <p>@_question</p>
+    <Dialog Title="@(question == Question.End ? Texts["EndExerciseQuestion"] : Texts["StartAgainQuestion"])" OnClose="() => _question = null">
+        <p>@(question == Question.StartAgain ? Texts["StartAgainWarning"] : Session.KeepsOwnLab ? Texts["EndExerciseWarning"] : Texts["EndExerciseStays"])</p>
         <p class="situations">
-            <button type="button" @onclick="Agree">@Texts["Yes"]</button>
+            <button type="button" @onclick="Agree">@(question == Question.End ? Texts["EndExercise"] : Texts["StartAgain"])</button>
+            <button type="button" @onclick="SaveAsync">@Texts["SaveResult"]</button>
             <button type="button" @onclick="() => _question = null">@Texts["Cancel"]</button>
         </p>
-    </div>
+    </Dialog>
 }
 
 @code {
-    private readonly IReadOnlyList<Exercise> _samples = [.. SampleExercises.Ids.Select(id => SampleExercises.Read(id).Exercise!)];
-    private string? _question;
-    private Action? _action;
+    private enum Question { End, StartAgain }
+
+    /// <summary>Only for a narrow screen.</summary>
+    private bool _isOpen;
+    private Question? _question;
 
     [Parameter, EditorRequired]
     public required LabSession Session { get; set; }
 
-    private Lab Lab => Session.Lab;
+    [Parameter, EditorRequired]
+    public required Exercise Exercise { get; set; }
 
-    /// <summary>An empty lab has nothing to lose.</summary>
-    private string? ReplaceQuestion => Lab.Devices.Count == 0
-        ? null : Texts["StartExerciseQuestion", string.Join(", ", Lab.Devices.Select(device => device.Name))].Value;
-
-    private static string In(LocalizedText text) => text.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
-
-    private void Ask(string? question, Action action)
-    {
-        (_question, _action) = (question, action);
-        if (question is null)
-        {
-            action();
-        }
-    }
+    private Task SaveAsync() => Files.DownloadAsync(Session.FileName, Session.CurrentJson);
 
     private void Agree()
     {
+        var question = _question;
         _question = null;
-        _action!();
+        if (question == Question.End)
+        {
+            Session.EndExercise();
+        }
+        else
+        {
+            Session.StartAgain();
+        }
     }
-
-    private void Start(string id) => Lab.Open(SampleExercises.Read(id));
 }

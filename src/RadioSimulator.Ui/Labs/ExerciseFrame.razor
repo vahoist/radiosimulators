@@ -1,0 +1,16 @@
+@* Keeps the steps of the current exercise next to a page. Without an exercise, there is only the page. *@
+<div class="@(Session.Lab.Exercise is null ? "" : "with-guide")">
+    @if (Session.Lab.Exercise is { } exercise)
+    {
+        <ExercisePanel @key="exercise" Session="Session" Exercise="exercise" />
+    }
+    <div class="guide-page">@ChildContent</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required LabSession Session { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

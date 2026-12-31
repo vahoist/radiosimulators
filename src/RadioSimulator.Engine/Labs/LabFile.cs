@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using RadioSimulator.Engine.Configuration;
 using RadioSimulator.Engine.Models;
+using RadioSimulator.Engine.Programming;
 using RadioSimulator.Engine.Radios;
 using RadioSimulator.Engine.Repeaters;
 
@@ -29,6 +30,34 @@ public sealed record LabFile(IReadOnlyList<SavedRadio> Radios, IReadOnlyList<Sav
     {
         ["Group A"] = 446.05m, ["Everyone"] = 446.075m, ["Student 1"] = 446.125m, ["Student 2"] = 446.125m,
     };
+
+    /// <summary>All radios and repeaters, for texts and checks.</summary>
+    public IReadOnlyList<LabFileDevice> Devices =>
+    [
+        .. Radios.Select(radio => new LabFileDevice(radio.Key ?? "", radio.Codeplug.Configuration.General.RadioAlias, radio.Model.Name, radio.Model, SettingsForm.Of(radio.Model), radio.Codeplug.Json)),
+        .. Repeaters.Select(repeater => new LabFileDevice(repeater.Key ?? "", repeater.Name, repeater.Model.Name, null, SettingsForm.Repeater, repeater.Codeplug.Json)),
+    ];
+
+    /// <summary>The same devices with another exercise, or without one.</summary>
+    public LabFile With(Exercise? exercise) => this with { Exercise = exercise, RemovedDevices = [] };
+
+    /// <summary>Gives a key to every device that has none.</summary>
+    /// <param name="previous">A lab that this one replaces. A device with the same name gets the same key, so its checks go on.</param>
+    internal LabFile WithKeys(LabFile? previous)
+    {
+        var used = Devices.Select(device => device.Key).Where(key => key.Length > 0).ToHashSet();
+        return this with
+        {
+            Radios = [.. Radios.Select(radio => radio.Key is null ? radio with { Key = NewKey(radio.Codeplug.Configuration.General.RadioAlias, "radio") } : radio)],
+            Repeaters = [.. Repeaters.Select(repeater => repeater.Key is null ? repeater with { Key = NewKey(repeater.Name, "repeater") } : repeater)],
+        };
+
+        string NewKey(string name, string kind)
+        {
+            var known = previous?.Devices.Where(device => device.Name == name && (device.Model is null) == (kind == "repeater")).Select(device => device.Key) ?? [];
+            return known.Concat(Enumerable.Range(1, int.MaxValue).Select(number => $"{kind}-{number}")).First(used.Add);
+        }
+    }
 
     public static LabFile Of(Lab lab) => new(
         [.. lab.Devices.OfType<LabRadio>().Select(SavedRadio.Of)],
@@ -283,3 +312,7 @@ public sealed record SavedRadio(
 }
 
 public sealed record SavedRepeater(string Name, RepeaterModel Model, Position Position, bool IsOn, RepeaterCodeplug Codeplug, bool IsOnMap, string? Key = null);
+
+/// <param name="Model">Null for a repeater.</param>
+/// <param name="Json">The settings.</param>
+public sealed record LabFileDevice(string Key, string Name, string ModelName, RadioModel? Model, SettingsForm Form, string Json);

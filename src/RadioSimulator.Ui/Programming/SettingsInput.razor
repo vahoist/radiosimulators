@@ -1,6 +1,6 @@
 @* One field of the form, with its help and problems. *@
 @{
-    var id = $"field-{Field.Path.Replace('.', '-')}";
+    var id = Id;
     var text = Editor.TextOf(Item, Field);
 }
 <div class="setting @(Problems.Count > 0 ? "setting-wrong" : "")">
@@ -116,6 +116,12 @@
     [Parameter]
     public EventCallback OnChange { get; set; }
 
+    /// <summary>Makes the ID unique when a page has the same field more than once.</summary>
+    [Parameter]
+    public string IdPrefix { get; set; } = "field";
+
+    private string Id => $"{IdPrefix}-{Field.Path.Replace('.', '-')}";
+
     private string? Range
     {
         get
@@ -137,7 +143,7 @@
             ? all.Select(choice => choice.Value).ToList()
             : NamesOf(Editor.ValueOf(Item, Field)).ToList();
         return
-            @<fieldset aria-describedby="@($"field-{Field.Path}-help")">
+            @<fieldset aria-describedby="@($"{Id}-help")">
                 <legend>@Field.Label</legend>
                 @foreach (var (value, label) in all)
                 {

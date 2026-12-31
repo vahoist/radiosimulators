@@ -6,7 +6,7 @@ using RadioSimulator.Engine.Programming;
 namespace RadioSimulator.Engine.Labs;
 
 /// <summary>A task that a teacher gives with a lab. The lab checks by itself what the student has done. The format is in docs/lab-format.md.</summary>
-/// <param name="Id">The name of an exercise that comes with the simulator, or null.</param>
+/// <param name="Id">A GUID, or null in a file that a teacher wrote with a text editor.</param>
 /// <param name="Task">What is wrong or missing in the lab.</param>
 /// <param name="Steps">What the student does, in order. It can be empty.</param>
 public sealed record Exercise(
@@ -17,10 +17,27 @@ public sealed record Exercise(
     /// <summary>When every check was met for the first time, or null. Later changes don't take it back.</summary>
     public DateTimeOffset? CompletedAt { get; internal set; }
 
+    /// <summary>The numbers of the steps that the student has ticked, starting at 1. The lab doesn't check them.</summary>
+    public IReadOnlySet<int> StepsDone { get; private set; } = new SortedSet<int>();
+
+    /// <summary>The student has already worked on it.</summary>
+    public bool HasResults => CompletedAt is not null || StepsDone.Count > 0 || Checks.Any(check => check.IsMet);
+
+    internal void ToggleStep(int number)
+    {
+        var steps = new SortedSet<int>(StepsDone);
+        if (!steps.Remove(number))
+        {
+            steps.Add(number);
+        }
+        StepsDone = steps;
+    }
+
     internal static Exercise Read(FieldReader file)
     {
+        var id = file.OptionalText("id", MaxTextLength);
         var exercise = new Exercise(
-            file.OptionalText("id", MaxTextLength),
+            Guid.TryParse(id, out var guid) ? guid.ToString() : SampleExercises.IdOf(id) ?? id,
             file.Object("title", LocalizedText.Read),
             file.Object("task", LocalizedText.Read),
             file.Objects("steps", LocalizedText.Read),
@@ -30,6 +47,12 @@ public sealed record Exercise(
         {
             file.Report("checks", ProblemKind.Missing);
         }
+        var steps = file.Numbers("stepsDone");
+        if (steps.Any(step => step < 1 || step > exercise.Steps.Count || step % 1 != 0))
+        {
+            file.Report("stepsDone", ProblemKind.OutOfRange, 1, exercise.Steps.Count);
+        }
+        exercise.StepsDone = new SortedSet<int>(steps.Select(step => (int)Math.Clamp(step, 1, int.MaxValue)));
         return exercise;
     }
 
@@ -44,6 +67,10 @@ public sealed record Exercise(
         json["task"] = Task.ToJson();
         json["steps"] = new JsonArray([.. Steps.Select(step => step.ToJson())]);
         json["checks"] = new JsonArray([.. Checks.Select(check => check.ToJson())]);
+        if (StepsDone.Count > 0)
+        {
+            json["stepsDone"] = new JsonArray([.. StepsDone.Select(step => JsonValue.Create(step))]);
+        }
         WriteTime(json, "completedAt", CompletedAt);
         return json;
     }
@@ -88,11 +115,11 @@ public sealed record Exercise(
 public sealed record LocalizedText(IReadOnlyDictionary<string, string> Texts)
 {
     /// <summary>In this order, another language replaces a missing one.</summary>
-    private static readonly string[] Languages = ["en", "uk", "ru"];
+    public static IReadOnlyList<string> Languages { get; } = ["en", "uk", "ru"];
 
     /// <param name="language">A code of two letters.</param>
     public string In(string language) =>
-        Texts.GetValueOrDefault(language) ?? Languages.Select(other => Texts.GetValueOrDefault(other)).OfType<string>().First();
+        Texts.GetValueOrDefault(language) ?? Languages.Select(other => Texts.GetValueOrDefault(other)).OfType<string>().FirstOrDefault() ?? "";
 
     internal static LocalizedText Read(FieldReader file)
     {
@@ -133,7 +160,7 @@ public abstract record ExerciseCheck(LocalizedText Text)
 /// <summary>A device has a value in its settings now.</summary>
 /// <param name="Path">For example <c>zones[0].channels[0].colorCode</c>. <c>[]</c> stands for any item of a list.</param>
 /// <param name="Value">An object only has to have the same fields as this one, so an item can have more of them.</param>
-public sealed record SettingCheck(LocalizedText Text, string Device, string Path, JsonNode Value) : ExerciseCheck(Text)
+public sealed record SettingCheck(LocalizedText Text, string Device, string Path, JsonNode? Value) : ExerciseCheck(Text)
 {
     // The lab updates often, and the settings change seldom.
     private string? _checkedJson;
@@ -147,7 +174,7 @@ public sealed record SettingCheck(LocalizedText Text, string Device, string Path
         {
             file.Report("path", ProblemKind.NotFound, path);
         }
-        return new(text, file.Text("device", LabFile.MaxNameLength), path, JsonNode.Parse(file.NestedJson("value") ?? "0")!);
+        return new(text, file.Text("device", LabFile.MaxNameLength), path, JsonNode.Parse(file.NestedJson("value") ?? "0"));
     }
 
     internal override void Update(Lab lab, IReadOnlyList<LabCall> calls, DateTimeOffset now)
@@ -163,22 +190,26 @@ public sealed record SettingCheck(LocalizedText Text, string Device, string Path
             return;
         }
         _checkedJson = json;
-        IsMet = json is not null && SettingsPath.FindAll(LabFile.ParseConfiguration(json), Path)
-            .Any(found => Fits(found ?? form.DefaultOf(SettingsPath.PatternOf(Path)), Value));
+        IsMet = json is not null && IsMetBy(json, form);
     }
+
+    /// <param name="json">The settings of the device.</param>
+    internal bool IsMetBy(string json, SettingsForm form) => SettingsPath.FindAll(LabFile.ParseConfiguration(json), Path)
+        .Any(found => Fits(form, SettingsPath.PatternOf(Path), found, Value));
 
     internal override JsonObject ToJson() => new()
     {
         ["text"] = Text.ToJson(),
-        ["setting"] = new JsonObject { ["device"] = Device, ["path"] = Path, ["value"] = Value.DeepClone() },
+        ["setting"] = new JsonObject { ["device"] = Device, ["path"] = Path, ["value"] = Value?.DeepClone() },
     };
 
     private static bool IsKnown(string pattern) => new[] { SettingsForm.Radio, SettingsForm.HyteraRadio, SettingsForm.Repeater }
         .Any(form => form.Sets.Any(set => set.Path == pattern || set.Fields.Any(field => SettingsPath.Join(set.Path, field.Path) == pattern)));
 
-    private static bool Fits(JsonNode? found, JsonNode? expected) => expected is JsonObject fields
-        ? found is JsonObject item && fields.All(field => Fits(item[field.Key], field.Value))
-        : JsonNode.DeepEquals(found, expected);
+    /// <summary>A missing value counts as the one that the radio uses.</summary>
+    private static bool Fits(SettingsForm form, string pattern, JsonNode? found, JsonNode? expected) => expected is JsonObject fields
+        ? fields.All(field => Fits(form, SettingsPath.Join(pattern, field.Key), (found as JsonObject)?[field.Key], field.Value))
+        : JsonNode.DeepEquals(found ?? form.DefaultOf(pattern), expected);
 }
 
 /// <summary>A device has heard a call. It stays met after the call.</summary>
@@ -240,15 +271,28 @@ public sealed record CallCheck(LocalizedText Text, string From, string To, CallT
 /// <summary>The exercises that come with the simulator. Each one is a lab file.</summary>
 public static class SampleExercises
 {
-    public static IReadOnlyList<string> Ids { get; } = ["private-call", "color-code", "repeater"];
+    /// <summary>Their IDs, by the names of their files. Older results of students have the name in place of the ID.</summary>
+    private static readonly Dictionary<string, string> IdsByName = new()
+    {
+        ["private-call"] = "3f6c1a52-8b0e-4d17-9c44-e2a75d0b61f8",
+        ["color-code"] = "d2458ab6-0f7c-4b91-b3e8-58ca1f69e704",
+        ["repeater"] = "7ae30d8c-946b-4c25-90f1-ab37e2d5168f",
+    };
+
+    public static IReadOnlyList<string> Names { get; } = [.. IdsByName.Keys];
 
     /// <summary>Reads the file again each time, so an exercise always starts without results.</summary>
-    public static LabFile Read(string id)
+    public static LabFile Read(string name)
     {
-        using var stream = typeof(SampleExercises).Assembly.GetManifestResourceStream($"Exercises/{id}.json")
-            ?? throw new ArgumentException($"There is no exercise named {id}.", nameof(id));
+        using var stream = typeof(SampleExercises).Assembly.GetManifestResourceStream($"Exercises/{name}.json")
+            ?? throw new ArgumentException($"There is no exercise named {name}.", nameof(name));
         using var reader = new StreamReader(stream);
         var (file, problems) = LabFile.Read(reader.ReadToEnd());
-        return file ?? throw new InvalidDataException($"{id}: {problems[0].Path} {problems[0].Kind}");
+        return file ?? throw new InvalidDataException($"{name}: {problems[0].Path} {problems[0].Kind}");
     }
+
+    /// <summary>The exercise with this ID, or null when it is from a teacher.</summary>
+    public static LabFile? Find(string? id) => IdsByName.FirstOrDefault(item => item.Value == id).Key is { } name ? Read(name) : null;
+
+    internal static string? IdOf(string? name) => name is null ? null : IdsByName.GetValueOrDefault(name);
 }

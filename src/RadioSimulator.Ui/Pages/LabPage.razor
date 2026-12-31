@@ -7,146 +7,158 @@
 <PageTitle>@Texts["Lab"]</PageTitle>
 
 <h1>@Texts["Lab"]</h1>
-<p>@Texts["LabIntro"]</p>
+<p>@(Lab.Exercise is null ? Texts["LabIntro"] : Texts["LabHasExercise"])</p>
 
 @if (!_isLoaded)
 {
     return;
 }
 
-@if (Session.RemovedDevices.Count > 0)
-{
-    <div role="alert">
-        <p>@Texts["OpensWithoutDevices", string.Join(", ", Session.RemovedDevices)]</p>
-        <p><button type="button" @onclick="Session.ForgetRemoved">OK</button></p>
-    </div>
-}
-<DevicePicker Lab="Lab" OnAdd="() => _isAdding = true" OnProgram="ProgramAsync" />
-@if (_isAdding)
-{
-    <AddDeviceDialog OnAdd="AddDevice" OnProgram="ProgramNewAsync" OnClose="() => _isAdding = false" />
-}
-@if (_removing is { } removing)
-{
-    <RemoveDeviceDialog Lab="Lab" Device="removing" OnClose="() => _removing = null" />
-}
-<div role="status">
-    @if (_message is not null)
+<ExerciseFrame Session="Session">
+    @if (Session.RemovedDevices.Count > 0)
     {
-        <p class="message">@_message</p>
+        <div role="alert">
+            <p>@Texts["OpensWithoutDevices", string.Join(", ", Session.RemovedDevices)]</p>
+            <p><button type="button" @onclick="Session.ForgetRemoved">OK</button></p>
+        </div>
     }
-</div>
-<ExercisePanel Session="Session" />
-
-@if (Session.Selected is not { } selected)
-{
-    <p>@Texts["LabIsEmpty"]</p>
-    <LabFileBox Session="Session" />
-    return;
-}
-
-<div class="radio-picker" role="group" aria-label="@Texts["Stations"]">
-    @foreach (var station in Lab.Stations)
+    @if (Session.Prepared is { } prepared)
     {
-        <span class="radio-pick" @key="station">
-            <button type="button" class="@(station is LabRadio ? "" : "pick-repeater")"
-                    aria-pressed="@(station == selected ? "true" : "false")" @onclick="() => Select(station)">
-                @station.Name
-            </button>
-            <SettingsButton Station="station" OnOpen="ProgramAsync" />
-        </span>
+        <div class="message preparing">
+            <p><strong>@Texts["PreparingLab", ExerciseView.In(prepared.ToExercise().Title) is { Length: > 0 } title ? title : Texts["ExerciseWithoutTitle"]]</strong> @Texts["PreparingLabHint"]</p>
+            <a class="main-button" href="@($"exercises/{prepared.Id}")">@Texts["BackToExercise"]</a>
+        </div>
     }
-</div>
-
-<div class="radio-cards">
-    @foreach (var radio in Lab.Radios)
+    else if (Lab.Exercise is null)
     {
-        <section @key="radio" class="radio-card @(radio == selected ? "radio-card-selected" : "")" aria-label="@radio.Name"
-                 @onpointerdown="() => Select(radio)" @onfocusin="() => Select(radio)">
-            <header>
-                <h2>@radio.Alias</h2>
-                <span>@radio.Radio.Model.Name</span>
-                <SettingsButton Station="radio" OnOpen="ProgramAsync" />
-                <p class="radio-id">ID @radio.RadioId</p>
-            </header>
-            <RadioControls Radio="radio.Radio" IsInLab="true" />
-            <KeepTalking Radio="radio.Radio" />
-            <p class="result">
-                @if (Lab.LastCall is { IsActive: true } call && call.Caller == radio)
-                {
-                    <span class="badge badge-talking">@Texts["Talking"]</span>
-                    @Texts.Describe(call)
-                }
-                else if (radio.Radio.TransmitBlock is not null)
-                {
-                    <TransmitProblem Lab="Lab" Radio="radio" />
-                }
-                else if (Lab.ResultOf(radio) is ({ } heard, { Reception: var reception }))
-                {
-                    <ResultBadge Reception="reception" />
-                    @Texts.Reason(heard, reception)
-                    @(heard.IsRecalculated ? $" ({Texts["Recalculated"]})" : "")
-                }
-            </p>
-        </section>
+        <p><a href="exercises">@Texts["ExercisesForLab"]</a></p>
     }
-    @foreach (var device in Lab.Repeaters)
+    <DevicePicker Lab="Lab" OnAdd="() => _isAdding = true" OnProgram="ProgramAsync" />
+    @if (_isAdding)
     {
-        <RepeaterCard @key="device" Lab="Lab" Repeater="device" IsSelected="device == selected" OnSelect="() => Select(device)" OnProgram="ProgramAsync" />
+        <AddDeviceDialog OnAdd="AddDevice" OnProgram="ProgramNewAsync" OnClose="() => _isAdding = false" />
     }
-</div>
-@if (selected is LabRadio { Radio: var talking })
-{
-    <TalkShortcut @key="talking" Radio="talking" />
-}
-
-<div class="lab-columns map-columns">
-    <section class="map-section">
-        <h2>@Texts["Map"]</h2>
-        <LabMap Lab="Lab" @bind-View="Session.MapView" Selected="selected" OnSelect="Select" />
-        @if (selected is LabRadio { Radio: var caller })
+    @if (_removing is { } removing)
+    {
+        <RemoveDeviceDialog Lab="Lab" Device="removing" OnClose="() => _removing = null" />
+    }
+    <div role="status">
+        @if (_message is not null)
         {
-            @* The radios are too tall to see their PTT and the map at once. *@
-            <HoldButton @key="caller" Radio="caller" Control="ControlKind.Ptt" Class="hold-talk">@Texts["TalkFrom", selected.Name]</HoldButton>
+            <p class="message">@_message</p>
         }
-    </section>
-    <section>
-        <h2>@Texts["LastCall"]</h2>
-        <LastCall Call="Lab.LastCall" />
-    </section>
-</div>
-
-@if (selected is LabRepeater repeater)
-{
-    <RepeaterPanel @key="repeater" Lab="Lab" Repeater="repeater" OnProgram="() => ProgramAsync(repeater)" OnRemove="() => _removing = repeater" />
-}
-else if (selected is LabRadio current)
-{
-    <h2>@Texts["SelectedRadio", current.Name]</h2>
-    <div class="lab-columns">
-        <div class="info-column">
-            <RadioPanel Radio="current.Radio" IsInLab="true" />
-        </div>
-        <div class="info-column">
-            <section>
-                <BatterySelect Radio="current.Radio" />
-                <p class="situations"><button type="button" @onclick="() => _removing = current">@Texts["RemoveRadio"]</button></p>
-            </section>
-            <section>
-                <h3>@Texts["Settings"]</h3>
-                <p><button type="button" @onclick="() => ProgramAsync(current)">@Texts["ProgramThis", current.Name]</button></p>
-                <p>@Texts["LoadSettings"]</p>
-                <CodeplugInput @key="current" Model="current.Radio.Model" OnRead="file => Lab.Program(current, file.Codeplug)" />
-                <details>
-                    <summary>@Texts["ProgrammedChannels"]</summary>
-                    <ChannelTable Configuration="current.Radio.Configuration" />
-                </details>
-            </section>
-        </div>
     </div>
-}
 
-<LabFileBox Session="Session" />
+    @if (Session.Selected is not { } selected)
+    {
+        <p>@Texts["LabIsEmpty"]</p>
+        <LabFileBox Session="Session" />
+        return;
+    }
+
+    <div class="radio-picker" role="group" aria-label="@Texts["Stations"]">
+        @foreach (var station in Lab.Stations)
+        {
+            <span class="radio-pick" @key="station">
+                <button type="button" class="@(station is LabRadio ? "" : "pick-repeater")"
+                        aria-pressed="@(station == selected ? "true" : "false")" @onclick="() => Select(station)">
+                    @station.Name
+                </button>
+                <SettingsButton Station="station" OnOpen="ProgramAsync" />
+            </span>
+        }
+    </div>
+
+    <div class="radio-cards">
+        @foreach (var radio in Lab.Radios)
+        {
+            <section @key="radio" class="radio-card @(radio == selected ? "radio-card-selected" : "")" aria-label="@radio.Name"
+                     @onpointerdown="() => Select(radio)" @onfocusin="() => Select(radio)">
+                <header>
+                    <h2>@radio.Alias</h2>
+                    <span>@radio.Radio.Model.Name</span>
+                    <SettingsButton Station="radio" OnOpen="ProgramAsync" />
+                    <p class="radio-id">ID @radio.RadioId</p>
+                </header>
+                <RadioControls Radio="radio.Radio" IsInLab="true" />
+                <KeepTalking Radio="radio.Radio" />
+                <p class="result">
+                    @if (Lab.LastCall is { IsActive: true } call && call.Caller == radio)
+                    {
+                        <span class="badge badge-talking">@Texts["Talking"]</span>
+                        @Texts.Describe(call)
+                    }
+                    else if (radio.Radio.TransmitBlock is not null)
+                    {
+                        <TransmitProblem Lab="Lab" Radio="radio" />
+                    }
+                    else if (Lab.ResultOf(radio) is ({ } heard, { Reception: var reception }))
+                    {
+                        <ResultBadge Reception="reception" />
+                        @Texts.Reason(heard, reception)
+                        @(heard.IsRecalculated ? $" ({Texts["Recalculated"]})" : "")
+                    }
+                </p>
+            </section>
+        }
+        @foreach (var device in Lab.Repeaters)
+        {
+            <RepeaterCard @key="device" Lab="Lab" Repeater="device" IsSelected="device == selected" OnSelect="() => Select(device)" OnProgram="ProgramAsync" />
+        }
+    </div>
+    @if (selected is LabRadio { Radio: var talking })
+    {
+        <TalkShortcut @key="talking" Radio="talking" />
+    }
+
+    <div class="lab-columns map-columns">
+        <section class="map-section">
+            <h2>@Texts["Map"]</h2>
+            <LabMap Lab="Lab" @bind-View="Session.MapView" Selected="selected" OnSelect="Select" />
+            @if (selected is LabRadio { Radio: var caller })
+            {
+                @* The radios are too tall to see their PTT and the map at once. *@
+                <HoldButton @key="caller" Radio="caller" Control="ControlKind.Ptt" Class="hold-talk">@Texts["TalkFrom", selected.Name]</HoldButton>
+            }
+        </section>
+        <section>
+            <h2>@Texts["LastCall"]</h2>
+            <LastCall Call="Lab.LastCall" />
+        </section>
+    </div>
+
+    @if (selected is LabRepeater repeater)
+    {
+        <RepeaterPanel @key="repeater" Lab="Lab" Repeater="repeater" OnProgram="() => ProgramAsync(repeater)" OnRemove="() => _removing = repeater" />
+    }
+    else if (selected is LabRadio current)
+    {
+        <h2>@Texts["SelectedRadio", current.Name]</h2>
+        <div class="lab-columns">
+            <div class="info-column">
+                <RadioPanel Radio="current.Radio" IsInLab="true" />
+            </div>
+            <div class="info-column">
+                <section>
+                    <BatterySelect Radio="current.Radio" />
+                    <p class="situations"><button type="button" @onclick="() => _removing = current">@Texts["RemoveRadio"]</button></p>
+                </section>
+                <section>
+                    <h3>@Texts["Settings"]</h3>
+                    <p><button type="button" @onclick="() => ProgramAsync(current)">@Texts["ProgramThis", current.Name]</button></p>
+                    <p>@Texts["LoadSettings"]</p>
+                    <CodeplugInput @key="current" Model="current.Radio.Model" OnRead="file => Lab.Program(current, file.Codeplug)" />
+                    <details>
+                        <summary>@Texts["ProgrammedChannels"]</summary>
+                        <ChannelTable Configuration="current.Radio.Configuration" />
+                    </details>
+                </section>
+            </div>
+        </div>
+    }
+
+    <LabFileBox Session="Session" />
+</ExerciseFrame>
 
 @code {
     private bool _isAdding;

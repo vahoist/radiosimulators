@@ -1,0 +1,41 @@
+@* One text of an exercise, in the language that the teacher writes now. Another language shows as a hint while it is empty. *@
+@if (Rows == 1)
+{
+    <input id="@Id" value="@Text[Language]" maxlength="@MaxLength" lang="@Language" placeholder="@Other" aria-label="@Label" autocomplete="off" @oninput="ChangeAsync" />
+}
+else
+{
+    <textarea id="@Id" rows="@Rows" value="@Text[Language]" maxlength="@MaxLength" lang="@Language" placeholder="@Other" aria-label="@Label" @oninput="ChangeAsync"></textarea>
+}
+
+@code {
+    private const int MaxLength = 2000;
+
+    [Parameter, EditorRequired]
+    public required DraftText Text { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Language { get; set; }
+
+    /// <summary>For a label next to it.</summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>For a field without a visible label.</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public int Rows { get; set; } = 1;
+
+    [Parameter]
+    public EventCallback OnChange { get; set; }
+
+    private string? Other => Text.IsWrittenIn(Language) ? null : Text.In(Language);
+
+    private Task ChangeAsync(ChangeEventArgs change)
+    {
+        Text[Language] = (string?)change.Value ?? "";
+        return OnChange.InvokeAsync();
+    }
+}
