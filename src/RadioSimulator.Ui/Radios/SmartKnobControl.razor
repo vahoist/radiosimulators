@@ -9,6 +9,10 @@
     <button type="button" aria-label="@Texts["TurnUp", Texts.SmartKnob(Radio.Model)]" @onclick="() => Radio.TurnSmartKnob(1)">+</button>
 </div>
 @ChildContent
+@if (Radio.State == RadioState.Off)
+{
+    <p class="hint">@Texts.SwitchOnHint(Radio.Model)</p>
+}
 <HoldButton Radio="Radio" Control="ControlKind.SmartKnob" Class="press-knob"
             IsPressed="@(Radio.Model.SmartKnob is null ? Radio.IsSmartKnobPressed : null)">@Texts.SmartKnobPress(Radio.Model)</HoldButton>
 

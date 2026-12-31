@@ -27,7 +27,7 @@
         }
     </svg>
     <div class="knob-grip" style="width: @GripWidth; --turn: @(Clicks * ClickPixels)px"></div>
-    <PartNumber Model="Radio.Model" Part="RadioParts.PartOf(Control)" Class="part-knob" />
+    <PartNumber Model="Radio.Model" Part="RadioParts.PartOf(Control)" Class="@(Control == ControlKind.SmartKnob ? "part-smart-knob" : "part-knob")" />
 </div>
 
 @code {

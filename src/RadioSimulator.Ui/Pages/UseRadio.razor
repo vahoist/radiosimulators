@@ -93,6 +93,11 @@
         RemoveRadio();
         _fileName = fileName;
         _radio = new Radio(_model!, codeplug.Configuration, Clock);
+        if (_model!.PowerKey is not null)
+        {
+            // Its knob does nothing while the radio is off. The lab also starts with the radio on.
+            _radio.SwitchOn(Radio.MaxVolume / 2);
+        }
         _radio.Changed += OnChanged;
     }
 
