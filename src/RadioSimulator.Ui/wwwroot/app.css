@@ -1445,9 +1445,34 @@ td {
     font-size: 1.125rem;
 }
 
-/* The controls of all cards stand in one line, although the drawings differ in height. */
+/* The controls of all cards stand in one line. */
 .radio-card .faceplate {
     margin-top: auto;
+    /* There are no numbers next to the drawing here. */
+    max-width: 100%;
+}
+
+/* The cases of all portable radios have the same height, so they start and end in one line. A case takes 194 units of the
+   drawing less than the antenna and the case together, and every drawing is 280 units wide. */
+.radio-card .faceplate:not(.mobile-faceplate) {
+    width: calc(29.5rem * 280 / (var(--drawing-height) - 194));
+}
+
+/* The keys of the narrow drawings are smaller than on the page of one radio. */
+.radio-card .faceplate:not(.mobile-faceplate) .number-key {
+    gap: 0.1875rem;
+}
+
+.radio-card .faceplate:not(.mobile-faceplate) .keypad .hold:has(.handset) {
+    gap: 0.125rem;
+}
+
+.radio-card .faceplate:not(.mobile-faceplate) .keypad .handset {
+    width: 0.9rem;
+}
+
+.radio-card .faceplate:not(.mobile-faceplate) .keypad .power-sign {
+    width: 0.7rem;
 }
 
 .result {
