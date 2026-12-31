@@ -9,7 +9,13 @@
 <footer>
     <p><a href="about">@Texts["About"]</a></p>
     <p>@Texts["Disclaimer"]</p>
-    <p>@Texts["EngineVersion", EngineInfo.Version]</p>
+    <p>
+        @($"{Texts["Version", BuildInfo.Current.Version]} ")
+        @if (BuildInfo.Current.Commit is { } commit)
+        {
+            <a href="@ProjectLinks.Commit(commit)" target="_blank" rel="noopener">@commit[..7]</a>
+        }
+    </p>
 </footer>
 
 @* The web app's update.js shows this notice. *@

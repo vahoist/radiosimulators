@@ -47,3 +47,8 @@ body:
     attributes:
       label: "Откуда вы это знаете?"
       description: "Например, из собственной радиостанции или со страницы руководства."
+  - type: input
+    id: version
+    attributes:
+      label: "Версия симулятора"
+      description: "Она есть внизу каждой страницы."

@@ -47,3 +47,8 @@ body:
     attributes:
       label: "How do you know?"
       description: "For example, your own radio, or the page of the user guide."
+  - type: input
+    id: version
+    attributes:
+      label: "Version of the simulator"
+      description: "It is at the bottom of every page."

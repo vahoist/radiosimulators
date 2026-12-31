@@ -50,6 +50,8 @@ See [how to help](CONTRIBUTING.md). The About page links to the GitHub issue for
 
 Every push to `main` is tested and published to GitHub Pages at https://radiosimulators.vhst.win. The app also works offline after the first visit, and can be installed from the browser. When there is internet, it downloads a new version in the background and asks before it switches to it. The browser allows this only on the `https` address.
 
+Every build has its own version, such as `0.1.57`, at the bottom of each page, with a link to its commit. The last part is the number of the workflow run. A repeated run adds its attempt: `0.1.57.2`. A local build shows `0.1.0-local`.
+
 ## Projects
 
 | Folder | What it holds |

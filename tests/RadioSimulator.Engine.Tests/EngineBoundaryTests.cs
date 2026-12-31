@@ -7,7 +7,7 @@ public class EngineBoundaryTests
     {
         string[] userInterfacePrefixes = ["Microsoft.AspNetCore", "Microsoft.JSInterop", "RadioSimulator.Ui"];
 
-        var references = typeof(EngineInfo).Assembly
+        var references = typeof(BuildInfo).Assembly
             .GetReferencedAssemblies()
             .Select(reference => reference.Name!);
 
