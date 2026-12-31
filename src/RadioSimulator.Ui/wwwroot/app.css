@@ -582,6 +582,12 @@ td {
     display: none;
 }
 
+/* The number fills the place between the arrow keys, so the keys after it need it also when it doesn't show. */
+.drawing-without-numbers .hm785-keys .part-arrows {
+    display: inline-grid;
+    visibility: hidden;
+}
+
 .numbers-switch {
     align-self: flex-start;
     min-height: 2.75rem;
@@ -668,6 +674,12 @@ td {
 .faceplate .part-knob {
     bottom: 0.25rem;
     left: calc(50% - 0.5625rem);
+}
+
+/* A Smart Knob shows with its ridges that it is pressed, so the number stands next to it. */
+.faceplate .part-smart-knob {
+    right: calc(100% - 0.125rem);
+    bottom: 0.25rem;
 }
 
 .faceplate .part-arrows {
@@ -1074,6 +1086,10 @@ td {
     color: #fff;
     background: #15191c;
     font: 600 0.7rem/1 system-ui, sans-serif;
+}
+
+.mobile-keys .hold svg {
+    margin: 0 auto;
 }
 
 .mobile-keys .hold:hover {
@@ -2511,7 +2527,7 @@ td {
     white-space: pre-line;
 }
 
-.radio-card .channel-line {
+.channel-line {
     margin: 0;
     overflow-wrap: anywhere;
 }

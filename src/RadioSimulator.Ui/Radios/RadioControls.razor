@@ -27,7 +27,10 @@
                          Text="@(Radio.Volume == 0 ? Texts["LightOff"] : Radio.Volume.ToString())" OnTurn="click => Radio.TurnVolumeKnob(Radio.Volume + click)" />
             <KnobControl Label="@Texts["ChannelKnob"]" Value="Radio.ChannelPosition" Min="1" Max="Radio.KnobPositions" IsEndless="Radio.IsChannelKnobEndless"
                          Text="@Radio.ChannelPosition.ToString()" OnTurn="Radio.TurnChannelKnobBy" />
-            @ChannelLine
+            @if (IsInLab)
+            {
+                @ChannelLine
+            }
         }
         @if (IsInLab)
         {
@@ -48,20 +51,18 @@
 
     /// <summary>
     /// The lab has no table of the buttons. So the drawing has no numbers, and hints say what a button does. Several radios
-    /// stand next to each other there, so each one also names its channel. It never changes for a drawing.
+    /// stand next to each other there, so each one also names its channel. The page of one radio does that only under a Smart
+    /// Knob, which doesn't show if it changes the volume or the channel. It never changes for a drawing.
     /// </summary>
     [Parameter]
     public bool IsInLab { get; set; }
 
     /// <summary>The channel that the knob has selected. The same number exists in every zone, so the zone has its name here too.</summary>
     private RenderFragment ChannelLine => @<text>
-        @if (IsInLab)
-        {
-            <p class="channel-line">
-                <strong>@Radio.ChannelPosition · @(Radio.Channel?.Name ?? Texts["PositionWithoutChannel"])</strong>
-                <span>@Texts["Zone"]: @Radio.Zone.Name</span>
-            </p>
-        }
+        <p class="channel-line">
+            <strong>@Radio.ChannelPosition · @(Radio.Channel?.Name ?? Texts["PositionWithoutChannel"])</strong>
+            <span>@Texts["Zone"]: @Radio.Zone.Name</span>
+        </p>
     </text>;
 
     protected override void OnInitialized() => _hints = IsInLab ? new(Texts) : null;
