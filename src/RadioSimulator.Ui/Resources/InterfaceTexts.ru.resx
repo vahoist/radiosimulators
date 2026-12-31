@@ -30,8 +30,8 @@
   <data name="Disclaimer" xml:space="preserve">
     <value>Это независимый учебный инструмент. Он не связан с Motorola Solutions или Hytera Communications, не одобрен и не спонсируется ими. Motorola, MOTOTRBO и Hytera являются товарными знаками соответствующих владельцев.</value>
   </data>
-  <data name="EngineVersion" xml:space="preserve">
-    <value>Версия движка {0}</value>
+  <data name="Version" xml:space="preserve">
+    <value>Версия {0}</value>
   </data>
   <data name="UpdateReady" xml:space="preserve">
     <value>Доступна новая версия.</value>
