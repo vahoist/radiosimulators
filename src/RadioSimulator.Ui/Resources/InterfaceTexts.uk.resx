@@ -756,8 +756,14 @@
   <data name="RemoveRadio" xml:space="preserve">
     <value>Вилучити цю радіостанцію</value>
   </data>
-  <data name="RemoveRadioQuestion" xml:space="preserve">
-    <value>Вилучити «{0}»? Її налаштування буде втрачено.</value>
+  <data name="RemoveDeviceQuestion" xml:space="preserve">
+    <value>Вилучити «{0}»?</value>
+  </data>
+  <data name="RemoveDeviceWarning" xml:space="preserve">
+    <value>Налаштування цього пристрою буде втрачено. Щоб зберегти їх, спершу збережіть лабораторію у файл.</value>
+  </data>
+  <data name="RemoveDeviceExercise" xml:space="preserve">
+    <value>Цей пристрій потрібен для поточної вправи. Без нього ви не зможете її виконати.</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Вилучити</value>
@@ -1682,6 +1688,9 @@
   </data>
   <data name="AboutDevicesAdd" xml:space="preserve">
     <value>«Додати новий пристрій» відкриває список підтримуваних моделей. Виберіть типові налаштування, щоб пристрій одразу з’явився на карті, або спершу запрограмуйте його.</value>
+  </data>
+  <data name="AboutDevicesRemove" xml:space="preserve">
+    <value>Кошик назавжди вилучає пристрій, навіть якщо його немає на карті.</value>
   </data>
   <data name="AboutDevicesSettings" xml:space="preserve">
     <value>Кнопка з повзунками біля кожного пристрою відкриває його налаштування на сторінці програмування. Натисніть там Write, щоб записати зміни в пристрій.</value>

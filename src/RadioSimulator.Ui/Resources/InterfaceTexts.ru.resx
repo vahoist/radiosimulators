@@ -756,8 +756,14 @@
   <data name="RemoveRadio" xml:space="preserve">
     <value>Удалить эту радиостанцию</value>
   </data>
-  <data name="RemoveRadioQuestion" xml:space="preserve">
-    <value>Удалить «{0}»? Её настройки будут потеряны.</value>
+  <data name="RemoveDeviceQuestion" xml:space="preserve">
+    <value>Удалить «{0}»?</value>
+  </data>
+  <data name="RemoveDeviceWarning" xml:space="preserve">
+    <value>Настройки этого устройства будут потеряны. Чтобы сохранить их, сначала сохраните лабораторию в файл.</value>
+  </data>
+  <data name="RemoveDeviceExercise" xml:space="preserve">
+    <value>Это устройство нужно для текущего упражнения. Без него вы не сможете его выполнить.</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Удалить</value>
@@ -1682,6 +1688,9 @@
   </data>
   <data name="AboutDevicesAdd" xml:space="preserve">
     <value>«Добавить новое устройство» открывает список поддерживаемых моделей. Выберите настройки по умолчанию, чтобы устройство сразу появилось на карте, или сначала запрограммируйте его.</value>
+  </data>
+  <data name="AboutDevicesRemove" xml:space="preserve">
+    <value>Корзина навсегда удаляет устройство, даже если его нет на карте.</value>
   </data>
   <data name="AboutDevicesSettings" xml:space="preserve">
     <value>Кнопка с ползунками рядом с каждым устройством открывает его настройки на странице программирования. Нажмите там Write, чтобы записать изменения в устройство.</value>

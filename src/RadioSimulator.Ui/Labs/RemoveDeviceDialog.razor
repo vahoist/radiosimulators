@@ -1,0 +1,30 @@
+@* Asks before a device leaves the lab for good. *@
+<Dialog Title="@Texts["RemoveDeviceQuestion", Device.Name]" OnClose="OnClose">
+    <p>@Texts["RemoveDeviceWarning"]</p>
+    @if (Device.Key is { } key && Lab.Exercise is { } exercise && exercise.Checks.Any(check => check.Devices.Contains(key)))
+    {
+        <p>@Texts["RemoveDeviceExercise"]</p>
+    }
+    <p class="situations">
+        <button type="button" @onclick="RemoveAsync">@Texts["Remove"]</button>
+        <button type="button" @onclick="OnClose">@Texts["Cancel"]</button>
+    </p>
+</Dialog>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Lab Lab { get; set; }
+
+    [Parameter, EditorRequired]
+    public required ILabStation Device { get; set; }
+
+    /// <summary>The user has answered.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private Task RemoveAsync()
+    {
+        Lab.Remove(Device);
+        return OnClose.InvokeAsync();
+    }
+}
