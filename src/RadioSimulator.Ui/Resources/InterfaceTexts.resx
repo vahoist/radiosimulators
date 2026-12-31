@@ -1176,6 +1176,12 @@
   <data name="ReadDone" xml:space="preserve">
     <value>Read from {0}.</value>
   </data>
+  <data name="ReadReminder" xml:space="preserve">
+    <value>You chose {0}. Press Read to open its settings.</value>
+  </data>
+  <data name="ReadReminderOther" xml:space="preserve">
+    <value>The settings below are still from {0}, and Write saves them there.</value>
+  </data>
   <data name="WriteDone" xml:space="preserve">
     <value>Written to {0}. It restarts.</value>
   </data>

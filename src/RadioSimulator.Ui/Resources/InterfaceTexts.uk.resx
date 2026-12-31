@@ -1176,6 +1176,12 @@
   <data name="ReadDone" xml:space="preserve">
     <value>Зчитано з «{0}».</value>
   </data>
+  <data name="ReadReminder" xml:space="preserve">
+    <value>Ви вибрали «{0}». Натисніть Read, щоб відкрити налаштування цього пристрою.</value>
+  </data>
+  <data name="ReadReminderOther" xml:space="preserve">
+    <value>Нижче досі налаштування з «{0}», і Write запише їх туди.</value>
+  </data>
   <data name="WriteDone" xml:space="preserve">
     <value>Записано в «{0}». Пристрій перезапускається.</value>
   </data>

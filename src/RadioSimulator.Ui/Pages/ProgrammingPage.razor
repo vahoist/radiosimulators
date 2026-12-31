@@ -25,7 +25,7 @@
 <div class="toolbar action-bar">
     <label>
         @Texts["Device"]
-        <select @bind="_deviceId">
+        <select @bind="_deviceId" @bind:after="DeviceChosen">
             @foreach (var station in Labs.Lab.Devices)
             {
                 <option value="@station.Id">@station.Name (@ProgrammingSession.ModelOf(station))</option>
@@ -56,6 +56,16 @@
     @if (_message is not null)
     {
         <p class="message">@_message</p>
+    }
+    @if (_isReadAdvised && Device is { } chosen && chosen != Session.Source)
+    {
+        <p class="message">
+            @Texts["ReadReminder", chosen.Name]
+            @if (Session.Source is { } open)
+            {
+                @($" {Texts["ReadReminderOther", open.Name]}")
+            }
+        </p>
     }
 </div>
 @if (_replace is not null)
@@ -170,6 +180,9 @@
     private int _deviceId;
     private string _newModel = ProgrammingSession.Models[0];
     private string? _message;
+
+    /// <summary>The user has chosen another device, and nothing has been opened since then.</summary>
+    private bool _isReadAdvised;
     private string _rejectedFileName = "";
     private IReadOnlyList<ConfigurationProblem> _fileProblems = [];
 
@@ -253,6 +266,12 @@
         return $"{set.Name}{(set.IsList ? $", {editor.NameOf(item)}" : "")}{(field is null ? "" : $": {field.LabelFor(Session.RadioModel)}")}";
     }
 
+    private void DeviceChosen()
+    {
+        _message = null;
+        _isReadAdvised = true;
+    }
+
     private void Replace(Action action)
     {
         _message = null;
@@ -264,6 +283,7 @@
         }
         else
         {
+            _isReadAdvised = false;
             action();
         }
     }
@@ -272,6 +292,7 @@
     {
         var action = _replace!;
         _replace = null;
+        _isReadAdvised = false;
         action();
     }
 
