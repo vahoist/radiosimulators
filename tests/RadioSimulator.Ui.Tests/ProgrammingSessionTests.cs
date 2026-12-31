@@ -175,7 +175,7 @@ public class ProgrammingSessionTests
     private async Task<(ProgrammingSession Session, LabSession Labs)> StartAsync()
     {
         var files = new FileStore(_browser);
-        var labs = new LabSession(_clock, files, TestTexts.Localizer);
+        var labs = new LabSession(_clock, files, TestTexts.Localizer, new(files, _clock));
         var session = new ProgrammingSession(labs, files, _clock);
         await session.LoadAsync();
         await PassAsync(3);

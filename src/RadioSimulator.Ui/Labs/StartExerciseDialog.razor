@@ -1,0 +1,37 @@
+@* The lab runs one exercise at a time, so it asks what to do with the current one. *@
+@inject FileStore Files
+@{
+    var checks = Session.Lab.Exercise!.Checks;
+}
+<Dialog Title="@Texts["EndFirstQuestion", ExerciseView.In(Session.Lab.Exercise.Title)]" OnClose="OnClose">
+    <p>@Texts["EndFirstWarning", checks.Count(check => check.IsMet), checks.Count, ExerciseView.In(File.Exercise!.Title)]</p>
+    <p class="stacked-buttons">
+        <button type="button" class="main-button" @onclick="() => AnswerAsync(true)">@Texts["SaveAndStart"]</button>
+        <button type="button" class="second-button" @onclick="OnClose">@Texts["KeepWorking"]</button>
+        <button type="button" class="quiet-button danger-button" @onclick="() => AnswerAsync(false)">@Texts["StartWithoutSaving"]</button>
+    </p>
+</Dialog>
+
+@code {
+    [Parameter, EditorRequired]
+    public required LabSession Session { get; set; }
+
+    /// <summary>The exercise to start.</summary>
+    [Parameter, EditorRequired]
+    public required LabFile File { get; set; }
+
+    [Parameter]
+    public EventCallback OnStart { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private async Task AnswerAsync(bool saves)
+    {
+        if (saves)
+        {
+            await Files.DownloadAsync(Session.FileName, Session.CurrentJson);
+        }
+        await OnStart.InvokeAsync();
+    }
+}

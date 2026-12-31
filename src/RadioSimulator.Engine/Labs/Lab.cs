@@ -107,6 +107,14 @@ public sealed partial class Lab(TimeProvider clock) : IDisposable
         RaiseChanged();
     }
 
+    /// <summary>The student ticks a step of the exercise, or takes the tick back.</summary>
+    /// <param name="number">Starts at 1.</param>
+    public void ToggleStep(int number)
+    {
+        Exercise?.ToggleStep(number);
+        RaiseChanged();
+    }
+
     /// <summary>Leaves the exercise. The devices stay as they are.</summary>
     public void EndExercise()
     {

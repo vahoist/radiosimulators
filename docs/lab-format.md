@@ -58,7 +58,7 @@ The names and allowed values follow the Motorola CPS 2.0 Online Help, MN006055A0
 
 ## `exercise`
 
-A teacher makes an exercise in three steps: build the starting lab, save it to a file, and add this part with a text editor. The student opens the file in the lab, does the task, saves the lab and sends it back. The result is in the same file, and the teacher sees it after opening the file. It isn't protected against changes by hand.
+A teacher makes an exercise on the page "Exercises" and saves it to a file. It is also possible to save a lab to a file and to add this part with a text editor. The student opens the file in the lab, does the task, saves the result and sends it back. The result is in the same file, and the teacher sees it after opening the file. It isn't protected against changes by hand.
 
 The [exercises of the simulator](../src/RadioSimulator.Engine/Labs/Exercises) are files of the same format.
 
@@ -67,7 +67,8 @@ The [exercises of the simulator](../src/RadioSimulator.Engine/Labs/Exercises) ar
 | `title`, `task` | Texts, required |
 | `steps` | List of texts, optional |
 | `checks` | List of checks, at least one |
-| `id` | Only for the exercises of the simulator |
+| `id` | A GUID, such as `3f6c1a52-8b0e-4d17-9c44-e2a75d0b61f8`, optional. The page "Exercises" makes it, and it stays the same after a change. A copy gets a new one. A file without a GUID gets one when it is opened for editing. In older files, an exercise of the simulator has a name here, such as `private-call` |
+| `stepsDone` | Written by the simulator: the numbers of the steps that the student has ticked, starting at 1. The lab doesn't check them |
 | `completedAt` | Written by the simulator when every check is met for the first time |
 
 A text is an object with one or more of the languages `en`, `uk` and `ru`, up to 2000 characters each. Another language replaces a missing one.

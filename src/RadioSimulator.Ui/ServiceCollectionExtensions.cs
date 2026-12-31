@@ -16,6 +16,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<TonePlayer>()
             .AddScoped<ButtonNumbers>()
             .AddScoped<FileStore>()
+            .AddScoped<ExerciseLibrary>()
             .AddScoped<LabSession>()
             .AddScoped<ProgrammingSession>()
             .AddScoped<AnnouncementPlayer>()

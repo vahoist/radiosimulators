@@ -1,11 +1,23 @@
-@* The task of an exercise, its steps, and what the student has already done. *@
-<p>@In(Exercise.Task)</p>
+@* The task of an exercise, its steps, and what the lab has already checked. The editor also shows it as a preview. *@
+@if (Guid.TryParse(Exercise.Id, out _))
+{
+    <p class="guid">GUID <code>@Exercise.Id</code></p>
+}
+<p class="exercise-task">@In(Exercise.Task)</p>
 @if (Exercise.Steps.Count > 0)
 {
-    <ol>
-        @foreach (var step in Exercise.Steps)
+    <h3>@Texts["ExerciseSteps"]</h3>
+    <ol class="exercise-steps">
+        @foreach (var (index, step) in Exercise.Steps.Index())
         {
-            <li>@In(step)</li>
+            var isDone = Exercise.StepsDone.Contains(index + 1);
+            <li>
+                <button type="button" class="exercise-step @(index == Current ? "exercise-step-current" : "")" aria-pressed="@(isDone ? "true" : "false")"
+                        aria-current="@(index == Current ? "step" : null)" disabled="@(Lab is null)" @onclick="() => Lab!.ToggleStep(index + 1)">
+                    <span class="step-number" aria-hidden="true">@(isDone ? "✓" : index + 1)</span>
+                    <span>@In(step)</span>
+                </button>
+            </li>
         }
     </ol>
 }
@@ -21,7 +33,7 @@
                 {
                     <small>@Time(time)</small>
                 }
-                else if (!check.IsMet && check.Devices.Any(key => Lab.Devices.All(device => device.Key != key)))
+                else if (Lab is not null && !check.IsMet && check.Devices.Any(key => Lab.Devices.All(device => device.Key != key)))
                 {
                     <small>@Texts["ExerciseDeviceMissing"]</small>
                 }
@@ -29,21 +41,22 @@
         </li>
     }
 </ul>
-<div role="status">
-    @if (Exercise.CompletedAt is { } completedAt)
-    {
-        <p class="message"><strong>@Texts["ExerciseCompleted", Time(completedAt)]</strong></p>
-    }
-</div>
 
 @code {
-    [Parameter, EditorRequired]
-    public required Lab Lab { get; set; }
+    /// <summary>Null for a preview.</summary>
+    [Parameter]
+    public Lab? Lab { get; set; }
 
     [Parameter, EditorRequired]
     public required Exercise Exercise { get; set; }
 
-    private static string In(LocalizedText text) => text.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+    /// <summary>The first step without a tick, or -1.</summary>
+    private int Current => CurrentStep(Exercise);
 
-    private static string Time(DateTimeOffset time) => time.ToLocalTime().ToString("g", CultureInfo.CurrentUICulture);
+    public static int CurrentStep(Exercise exercise) =>
+        Enumerable.Range(0, exercise.Steps.Count).FirstOrDefault(index => !exercise.StepsDone.Contains(index + 1), -1);
+
+    public static string In(LocalizedText text) => text.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+
+    public static string Time(DateTimeOffset time) => time.ToLocalTime().ToString("g", CultureInfo.CurrentUICulture);
 }

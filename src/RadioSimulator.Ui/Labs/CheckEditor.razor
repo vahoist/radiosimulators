@@ -1,0 +1,228 @@
+@* One thing that the lab checks. The teacher chooses it, and the lab decides by itself when it is met. *@
+@{
+    var id = $"check-{Number}";
+    var devices = Draft.Lab.Devices;
+}
+<li class="check-editor" aria-label="@Texts["CheckNumber", Number]">
+    <div class="check-kind">
+        <strong>@Number</strong>
+        <span class="switch-buttons" role="group" aria-label="@Texts["CheckKind"]">
+            <button type="button" aria-pressed="@(Check.IsCall ? "false" : "true")" @onclick="() => ChooseKindAsync(false)">@Texts["CheckSetting"]</button>
+            <button type="button" aria-pressed="@(Check.IsCall ? "true" : "false")" @onclick="() => ChooseKindAsync(true)">@Texts["CheckCall"]</button>
+        </span>
+        <button type="button" class="quiet-button danger-button" aria-label="@Texts["DeleteCheck", Number]" @onclick="OnDelete">@Texts["Delete"]</button>
+    </div>
+    @if (Check.IsCall)
+    {
+        <div class="check-fields">
+            @Choose($"{id}-from", Texts["CallFrom"], Check.From, Radios, value => Check.From = value)
+            @Choose($"{id}-to", Texts["CallHeardBy"], Check.To, Radios, value => Check.To = value)
+            @Choose($"{id}-type", Texts["CallTypeWanted"], $"{Check.Type}",
+                [("", Texts["AnyCall"]), .. Enum.GetValues<CallType>().Select(type => ($"{type}", CallTypeName(type)))],
+                value => Check.Type = value.Length > 0 ? Enum.Parse<CallType>(value) : null)
+            @Choose($"{id}-through", Texts["CallThrough"], Check.Through ?? "",
+                [("", Texts["AnyWay"]), .. devices.Where(device => device.Model is null).Select(device => (device.Key, device.Name))],
+                value => Check.Through = value.Length > 0 ? value : null)
+        </div>
+    }
+    else
+    {
+        <div class="check-fields">
+            @Choose($"{id}-device", Texts["Device"], Check.Device, [.. devices.Select(device => (device.Key, NameOf(device)))], value => Check.Look(value, ""))
+            @if (Device is not null)
+            {
+                @Choose($"{id}-item", Texts["CheckPlace"], Check.Item, Items, value => Check.Look(Check.Device, value))
+            }
+        </div>
+        @if (Check.IsHandWritten)
+        {
+            <p class="hint">@Texts["HandWrittenCheck"] <code>@Check.Item = @(Check.Fields[0].Value?.ToJsonString() ?? "null")</code></p>
+        }
+        else if (_editor is not null && _set is not null)
+        {
+            @if (Check.Fields.Count > 0)
+            {
+                <div class="check-fields">
+                    @foreach (var known in Check.Fields.Select(field => _set.Fields.First(item => item.Path == field.Path)).ToList())
+                    {
+                        <div class="check-field" @key="known">
+                            <SettingsInput Editor="_editor" Set="_set" Field="known" Item="@_itemPath" Model="Device!.Model" Problems="[]" IdPrefix="@id" OnChange="ReadValuesAsync" />
+                            <button type="button" class="icon-button danger-button" title="@Texts["RemoveItem", known.LabelFor(Device.Model)]" aria-label="@Texts["RemoveItem", known.LabelFor(Device.Model)]" @onclick="() => RemoveAsync(known)">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                            </button>
+                        </div>
+                    }
+                </div>
+            }
+            var others = _set.Fields.Where(field => IsOffered(field) && Check.Fields.All(chosen => chosen.Path != field.Path)).ToList();
+            @if (others.Count > 0)
+            {
+                <div class="check-fields">
+                    <label class="text-field" for="@($"{id}-add")">
+                        @(Check.Fields.Count == 0 ? Texts["CheckField"] : Texts["CheckFieldMore"])
+                        <select id="@($"{id}-add")" value="" @key="Check.Fields.Count" @onchange="change => AddAsync((string)change.Value!)">
+                            <option value="">@Texts["Choose"]</option>
+                            @foreach (var field in others)
+                            {
+                                <option value="@field.Path">@field.LabelFor(Device!.Model)</option>
+                            }
+                        </select>
+                    </label>
+                </div>
+            }
+        }
+    }
+    <label class="text-field" for="@($"{id}-text")">@Texts["CheckText"]</label>
+    <DraftTextInput Id="@($"{id}-text")" Text="Check.Text" Language="@Language" OnChange="OnChange" />
+    @if (!Check.IsCall && Check.Fields.Count > 0)
+    {
+        @if (Check.IsMetAtStart(Draft.Lab))
+        {
+            <p class="check-warning">@Texts["CheckAlreadyMet"]</p>
+        }
+        else if (Draft.Problems.All(problem => problem.Check != Number))
+        {
+            <p class="check-fine">✓ @Texts["CheckNotMetYet"]</p>
+        }
+    }
+</li>
+
+@code {
+    /// <summary>A copy of the settings of the device, with the values that the check expects. The fields of the form change it.</summary>
+    private SettingsEditor? _editor;
+    private SettingsSet? _set;
+    private string _itemPath = "";
+
+    [Parameter, EditorRequired]
+    public required ExerciseDraft Draft { get; set; }
+
+    [Parameter, EditorRequired]
+    public required DraftCheck Check { get; set; }
+
+    /// <summary>Starts at 1.</summary>
+    [Parameter, EditorRequired]
+    public int Number { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Language { get; set; }
+
+    [Parameter]
+    public EventCallback OnChange { get; set; }
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
+
+    private LabFileDevice? Device => Draft.Lab.Devices.FirstOrDefault(device => device.Key == Check.Device);
+
+    private (string, string)[] Radios => [.. Draft.Lab.Devices.Where(device => device.Model is not null).Select(device => (device.Key, NameOf(device)))];
+
+    /// <summary>Every set, every item of a list, and "any item" of a list.</summary>
+    private (string, string)[] Items
+    {
+        get
+        {
+            var device = Device!;
+            var editor = new SettingsEditor(device.Form, device.Json);
+            return
+            [
+                .. Check.IsHandWritten ? [(Check.Item, Check.Item)] : Array.Empty<(string, string)>(),
+                .. device.Form.Sets.Where(set => editor.IsVisible(set) && (!set.NeedsMenu || device.Model is { Menu.Count: > 0 }))
+                    .SelectMany<SettingsSet, (string, string)>(set => set.IsList
+                        ? [(set.Path, Texts["AnyItem", set.Name]), .. editor.ItemsOf(set).Select(item => (item, $"{set.Name}: {NameOf(editor, item)}"))]
+                        : [(set.Path, set.Name)]),
+            ];
+        }
+    }
+
+    protected override void OnParametersSet() => Rebuild();
+
+    private void Rebuild()
+    {
+        (_editor, _set) = (null, null);
+        if (Check.IsCall || Check.IsHandWritten || Device is not { } device
+            || device.Form.Sets.FirstOrDefault(set => set.Path == SettingsPath.PatternOf(Check.Item)) is not { } set)
+        {
+            return;
+        }
+        _editor = new(device.Form, device.Json);
+        // Any item of a list is written as a new one, so its fields start with the usual values.
+        _itemPath = Check.Item.EndsWith("[]", StringComparison.Ordinal) ? _editor.Add(Check.Item[..^2].Replace("[]", "[0]", StringComparison.Ordinal)) : Check.Item;
+        foreach (var field in Check.Fields)
+        {
+            if (set.Fields.FirstOrDefault(item => item.Path == field.Path) is { } known)
+            {
+                _editor.Set(_itemPath, known, field.Value?.DeepClone());
+            }
+        }
+        _set = set;
+    }
+
+    private bool IsOffered(SettingsField field) =>
+        field.Kind != SettingsKind.Fixed && _editor!.IsVisible(_itemPath, field) && (Device!.Model is null || field.IsFor(Device.Model));
+
+    private Task AddAsync(string path)
+    {
+        if (_set?.Fields.FirstOrDefault(field => field.Path == path) is not { } field)
+        {
+            return Task.CompletedTask;
+        }
+        Check.Fields.Add(new(path, _editor!.ValueOf(_itemPath, field)?.DeepClone()));
+        return OnChange.InvokeAsync();
+    }
+
+    private Task RemoveAsync(SettingsField field)
+    {
+        Check.Fields.RemoveAll(item => item.Path == field.Path);
+        return OnChange.InvokeAsync();
+    }
+
+    /// <summary>Takes the values from the form. A field that no longer makes sense goes away.</summary>
+    private Task ReadValuesAsync()
+    {
+        var fields = Check.Fields.Select(field => _set!.Fields.First(item => item.Path == field.Path)).Where(field => _editor!.IsVisible(_itemPath, field))
+            .Select(field => new DraftField(field.Path, _editor!.ValueOf(_itemPath, field)?.DeepClone())).ToList();
+        Check.Fields.Clear();
+        Check.Fields.AddRange(fields);
+        return OnChange.InvokeAsync();
+    }
+
+    private Task ChooseKindAsync(bool isCall)
+    {
+        Check.IsCall = isCall;
+        return OnChange.InvokeAsync();
+    }
+
+    private static string NameOf(LabFileDevice device) => $"{device.Name} ({device.ModelName})";
+
+    /// <summary>A channel needs its zone, because two zones can have channels with the same name.</summary>
+    private static string NameOf(SettingsEditor editor, string item) => item.LastIndexOf(".channels[", StringComparison.Ordinal) is > 0 and var end
+        ? $"{editor.NameOf(item[..end])} / {editor.NameOf(item)}" : editor.NameOf(item);
+
+    private static string CallTypeName(CallType type) => type switch
+    {
+        CallType.Private => "Private Call",
+        CallType.Group => "Group Call",
+        _ => "All Call",
+    };
+
+    private RenderFragment Choose(string id, string label, string value, IReadOnlyList<(string Value, string Label)> options, Action<string> choose) =>
+        @<label class="text-field" for="@id">
+            @label
+            <select id="@id" value="@(options.Any(option => option.Value == value) ? value : "")" @onchange="change => ChooseAsync(choose, (string)change.Value!)">
+                @if (options.All(option => option.Value.Length > 0) && options.All(option => option.Value != value))
+                {
+                    <option value="">@Texts["Choose"]</option>
+                }
+                @foreach (var option in options)
+                {
+                    <option value="@option.Value">@option.Label</option>
+                }
+            </select>
+        </label>;
+
+    private Task ChooseAsync(Action<string> choose, string value)
+    {
+        choose(value);
+        return OnChange.InvokeAsync();
+    }
+}

@@ -1774,13 +1774,121 @@
     <value>Упражнения</value>
   </data>
   <data name="ExercisesIntro" xml:space="preserve">
-    <value>Упражнение заменяет лабораторию своими радиостанциями. Программа сама проверяет настройки и вызовы.</value>
+    <value>Начните упражнение в лаборатории или создайте своё для учеников. В лаборатории выполняется одно упражнение за раз, и она сама проверяет настройки и вызовы.</value>
   </data>
-  <data name="ExerciseFromTeacher" xml:space="preserve">
-    <value>Если преподаватель прислал вам файл с упражнением, откройте его в разделе «Файл лаборатории» внизу страницы.</value>
+  <data name="ExercisesForLab" xml:space="preserve">
+    <value>Упражнения для этой лаборатории: начните одно из них или создайте своё</value>
+  </data>
+  <data name="MyExercises" xml:space="preserve">
+    <value>Мои упражнения</value>
+  </data>
+  <data name="MyExercisesHint" xml:space="preserve">
+    <value>Они сохранены в этом браузере. Сохраните упражнение в файл, чтобы отправить его ученикам или перенести на другой компьютер.</value>
+  </data>
+  <data name="NoExercises" xml:space="preserve">
+    <value>У вас ещё нет своих упражнений. Создайте новое или скопируйте одно из готовых ниже.</value>
+  </data>
+  <data name="ReadyExercises" xml:space="preserve">
+    <value>Готовые упражнения</value>
+  </data>
+  <data name="NewExercise" xml:space="preserve">
+    <value>Новое упражнение</value>
+  </data>
+  <data name="OpenExerciseFile" xml:space="preserve">
+    <value>Открыть файл упражнения, чтобы изменить его</value>
+  </data>
+  <data name="FinishEditing" xml:space="preserve">
+    <value>Закончить редактирование</value>
+  </data>
+  <data name="EditExercise" xml:space="preserve">
+    <value>Редактировать</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="CopyAndEdit" xml:space="preserve">
+    <value>Скопировать и редактировать</value>
+  </data>
+  <data name="CopyTitle" xml:space="preserve">
+    <value>{0} (копия)</value>
+  </data>
+  <data name="CopyMade" xml:space="preserve">
+    <value>Копия упражнения «{0}» создана. У неё свой GUID.</value>
+  </data>
+  <data name="RunningNow" xml:space="preserve">
+    <value>Сейчас выполняется</value>
+  </data>
+  <data name="Continue" xml:space="preserve">
+    <value>Продолжить</value>
+  </data>
+  <data name="Draft" xml:space="preserve">
+    <value>Черновик</value>
+  </data>
+  <data name="DeviceCount" xml:space="preserve">
+    <value>Устройств: {0}</value>
+  </data>
+  <data name="StepCount" xml:space="preserve">
+    <value>Шагов: {0}</value>
+  </data>
+  <data name="CheckCount" xml:space="preserve">
+    <value>Проверок: {0}</value>
+  </data>
+  <data name="ExerciseWithoutTitle" xml:space="preserve">
+    <value>Упражнение без названия</value>
+  </data>
+  <data name="DeleteExerciseQuestion" xml:space="preserve">
+    <value>Удалить «{0}»?</value>
+  </data>
+  <data name="DeleteExerciseWarning" xml:space="preserve">
+    <value>Упражнение будет удалено из этого браузера. Сохранённые вами файлы останутся.</value>
+  </data>
+  <data name="FileWithoutExercise" xml:space="preserve">
+    <value>{0} – это лаборатория без упражнения. Чтобы использовать её, создайте новое упражнение и откройте файл в разделе «Лаборатория в начале».</value>
+  </data>
+  <data name="FileWithResult" xml:space="preserve">
+    <value>{0} содержит результат ученика. Чтобы увидеть его, откройте файл внизу страницы лаборатории.</value>
+  </data>
+  <data name="ExerciseOpened" xml:space="preserve">
+    <value>Упражнение «{0}» теперь среди ваших упражнений.</value>
+  </data>
+  <data name="ExerciseOpenedAsCopy" xml:space="preserve">
+    <value>Упражнение «{0}» у вас уже есть, поэтому файл открыт как копия с новым GUID.</value>
+  </data>
+  <data name="EndFirstQuestion" xml:space="preserve">
+    <value>Сначала завершить «{0}»?</value>
+  </data>
+  <data name="EndFirstWarning" xml:space="preserve">
+    <value>В лаборатории выполняется одно упражнение за раз. Выполнено проверок: {0} из {1}. Если начать «{2}» без сохранения, этот результат будет потерян.</value>
+  </data>
+  <data name="SaveAndStart" xml:space="preserve">
+    <value>Сохранить результат и начать новое</value>
+  </data>
+  <data name="KeepWorking" xml:space="preserve">
+    <value>Продолжить это упражнение</value>
+  </data>
+  <data name="StartWithoutSaving" xml:space="preserve">
+    <value>Начать без сохранения</value>
+  </data>
+  <data name="LabHasExercise" xml:space="preserve">
+    <value>Вы выполняете упражнение. Выполняйте шаги и отмечайте каждый выполненный.</value>
+  </data>
+  <data name="CurrentStepOf" xml:space="preserve">
+    <value>Шаг {0} из {1}</value>
+  </data>
+  <data name="ExerciseSteps" xml:space="preserve">
+    <value>Шаги</value>
+  </data>
+  <data name="ExerciseIsCompleted" xml:space="preserve">
+    <value>Упражнение выполнено</value>
+  </data>
+  <data name="LookAtChecks" xml:space="preserve">
+    <value>Посмотрите проверки</value>
   </data>
   <data name="ExerciseChecks" xml:space="preserve">
-    <value>Выполнено: {0} из {1}</value>
+    <value>Лаборатория проверяет: выполнено {0} из {1}</value>
   </data>
   <data name="CheckDone" xml:space="preserve">
     <value>Выполнено</value>
@@ -1795,7 +1903,19 @@
     <value>Упражнение выполнено ({0}).</value>
   </data>
   <data name="ExerciseFileHint" xml:space="preserve">
-    <value>Результаты сохраняются в файле лаборатории. Сохраните его и отправьте преподавателю: он увидит их, когда откроет файл.</value>
+    <value>Сохраните результат в файл и отправьте преподавателю.</value>
+  </data>
+  <data name="SaveResult" xml:space="preserve">
+    <value>Сохранить результат</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Показать</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>Скрыть</value>
+  </data>
+  <data name="OwnLabWaits" xml:space="preserve">
+    <value>Ваша собственная лаборатория сохранена. Она вернётся, когда вы завершите упражнение.</value>
   </data>
   <data name="StartExercise" xml:space="preserve">
     <value>Начать</value>
@@ -1806,17 +1926,224 @@
   <data name="EndExercise" xml:space="preserve">
     <value>Завершить упражнение</value>
   </data>
-  <data name="StartExerciseQuestion" xml:space="preserve">
-    <value>Начать упражнение? Оно заменит устройства вашей лаборатории: {0}. Чтобы не потерять их, сначала сохраните лабораторию в файл.</value>
-  </data>
   <data name="StartAgainQuestion" xml:space="preserve">
-    <value>Начать сначала? Результаты и ваши изменения будут потеряны.</value>
+    <value>Начать упражнение снова?</value>
+  </data>
+  <data name="StartAgainWarning" xml:space="preserve">
+    <value>Результаты и ваши изменения будут потеряны, если сначала не сохранить их в файл.</value>
   </data>
   <data name="EndExerciseQuestion" xml:space="preserve">
-    <value>Завершить упражнение? Его результаты будут потеряны, а устройства останутся в лаборатории.</value>
+    <value>Завершить упражнение?</value>
   </data>
-  <data name="Yes" xml:space="preserve">
-    <value>Да</value>
+  <data name="EndExerciseWarning" xml:space="preserve">
+    <value>Его результаты будут потеряны, если сначала не сохранить их в файл. Ваша собственная лаборатория вернётся.</value>
+  </data>
+  <data name="EndExerciseStays" xml:space="preserve">
+    <value>Его результаты будут потеряны, если сначала не сохранить их в файл. Устройства останутся в лаборатории.</value>
+  </data>
+  <data name="OpenLabEndsExercise" xml:space="preserve">
+    <value>Это также завершит текущее упражнение и заменит вашу собственную лабораторию.</value>
+  </data>
+  <data name="OpenExerciseQuestion" xml:space="preserve">
+    <value>Открыть упражнение из {0}? Ваша собственная лаборатория вернётся, когда вы его завершите.</value>
+  </data>
+  <data name="PreparingLab" xml:space="preserve">
+    <value>Вы готовите начало упражнения «{0}».</value>
+  </data>
+  <data name="PreparingLabHint" xml:space="preserve">
+    <value>Каждый ученик начинает с этими устройствами, местами и настройками. После этого ваша собственная лаборатория вернётся.</value>
+  </data>
+  <data name="BackToExercise" xml:space="preserve">
+    <value>Оставить эту лабораторию и вернуться</value>
+  </data>
+  <data name="BackToExercises" xml:space="preserve">
+    <value>Назад к упражнениям</value>
+  </data>
+  <data name="EditExerciseTitle" xml:space="preserve">
+    <value>Редактирование упражнения</value>
+  </data>
+  <data name="EditExerciseHint" xml:space="preserve">
+    <value>Каждое изменение сохраняется в этом браузере. При редактировании GUID не меняется, а копия получает новый.</value>
+  </data>
+  <data name="ExerciseNotFound" xml:space="preserve">
+    <value>Этого упражнения нет в этом браузере. Откройте его файл на странице с упражнениями.</value>
+  </data>
+  <data name="CopyGuid" xml:space="preserve">
+    <value>Скопировать GUID</value>
+  </data>
+  <data name="GuidCopied" xml:space="preserve">
+    <value>Скопировано</value>
+  </data>
+  <data name="TryInLab" xml:space="preserve">
+    <value>Попробовать в лаборатории</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Просмотр</value>
+  </data>
+  <data name="ExerciseMissing" xml:space="preserve">
+    <value>Упражнение ещё не готово:</value>
+  </data>
+  <data name="MissingTitle" xml:space="preserve">
+    <value>Нет названия.</value>
+  </data>
+  <data name="MissingTask" xml:space="preserve">
+    <value>Нет задания.</value>
+  </data>
+  <data name="MissingChecks" xml:space="preserve">
+    <value>Лаборатория ничего не проверяет. Добавьте проверку.</value>
+  </data>
+  <data name="MissingCheckText" xml:space="preserve">
+    <value>напишите, что прочитает ученик.</value>
+  </data>
+  <data name="MissingDevice" xml:space="preserve">
+    <value>выберите устройства. Они должны быть в лаборатории в начале.</value>
+  </data>
+  <data name="MissingSetting" xml:space="preserve">
+    <value>выберите настройку.</value>
+  </data>
+  <data name="MissingValue" xml:space="preserve">
+    <value>исправьте значение.</value>
+  </data>
+  <data name="MissingOtherRadio" xml:space="preserve">
+    <value>выберите две разные радиостанции.</value>
+  </data>
+  <data name="TextLanguage" xml:space="preserve">
+    <value>Язык текстов</value>
+  </data>
+  <data name="TextLanguageHint" xml:space="preserve">
+    <value>Одного языка достаточно. Если текста нет на каком-то языке, ученики видят его на другом.</value>
+  </data>
+  <data name="TextsComplete" xml:space="preserve">
+    <value>все тексты</value>
+  </data>
+  <data name="TextsEmpty" xml:space="preserve">
+    <value>пусто</value>
+  </data>
+  <data name="TextsWritten" xml:space="preserve">
+    <value>текстов: {0} из {1}</value>
+  </data>
+  <data name="ExerciseTitle" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="ExerciseTask" xml:space="preserve">
+    <value>Задание</value>
+  </data>
+  <data name="ExerciseTaskHint" xml:space="preserve">
+    <value>Опишите, что в лаборатории неправильно или чего не хватает.</value>
+  </data>
+  <data name="StartLab" xml:space="preserve">
+    <value>Лаборатория в начале</value>
+  </data>
+  <data name="StartLabHint" xml:space="preserve">
+    <value>Каждый ученик начинает с этими устройствами, местами и настройками.</value>
+  </data>
+  <data name="ChangeInLab" xml:space="preserve">
+    <value>Изменить в лаборатории</value>
+  </data>
+  <data name="UseOwnLab" xml:space="preserve">
+    <value>Взять мою лабораторию, как она есть сейчас</value>
+  </data>
+  <data name="UseLabFile" xml:space="preserve">
+    <value>Или взять файл лаборатории</value>
+  </data>
+  <data name="ReplaceStartQuestion" xml:space="preserve">
+    <value>Заменить лабораторию в начале?</value>
+  </data>
+  <data name="ReplaceStartWarning" xml:space="preserve">
+    <value>Сейчас в ней: {0}. После замены будет: {1}. Проверки останутся для устройств с такими же названиями.</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>Заменить</value>
+  </data>
+  <data name="ExerciseStepsHint" xml:space="preserve">
+    <value>Их можно не добавлять. Они остаются рядом с радиостанциями, пока ученик работает, и он их отмечает.</value>
+  </data>
+  <data name="StepNumber" xml:space="preserve">
+    <value>Шаг {0}</value>
+  </data>
+  <data name="AddStep" xml:space="preserve">
+    <value>Добавить шаг</value>
+  </data>
+  <data name="MoveStepUp" xml:space="preserve">
+    <value>Передвинуть шаг {0} вверх</value>
+  </data>
+  <data name="MoveStepDown" xml:space="preserve">
+    <value>Передвинуть шаг {0} вниз</value>
+  </data>
+  <data name="DeleteStep" xml:space="preserve">
+    <value>Удалить шаг {0}</value>
+  </data>
+  <data name="WhatLabChecks" xml:space="preserve">
+    <value>Что проверяет лаборатория</value>
+  </data>
+  <data name="WhatLabChecksHint" xml:space="preserve">
+    <value>Упражнение выполнено, когда выполнена каждая проверка.</value>
+  </data>
+  <data name="AddCheck" xml:space="preserve">
+    <value>Добавить проверку</value>
+  </data>
+  <data name="DeleteCheck" xml:space="preserve">
+    <value>Удалить проверку {0}</value>
+  </data>
+  <data name="CheckNumber" xml:space="preserve">
+    <value>Проверка {0}</value>
+  </data>
+  <data name="CheckKind" xml:space="preserve">
+    <value>Вид проверки</value>
+  </data>
+  <data name="CheckSetting" xml:space="preserve">
+    <value>Настройка имеет значение</value>
+  </data>
+  <data name="CheckCall" xml:space="preserve">
+    <value>Вызов услышан</value>
+  </data>
+  <data name="CallFrom" xml:space="preserve">
+    <value>От</value>
+  </data>
+  <data name="CallHeardBy" xml:space="preserve">
+    <value>Слышит</value>
+  </data>
+  <data name="CallTypeWanted" xml:space="preserve">
+    <value>Тип вызова</value>
+  </data>
+  <data name="AnyCall" xml:space="preserve">
+    <value>Любой вызов</value>
+  </data>
+  <data name="CallThrough" xml:space="preserve">
+    <value>Через</value>
+  </data>
+  <data name="AnyWay" xml:space="preserve">
+    <value>Любым путём</value>
+  </data>
+  <data name="CheckPlace" xml:space="preserve">
+    <value>Раздел настроек</value>
+  </data>
+  <data name="AnyItem" xml:space="preserve">
+    <value>{0}: любой</value>
+  </data>
+  <data name="CheckField" xml:space="preserve">
+    <value>Настройка</value>
+  </data>
+  <data name="CheckFieldMore" xml:space="preserve">
+    <value>Ещё одна настройка</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Выберите…</value>
+  </data>
+  <data name="HandWrittenCheck" xml:space="preserve">
+    <value>Эта проверка написана в текстовом редакторе, поэтому форма не может её изменить. Можно изменить её текст или выбрать другую настройку.</value>
+  </data>
+  <data name="CheckText" xml:space="preserve">
+    <value>Что прочитает ученик</value>
+  </data>
+  <data name="CheckAlreadyMet" xml:space="preserve">
+    <value>Лаборатория в начале уже соответствует этой проверке, так что ученику нечего делать.</value>
+  </data>
+  <data name="CheckNotMetYet" xml:space="preserve">
+    <value>В начале не выполнено, так что ученику есть что делать.</value>
+  </data>
+  <data name="WhatStudentSees" xml:space="preserve">
+    <value>Что видит ученик</value>
   </data>
   <data name="IconSignal" xml:space="preserve">
     <value>Сила сигнала: {0} из 4</value>

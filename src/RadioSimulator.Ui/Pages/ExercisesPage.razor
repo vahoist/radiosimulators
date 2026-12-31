@@ -1,0 +1,228 @@
+@page "/exercises"
+@inject LabSession Session
+@inject ExerciseLibrary Library
+@inject FileStore Files
+@inject NavigationManager Navigation
+
+<PageTitle>@Texts["Exercises"]</PageTitle>
+
+<h1>@Texts["Exercises"]</h1>
+<p>@Texts["ExercisesIntro"]</p>
+
+@if (!_isLoaded)
+{
+    return;
+}
+
+<div class="exercise-tools">
+    <button type="button" class="main-button" @onclick="Create">@Texts["NewExercise"]</button>
+    <ConfigurationFileInput Label="@Texts["OpenExerciseFile"]" Accept="@($"{LabFile.Extension},.json,.txt")" OnRead="OpenFile" />
+</div>
+<div role="status">
+    @if (_message is not null)
+    {
+        <p class="message">@_message</p>
+    }
+</div>
+@if (_problems.Count > 0)
+{
+    <div role="alert">
+        <p>@Texts["LabFileNotOpened", _fileName]</p>
+        <ProblemList Problems="_problems" />
+    </div>
+}
+
+<section class="exercise-group">
+    <h2>@Texts["MyExercises"]</h2>
+    <p class="hint">@(Library.IsSaved ? Texts["MyExercisesHint"] : Texts["LabNotSaved"])</p>
+    @if (Library.Drafts.Count == 0)
+    {
+        <p>@Texts["NoExercises"]</p>
+    }
+    <ul class="exercise-rows">
+        @foreach (var draft in Library.Drafts)
+        {
+            var file = draft.ToFile();
+            var title = TitleOf(draft);
+            <li @key="draft">
+                @Row(title, draft.Task.In(Language), draft.Id, draft.Lab, draft.ToExercise(), file is null)
+                <div class="situations">
+                    @if (file is null)
+                    {
+                        <a class="main-button" href="@Editor(draft)" aria-label="@($"{Texts["FinishEditing"]}: {title}")">@Texts["FinishEditing"]</a>
+                    }
+                    else
+                    {
+                        @StartButton(draft.Id, title, () => draft.ToFile()!)
+                        <a class="second-button" href="@Editor(draft)" aria-label="@($"{Texts["EditExercise"]}: {title}")">@Texts["EditExercise"]</a>
+                        <button type="button" class="second-button" aria-label="@($"{Texts["SaveLab"]}: {title}")" @onclick="() => Files.DownloadAsync(LabSession.FileNameOf(title), file.ToJson())">@Texts["SaveLab"]</button>
+                    }
+                    <button type="button" class="quiet-button" aria-label="@($"{Texts["Copy"]}: {title}")" @onclick="() => Copy(draft)">@Texts["Copy"]</button>
+                    <button type="button" class="quiet-button danger-button" aria-label="@($"{Texts["Delete"]}: {title}")" @onclick="() => _deleted = draft">@Texts["Delete"]</button>
+                </div>
+            </li>
+        }
+    </ul>
+</section>
+<section class="exercise-group">
+    <h2>@Texts["ReadyExercises"]</h2>
+    <ul class="exercise-rows">
+        @foreach (var sample in _samples)
+        {
+            var exercise = sample.Exercise!;
+            var title = ExerciseView.In(exercise.Title);
+            <li @key="exercise.Id">
+                @Row(title, ExerciseView.In(exercise.Task), exercise.Id!, sample, exercise, false)
+                <div class="situations">
+                    @StartButton(exercise.Id!, title, () => SampleExercises.Find(exercise.Id)!)
+                    <button type="button" class="second-button" aria-label="@($"{Texts["CopyAndEdit"]}: {title}")" @onclick="() => CopyAndEdit(sample)">@Texts["CopyAndEdit"]</button>
+                </div>
+            </li>
+        }
+    </ul>
+</section>
+
+@if (_waiting is { } waiting && Session.Lab.Exercise is not null)
+{
+    <StartExerciseDialog Session="Session" File="waiting" OnStart="() => Start(waiting)" OnClose="() => _waiting = null" />
+}
+@if (_deleted is { } deleted)
+{
+    <Dialog Title="@Texts["DeleteExerciseQuestion", TitleOf(deleted)]" OnClose="() => _deleted = null">
+        <p>@Texts["DeleteExerciseWarning"]</p>
+        <p class="situations">
+            <button type="button" @onclick="Delete">@Texts["Delete"]</button>
+            <button type="button" @onclick="() => _deleted = null">@Texts["Cancel"]</button>
+        </p>
+    </Dialog>
+}
+
+@code {
+    private readonly IReadOnlyList<LabFile> _samples = [.. SampleExercises.Names.Select(SampleExercises.Read)];
+    private bool _isLoaded;
+    private string? _message;
+    private string _fileName = "";
+    private IReadOnlyList<ConfigurationProblem> _problems = [];
+
+    /// <summary>The exercise that starts when the user agrees to end the current one.</summary>
+    private LabFile? _waiting;
+
+    private ExerciseDraft? _deleted;
+
+    private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Session.LoadAsync();
+        _isLoaded = true;
+    }
+
+    private static string Editor(ExerciseDraft draft) => $"exercises/{draft.Id}";
+
+    private string TitleOf(ExerciseDraft draft) => draft.Title.In(Language) is { Length: > 0 } title ? title : Texts["ExerciseWithoutTitle"];
+
+    private RenderFragment Row(string title, string task, string id, LabFile lab, Exercise exercise, bool isDraft)
+    {
+        LocalizedText[] texts = [exercise.Title, exercise.Task, .. exercise.Steps, .. exercise.Checks.Select(check => check.Text)];
+        var languages = InterfaceLanguages.All.Where(language => texts.Any(text => text.Texts.ContainsKey(language.TwoLetterISOLanguageName)));
+        string[] parts =
+        [
+            Texts["DeviceCount", lab.Devices.Count], Texts["StepCount", exercise.Steps.Count], Texts["CheckCount", exercise.Checks.Count],
+            .. languages.Select(InterfaceLanguages.NameOf),
+        ];
+        return
+            @<div class="exercise-text">
+                <h3>@title</h3>
+                <p>@task</p>
+                <p class="hint">
+                    @if (isDraft)
+                    {
+                        <strong>@Texts["Draft"]</strong>@(" · ")
+                    }
+                    @string.Join(" · ", parts)
+                </p>
+                <p class="guid">GUID <code>@id</code></p>
+            </div>;
+    }
+
+    private RenderFragment StartButton(string id, string title, Func<LabFile> read) => Session.Lab.Exercise?.Id == id
+        ? @<text><span class="running-now">@Texts["RunningNow"]</span><a class="main-button" href="lab" aria-label="@($"{Texts["Continue"]}: {title}")">@Texts["Continue"]</a></text>
+        : @<button type="button" class="main-button" aria-label="@($"{Texts["StartExercise"]}: {title}")" @onclick="() => Ask(read())">@Texts["StartExercise"]</button>;
+
+    private void Ask(LabFile file)
+    {
+        if (Session.Lab.Exercise is null)
+        {
+            Start(file);
+        }
+        else
+        {
+            _waiting = file;
+        }
+    }
+
+    private void Start(LabFile file)
+    {
+        Session.Start(file);
+        Navigation.NavigateTo("lab");
+    }
+
+    private void Create() => Edit(ExerciseDraft.Create(Session.NewLab()));
+
+    private void CopyAndEdit(LabFile sample)
+    {
+        var draft = ExerciseDraft.From(sample, keepsId: false);
+        Edit(draft.Copy(Texts["CopyTitle"]));
+    }
+
+    private void Copy(ExerciseDraft draft)
+    {
+        Library.Add(draft.Copy(Texts["CopyTitle"]));
+        _message = Texts["CopyMade", TitleOf(draft)];
+    }
+
+    private void Edit(ExerciseDraft draft)
+    {
+        Library.Add(draft);
+        Navigation.NavigateTo(Editor(draft));
+    }
+
+    private void OpenFile(ConfigurationFile opened)
+    {
+        (_message, _fileName) = (null, opened.Name);
+        (var file, _problems) = LabFile.Read(opened.Json);
+        if (file is null)
+        {
+            return;
+        }
+        if (file.Exercise is not { } exercise)
+        {
+            _message = Texts["FileWithoutExercise", opened.Name];
+        }
+        else if (exercise.HasResults)
+        {
+            // The devices of a result are those of the student, not the start of the exercise.
+            _message = Texts["FileWithResult", opened.Name];
+        }
+        else if (Library.Find(exercise.Id) is not null || SampleExercises.Find(exercise.Id) is not null)
+        {
+            Library.Add(ExerciseDraft.From(file, keepsId: false).Copy(Texts["CopyTitle"]));
+            _message = Texts["ExerciseOpenedAsCopy", ExerciseView.In(exercise.Title)];
+        }
+        else
+        {
+            Library.Add(ExerciseDraft.From(file, keepsId: true));
+            _message = Texts["ExerciseOpened", ExerciseView.In(exercise.Title)];
+        }
+    }
+
+    private void Delete()
+    {
+        if (Session.Prepared == _deleted)
+        {
+            Session.FinishPreparing();
+        }
+        Library.Remove(_deleted!);
+        _deleted = null;
+    }
+}

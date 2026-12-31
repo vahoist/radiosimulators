@@ -1774,13 +1774,121 @@
     <value>Exercises</value>
   </data>
   <data name="ExercisesIntro" xml:space="preserve">
-    <value>An exercise replaces the lab with its own radios. The app checks the settings and the calls by itself.</value>
+    <value>Start an exercise in the lab, or make your own for your students. The lab runs one exercise at a time, and checks the settings and the calls by itself.</value>
   </data>
-  <data name="ExerciseFromTeacher" xml:space="preserve">
-    <value>If your teacher has sent you a file with an exercise, open it under “Lab file” at the end of this page.</value>
+  <data name="ExercisesForLab" xml:space="preserve">
+    <value>Exercises for this lab: start one, or make your own</value>
+  </data>
+  <data name="MyExercises" xml:space="preserve">
+    <value>My exercises</value>
+  </data>
+  <data name="MyExercisesHint" xml:space="preserve">
+    <value>They are saved in this browser. Save an exercise to a file to send it to students or to move it to another computer.</value>
+  </data>
+  <data name="NoExercises" xml:space="preserve">
+    <value>You have no exercises of your own yet. Make a new one, or copy a ready-made one below.</value>
+  </data>
+  <data name="ReadyExercises" xml:space="preserve">
+    <value>Ready-made exercises</value>
+  </data>
+  <data name="NewExercise" xml:space="preserve">
+    <value>New exercise</value>
+  </data>
+  <data name="OpenExerciseFile" xml:space="preserve">
+    <value>Open an exercise file to change it</value>
+  </data>
+  <data name="FinishEditing" xml:space="preserve">
+    <value>Finish editing</value>
+  </data>
+  <data name="EditExercise" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="CopyAndEdit" xml:space="preserve">
+    <value>Copy and edit</value>
+  </data>
+  <data name="CopyTitle" xml:space="preserve">
+    <value>{0} (copy)</value>
+  </data>
+  <data name="CopyMade" xml:space="preserve">
+    <value>A copy of “{0}” is made. It has its own GUID.</value>
+  </data>
+  <data name="RunningNow" xml:space="preserve">
+    <value>Running now</value>
+  </data>
+  <data name="Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="DeviceCount" xml:space="preserve">
+    <value>Devices: {0}</value>
+  </data>
+  <data name="StepCount" xml:space="preserve">
+    <value>Steps: {0}</value>
+  </data>
+  <data name="CheckCount" xml:space="preserve">
+    <value>Checks: {0}</value>
+  </data>
+  <data name="ExerciseWithoutTitle" xml:space="preserve">
+    <value>Exercise without a title</value>
+  </data>
+  <data name="DeleteExerciseQuestion" xml:space="preserve">
+    <value>Delete “{0}”?</value>
+  </data>
+  <data name="DeleteExerciseWarning" xml:space="preserve">
+    <value>The exercise will be deleted from this browser. Files that you have saved stay.</value>
+  </data>
+  <data name="FileWithoutExercise" xml:space="preserve">
+    <value>{0} is a lab without an exercise. To use it, make a new exercise and open the file under “Lab at the start”.</value>
+  </data>
+  <data name="FileWithResult" xml:space="preserve">
+    <value>{0} has the result of a student. To see it, open the file at the end of the lab page.</value>
+  </data>
+  <data name="ExerciseOpened" xml:space="preserve">
+    <value>“{0}” is now in your exercises.</value>
+  </data>
+  <data name="ExerciseOpenedAsCopy" xml:space="preserve">
+    <value>You already have “{0}”, so the file is opened as a copy with a new GUID.</value>
+  </data>
+  <data name="EndFirstQuestion" xml:space="preserve">
+    <value>End “{0}” first?</value>
+  </data>
+  <data name="EndFirstWarning" xml:space="preserve">
+    <value>The lab runs one exercise at a time. Checks done: {0} of {1}. If you start “{2}” without saving, this result is lost.</value>
+  </data>
+  <data name="SaveAndStart" xml:space="preserve">
+    <value>Save the result and start the new one</value>
+  </data>
+  <data name="KeepWorking" xml:space="preserve">
+    <value>Keep working on this one</value>
+  </data>
+  <data name="StartWithoutSaving" xml:space="preserve">
+    <value>Start without saving</value>
+  </data>
+  <data name="LabHasExercise" xml:space="preserve">
+    <value>You are working on an exercise. Follow the steps, and tick each one when it is done.</value>
+  </data>
+  <data name="CurrentStepOf" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="ExerciseSteps" xml:space="preserve">
+    <value>Steps</value>
+  </data>
+  <data name="ExerciseIsCompleted" xml:space="preserve">
+    <value>The exercise is completed</value>
+  </data>
+  <data name="LookAtChecks" xml:space="preserve">
+    <value>Look at the checks</value>
   </data>
   <data name="ExerciseChecks" xml:space="preserve">
-    <value>Done: {0} of {1}</value>
+    <value>The lab checks: {0} of {1} done</value>
   </data>
   <data name="CheckDone" xml:space="preserve">
     <value>Done</value>
@@ -1795,7 +1903,19 @@
     <value>The exercise is completed ({0}).</value>
   </data>
   <data name="ExerciseFileHint" xml:space="preserve">
-    <value>The results are part of the lab file. Save it to a file and send it to your teacher, who sees them after opening it.</value>
+    <value>Save the result to a file and send it to your teacher.</value>
+  </data>
+  <data name="SaveResult" xml:space="preserve">
+    <value>Save the result</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="OwnLabWaits" xml:space="preserve">
+    <value>Your own lab is kept, and comes back when you end the exercise.</value>
   </data>
   <data name="StartExercise" xml:space="preserve">
     <value>Start</value>
@@ -1806,17 +1926,224 @@
   <data name="EndExercise" xml:space="preserve">
     <value>End the exercise</value>
   </data>
-  <data name="StartExerciseQuestion" xml:space="preserve">
-    <value>Start the exercise? It replaces the devices of your lab: {0}. To keep them, save the lab to a file first.</value>
-  </data>
   <data name="StartAgainQuestion" xml:space="preserve">
-    <value>Start again? The results and your changes will be lost.</value>
+    <value>Start the exercise again?</value>
+  </data>
+  <data name="StartAgainWarning" xml:space="preserve">
+    <value>The results and your changes will be lost, unless you save them to a file first.</value>
   </data>
   <data name="EndExerciseQuestion" xml:space="preserve">
-    <value>End the exercise? Its results will be lost, and the devices stay in the lab.</value>
+    <value>End the exercise?</value>
   </data>
-  <data name="Yes" xml:space="preserve">
-    <value>Yes</value>
+  <data name="EndExerciseWarning" xml:space="preserve">
+    <value>Its results will be lost, unless you save them to a file first. Your own lab comes back.</value>
+  </data>
+  <data name="EndExerciseStays" xml:space="preserve">
+    <value>Its results will be lost, unless you save them to a file first. The devices stay in the lab.</value>
+  </data>
+  <data name="OpenLabEndsExercise" xml:space="preserve">
+    <value>This also ends the current exercise and replaces your own lab.</value>
+  </data>
+  <data name="OpenExerciseQuestion" xml:space="preserve">
+    <value>Open the exercise from {0}? Your own lab comes back when you end it.</value>
+  </data>
+  <data name="PreparingLab" xml:space="preserve">
+    <value>You are preparing the start of “{0}”.</value>
+  </data>
+  <data name="PreparingLabHint" xml:space="preserve">
+    <value>Every student starts with these devices, places and settings. Your own lab comes back after that.</value>
+  </data>
+  <data name="BackToExercise" xml:space="preserve">
+    <value>Keep this lab and go back</value>
+  </data>
+  <data name="BackToExercises" xml:space="preserve">
+    <value>Back to the exercises</value>
+  </data>
+  <data name="EditExerciseTitle" xml:space="preserve">
+    <value>Edit the exercise</value>
+  </data>
+  <data name="EditExerciseHint" xml:space="preserve">
+    <value>Every change is saved in this browser. The GUID stays the same when you edit, and a copy gets a new one.</value>
+  </data>
+  <data name="ExerciseNotFound" xml:space="preserve">
+    <value>This exercise isn’t in this browser. Open its file on the page with the exercises.</value>
+  </data>
+  <data name="CopyGuid" xml:space="preserve">
+    <value>Copy the GUID</value>
+  </data>
+  <data name="GuidCopied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="TryInLab" xml:space="preserve">
+    <value>Try it in the lab</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="ExerciseMissing" xml:space="preserve">
+    <value>The exercise isn’t ready yet:</value>
+  </data>
+  <data name="MissingTitle" xml:space="preserve">
+    <value>It has no title.</value>
+  </data>
+  <data name="MissingTask" xml:space="preserve">
+    <value>It has no task.</value>
+  </data>
+  <data name="MissingChecks" xml:space="preserve">
+    <value>The lab checks nothing. Add a check.</value>
+  </data>
+  <data name="MissingCheckText" xml:space="preserve">
+    <value>write what the student reads.</value>
+  </data>
+  <data name="MissingDevice" xml:space="preserve">
+    <value>choose the devices. They must be in the lab at the start.</value>
+  </data>
+  <data name="MissingSetting" xml:space="preserve">
+    <value>choose a setting.</value>
+  </data>
+  <data name="MissingValue" xml:space="preserve">
+    <value>correct the value.</value>
+  </data>
+  <data name="MissingOtherRadio" xml:space="preserve">
+    <value>choose two different radios.</value>
+  </data>
+  <data name="TextLanguage" xml:space="preserve">
+    <value>Language of the texts</value>
+  </data>
+  <data name="TextLanguageHint" xml:space="preserve">
+    <value>One language is enough. If a text is missing in a language, students see it in another one.</value>
+  </data>
+  <data name="TextsComplete" xml:space="preserve">
+    <value>complete</value>
+  </data>
+  <data name="TextsEmpty" xml:space="preserve">
+    <value>empty</value>
+  </data>
+  <data name="TextsWritten" xml:space="preserve">
+    <value>{0} of {1} texts</value>
+  </data>
+  <data name="ExerciseTitle" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="ExerciseTask" xml:space="preserve">
+    <value>Task</value>
+  </data>
+  <data name="ExerciseTaskHint" xml:space="preserve">
+    <value>Say what is wrong or missing in the lab.</value>
+  </data>
+  <data name="StartLab" xml:space="preserve">
+    <value>Lab at the start</value>
+  </data>
+  <data name="StartLabHint" xml:space="preserve">
+    <value>Every student starts with these devices, places and settings.</value>
+  </data>
+  <data name="ChangeInLab" xml:space="preserve">
+    <value>Change it in the lab</value>
+  </data>
+  <data name="UseOwnLab" xml:space="preserve">
+    <value>Use my own lab as it is now</value>
+  </data>
+  <data name="UseLabFile" xml:space="preserve">
+    <value>Or use a lab file</value>
+  </data>
+  <data name="ReplaceStartQuestion" xml:space="preserve">
+    <value>Replace the lab at the start?</value>
+  </data>
+  <data name="ReplaceStartWarning" xml:space="preserve">
+    <value>Now it has: {0}. After that it has: {1}. The checks stay for devices with the same names.</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="ExerciseStepsHint" xml:space="preserve">
+    <value>You can leave them out. They stay visible next to the radios while the student works, and the student ticks them.</value>
+  </data>
+  <data name="StepNumber" xml:space="preserve">
+    <value>Step {0}</value>
+  </data>
+  <data name="AddStep" xml:space="preserve">
+    <value>Add a step</value>
+  </data>
+  <data name="MoveStepUp" xml:space="preserve">
+    <value>Move step {0} up</value>
+  </data>
+  <data name="MoveStepDown" xml:space="preserve">
+    <value>Move step {0} down</value>
+  </data>
+  <data name="DeleteStep" xml:space="preserve">
+    <value>Delete step {0}</value>
+  </data>
+  <data name="WhatLabChecks" xml:space="preserve">
+    <value>What the lab checks</value>
+  </data>
+  <data name="WhatLabChecksHint" xml:space="preserve">
+    <value>The exercise is completed when every check is met.</value>
+  </data>
+  <data name="AddCheck" xml:space="preserve">
+    <value>Add a check</value>
+  </data>
+  <data name="DeleteCheck" xml:space="preserve">
+    <value>Delete check {0}</value>
+  </data>
+  <data name="CheckNumber" xml:space="preserve">
+    <value>Check {0}</value>
+  </data>
+  <data name="CheckKind" xml:space="preserve">
+    <value>Kind of the check</value>
+  </data>
+  <data name="CheckSetting" xml:space="preserve">
+    <value>A setting has a value</value>
+  </data>
+  <data name="CheckCall" xml:space="preserve">
+    <value>A call is heard</value>
+  </data>
+  <data name="CallFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="CallHeardBy" xml:space="preserve">
+    <value>Heard by</value>
+  </data>
+  <data name="CallTypeWanted" xml:space="preserve">
+    <value>Call type</value>
+  </data>
+  <data name="AnyCall" xml:space="preserve">
+    <value>Any call</value>
+  </data>
+  <data name="CallThrough" xml:space="preserve">
+    <value>Through</value>
+  </data>
+  <data name="AnyWay" xml:space="preserve">
+    <value>Any way</value>
+  </data>
+  <data name="CheckPlace" xml:space="preserve">
+    <value>Part of the settings</value>
+  </data>
+  <data name="AnyItem" xml:space="preserve">
+    <value>{0}: any</value>
+  </data>
+  <data name="CheckField" xml:space="preserve">
+    <value>Setting</value>
+  </data>
+  <data name="CheckFieldMore" xml:space="preserve">
+    <value>One more setting</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Choose…</value>
+  </data>
+  <data name="HandWrittenCheck" xml:space="preserve">
+    <value>This check was written with a text editor, and the form can’t change it. You can change its text or choose another setting.</value>
+  </data>
+  <data name="CheckText" xml:space="preserve">
+    <value>What the student reads</value>
+  </data>
+  <data name="CheckAlreadyMet" xml:space="preserve">
+    <value>The lab at the start already meets this check, so the student has nothing to do for it.</value>
+  </data>
+  <data name="CheckNotMetYet" xml:space="preserve">
+    <value>Not met at the start, so the student has something to do.</value>
+  </data>
+  <data name="WhatStudentSees" xml:space="preserve">
+    <value>What the student sees</value>
   </data>
   <data name="IconSignal" xml:space="preserve">
     <value>Signal strength: {0} of 4</value>
