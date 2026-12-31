@@ -26,6 +26,10 @@
 {
     <AddDeviceDialog OnAdd="AddDevice" OnProgram="ProgramNewAsync" OnClose="() => _isAdding = false" />
 }
+@if (_removing is { } removing)
+{
+    <RemoveDeviceDialog Lab="Lab" Device="removing" OnClose="() => _removing = null" />
+}
 <div role="status">
     @if (_message is not null)
     {
@@ -114,7 +118,7 @@
 
 @if (selected is LabRepeater repeater)
 {
-    <RepeaterPanel @key="repeater" Lab="Lab" Repeater="repeater" OnProgram="() => ProgramAsync(repeater)" />
+    <RepeaterPanel @key="repeater" Lab="Lab" Repeater="repeater" OnProgram="() => ProgramAsync(repeater)" OnRemove="() => _removing = repeater" />
 }
 else if (selected is LabRadio current)
 {
@@ -126,20 +130,7 @@ else if (selected is LabRadio current)
         <div class="info-column">
             <section>
                 <BatterySelect Radio="current.Radio" />
-                @if (_removing == current)
-                {
-                    <div role="alert">
-                        <p>@Texts["RemoveRadioQuestion", current.Name]</p>
-                        <p class="situations">
-                            <button type="button" @onclick="() => Lab.Remove(current)">@Texts["Remove"]</button>
-                            <button type="button" @onclick="() => _removing = null">@Texts["Keep"]</button>
-                        </p>
-                    </div>
-                }
-                else
-                {
-                    <p class="situations"><button type="button" @onclick="() => _removing = current">@Texts["RemoveRadio"]</button></p>
-                }
+                <p class="situations"><button type="button" @onclick="() => _removing = current">@Texts["RemoveRadio"]</button></p>
             </section>
             <section>
                 <h3>@Texts["Settings"]</h3>
@@ -160,7 +151,7 @@ else if (selected is LabRadio current)
 @code {
     private bool _isAdding;
     private string? _message;
-    private LabRadio? _removing;
+    private ILabStation? _removing;
     private bool _isLoaded;
 
     private Lab Lab => Session.Lab;
@@ -200,7 +191,6 @@ else if (selected is LabRadio current)
     {
         if (station != Session.Selected)
         {
-            _removing = null;
             Session.Selected = station;
         }
     }

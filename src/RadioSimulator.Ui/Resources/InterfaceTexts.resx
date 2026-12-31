@@ -756,8 +756,14 @@
   <data name="RemoveRadio" xml:space="preserve">
     <value>Remove this radio</value>
   </data>
-  <data name="RemoveRadioQuestion" xml:space="preserve">
-    <value>Remove {0}? Its settings will be lost.</value>
+  <data name="RemoveDeviceQuestion" xml:space="preserve">
+    <value>Remove {0}?</value>
+  </data>
+  <data name="RemoveDeviceWarning" xml:space="preserve">
+    <value>Its settings will be lost. To keep them, save the lab to a file first.</value>
+  </data>
+  <data name="RemoveDeviceExercise" xml:space="preserve">
+    <value>The current exercise needs this device. Without it, you can’t complete the exercise.</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Remove</value>
@@ -1682,6 +1688,9 @@
   </data>
   <data name="AboutDevicesAdd" xml:space="preserve">
     <value>“Add new device” opens a list of supported models. Use the default settings to get the device on the map at once, or program it first.</value>
+  </data>
+  <data name="AboutDevicesRemove" xml:space="preserve">
+    <value>The bin deletes a device for good, also one that isn’t on the map.</value>
   </data>
   <data name="AboutDevicesSettings" xml:space="preserve">
     <value>The button with sliders next to each device opens its settings on the programming page. Press Write there to put your changes into the device.</value>

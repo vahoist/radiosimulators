@@ -20,6 +20,9 @@
                             <span><strong>@device.Name</strong> <small>@ProgrammingSession.ModelOf(device)</small></span>
                         </label>
                         <SettingsButton Station="device" OnOpen="OnProgram" />
+                        <button type="button" class="icon-button" title="@Texts["RemoveItem", device.Name]" aria-label="@Texts["RemoveItem", device.Name]" @onclick="() => _removing = device">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
+                        </button>
                     </li>
                 }
             </ul>
@@ -47,12 +50,17 @@
     @* A click outside closes the list. The keyboard closes it with Escape. *@
     <div class="device-backdrop" @onclick="() => _isOpen = false"></div>
 }
+@if (_removing is { } removing)
+{
+    <RemoveDeviceDialog @key="removing" Lab="Lab" Device="removing" OnClose="CloseQuestion" />
+}
 <div id="device-info" class="device-info" hidden="@(!_isInfoOpen)">
     <h2>@Texts["AboutDevices"]</h2>
     <ul>
         <li>@Texts["AboutDevicesList"]</li>
         <li>@Texts["AboutDevicesCheck", Lab.MaxRadios, Lab.MaxRepeaters]</li>
         <li>@Texts["AboutDevicesAdd"]</li>
+        <li>@Texts["AboutDevicesRemove"]</li>
         <li>@Texts["AboutDevicesSettings"]</li>
         <li>@Texts["AboutDevicesCall"]</li>
         <li>@Texts["AboutDevicesSecurity"]</li>
@@ -63,6 +71,8 @@
 @code {
     private bool _isOpen;
     private bool _isInfoOpen;
+    private ILabStation? _removing;
+    private bool _mustFocus;
     private ElementReference _button;
 
     [Parameter, EditorRequired]
@@ -79,6 +89,23 @@
     {
         _isOpen = false;
         return OnAdd.InvokeAsync();
+    }
+
+    private void CloseQuestion()
+    {
+        // The button that opened the question is gone together with its device.
+        _mustFocus = !Lab.Devices.Contains(_removing!);
+        _removing = null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // While the question is on the page, nothing outside it can have the focus.
+        if (_mustFocus && _removing is null)
+        {
+            _mustFocus = false;
+            await _button.FocusAsync();
+        }
     }
 
     private async Task CloseOnEscapeAsync(KeyboardEventArgs key)

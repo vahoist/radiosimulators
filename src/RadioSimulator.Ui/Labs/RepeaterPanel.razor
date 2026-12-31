@@ -6,7 +6,7 @@
     </header>
     <p class="situations">
         <button type="button" @onclick="OnProgram">@Texts["ProgramThis", Repeater.Name]</button>
-        <button type="button" @onclick="() => Lab.Remove(Repeater)">@Texts["RemoveRepeater"]</button>
+        <button type="button" @onclick="OnRemove">@Texts["RemoveRepeater"]</button>
     </p>
     <details open>
         <summary>@Texts["RepeaterSettings"]</summary>
@@ -32,6 +32,9 @@
 
     [Parameter]
     public EventCallback OnProgram { get; set; }
+
+    [Parameter]
+    public EventCallback OnRemove { get; set; }
 
     private Repeater Device => Repeater.Repeater;
 
