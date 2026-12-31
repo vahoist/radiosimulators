@@ -16,7 +16,7 @@
             }
             else
             {
-                @for (var y = 250; y <= 400; y += 30)
+                @for (var y = 250; y <= 490; y += 30)
                 {
                     <rect x="69" y="@y" width="160" height="12" rx="6" />
                 }
@@ -40,5 +40,5 @@
 
     private bool HasDisplay => Radio.Model.Display is not null;
 
-    private int Height => HasDisplay ? 860 : 640;
+    private const int Height = 860;
 }
