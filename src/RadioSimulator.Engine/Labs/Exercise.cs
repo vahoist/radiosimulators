@@ -14,6 +14,9 @@ public sealed record Exercise(
 {
     internal const int MaxTextLength = 2000;
 
+    /// <summary>The simulator doesn't let anybody change this exercise. Students can still do it and save their results.</summary>
+    public bool IsEditingForbidden { get; init; }
+
     /// <summary>When every check was met for the first time, or null. Later changes don't take it back.</summary>
     public DateTimeOffset? CompletedAt { get; internal set; }
 
@@ -42,7 +45,10 @@ public sealed record Exercise(
             file.Object("task", LocalizedText.Read),
             file.Objects("steps", LocalizedText.Read),
             file.Objects("checks", ExerciseCheck.Read))
-        { CompletedAt = ReadTime(file, "completedAt") };
+        {
+            IsEditingForbidden = file.YesOrNo("editingForbidden", fallback: false),
+            CompletedAt = ReadTime(file, "completedAt"),
+        };
         if (exercise.Checks.Count == 0)
         {
             file.Report("checks", ProblemKind.Missing);
@@ -62,6 +68,10 @@ public sealed record Exercise(
         if (Id is not null)
         {
             json["id"] = Id;
+        }
+        if (IsEditingForbidden)
+        {
+            json["editingForbidden"] = true;
         }
         json["title"] = Title.ToJson();
         json["task"] = Task.ToJson();

@@ -1795,7 +1795,7 @@
     <value>New exercise</value>
   </data>
   <data name="OpenExerciseFile" xml:space="preserve">
-    <value>Open an exercise file to change it</value>
+    <value>Open an exercise file</value>
   </data>
   <data name="FinishEditing" xml:space="preserve">
     <value>Finish editing</value>
@@ -2222,5 +2222,62 @@
   </data>
   <data name="WriteNeedsSourceRepeater" xml:space="preserve">
     <value>Write works only with the device that was read. To change a repeater of the lab, read it first.</value>
+  </data>
+  <data name="CheckExercise" xml:space="preserve">
+    <value>Check the exercise</value>
+  </data>
+  <data name="ExercisePassed" xml:space="preserve">
+    <value>Passed</value>
+  </data>
+  <data name="ExerciseNotPassed" xml:space="preserve">
+    <value>Not passed yet</value>
+  </data>
+  <data name="ChecksLeft" xml:space="preserve">
+    <value>{0} of {1} checks are done. Still to do:</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ForbidEditing" xml:space="preserve">
+    <value>Don’t let students edit this exercise</value>
+  </data>
+  <data name="ForbidEditingHint" xml:space="preserve">
+    <value>“Save as a file” then makes two files: one for students that can’t be edited, and one for you that can. The simulator forbids the editing, but the file itself is text and can be changed in a text editor.</value>
+  </data>
+  <data name="EditingIsForbidden" xml:space="preserve">
+    <value>Editing is forbidden</value>
+  </data>
+  <data name="StudentsCannotEdit" xml:space="preserve">
+    <value>Students can’t edit it</value>
+  </data>
+  <data name="ExerciseIsReadOnly" xml:space="preserve">
+    <value>The author of “{0}” has forbidden editing. You can start the exercise and save your result.</value>
+  </data>
+  <data name="ExerciseOpenedReadOnly" xml:space="preserve">
+    <value>“{0}” is now in your exercises. Its author has forbidden editing, but you can start it and save your result.</value>
+  </data>
+  <data name="ExerciseAlreadyEditable" xml:space="preserve">
+    <value>You already have “{0}” and can edit it, so the file with forbidden editing isn’t added.</value>
+  </data>
+  <data name="TwoFilesTitle" xml:space="preserve">
+    <value>The exercise is saved as two files</value>
+  </data>
+  <data name="TwoFilesIntro" xml:space="preserve">
+    <value>You have forbidden editing, so there is a separate file for you.</value>
+  </data>
+  <data name="FileForStudents" xml:space="preserve">
+    <value>For students, can’t be edited</value>
+  </data>
+  <data name="FileForAuthor" xml:space="preserve">
+    <value>For you, can be edited. Don’t send it to students.</value>
+  </data>
+  <data name="TwoFilesHint" xml:space="preserve">
+    <value>The browser can ask whether this site may download several files. If a file is missing, save it again here.</value>
+  </data>
+  <data name="SaveAgain" xml:space="preserve">
+    <value>Save again</value>
+  </data>
+  <data name="EditableFile" xml:space="preserve">
+    <value>editable</value>
   </data>
 </root>

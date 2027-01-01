@@ -115,6 +115,10 @@ public class LabSessionTests
     public void A_file_name_has_no_forbidden_signs(string title, string expected) =>
         Assert.Equal(expected, LabSession.FileNameOf(title));
 
+    [Fact]
+    public void The_ending_of_a_file_name_stays_after_a_long_title() =>
+        Assert.EndsWith(" (editable).trbosim", LabSession.FileNameOf(new('a', 200), " (editable)"));
+
     private async Task<(LabSession, ExerciseLibrary)> StartAsync()
     {
         var files = new FileStore(_browser);

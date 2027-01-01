@@ -2450,6 +2450,41 @@ td {
     display: block;
 }
 
+.result-not-passed {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    border-radius: 0.375rem;
+    color: #7a1b15;
+    background: #fbe3e1;
+}
+
+.result-not-passed > * {
+    margin: 0;
+}
+
+.two-files {
+    padding: 0;
+    list-style: none;
+}
+
+.two-files li {
+    margin-bottom: 0.75rem;
+}
+
+.two-files strong,
+.two-files code {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.forbid-editing {
+    margin-bottom: 1rem;
+}
+
+.forbid-editing .hint {
+    margin: 0.25rem 0 0;
+}
+
 .guide-actions {
     margin-bottom: 0;
     padding-top: 0.875rem;
