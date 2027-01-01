@@ -109,6 +109,10 @@
     [Parameter]
     public RadioModel? Model { get; set; }
 
+    /// <summary>The bands of the model, for the fields with frequencies.</summary>
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<FrequencyBand> Bands { get; set; }
+
     /// <summary>The problems of this field.</summary>
     [Parameter, EditorRequired]
     public required IReadOnlyList<ConfigurationProblem> Problems { get; set; }
@@ -126,6 +130,15 @@
     {
         get
         {
+            if (Field.Kind == SettingsKind.Text)
+            {
+                return Field.MaxLength is { } length ? Texts["UpToCharacters", length].Value
+                    : Field.Path == "password" && Model?.PasswordEntry?.Method == PasswordMethod.KnobAndSideButtons ? Texts["PasswordDigitsHint"].Value : null;
+            }
+            if (Field.Path.EndsWith("FrequencyMhz", StringComparison.Ordinal))
+            {
+                return Texts["BandsHint", FrequencyBand.RangesOf(Bands)];
+            }
             var step = Field.Step is { } value && value != 1 ? $", {Texts["StepOf", value]}" : "";
             return Field.Min is { } min && Field.Max is { } max ? $"{min}–{max}{step}." : null;
         }

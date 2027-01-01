@@ -315,4 +315,13 @@ public sealed record SavedRepeater(string Name, RepeaterModel Model, Position Po
 
 /// <param name="Model">Null for a repeater.</param>
 /// <param name="Json">The settings.</param>
-public sealed record LabFileDevice(string Key, string Name, string ModelName, RadioModel? Model, SettingsForm Form, string Json);
+public sealed record LabFileDevice(string Key, string Name, string ModelName, RadioModel? Model, SettingsForm Form, string Json)
+{
+    public IReadOnlyList<FrequencyBand> Bands => Model?.Bands ?? Repeater.Bands;
+
+    private RepeaterModel Repeater => RepeaterModel.All.Single(model => model.Name == ModelName);
+
+    /// <summary>What is wrong with other settings for this device.</summary>
+    internal IReadOnlyList<ConfigurationProblem> Check(string json) =>
+        Model is { } model ? Codeplug.Read(json, model).Problems : RepeaterCodeplug.Read(json, Repeater).Problems;
+}

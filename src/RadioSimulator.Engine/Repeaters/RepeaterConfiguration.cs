@@ -100,7 +100,7 @@ public sealed record RepeaterCodeplug(string Json, RepeaterConfiguration Configu
     public static (RepeaterCodeplug? Codeplug, IReadOnlyList<ConfigurationProblem> Problems) Read(string json, RepeaterModel model)
     {
         var (configuration, problems) = JsonFile.Read(json, FormatVersion, ReadConfiguration, Check);
-        return (configuration is null ? null : new(json, configuration), problems);
+        return (configuration is null ? null : new(json, configuration), ModelChecker.WithBands(problems, model.Bands));
 
         void Check(RepeaterConfiguration value, List<ConfigurationProblem> found)
         {

@@ -105,9 +105,11 @@ public class RadioModelTests
     }
 
     [Theory]
-    [InlineData("buttons.p1", """{ "shortPress": "scan" }""", "buttons.p1", ProblemKind.NotOnThisModel)]
+    [InlineData("buttons.p1", """{ "shortPress": "scan" }""", "buttons.p1.shortPress", ProblemKind.NotOnThisModel)]
     [InlineData("general.password", "\"5124\"", "general.password", ProblemKind.SideButtonDigitsExpected)]
-    [InlineData("zones[0].channels[4].txFrequencyMhz", "150", "zones[0].channels[4].txFrequencyMhz", ProblemKind.OutOfBand)]
+    [InlineData("zones[0].channels[4].txFrequencyMhz", "150", "zones[0].channels[4].txFrequencyMhz", ProblemKind.SeveralBands)]
+    [InlineData("zones[0].channels[4].txFrequencyMhz", "200", "zones[0].channels[4].txFrequencyMhz", ProblemKind.OutOfBand)]
+    [InlineData("zones[0].channels[0].rxFrequencyMhz", "150", "zones[0].channels[0].rxFrequencyMhz", ProblemKind.SeveralBands)]
     public void Settings_that_the_model_lacks_are_reported(string path, string value, string problemPath, ProblemKind kind)
     {
         var problem = Assert.Single(Check(JsonEditor.Change(SampleConfigurations.Read("student-1.json"), path, value)));

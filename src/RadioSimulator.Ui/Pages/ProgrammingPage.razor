@@ -127,7 +127,7 @@
                 <h2>@(set.IsList ? editor.NameOf(selected) : set.Name)</h2>
                 @foreach (var field in set.Fields.Where(field => editor.IsVisible(selected, field) && (Session.RadioModel is null || field.IsFor(Session.RadioModel))))
                 {
-                    <SettingsInput @key="@($"{selected}/{field.Path}")" Editor="editor" Set="set" Field="field" Item="@selected" Model="Session.RadioModel"
+                    <SettingsInput @key="@($"{selected}/{field.Path}")" Editor="editor" Set="set" Field="field" Item="@selected" Model="Session.RadioModel" Bands="Session.Bands"
                                    Problems="ProblemsOf(selected, field)" OnChange="Session.Check" />
                 }
                 @if (set.Path == "zones[]")
@@ -157,6 +157,11 @@
                         <li>
                             <button type="button" class="settings-link" disabled="@(item is null)" @onclick="() => Select(item!)">@Describe(editor, problem)</button>
                             @Texts.Describe(problem)
+                            @if (problem.Kind == ProblemKind.NotOnThisModel)
+                            {
+                                @* The form shows no field for it, so this is the only way to remove it. *@
+                                <button type="button" aria-label="@Texts["RemoveItem", Describe(editor, problem)]" @onclick="() => Clear(editor, problem)">@Texts["Remove"]</button>
+                            }
                         </li>
                     }
                 </ul>
@@ -256,9 +261,19 @@
         {
             return problem.Path.Length > 0 ? problem.Path : Texts["WholeFile"];
         }
+        if (editor.FindList(problem.Path) is { } list)
+        {
+            return list.Name;
+        }
         var set = editor.Form.SetOf(item);
         var field = set.Fields.FirstOrDefault(field => problem.Path.StartsWith(SettingsPath.Join(item, field.Path), StringComparison.Ordinal));
-        return $"{set.Name}{(set.IsList ? $", {editor.NameOf(item)}" : "")}{(field is null ? "" : $": {field.LabelFor(Session.RadioModel)}")}";
+        return $"{set.Name}{(set.IsList ? $", {editor.NameOf(item)}" : "")}{(field is not null ? $": {field.LabelFor(Session.RadioModel)}" : problem.Kind == ProblemKind.NotOnThisModel ? $": {problem.Path[(item.Length + 1)..]}" : "")}";
+    }
+
+    private void Clear(SettingsEditor editor, ConfigurationProblem problem)
+    {
+        editor.Clear(problem.Path);
+        Session.Check();
     }
 
     private void DeviceChosen()
@@ -312,7 +327,7 @@
         _clone = null;
         if (Session is { Source: null, IsNewDevice: false })
         {
-            _message = Texts["WriteNeedsSource"];
+            _message = Session.RadioModel is null ? Texts["WriteNeedsSourceRepeater"] : Texts["WriteNeedsSource"];
         }
         else if (Session.Problems.Count > 0)
         {

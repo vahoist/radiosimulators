@@ -81,7 +81,7 @@ CPS gives every new radio and repeater the key `000000`. Here, a file without `r
 | --- | --- | --- |
 | `name` | Text | Required |
 | `type` | `analog`, `digital` | Required |
-| `rxFrequencyMhz`, `txFrequencyMhz` | 136–527. The radio model allows only its own band | Required |
+| `rxFrequencyMhz`, `txFrequencyMhz` | 136–527. All frequencies of a radio must be in one band of its model | Required |
 | `rxOnly` | `true`, `false` | `false` |
 | `allowTalkaround` | `true`, `false`. A digital channel needs two different frequencies | `false` |
 | `power` | `low`, `high` | `high` |

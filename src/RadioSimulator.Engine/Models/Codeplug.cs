@@ -17,7 +17,7 @@ public sealed record Codeplug(string Json, RadioConfiguration Configuration)
         {
             problems = ModelChecker.Check(configuration, model);
         }
-        return configuration is not null && problems.Count == 0 ? (new(json, configuration), problems) : (null, problems);
+        return configuration is not null && problems.Count == 0 ? (new(json, configuration), problems) : (null, ModelChecker.WithBands(problems, model.Bands));
     }
 
     /// <summary>The names of the samples that suit the model.</summary>

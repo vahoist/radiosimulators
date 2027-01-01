@@ -6,7 +6,7 @@
       {"path": "radioAlias", "label": "Radio Alias", "kind": "text", "section": "2.4.1.2", "maxLength": 16, "required": true},
       {"path": "radioId", "label": "Radio ID", "kind": "number", "section": "2.4.1.3", "min": 1, "max": 16776415, "step": 1, "required": true},
       {"path": "language", "label": "Language", "kind": "choice", "choices": [{"value": "en", "label": "English"}, {"value": "ru", "label": "Russian"}, {"value": "uk", "label": "Ukrainian"}], "default": "en"},
-      {"path": "password", "label": "Power On Password", "kind": "text", "section": "2.4.15", "maxLength": 4},
+      {"path": "password", "label": "Power On Password", "kind": "text", "section": "2.4.15"},
       {"path": "allTones", "label": "All Tones", "kind": "yesNo", "section": "2.4.11.1", "default": true},
       {"path": "talkPermitTone", "label": "Talk Permit Tone", "kind": "choice", "section": "2.4.11.8", "choices": [{"value": "none", "label": "None"}, {"value": "analog", "label": "Analog"}, {"value": "digital", "label": "Digital"}, {"value": "analogAndDigital", "label": "Analog and Digital"}], "default": "analogAndDigital"},
       {"path": "voiceAnnouncement", "label": "Voice Announcement", "kind": "yesNo", "default": true},
@@ -44,16 +44,16 @@
     {"path": "privacy.keys[]", "name": "Enhanced Privacy Keys", "itemName": "Key {0}", "when": [{"field": "/privacy.type", "is": ["enhanced"]}], "maxItems": 16, "new": {"id": 1, "name": "", "value": "1"}, "fields": [
       {"path": "name", "label": "Key Alias", "kind": "text", "section": "2.10.3.6", "maxLength": 16, "required": true},
       {"path": "id", "label": "Key ID", "kind": "number", "section": "2.10.3.5", "min": 1, "max": 255, "step": 1, "required": true},
-      {"path": "value", "label": "Key Value", "kind": "text", "section": "2.10.3.7", "maxLength": 10, "required": true}
+      {"path": "value", "label": "Key Value", "kind": "text", "section": "2.10.3.7", "required": true}
     ]},
     {"path": "privacy.symmetricKeys[]", "name": "Symmetric Keys (AES)", "itemName": "AES Key {0}", "when": [{"field": "/privacy.type", "is": ["none", "enhanced"]}], "maxItems": 16, "new": {"id": 1, "name": "", "value": "1"}, "fields": [
       {"path": "name", "label": "Key Alias", "kind": "text", "section": "2.10.4.5", "maxLength": 16, "required": true},
       {"path": "id", "label": "Key ID", "kind": "number", "section": "2.10.4.4", "min": 1, "max": 255, "step": 1, "required": true},
-      {"path": "value", "label": "Key Value", "kind": "text", "section": "2.10.4.6", "maxLength": 64, "required": true}
+      {"path": "value", "label": "Key Value", "kind": "text", "section": "2.10.4.6", "required": true}
     ]},
     {"path": "ras.keys[]", "name": "Restricted Access to System (RAS)", "itemName": "RAS Key {0}", "maxItems": 16, "new": {"name": "", "value": "000000"}, "fields": [
       {"path": "name", "label": "Key Alias", "kind": "text", "section": "2.10.5.5", "maxLength": 16, "required": true},
-      {"path": "value", "label": "Key Value (RAS ID)", "kind": "text", "section": "2.10.5.6", "maxLength": 24, "required": true}
+      {"path": "value", "label": "Key Value (RAS ID)", "kind": "text", "section": "2.10.5.6", "required": true}
     ]},
     {"path": "contacts[]", "name": "Contacts", "itemName": "Contact {0}", "new": {"name": "", "callType": "group", "callId": 1}, "fields": [
       {"path": "name", "label": "Name", "kind": "text", "section": "2.42", "maxLength": 16, "required": true},
@@ -84,9 +84,9 @@
       {"path": "bandwidthKhz", "label": "Channel Bandwidth (kHz)", "kind": "choice", "section": "2.46.1.4", "choices": [{"value": 12.5, "label": "12.5"}, {"value": 20, "label": "20"}, {"value": 25, "label": "25"}], "default": 12.5, "when": [{"field": "type", "is": ["analog"]}]},
       {"path": "squelch", "label": "Squelch", "kind": "choice", "section": "2.46.1.14", "choices": [{"value": "normal", "label": "Normal"}, {"value": "tight", "label": "Tight"}], "default": "normal", "when": [{"field": "type", "is": ["analog"]}]},
       {"path": "rxTplHz", "label": "RX TPL Frequency (Hz)", "kind": "number", "section": "2.46.3.6", "min": 67, "max": 255, "step": 0.1, "when": [{"field": "type", "is": ["analog"]}]},
-      {"path": "rxDpl", "label": "RX DPL Code (Octal)", "kind": "text", "section": "2.46.3.4", "maxLength": 3, "when": [{"field": "type", "is": ["analog"]}]},
+      {"path": "rxDpl", "label": "RX DPL Code (Octal)", "kind": "text", "section": "2.46.3.4", "when": [{"field": "type", "is": ["analog"]}]},
       {"path": "txTplHz", "label": "TX TPL Frequency (Hz)", "kind": "number", "section": "2.46.3.28", "min": 67, "max": 255, "step": 0.1, "when": [{"field": "type", "is": ["analog"]}]},
-      {"path": "txDpl", "label": "TX DPL Code (Octal)", "kind": "text", "section": "2.46.3.26", "maxLength": 3, "when": [{"field": "type", "is": ["analog"]}]},
+      {"path": "txDpl", "label": "TX DPL Code (Octal)", "kind": "text", "section": "2.46.3.26", "when": [{"field": "type", "is": ["analog"]}]},
       {"path": "power", "label": "Power Level", "kind": "choice", "section": "2.46.3.36", "choices": [{"value": "high", "label": "High"}, {"value": "low", "label": "Low"}], "default": "high"},
       {"path": "admitCriteria", "label": "Admit Criteria", "kind": "choice", "section": "2.46.3.39", "choices": [{"value": "always", "label": "Always"}, {"value": "channelFree", "label": "Channel Free"}, {"value": "colorCodeFree", "label": "Color Code Free", "when": [{"field": "type", "is": ["digital"]}]}, {"value": "correctPl", "label": "Correct PL", "when": [{"field": "type", "is": ["analog"]}]}], "default": "always"},
       {"path": "inCallCriteria", "label": "In Call Criteria", "kind": "choice", "section": "2.46.3.50", "choices": [{"value": "always", "label": "Always"}, {"value": "followAdmitCriteria", "label": "Follow Admit Criteria"}], "default": "followAdmitCriteria", "when": [{"field": "type", "is": ["digital"]}]},

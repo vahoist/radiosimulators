@@ -139,7 +139,7 @@ public sealed record SettingsField(
             return Label;
         }
         var control = model?.Controls.FirstOrDefault(control => FieldReader.NameOf(control.Kind) == Path[..Path.IndexOf('.')]);
-        return Label.Replace("{0}", control?.Label ?? control?.Kind.ToString(), StringComparison.Ordinal);
+        return Label.Replace("{0}", control?.Label ?? control?.Kind.ToString() ?? Path[..Path.IndexOf('.')], StringComparison.Ordinal);
     }
 
     /// <summary>What a button of a radio model can do.</summary>

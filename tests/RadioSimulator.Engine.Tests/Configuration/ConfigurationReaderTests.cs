@@ -86,12 +86,12 @@ public class ConfigurationReaderTests
         Assert.Equal(
             ["general.radioId", "general.radioAlias", "zones"],
             result.Problems.Select(problem => problem.Path));
-        Assert.All(result.Problems, problem => Assert.Equal(ProblemKind.Missing, problem.Kind));
+        Assert.Equal([ProblemKind.Missing, ProblemKind.Missing, ProblemKind.NoChannels], result.Problems.Select(problem => problem.Kind));
     }
 
     [Theory]
     [InlineData("""{ "type": "basic" }""", "privacy.basicKey", ProblemKind.Missing)]
-    [InlineData("""{ "type": "enhanced" }""", "privacy.keys", ProblemKind.Missing)]
+    [InlineData("""{ "type": "enhanced" }""", "privacy.keys", ProblemKind.NoKeys)]
     [InlineData("""{ "type": "enhanced", "keys": [{ "id": 1, "name": "A", "value": "XY" }] }""", "privacy.keys[0].value", ProblemKind.HexKeyExpected)]
     [InlineData("""{ "type": "enhanced", "keys": [{ "id": 1, "name": "A", "value": "000" }] }""", "privacy.keys[0].value", ProblemKind.HexKeyExpected)]
     [InlineData("""{ "type": "enhanced", "keys": [{ "id": 1, "name": "A", "value": "FFFFFFFFFF" }] }""", "privacy.keys[0].value", ProblemKind.HexKeyExpected)]
@@ -152,7 +152,7 @@ public class ConfigurationReaderTests
         var result = ConfigurationReader.Read(
             Change("student-1.json", "zones[0].channels[4].admitCriteria", "\"correctPl\""));
 
-        Assert.Equal(new("zones[0].channels[4].rxTplHz", ProblemKind.Missing), Assert.Single(result.Problems));
+        Assert.Equal(new("zones[0].channels[4].rxTplHz", ProblemKind.ToneOrCodeNeeded), Assert.Single(result.Problems));
     }
 
     [Fact]

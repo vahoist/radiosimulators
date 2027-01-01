@@ -42,7 +42,7 @@ public enum ProblemKind
     /// <summary>Details: largest number of characters.</summary>
     TooLong,
 
-    /// <summary>Details: the repeated name.</summary>
+    /// <summary>Details: the repeated name or number.</summary>
     Duplicate,
 
     /// <summary>The name refers to something that isn't in the file. Details: the name.</summary>
@@ -102,11 +102,23 @@ public enum ProblemKind
     /// <summary>The radio model doesn't have this button or function.</summary>
     NotOnThisModel,
 
-    /// <summary>The radio model has room for fewer items. Details: largest number of items.</summary>
+    /// <summary>There is room for fewer items. Details: largest number of items.</summary>
     TooMany,
 
-    /// <summary>The radio doesn't work on this frequency. Details: the ranges in MHz.</summary>
+    /// <summary>The device doesn't work on this frequency. Details: the ranges in MHz.</summary>
     OutOfBand,
+
+    /// <summary>The model has this frequency, but in another band than most frequencies of this device. Details: that band in MHz.</summary>
+    SeveralBands,
+
+    /// <summary>No zone has a channel.</summary>
+    NoChannels,
+
+    /// <summary>Enhanced Privacy has no key.</summary>
+    NoKeys,
+
+    /// <summary>A channel that waits for the correct tone or code has neither.</summary>
+    ToneOrCodeNeeded,
 
     /// <summary>After the first digit, the radio's side buttons give only the digits 1, 2 and 3.</summary>
     SideButtonDigitsExpected,
