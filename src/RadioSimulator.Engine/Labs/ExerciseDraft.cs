@@ -165,6 +165,8 @@ public sealed record DraftField(string Path, JsonNode? Value);
 /// <summary>A check that is being written. It keeps the fields of both kinds, so changing the kind loses nothing.</summary>
 public sealed class DraftCheck
 {
+    private (string Key, string Json, ILookup<string, ConfigurationProblem> Problems)? _wrongValues;
+
     public DraftCheck()
     {
     }
@@ -224,6 +226,58 @@ public sealed class DraftCheck
         ToCheck() is SettingCheck check && lab.Devices.FirstOrDefault(device => device.Key == Device) is { } device
         && check.IsMetBy(device.Json, device.Form);
 
+    /// <summary>Opens a copy of the settings of the device, with the values that this check expects.</summary>
+    /// <returns>The copy, and the set and path of the item, or null when the form has no fields for this check.</returns>
+    public (SettingsEditor Editor, SettingsSet Set, string ItemPath)? OpenIn(LabFileDevice device)
+    {
+        if (IsCall || IsHandWritten || device.Form.Sets.FirstOrDefault(set => set.Path == SettingsPath.PatternOf(Item)) is not { } set)
+        {
+            return null;
+        }
+        var editor = new SettingsEditor(device.Form, device.Json);
+        // Any item of a list is written as a new one, so its fields start with the usual values.
+        var itemPath = Item.EndsWith("[]", StringComparison.Ordinal) ? editor.Add(Item[..^2].Replace("[]", "[0]", StringComparison.Ordinal)) : Item;
+        foreach (var field in Fields)
+        {
+            if (set.Fields.FirstOrDefault(item => item.Path == field.Path) is { } known)
+            {
+                editor.Set(itemPath, known, field.Value?.DeepClone());
+            }
+        }
+        return (editor, set, itemPath);
+    }
+
+    /// <summary>
+    /// The expected values that the device can never have, by the rules of the programming window. A missing contact or key
+    /// isn't one, because the student can add it.
+    /// </summary>
+    /// <returns>The problems by the paths of their fields.</returns>
+    public ILookup<string, ConfigurationProblem> FindWrongValues(LabFileDevice device)
+    {
+        // The editor asks often, and reading all settings takes time.
+        var key = $"{device.ModelName} {Item} {string.Join(' ', Fields.Select(field => $"{field.Path}={field.Value?.ToJsonString()}"))}";
+        if (_wrongValues is not { } known || known.Key != key || !ReferenceEquals(known.Json, device.Json))
+        {
+            _wrongValues = known = (key, device.Json, Find());
+        }
+        return known.Problems;
+
+        ILookup<string, ConfigurationProblem> Find()
+        {
+            var opened = OpenIn(device);
+            var problems = opened is null ? [] : device.Check(opened.Value.Editor.ToJson());
+            return (from field in Fields
+                    from problem in problems
+                    where opened is not null && problem.Path == SettingsPath.Join(opened.Value.ItemPath, field.Path) && IsWrongValue(problem.Kind)
+                    select (field.Path, problem)).ToLookup(item => item.Path, item => item.problem);
+        }
+    }
+
+    /// <summary>These kinds are about the value itself, not about other settings or other items.</summary>
+    private static bool IsWrongValue(ProblemKind kind) => kind is ProblemKind.OutOfRange or ProblemKind.NotInSteps or ProblemKind.NumberExpected
+        or ProblemKind.TooLong or ProblemKind.FourDigitsExpected or ProblemKind.SideButtonDigitsExpected or ProblemKind.HexKeyExpected
+        or ProblemKind.LongHexKeyExpected or ProblemKind.RasKeyExpected or ProblemKind.OctalCodeExpected or ProblemKind.OutOfBand;
+
     internal static DraftCheck Of(ExerciseCheck check, LabFile lab)
     {
         if (check is CallCheck call)
@@ -257,7 +311,7 @@ public sealed class DraftCheck
             return DraftProblemKind.NoDevice;
         }
         return Item.Length == 0 || Fields.Count == 0 ? DraftProblemKind.NoSetting
-            : !IsHandWritten && Fields.Any(field => !IsPossible(found.Form, field)) ? DraftProblemKind.WrongValue
+            : !IsHandWritten && (Fields.Any(field => !IsPossible(found.Form, field)) || FindWrongValues(found).Count > 0) ? DraftProblemKind.WrongValue
             : Text.IsEmpty ? DraftProblemKind.NoCheckText : null;
     }
 

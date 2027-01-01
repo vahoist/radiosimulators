@@ -75,6 +75,9 @@ public sealed class ProgrammingSession
 
     public RadioModel? RadioModel => RadioModels.All.FirstOrDefault(model => model.Name == ModelName);
 
+    /// <summary>The bands of the model.</summary>
+    public IReadOnlyList<FrequencyBand> Bands => RadioModel?.Bands ?? RepeaterModel.All.Single(model => model.Name == ModelName).Bands;
+
     /// <summary>Opens the settings of the last visit. Only the first call does something.</summary>
     public Task LoadAsync() => _loading ??= LoadOnceAsync();
 

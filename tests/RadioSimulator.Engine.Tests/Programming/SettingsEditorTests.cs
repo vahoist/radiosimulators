@@ -255,4 +255,91 @@ public class SettingsEditorTests
             }
         });
     }
+
+    [Fact]
+    public void A_setting_that_the_model_lacks_can_be_removed()
+    {
+        var model = RadioModels.All.Single(model => model.Name == "DP4400e");
+        _editor.Set("buttons", _editor.Form.SetOf("buttons").Fields.Single(field => field.Path == "p1.shortPress"), "scan");
+        var problem = Assert.Single(Codeplug.Read(_editor.ToJson(), model).Problems);
+
+        _editor.Clear(problem.Path);
+
+        Assert.Empty(Codeplug.Read(_editor.ToJson(), model).Problems);
+    }
+
+    [Theory]
+    [InlineData("zones", "zones")]
+    [InlineData("zones[].channels", "zones")]
+    [InlineData("privacy.keys", "privacy.keys")]
+    [InlineData("zones[0].channels", "zones[0]")]
+    [InlineData("privacy.type", "privacy")]
+    public void A_problem_of_a_whole_list_leads_to_the_list(string problem, string item) => Assert.Equal(item, _editor.FindItem(problem));
+
+    /// <summary>The form shows its limits next to each field, and the reader decides. Both must say the same.</summary>
+    [Fact]
+    public void The_limits_next_to_a_field_are_those_of_the_check()
+    {
+        var count = 0;
+        foreach (var form in new[] { SettingsForm.Radio, SettingsForm.HyteraRadio, SettingsForm.Repeater })
+        {
+            foreach (var set in form.Sets)
+            {
+                foreach (var field in set.Fields.Where(field => field.Kind is SettingsKind.Number or SettingsKind.Text
+                    // The repeater uses the bands of its model here, which have their own tests.
+                    && !(form == SettingsForm.Repeater && field.Path.EndsWith("FrequencyMhz"))))
+                {
+                    var editor = new SettingsEditor(form, form.EmptyJson);
+                    Meet(editor, "", set.When);
+                    var item = set.Path;
+                    if (set.IsList)
+                    {
+                        item = editor.Add(set.Path[..^2].Replace("[]", "[0]"));
+                    }
+                    Meet(editor, item, field.When);
+                    if (field.Kind == SettingsKind.Number)
+                    {
+                        var isFrequency = field.Path.EndsWith("FrequencyMhz");
+                        Assert.Null(ProblemOf(field.Min!.Value)?.Kind);
+                        Assert.Null(ProblemOf(field.Max!.Value)?.Kind);
+                        Assert.Equal(ProblemKind.OutOfRange, ProblemOf(field.Min.Value - (field.Step ?? 1))?.Kind);
+                        var above = ProblemOf(field.Max.Value + (field.Step ?? 1));
+                        Assert.Equal([field.Min.Value, field.Max.Value], above!.Details);
+                        Assert.Equal(field.Step is null, isFrequency);
+                        if (field.Step is { } step)
+                        {
+                            Assert.Equal(new ConfigurationProblem(above.Path, ProblemKind.NotInSteps, field.Min, field.Max, step), ProblemOf(field.Min.Value + step / 2));
+                        }
+                    }
+                    else if (field.MaxLength is { } length)
+                    {
+                        Assert.Null(ProblemOf(new string('x', length)));
+                        Assert.Equal([length], ProblemOf(new string('x', length + 1))!.Details);
+                    }
+                    count++;
+
+                    ConfigurationProblem? ProblemOf(System.Text.Json.Nodes.JsonNode value)
+                    {
+                        editor.Set(item, field, value);
+                        var json = editor.ToJson();
+                        // A hang time has one more limit, and a range of IDs has its own start.
+                        return (form == SettingsForm.Repeater ? RepeaterCodeplug.Read(json, RepeaterModel.Slr5500).Problems : ConfigurationReader.Read(json).Problems)
+                            .FirstOrDefault(problem => problem.Path == SettingsPath.Join(item, field.Path) && problem.Kind != ProblemKind.LongerThanInactivityTimer);
+                    }
+                }
+            }
+        }
+        Assert.True(count > 50);
+    }
+
+    private static void Meet(SettingsEditor editor, string item, IReadOnlyList<SettingsCondition> conditions)
+    {
+        foreach (var condition in conditions)
+        {
+            var path = condition.Field[0] == '/' ? condition.Field[1..] : SettingsPath.Join(item, condition.Field);
+            var set = editor.Form.Sets.Where(set => SettingsPath.PatternOf(path).StartsWith(set.Path + ".")).MaxBy(set => set.Path.Length)!;
+            var field = set.Fields.Single(field => SettingsPath.Join(set.Path, field.Path) == SettingsPath.PatternOf(path));
+            editor.Set(path[..^(field.Path.Length + 1)], field, condition.Values[0].DeepClone());
+        }
+    }
 }

@@ -11,7 +11,7 @@
     ]},
     {"path": "security", "name": "Restricted Access to System (RAS)", "fields": [
       {"path": "authentication", "label": "Authentication", "kind": "choice", "section": "2.10.5.1", "choices": [{"value": "disabled", "label": "Disabled"}, {"value": "enabled", "label": "Enabled"}, {"value": "migration", "label": "Migration"}], "default": "disabled"},
-      {"path": "rasKey", "label": "Authentication Key", "kind": "text", "section": "2.10.5.7", "maxLength": 24, "required": true, "initial": "000000", "when": [{"field": "authentication", "is": ["enabled", "migration"]}]},
+      {"path": "rasKey", "label": "Authentication Key", "kind": "text", "section": "2.10.5.7", "required": true, "initial": "000000", "when": [{"field": "authentication", "is": ["enabled", "migration"]}]},
       {"path": "radioIdRangeCheck", "label": "Radio ID Range Check", "kind": "yesNo", "section": "2.10.5.8", "default": false, "when": [{"field": "authentication", "is": ["enabled", "migration"]}]}
     ]},
     {"path": "security.radioIdRanges[]", "name": "Radio ID Ranges", "itemName": "Range {0}", "when": [{"field": "/security.authentication", "is": ["enabled", "migration"]}, {"field": "/security.radioIdRangeCheck", "is": [true]}], "maxItems": 64, "new": {"name": "", "min": 1, "max": 10, "allow": true}, "fields": [

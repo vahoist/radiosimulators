@@ -88,7 +88,7 @@
     <value>Write text in quotes.</value>
   </data>
   <data name="ProblemNumberExpected" xml:space="preserve">
-    <value>Write a number without quotes, for example 12.5.</value>
+    <value>Enter a number. In a file, write it without quotes.</value>
   </data>
   <data name="ProblemYesOrNoExpected" xml:space="preserve">
     <value>Write true or false, without quotes.</value>
@@ -112,7 +112,7 @@
     <value>Use no more than {0} characters.</value>
   </data>
   <data name="ProblemDuplicate" xml:space="preserve">
-    <value>The name “{0}” is already used. Choose another one.</value>
+    <value>“{0}” is already used in this list. Choose another value.</value>
   </data>
   <data name="ProblemNotFound" xml:space="preserve">
     <value>There is nothing named “{0}” in this file. Check the spelling or add it.</value>
@@ -130,19 +130,19 @@
     <value>This works only on an analogue channel. Remove it or change the channel type.</value>
   </data>
   <data name="ProblemTalkaroundNeedsTwoFrequencies" xml:space="preserve">
-    <value>Talkaround works only when the receive and transmit frequencies are different. Set two frequencies or use false.</value>
+    <value>On a digital channel, talkaround works only when the RX and TX frequencies are different. Set two different frequencies, or turn talkaround off.</value>
   </data>
   <data name="ProblemNotOnReceiveOnly" xml:space="preserve">
-    <value>This channel only receives. Remove this setting or set rxOnly to false.</value>
+    <value>This channel only receives, so talkaround has no use. Turn off talkaround or RX Only.</value>
   </data>
   <data name="ProblemNotOnThisModel" xml:space="preserve">
     <value>This radio doesn't have this button or function. Remove it.</value>
   </data>
   <data name="ProblemTooMany" xml:space="preserve">
-    <value>This radio can use no more than {0}. Remove the rest.</value>
+    <value>No more than {0} are allowed here. Remove the rest.</value>
   </data>
   <data name="ProblemOutOfBand" xml:space="preserve">
-    <value>This radio works only on {0} MHz.</value>
+    <value>This device works only on {0} MHz.</value>
   </data>
   <data name="ProblemSideButtonDigitsExpected" xml:space="preserve">
     <value>After the first digit, use only 1, 2 and 3. This radio has no keypad, so its side buttons enter those digits.</value>
@@ -448,7 +448,7 @@
     <value>On and off</value>
   </data>
   <data name="PasswordHint" xml:space="preserve">
-    <value>Enter the password: turn the channel knob to the first digit, then press side buttons 1–3 for the other three. Digits entered: {0} of 4.</value>
+    <value>Enter the password: turn the channel knob to the first digit (position 10 is 0), then press side buttons 1–3 for the other three. Digits entered: {0} of 4.</value>
   </data>
   <data name="AnnouncementLanguage" xml:space="preserve">
     <value>Announcement language</value>
@@ -718,10 +718,10 @@
     <value>Write the key with 1 to 10 digits 0–9 and letters A–F. Only zeros or only ten letters F are not allowed.</value>
   </data>
   <data name="ProblemOctalCodeExpected" xml:space="preserve">
-    <value>Write the DPL code with three digits from 0 to 7, for example 023.</value>
+    <value>Write the code with three digits from 0 to 7, for example 023.</value>
   </data>
   <data name="ProblemToneOrCode" xml:space="preserve">
-    <value>The channel can use a TPL tone or a DPL code, but not both. Remove one of them.</value>
+    <value>The channel can use a tone (TPL, CTCSS) or a code (DPL, CDCSS), but not both. Remove one of them.</value>
   </data>
   <data name="BlockNoRepeater" xml:space="preserve">
     <value>The radio gets no answer from a repeater.</value>
@@ -913,13 +913,13 @@
     <value>The radio is off or locked</value>
   </data>
   <data name="WhyRadioOff" xml:space="preserve">
-    <value>Turn it on with the volume knob and wait until it is ready.</value>
+    <value>Turn it on, enter its password if it has one, and wait until it is ready.</value>
   </data>
   <data name="MissUnprogrammedChannel" xml:space="preserve">
     <value>The channel is not programmed</value>
   </data>
   <data name="WhyUnprogrammedChannel" xml:space="preserve">
-    <value>Turn the channel knob to a position with a channel.</value>
+    <value>Choose a position with a programmed channel.</value>
   </data>
   <data name="MissDifferentFrequency" xml:space="preserve">
     <value>The frequency is different</value>
@@ -1018,13 +1018,13 @@
     <value>Open a lab file, or drop it on this page</value>
   </data>
   <data name="OpenLabQuestion" xml:space="preserve">
-    <value>Open {0}? It replaces the radios that are in the lab now: {1}.</value>
+    <value>Open {0}? It replaces the devices that are in the lab now: {1}.</value>
   </data>
   <data name="LabFileContains" xml:space="preserve">
     <value>The file contains: {0}.</value>
   </data>
   <data name="NothingInside" xml:space="preserve">
-    <value>no radios</value>
+    <value>no devices</value>
   </data>
   <data name="Open" xml:space="preserve">
     <value>Open</value>
@@ -2195,5 +2195,32 @@
   </data>
   <data name="ArrowKeysChannelUse" xml:space="preserve">
     <value>Move through the menu. On the home screen, Up and Down change the channel</value>
+  </data>
+  <data name="ProblemWholeNumberExpected" xml:space="preserve">
+    <value>Use a whole number from {0} to {1}.</value>
+  </data>
+  <data name="ProblemSeveralBands" xml:space="preserve">
+    <value>All frequencies of one device must be in the same band. The others are in the band {0} MHz.</value>
+  </data>
+  <data name="ProblemToneOrCodeNeeded" xml:space="preserve">
+    <value>The channel waits for the correct tone or code before you can talk, so it needs an RX tone or an RX code. Add one, or choose another condition for talking.</value>
+  </data>
+  <data name="ProblemNoChannels" xml:space="preserve">
+    <value>Add a zone with at least one channel.</value>
+  </data>
+  <data name="ProblemNoKeys" xml:space="preserve">
+    <value>Enhanced Privacy needs at least one key. Add a key, or choose another privacy type.</value>
+  </data>
+  <data name="UpToCharacters" xml:space="preserve">
+    <value>Up to {0} characters.</value>
+  </data>
+  <data name="BandsHint" xml:space="preserve">
+    <value>{0} MHz. All frequencies of one device must be in the same band.</value>
+  </data>
+  <data name="PasswordDigitsHint" xml:space="preserve">
+    <value>This radio has no keypad, so the last three digits can only be 1, 2 or 3.</value>
+  </data>
+  <data name="WriteNeedsSourceRepeater" xml:space="preserve">
+    <value>Write works only with the device that was read. To change a repeater of the lab, read it first.</value>
   </data>
 </root>

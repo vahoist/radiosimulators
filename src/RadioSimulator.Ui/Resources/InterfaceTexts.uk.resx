@@ -88,7 +88,7 @@
     <value>Напишіть текст у лапках.</value>
   </data>
   <data name="ProblemNumberExpected" xml:space="preserve">
-    <value>Напишіть число без лапок, наприклад 12.5.</value>
+    <value>Введіть число. У файлі пишіть його без лапок.</value>
   </data>
   <data name="ProblemYesOrNoExpected" xml:space="preserve">
     <value>Напишіть true або false без лапок.</value>
@@ -112,7 +112,7 @@
     <value>Використайте не більше ніж {0} символів.</value>
   </data>
   <data name="ProblemDuplicate" xml:space="preserve">
-    <value>Назва «{0}» вже використовується. Виберіть іншу.</value>
+    <value>«{0}» уже є в цьому списку. Виберіть інше значення.</value>
   </data>
   <data name="ProblemNotFound" xml:space="preserve">
     <value>У цьому файлі немає «{0}». Перевірте написання або додайте.</value>
@@ -130,19 +130,19 @@
     <value>Це працює лише на аналоговому каналі. Видаліть або змініть тип каналу.</value>
   </data>
   <data name="ProblemTalkaroundNeedsTwoFrequencies" xml:space="preserve">
-    <value>Режим прямого зв’язку працює лише тоді, коли частоти прийому й передачі різні. Вкажіть дві різні частоти або false.</value>
+    <value>На цифровому каналі прямий зв’язок (talkaround) працює лише тоді, коли частоти RX і TX різні. Укажіть дві різні частоти або вимкніть talkaround.</value>
   </data>
   <data name="ProblemNotOnReceiveOnly" xml:space="preserve">
-    <value>Цей канал працює лише на прийом. Видаліть це налаштування або вкажіть для rxOnly значення false.</value>
+    <value>Цей канал працює лише на прийом, тому прямий зв’язок (talkaround) не має сенсу. Вимкніть talkaround або RX Only.</value>
   </data>
   <data name="ProblemNotOnThisModel" xml:space="preserve">
     <value>Ця радіостанція не має такої кнопки або функції. Видаліть її.</value>
   </data>
   <data name="ProblemTooMany" xml:space="preserve">
-    <value>Ця радіостанція може використовувати не більше ніж {0}. Видаліть зайві.</value>
+    <value>Тут може бути не більше ніж {0}. Видаліть зайві.</value>
   </data>
   <data name="ProblemOutOfBand" xml:space="preserve">
-    <value>Ця радіостанція працює лише на частотах {0} МГц.</value>
+    <value>Цей пристрій працює лише на частотах {0} МГц.</value>
   </data>
   <data name="ProblemSideButtonDigitsExpected" xml:space="preserve">
     <value>Після першої цифри використовуйте лише 1, 2 та 3. Ця радіостанція не має клавіатури, тому ці цифри вводять бічними кнопками.</value>
@@ -448,7 +448,7 @@
     <value>Увімкнення й вимкнення</value>
   </data>
   <data name="PasswordHint" xml:space="preserve">
-    <value>Введіть пароль: ручкою вибору каналу виберіть першу цифру, а решту три введіть бічними кнопками 1–3. Введено цифр: {0} із 4.</value>
+    <value>Введіть пароль: ручкою вибору каналу виберіть першу цифру (положення 10 – це 0), а решту три введіть бічними кнопками 1–3. Введено цифр: {0} із 4.</value>
   </data>
   <data name="AnnouncementLanguage" xml:space="preserve">
     <value>Мова голосових повідомлень</value>
@@ -718,10 +718,10 @@
     <value>Запишіть ключ за допомогою 1–10 цифр 0–9 і літер A–F. Не можна вводити лише нулі або десять літер F.</value>
   </data>
   <data name="ProblemOctalCodeExpected" xml:space="preserve">
-    <value>Запишіть код DPL трьома цифрами від 0 до 7, наприклад 023.</value>
+    <value>Запишіть код трьома цифрами від 0 до 7, наприклад 023.</value>
   </data>
   <data name="ProblemToneOrCode" xml:space="preserve">
-    <value>Канал може мати тон TPL або код DPL, але не обидва. Вилучіть один із них.</value>
+    <value>Канал може мати тон (TPL, CTCSS) або код (DPL, CDCSS), але не обидва. Вилучіть один із них.</value>
   </data>
   <data name="BlockNoRepeater" xml:space="preserve">
     <value>Радіостанція не отримує відповіді від ретранслятора.</value>
@@ -913,13 +913,13 @@
     <value>Радіостанцію вимкнено або заблоковано</value>
   </data>
   <data name="WhyRadioOff" xml:space="preserve">
-    <value>Увімкніть її регулятором гучності й дочекайтеся готовності.</value>
+    <value>Увімкніть її, введіть пароль, якщо він є, і дочекайтеся готовності.</value>
   </data>
   <data name="MissUnprogrammedChannel" xml:space="preserve">
     <value>Канал не запрограмовано</value>
   </data>
   <data name="WhyUnprogrammedChannel" xml:space="preserve">
-    <value>Поверніть перемикач каналів на позицію з каналом.</value>
+    <value>Виберіть позицію із запрограмованим каналом.</value>
   </data>
   <data name="MissDifferentFrequency" xml:space="preserve">
     <value>Інша частота</value>
@@ -1018,13 +1018,13 @@
     <value>Відкрийте файл лабораторії або перетягніть його на цю сторінку</value>
   </data>
   <data name="OpenLabQuestion" xml:space="preserve">
-    <value>Відкрити {0}? Файл замінить радіостанції, які зараз у лабораторії: {1}.</value>
+    <value>Відкрити {0}? Файл замінить пристрої, які зараз у лабораторії: {1}.</value>
   </data>
   <data name="LabFileContains" xml:space="preserve">
     <value>У файлі: {0}.</value>
   </data>
   <data name="NothingInside" xml:space="preserve">
-    <value>немає радіостанцій</value>
+    <value>немає пристроїв</value>
   </data>
   <data name="Open" xml:space="preserve">
     <value>Відкрити</value>
@@ -2195,5 +2195,32 @@
   </data>
   <data name="ArrowKeysChannelUse" xml:space="preserve">
     <value>Переміщення по меню. На головному екрані «Вгору» і «Вниз» перемикають канал</value>
+  </data>
+  <data name="ProblemWholeNumberExpected" xml:space="preserve">
+    <value>Введіть ціле число від {0} до {1}.</value>
+  </data>
+  <data name="ProblemSeveralBands" xml:space="preserve">
+    <value>Усі частоти одного пристрою мають бути в одному діапазоні. Інші – у діапазоні {0} МГц.</value>
+  </data>
+  <data name="ProblemToneOrCodeNeeded" xml:space="preserve">
+    <value>Канал дозволяє говорити лише після правильного тону або коду, тому потребує тону RX або коду RX. Додайте один із них або виберіть іншу умову для передавання.</value>
+  </data>
+  <data name="ProblemNoChannels" xml:space="preserve">
+    <value>Додайте зону принаймні з одним каналом.</value>
+  </data>
+  <data name="ProblemNoKeys" xml:space="preserve">
+    <value>Для Enhanced Privacy потрібен принаймні один ключ. Додайте ключ або виберіть інший тип конфіденційності.</value>
+  </data>
+  <data name="UpToCharacters" xml:space="preserve">
+    <value>До {0} символів.</value>
+  </data>
+  <data name="BandsHint" xml:space="preserve">
+    <value>{0} МГц. Усі частоти одного пристрою мають бути в одному діапазоні.</value>
+  </data>
+  <data name="PasswordDigitsHint" xml:space="preserve">
+    <value>Ця радіостанція не має клавіатури, тому останні три цифри можуть бути лише 1, 2 або 3.</value>
+  </data>
+  <data name="WriteNeedsSourceRepeater" xml:space="preserve">
+    <value>Write працює лише з пристроєм, з якого зчитано налаштування. Щоб змінити ретранслятор у лабораторії, спершу зчитайте його.</value>
   </data>
 </root>

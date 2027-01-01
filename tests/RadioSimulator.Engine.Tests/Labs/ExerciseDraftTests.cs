@@ -118,6 +118,26 @@ public class ExerciseDraftTests
         Assert.Equal(isWrong, draft.Problems.Any(problem => problem.Kind == DraftProblemKind.WrongValue));
     }
 
+    [Theory]
+    [InlineData("general", "groupCallHangTimeMs", "1250", true)]
+    [InlineData("general", "groupCallHangTimeMs", "1500", false)]
+    [InlineData("general", "password", "\"12\"", true)]
+    [InlineData("general", "radioAlias", "\"A name that is too long\"", true)]
+    [InlineData("zones[0].channels[0]", "rxFrequencyMhz", "200", true)]
+    [InlineData("zones[0].channels[0]", "rxFrequencyMhz", "150", false)]
+    [InlineData("zones[].channels[]", "contact", "\"Not there yet\"", false)]
+    public void A_value_that_the_device_can_never_have_is_reported(string item, string field, string value, bool isWrong)
+    {
+        var draft = ExerciseDraft.Create(OwnLab());
+        var check = new DraftCheck();
+        check.Look("radio-1", item);
+        check.Fields.Add(new(field, JsonNode.Parse(value)));
+        draft.Checks.Add(check);
+
+        Assert.Equal(isWrong, draft.Problems.Any(problem => problem.Kind == DraftProblemKind.WrongValue));
+        Assert.Equal(isWrong, check.FindWrongValues(draft.Lab.Devices[0])[field].Any());
+    }
+
     [Fact]
     public void A_new_start_lab_keeps_the_checks_of_devices_with_the_same_name()
     {

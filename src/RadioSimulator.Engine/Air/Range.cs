@@ -27,7 +27,7 @@ public static class Range
     /// <summary>The power in the band that has the frequency. For a frequency outside all bands, the first band counts.</summary>
     internal static decimal WattsOf(IReadOnlyList<FrequencyBand> bands, decimal frequencyMhz, PowerLevel level)
     {
-        var band = bands.FirstOrDefault(band => band.MinMhz <= frequencyMhz && frequencyMhz <= band.MaxMhz) ?? bands[0];
+        var band = bands.FirstOrDefault(band => band.Covers(frequencyMhz)) ?? bands[0];
         return level == PowerLevel.High ? band.HighPowerWatts : band.LowPowerWatts;
     }
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using RadioSimulator.Engine.Configuration;
 
 namespace RadioSimulator.Engine.Models;
@@ -119,7 +120,14 @@ public sealed record Limit(int Count, Source Source);
 /// <summary>One radio works in only one of its model's bands.</summary>
 public sealed record FrequencyBand(
     decimal MinMhz, decimal MaxMhz, decimal LowPowerWatts, decimal HighPowerWatts,
-    IReadOnlyList<decimal> ChannelSpacingsKhz, Source Source);
+    IReadOnlyList<decimal> ChannelSpacingsKhz, Source Source)
+{
+    public bool Covers(decimal frequencyMhz) => frequencyMhz >= MinMhz && frequencyMhz <= MaxMhz;
+
+    /// <summary>The ranges in MHz as a text. Two versions of a model with other powers can have the same range.</summary>
+    public static string RangesOf(IEnumerable<FrequencyBand> bands) => string.Join(", ", bands
+        .Select(band => string.Create(CultureInfo.InvariantCulture, $"{band.MinMhz}–{band.MaxMhz}")).Distinct());
+}
 
 /// <summary>The key that switches the radio on and off.</summary>
 public sealed record PowerKey(ControlKind Control, KeyPress SwitchesOn, KeyPress SwitchesOff, Source Source);

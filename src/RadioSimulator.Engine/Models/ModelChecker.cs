@@ -1,4 +1,3 @@
-using System.Globalization;
 using RadioSimulator.Engine.Configuration;
 
 namespace RadioSimulator.Engine.Models;
@@ -35,28 +34,21 @@ public static class ModelChecker
 
     private static void CheckButtons(ButtonSettings buttons, RadioModel model, List<ConfigurationProblem> problems)
     {
-        var supported = model.Functions.Select(item => item.Function).Append(ButtonFunction.Unassigned).ToHashSet();
+        var supported = model.Functions.Select(item => item.Function).ToHashSet();
         foreach (var (button, functions) in buttons.Functions)
         {
-            var path = $"buttons.{FieldReader.NameOf(button)}";
-            if (functions == new ButtonFunctions(ButtonFunction.Unassigned, ButtonFunction.Unassigned))
-            {
-                continue;
-            }
-            if (!model.Has(Enum.Parse<ControlKind>(button.ToString())))
-            {
-                problems.Add(new(path, ProblemKind.NotOnThisModel));
-                continue;
-            }
-            if (!supported.Contains(functions.ShortPress))
-            {
-                problems.Add(new($"{path}.shortPress", ProblemKind.NotOnThisModel));
-            }
+            var hasButton = model.Has(Enum.Parse<ControlKind>(button.ToString()));
             // A long press of the power key switches the radio off, so it can't do anything else.
             var isPowerKey = model.PowerKey?.Control.ToString() == button.ToString();
-            if (!supported.Contains(functions.LongPress) || (isPowerKey && functions.LongPress != ButtonFunction.Unassigned))
+            CheckPress("shortPress", functions.ShortPress, hasButton);
+            CheckPress("longPress", functions.LongPress, hasButton && !isPowerKey);
+
+            void CheckPress(string press, ButtonFunction function, bool isPossible)
             {
-                problems.Add(new($"{path}.longPress", ProblemKind.NotOnThisModel));
+                if (function != ButtonFunction.Unassigned && !(isPossible && supported.Contains(function)))
+                {
+                    problems.Add(new($"buttons.{FieldReader.NameOf(button)}.{press}", ProblemKind.NotOnThisModel));
+                }
             }
         }
     }
@@ -81,12 +73,14 @@ public static class ModelChecker
     private static void CheckFrequencies(
         IReadOnlyList<Zone> zones, IReadOnlyList<FrequencyBand> bands, List<ConfigurationProblem> problems)
     {
-        var frequencies = new List<(decimal Frequency, string Path)>();
-        if (zones.SelectMany(zone => zone.Channels).FirstOrDefault() is not { } first)
+        var channels = zones.SelectMany(zone => zone.Channels).ToList();
+        if (channels.Count == 0)
         {
             return;
         }
-        var band = BandOf(bands, first.RxFrequencyMhz);
+        var spacings = BandsOf(bands, [.. channels.SelectMany(channel => new[] { channel.RxFrequencyMhz, channel.TxFrequencyMhz })])
+            .SelectMany(band => band.ChannelSpacingsKhz).Distinct().Order().ToList();
+        var frequencies = new List<(decimal Frequency, string Path)>();
         foreach (var (zone, zoneIndex) in zones.Select((zone, index) => (zone, index)))
         {
             foreach (var (channel, index) in zone.Channels.Select((channel, index) => (channel, index)))
@@ -94,9 +88,9 @@ public static class ModelChecker
                 var path = $"zones[{zoneIndex}].channels[{index}]";
                 frequencies.Add((channel.RxFrequencyMhz, $"{path}.rxFrequencyMhz"));
                 frequencies.Add((channel.TxFrequencyMhz, $"{path}.txFrequencyMhz"));
-                if (band is not null && channel.Analog is { } analog && !band.ChannelSpacingsKhz.Contains(analog.BandwidthKhz))
+                if (spacings.Count > 0 && channel.Analog is { } analog && !spacings.Contains(analog.BandwidthKhz))
                 {
-                    problems.Add(new($"{path}.bandwidthKhz", ProblemKind.NotAllowed, FieldReader.ListOf(band.ChannelSpacingsKhz)));
+                    problems.Add(new($"{path}.bandwidthKhz", ProblemKind.NotAllowed, FieldReader.ListOf(spacings)));
                 }
             }
         }
@@ -104,22 +98,36 @@ public static class ModelChecker
         CheckFrequencies(bands, frequencies, problems);
     }
 
-    /// <summary>The first frequency decides which band this radio or repeater is made for. The others must be in the same one.</summary>
+    /// <summary>A radio or repeater is made for one band of its model, so all its frequencies must be in the same one.</summary>
     internal static void CheckFrequencies(
         IReadOnlyList<FrequencyBand> bands, IReadOnlyList<(decimal Frequency, string Path)> frequencies,
         List<ConfigurationProblem> problems)
     {
-        var allowed = BandOf(bands, frequencies[0].Frequency) is { } band ? [band] : bands;
-        var ranges = string.Join(", ", allowed.Select(band => string.Create(
-            CultureInfo.InvariantCulture, $"{band.MinMhz}–{band.MaxMhz}")));
+        var own = BandsOf(bands, [.. frequencies.Select(item => item.Frequency)]);
         problems.AddRange(frequencies
-            .Where(item => !allowed.Any(band => Covers(band, item.Frequency)))
-            .Select(item => new ConfigurationProblem(item.Path, ProblemKind.OutOfBand, ranges)));
+            .Where(item => !own.Any(band => band.Covers(item.Frequency)))
+            .Select(item => bands.Any(band => band.Covers(item.Frequency))
+                ? new ConfigurationProblem(item.Path, ProblemKind.SeveralBands, FrequencyBand.RangesOf(own))
+                : OutOfBand(item.Path, bands)));
     }
 
-    private static FrequencyBand? BandOf(IReadOnlyList<FrequencyBand> bands, decimal frequency) =>
-        bands.FirstOrDefault(band => Covers(band, frequency));
+    /// <summary>The limits of a file cover every model. This puts the bands of the model in their place.</summary>
+    internal static IReadOnlyList<ConfigurationProblem> WithBands(IReadOnlyList<ConfigurationProblem> problems, IReadOnlyList<FrequencyBand> bands) =>
+        [.. problems.Select(problem => problem.Kind == ProblemKind.OutOfRange && problem.Path.EndsWith("FrequencyMhz", StringComparison.Ordinal)
+            ? OutOfBand(problem.Path, bands) : problem)];
 
-    private static bool Covers(FrequencyBand band, decimal frequency) =>
-        frequency >= band.MinMhz && frequency <= band.MaxMhz;
+    private static ConfigurationProblem OutOfBand(string path, IReadOnlyList<FrequencyBand> bands) =>
+        new(path, ProblemKind.OutOfBand, FrequencyBand.RangesOf(bands));
+
+    /// <summary>
+    /// The band that the device is made for: the one with the most of its frequencies, or with the first one when two have
+    /// equally many. Bands can overlap, and a model can have one band with two powers, so all bands with the same frequencies count.
+    /// </summary>
+    /// <returns>Nothing when no band has any of the frequencies.</returns>
+    private static IReadOnlyList<FrequencyBand> BandsOf(IReadOnlyList<FrequencyBand> bands, IReadOnlyList<decimal> frequencies)
+    {
+        var best = bands.OrderByDescending(band => frequencies.Count(band.Covers)).ThenByDescending(band => band.Covers(frequencies[0])).First();
+        var covered = frequencies.Where(best.Covers).ToList();
+        return covered.Count == 0 ? [] : [.. bands.Where(band => covered.All(band.Covers))];
+    }
 }

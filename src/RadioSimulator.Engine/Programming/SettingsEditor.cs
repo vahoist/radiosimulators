@@ -154,11 +154,22 @@ public sealed class SettingsEditor
     }
 
     /// <summary>Finds the item that a problem belongs to.</summary>
-    /// <returns>The path of the item or of its set, or null when the problem is in no set.</returns>
-    public string? FindItem(string problemPath) => Form.Sets
+    /// <returns>The path of the item, of its list or of its set, or null when the problem is in no set.</returns>
+    public string? FindItem(string problemPath) => FindList(problemPath) is { } list ? list.Path[..list.Path.IndexOf("[]", StringComparison.Ordinal)] : Form.Sets
         .SelectMany(ItemsOf)
         .Where(item => problemPath == item || problemPath.StartsWith(item + ".", StringComparison.Ordinal))
         .MaxBy(item => item.Length);
+
+    /// <summary>The set whose whole list a problem is about, such as too many zones, or null. The list of one zone isn't a whole set.</summary>
+    public SettingsSet? FindList(string problemPath) => Form.Sets.FirstOrDefault(set => set.Path == $"{problemPath}[]");
+
+    /// <summary>Removes a value that the form has no field for.</summary>
+    /// <param name="problemPath">The path of the value.</param>
+    public void Clear(string problemPath)
+    {
+        Write("", problemPath, null);
+        CleanUp();
+    }
 
     private IReadOnlyList<string> PathsOf(string listPath) => ItemsOf(Form.Sets.Single(set => set.Path == listPath));
 

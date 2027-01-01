@@ -46,7 +46,7 @@
                     @foreach (var known in Check.Fields.Select(field => _set.Fields.First(item => item.Path == field.Path)).ToList())
                     {
                         <div class="check-field" @key="known">
-                            <SettingsInput Editor="_editor" Set="_set" Field="known" Item="@_itemPath" Model="Device!.Model" Problems="[]" IdPrefix="@id" OnChange="ReadValuesAsync" />
+                            <SettingsInput Editor="_editor" Set="_set" Field="known" Item="@_itemPath" Model="Device!.Model" Bands="Device.Bands" Problems="[.. Check.FindWrongValues(Device)[known.Path]]" IdPrefix="@id" OnChange="ReadValuesAsync" />
                             <button type="button" class="icon-button danger-button" title="@Texts["RemoveItem", known.LabelFor(Device.Model)]" aria-label="@Texts["RemoveItem", known.LabelFor(Device.Model)]" @onclick="() => RemoveAsync(known)">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                             </button>
@@ -138,23 +138,14 @@
 
     private void Rebuild()
     {
-        (_editor, _set) = (null, null);
-        if (Check.IsCall || Check.IsHandWritten || Device is not { } device
-            || device.Form.Sets.FirstOrDefault(set => set.Path == SettingsPath.PatternOf(Check.Item)) is not { } set)
+        if (Device is { } device && Check.OpenIn(device) is { } opened)
         {
-            return;
+            (_editor, _set, _itemPath) = opened;
         }
-        _editor = new(device.Form, device.Json);
-        // Any item of a list is written as a new one, so its fields start with the usual values.
-        _itemPath = Check.Item.EndsWith("[]", StringComparison.Ordinal) ? _editor.Add(Check.Item[..^2].Replace("[]", "[0]", StringComparison.Ordinal)) : Check.Item;
-        foreach (var field in Check.Fields)
+        else
         {
-            if (set.Fields.FirstOrDefault(item => item.Path == field.Path) is { } known)
-            {
-                _editor.Set(_itemPath, known, field.Value?.DeepClone());
-            }
+            (_editor, _set) = (null, null);
         }
-        _set = set;
     }
 
     private bool IsOffered(SettingsField field) =>

@@ -113,7 +113,7 @@ public static class ConfigurationReader
         }
         else if (keys.Count == 0)
         {
-            privacy.Report("keys", ProblemKind.Missing);
+            privacy.Report("keys", ProblemKind.NoKeys);
         }
 
         var symmetricKeys = ReadKeys(privacy, "symmetricKeys", maxDigits: 64, ProblemKind.LongHexKeyExpected);
@@ -190,7 +190,7 @@ public static class ConfigurationReader
             zone.Text("name", MaxNameLength), zone.Objects("channels", ReadChannel)));
         if (zones.Count == 0 || zones.All(zone => zone.Channels.Count == 0))
         {
-            file.Report("zones", ProblemKind.Missing);
+            file.Report("zones", ProblemKind.NoChannels);
         }
         return zones;
     }
@@ -271,7 +271,7 @@ public static class ConfigurationReader
         }
         else if (criteria == AdmitCriteria.CorrectPl && !channel.Has("rxTplHz") && !channel.Has("rxDpl"))
         {
-            channel.Report("rxTplHz", ProblemKind.Missing);
+            channel.Report("rxTplHz", ProblemKind.ToneOrCodeNeeded);
         }
         return criteria;
     }
