@@ -2280,4 +2280,16 @@
   <data name="EditableFile" xml:space="preserve">
     <value>для редагування</value>
   </data>
+  <data name="Faq" xml:space="preserve">
+    <value>Поширені запитання</value>
+  </data>
+  <data name="FaqIntro" xml:space="preserve">
+    <value>Як працює симулятор і чому він поводиться саме так. Виберіть запитання, щоб прочитати відповідь.</value>
+  </data>
+  <data name="FaqNoAnswer" xml:space="preserve">
+    <value>Немає відповіді або симулятор поводиться інакше?</value>
+  </data>
+  <data name="HowItWorks" xml:space="preserve">
+    <value>Як це працює?</value>
+  </data>
 </root>

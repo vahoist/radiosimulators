@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Programming\help.json" LogicalName="Programming/help.json" />
+    <EmbeddedResource Include="Faq\faq.json" LogicalName="Faq/faq.json" />
   </ItemGroup>
 
   <ItemGroup>

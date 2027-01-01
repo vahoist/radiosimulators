@@ -7,7 +7,7 @@
 <PageTitle>@Texts["Lab"]</PageTitle>
 
 <h1>@Texts["Lab"]</h1>
-<p>@(Lab.Exercise is null ? Texts["LabIntro"] : Texts["LabHasExercise"])</p>
+<p>@(Lab.Exercise is null ? Texts["LabIntro"] : Texts["LabHasExercise"]) <a href="@(Lab.Exercise is null ? "faq#calls" : "faq#exercises")">@Texts["HowItWorks"]</a></p>
 
 @if (!_isLoaded)
 {

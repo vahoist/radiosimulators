@@ -23,6 +23,7 @@ Describe the behaviour in your own words. Don't add text or drawings copied from
 2. [README](README.md) explains how to run the app and what each folder holds.
 3. Run `dotnet test`. Add a test for behaviour that you add or change.
 4. A text in the interface must exist in English, Ukrainian and Russian. If you don't know one of the languages, say so in the pull request.
-5. Open one small pull request per topic. Say what changes for the person who uses the simulator, and give the source.
+5. When you add, change or remove a function, update the FAQ in the same pull request: [`src/RadioSimulator.Ui/Faq/faq.json`](src/RadioSimulator.Ui/Faq/faq.json), in all three languages.
+6. Open one small pull request per topic. Say what changes for the person who uses the simulator, and give the source.
 
 Each pull request is reviewed and tested before it goes live. By contributing, you agree that your work is shared under the [MIT licence](LICENSE).

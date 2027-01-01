@@ -30,6 +30,10 @@ A configuration file holds the settings of one radio. See [the format](docs/conf
 
 The page "Exercises" has ready-made exercises and an editor for own ones. An exercise is a lab file with a task, steps and checks. Each one has a GUID. The lab runs one exercise at a time, and the user’s own lab comes back after it. The button “Check the exercise” says whether the student has passed. An author can forbid editing: then the exercise is saved as two files, one for students and one that can still be edited. See [the format](docs/lab-format.md#exercise).
 
+## FAQ
+
+The page "FAQ" explains how the simulator decides. Its questions are in [faq.json](src/RadioSimulator.Ui/Faq/faq.json), in every interface language. **Update it in the same pull request when a function is added, changed or removed.**
+
 ## Programming window
 
 The fields of the programming window come from data files: [one for Motorola radios](src/RadioSimulator.Engine/Programming/radio-form.json), [one for Hytera radios](src/RadioSimulator.Engine/Programming/hytera-radio-form.json) and [one for the repeater](src/RadioSimulator.Engine/Programming/repeater-form.json). Their help is in [help.json](src/RadioSimulator.Ui/Programming/help.json), in every interface language. The help is written in our own words: the text of the Motorola help must not be copied.
