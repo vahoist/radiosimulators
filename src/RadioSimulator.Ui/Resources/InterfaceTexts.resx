@@ -2280,4 +2280,16 @@
   <data name="EditableFile" xml:space="preserve">
     <value>editable</value>
   </data>
+  <data name="Faq" xml:space="preserve">
+    <value>FAQ</value>
+  </data>
+  <data name="FaqIntro" xml:space="preserve">
+    <value>How the simulator works, and why it does what it does. Choose a question to read the answer.</value>
+  </data>
+  <data name="FaqNoAnswer" xml:space="preserve">
+    <value>No answer here, or the simulator does something else?</value>
+  </data>
+  <data name="HowItWorks" xml:space="preserve">
+    <value>How does it work?</value>
+  </data>
 </root>

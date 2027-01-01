@@ -1,0 +1,436 @@
+[
+  {
+    "id": "calls",
+    "title": {
+      "en": "Calls in the lab",
+      "uk": "Виклики в лабораторії",
+      "ru": "Вызовы в лаборатории"
+    },
+    "questions": [
+      {
+        "id": "who-hears",
+        "question": {
+          "en": "When does a radio hear a call?",
+          "uk": "Коли радіостанція чує виклик?",
+          "ru": "Когда радиостанция слышит вызов?"
+        },
+        "answer": {
+          "en": [
+            "It must be switched on, be in range, and have settings that fit the call.",
+            "On a digital channel, these must be equal: the frequency and the color code, and on a repeater also the time slot. A group call is heard only by radios that listen to this group: it is the contact of their channel, or it is in the RX group list of the channel. A private call is heard only by the radio with the called ID.",
+            "On an analogue channel, the frequency, the bandwidth and the tone or code must fit."
+          ],
+          "uk": [
+            "Вона має бути ввімкнена, перебувати в зоні дії та мати налаштування, які підходять до виклику.",
+            "На цифровому каналі мають збігатися частота й Color Code, а через ретранслятор – ще й часовий слот. Груповий виклик чують лише радіостанції, які слухають цю групу: вона є контактом їхнього каналу або входить до списку RX-груп каналу. Індивідуальний виклик чує лише радіостанція з викликаним ID.",
+            "На аналоговому каналі мають підходити частота, ширина каналу та тон або код."
+          ],
+          "ru": [
+            "Она должна быть включена, находиться в зоне действия и иметь настройки, которые подходят к вызову.",
+            "На цифровом канале должны совпадать частота и Color Code, а через ретранслятор – ещё и временной слот. Групповой вызов слышат только радиостанции, которые слушают эту группу: она является контактом их канала или входит в список RX-групп канала. Индивидуальный вызов слышит только радиостанция с вызванным ID.",
+            "На аналоговом канале должны подходить частота, ширина канала и тон или код."
+          ]
+        }
+      },
+      {
+        "id": "range",
+        "question": {
+          "en": "How far does a call reach?",
+          "uk": "Як далеко досягає виклик?",
+          "ru": "Как далеко доходит вызов?"
+        },
+        "answer": {
+          "en": [
+            "The simulator uses a simple rule: 1 watt is {kmPerWatt} km. Inside this distance the call arrives, and outside it doesn’t. There are no levels of quality in between.",
+            "The power comes from the data sheet of the model, for the frequency band and the power level of the channel. Terrain, buildings and antennas don’t count, so real distances are different."
+          ],
+          "uk": [
+            "Симулятор використовує просте правило: 1 ват – це {kmPerWatt} км. У межах цієї відстані виклик доходить, а за нею – ні. Проміжних рівнів якості немає.",
+            "Потужність узято з технічних даних моделі для діапазону частот і рівня потужності каналу. Рельєф, будівлі й антени не враховуються, тому реальні відстані інші."
+          ],
+          "ru": [
+            "Симулятор использует простое правило: 1 ватт – это {kmPerWatt} км. В пределах этого расстояния вызов доходит, а за ним – нет. Промежуточных уровней качества нет.",
+            "Мощность взята из технических данных модели для диапазона частот и уровня мощности канала. Рельеф, здания и антенны не учитываются, поэтому реальные расстояния другие."
+          ]
+        }
+      },
+      {
+        "id": "not-heard",
+        "question": {
+          "en": "A radio is in range but doesn’t hear the call. Why?",
+          "uk": "Радіостанція в зоні дії, але не чує виклику. Чому?",
+          "ru": "Радиостанция в зоне действия, но не слышит вызов. Почему?"
+        },
+        "answer": {
+          "en": [
+            "Look at the card of this radio or at “{text:LastCall}”: each radio that misses the call has its reason there, with both values and what to change.",
+            "If several things are wrong, you see only the first one that stops the call. Correct it and call again to see the next one."
+          ],
+          "uk": [
+            "Подивіться на картку цієї радіостанції або в розділ «{text:LastCall}»: для кожної радіостанції, яка не почула виклик, там є причина, обидва значення та порада, що змінити.",
+            "Якщо неправильних налаштувань кілька, видно лише перше, яке зупиняє виклик. Виправте його та викличте знову, щоб побачити наступне."
+          ],
+          "ru": [
+            "Посмотрите на карточку этой радиостанции или в раздел «{text:LastCall}»: для каждой радиостанции, которая не услышала вызов, там есть причина, оба значения и совет, что изменить.",
+            "Если неправильных настроек несколько, видна только первая, которая останавливает вызов. Исправьте её и вызовите снова, чтобы увидеть следующую."
+          ]
+        }
+      },
+      {
+        "id": "other-channel",
+        "question": {
+          "en": "Can a radio hear a call on another channel?",
+          "uk": "Чи може радіостанція чути виклик на іншому каналі?",
+          "ru": "Может ли радиостанция слышать вызов на другом канале?"
+        },
+        "answer": {
+          "en": [
+            "Only while it scans, and only if that channel is in its scan list. The name of a channel doesn’t matter: two channels are the same for the radios when their settings match.",
+            "Roaming between linked repeaters isn’t simulated."
+          ],
+          "uk": [
+            "Лише під час сканування, і лише якщо цей канал є в її списку сканування. Назва каналу не має значення: для радіостанцій два канали однакові, коли збігаються їхні налаштування.",
+            "Роумінг між з’єднаними ретрансляторами не симулюється."
+          ],
+          "ru": [
+            "Только во время сканирования, и только если этот канал есть в её списке сканирования. Название канала не имеет значения: для радиостанций два канала одинаковы, когда совпадают их настройки.",
+            "Роуминг между соединёнными ретрансляторами не симулируется."
+          ]
+        }
+      },
+      {
+        "id": "privacy",
+        "question": {
+          "en": "How do the voice keys work?",
+          "uk": "Як працюють ключі шифрування голосу?",
+          "ru": "Как работают ключи шифрования голоса?"
+        },
+        "answer": {
+          "en": [
+            "The caller’s channel decides whether the voice is scrambled. The other radio needs the same key.",
+            "With Basic Privacy, a wrong key gives only noise. With an Enhanced or Symmetric (AES) key, the radio first looks for the key ID: without it you hear nothing, and with the right ID but another value you hear noise. For symmetric keys this is our simplification."
+          ],
+          "uk": [
+            "Чи шифрується голос, визначає канал того, хто викликає. Інша радіостанція повинна мати такий самий ключ.",
+            "З Basic Privacy неправильний ключ дає лише шум. З ключем Enhanced або Symmetric (AES) радіостанція спершу шукає ID ключа: без нього нічого не чути, а з правильним ID, але іншим значенням чути шум. Для симетричних ключів це наше спрощення."
+          ],
+          "ru": [
+            "Шифруется ли голос, определяет канал того, кто вызывает. У другой радиостанции должен быть такой же ключ.",
+            "С Basic Privacy неправильный ключ даёт только шум. С ключом Enhanced или Symmetric (AES) радиостанция сначала ищет ID ключа: без него ничего не слышно, а с правильным ID, но другим значением слышен шум. Для симметричных ключей это наше упрощение."
+          ]
+        }
+      },
+      {
+        "id": "voice",
+        "question": {
+          "en": "Does the simulator use my microphone?",
+          "uk": "Чи використовує симулятор мій мікрофон?",
+          "ru": "Использует ли симулятор мой микрофон?"
+        },
+        "answer": {
+          "en": [
+            "No. While you hold PTT, the other radios play a recorded sentence."
+          ],
+          "uk": [
+            "Ні. Поки ви утримуєте PTT, інші радіостанції відтворюють записане речення."
+          ],
+          "ru": [
+            "Нет. Пока вы удерживаете PTT, другие радиостанции воспроизводят записанное предложение."
+          ]
+        }
+      },
+      {
+        "id": "limits",
+        "question": {
+          "en": "How many devices can I use?",
+          "uk": "Скільки пристроїв можна використовувати?",
+          "ru": "Сколько устройств можно использовать?"
+        },
+        "answer": {
+          "en": [
+            "The list of devices holds up to {maxDevices}. Up to {maxRadios} radios and {maxRepeaters} repeaters can be on the map at the same time. A device that isn’t on the map keeps its settings but takes no part in calls."
+          ],
+          "uk": [
+            "У списку пристроїв може бути до {maxDevices}. На карті одночасно можуть бути радіостанції (до {maxRadios}) і ретранслятори (до {maxRepeaters}). Пристрій, якого немає на карті, зберігає налаштування, але не бере участі у викликах."
+          ],
+          "ru": [
+            "В списке устройств может быть до {maxDevices}. На карте одновременно могут быть радиостанции (до {maxRadios}) и ретрансляторы (до {maxRepeaters}). Устройство, которого нет на карте, сохраняет настройки, но не участвует в вызовах."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "repeater",
+    "title": {
+      "en": "Repeater",
+      "uk": "Ретранслятор",
+      "ru": "Ретранслятор"
+    },
+    "questions": [
+      {
+        "id": "repeater-use",
+        "question": {
+          "en": "When does a call go through the repeater?",
+          "uk": "Коли виклик іде через ретранслятор?",
+          "ru": "Когда вызов идёт через ретранслятор?"
+        },
+        "answer": {
+          "en": [
+            "When a digital channel has different RX and TX frequencies. The TX frequency of the radio must be the RX frequency of the repeater, and the other way round. The color code must be the same.",
+            "The radio and the repeater must reach each other. Then the repeater sends the call on with its own power, so the distance to the other radios is measured from the repeater."
+          ],
+          "uk": [
+            "Коли в цифрового каналу різні частоти RX і TX. Частота TX радіостанції має дорівнювати частоті RX ретранслятора, і навпаки. Color Code має збігатися.",
+            "Радіостанція та ретранслятор мають досягати одне одного. Потім ретранслятор передає виклик далі з власною потужністю, тому відстань до інших радіостанцій рахується від ретранслятора."
+          ],
+          "ru": [
+            "Когда у цифрового канала разные частоты RX и TX. Частота TX радиостанции должна равняться частоте RX ретранслятора, и наоборот. Color Code должен совпадать.",
+            "Радиостанция и ретранслятор должны доставать друг до друга. Затем ретранслятор передаёт вызов дальше с собственной мощностью, поэтому расстояние до других радиостанций считается от ретранслятора."
+          ]
+        }
+      },
+      {
+        "id": "repeater-busy",
+        "question": {
+          "en": "Why does the repeater refuse my call?",
+          "uk": "Чому ретранслятор не приймає мій виклик?",
+          "ru": "Почему ретранслятор не принимает мой вызов?"
+        },
+        "answer": {
+          "en": [
+            "The card of the radio shows the reason. Often the time slot is busy: each of the two slots carries one call. After a call, the slot is kept for an answer for the hang time of the repeater.",
+            "A repeater can also refuse a radio by its RAS key or its radio ID. Direct calls between radios don’t need a RAS key."
+          ],
+          "uk": [
+            "Причину видно на картці радіостанції. Часто зайнятий часовий слот: кожен із двох слотів передає один виклик. Після виклику слот залишається для відповіді протягом Hang Time ретранслятора.",
+            "Ретранслятор також може відмовити радіостанції через її ключ RAS або Radio ID. Для прямих викликів між радіостанціями ключ RAS не потрібен."
+          ],
+          "ru": [
+            "Причина видна на карточке радиостанции. Часто занят временной слот: каждый из двух слотов передаёт один вызов. После вызова слот остаётся для ответа в течение Hang Time ретранслятора.",
+            "Ретранслятор также может отказать радиостанции из-за её ключа RAS или Radio ID. Для прямых вызовов между радиостанциями ключ RAS не нужен."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "exercises",
+    "title": {
+      "en": "Exercises",
+      "uk": "Вправи",
+      "ru": "Упражнения"
+    },
+    "questions": [
+      {
+        "id": "passed",
+        "question": {
+          "en": "When is an exercise passed?",
+          "uk": "Коли вправу зараховано?",
+          "ru": "Когда упражнение зачтено?"
+        },
+        "answer": {
+          "en": [
+            "When every check of the exercise is done. Press “{text:CheckExercise}” in the lab to see the result and what is still to do.",
+            "A check of a setting is done while the device has the right value. A check of a call is done after the right radio has heard the call, and it stays done. Once all checks were done at the same moment, the exercise stays passed, even if you change something later.",
+            "The steps that you tick are only for you. They don’t change the result."
+          ],
+          "uk": [
+            "Коли виконано кожну перевірку вправи. Натисніть «{text:CheckExercise}» у лабораторії, щоб побачити результат і те, що ще залишилося.",
+            "Перевірку налаштування виконано, поки пристрій має правильне значення. Перевірку виклику виконано після того, як потрібна радіостанція почула виклик, і вона залишається виконаною. Якщо всі перевірки хоч раз було виконано одночасно, вправа залишається зарахованою, навіть якщо ви потім щось зміните.",
+            "Кроки, які ви позначаєте, потрібні лише вам. Вони не впливають на результат."
+          ],
+          "ru": [
+            "Когда выполнена каждая проверка упражнения. Нажмите «{text:CheckExercise}» в лаборатории, чтобы увидеть результат и то, что ещё осталось.",
+            "Проверка настройки выполнена, пока у устройства правильное значение. Проверка вызова выполнена после того, как нужная радиостанция услышала вызов, и она остаётся выполненной. Если все проверки хотя бы раз были выполнены одновременно, упражнение остаётся зачтённым, даже если вы потом что-то измените.",
+            "Шаги, которые вы отмечаете, нужны только вам. Они не влияют на результат."
+          ]
+        }
+      },
+      {
+        "id": "send-result",
+        "question": {
+          "en": "How does a teacher see the result of a student?",
+          "uk": "Як викладач бачить результат учня?",
+          "ru": "Как преподаватель видит результат ученика?"
+        },
+        "answer": {
+          "en": [
+            "The student presses “{text:SaveResult}” and sends the file. The teacher opens it at the end of the lab page and presses “{text:CheckExercise}”. The file holds the devices, the ticks and the checks as the student left them."
+          ],
+          "uk": [
+            "Учень натискає «{text:SaveResult}» і надсилає файл. Викладач відкриває його внизу сторінки лабораторії та натискає «{text:CheckExercise}». У файлі є пристрої, позначки кроків і перевірки в тому стані, у якому їх залишив учень."
+          ],
+          "ru": [
+            "Ученик нажимает «{text:SaveResult}» и отправляет файл. Преподаватель открывает его внизу страницы лаборатории и нажимает «{text:CheckExercise}». В файле есть устройства, отметки шагов и проверки в том состоянии, в котором их оставил ученик."
+          ]
+        }
+      },
+      {
+        "id": "locked",
+        "question": {
+          "en": "How can I stop students from editing my exercise?",
+          "uk": "Як заборонити учням редагувати мою вправу?",
+          "ru": "Как запретить ученикам редактировать моё упражнение?"
+        },
+        "answer": {
+          "en": [
+            "In the editor, tick “{text:ForbidEditing}”. Saving then makes two files: one for students, and one with “({text:EditableFile})” in its name for you. Keep the second one, because the first one can’t be edited by you either.",
+            "A student can start the exercise from the first file, check it and save the result, but can’t edit or copy it.",
+            "The simulator forbids the editing, but the file is plain text. Somebody can change it, or a saved result, in a text editor."
+          ],
+          "uk": [
+            "У редакторі позначте «{text:ForbidEditing}». Тоді під час збереження створюються два файли: один для учнів і один для вас, з «({text:EditableFile})» у назві. Збережіть другий, бо перший не зможете редагувати й ви.",
+            "Учень може почати вправу з першого файлу, перевірити її та зберегти результат, але не може редагувати чи копіювати її.",
+            "Редагування забороняє симулятор, але файл є звичайним текстом. Його або збережений результат можна змінити в текстовому редакторі."
+          ],
+          "ru": [
+            "В редакторе отметьте «{text:ForbidEditing}». Тогда при сохранении создаются два файла: один для учеников и один для вас, с «({text:EditableFile})» в названии. Сохраните второй, потому что первый не сможете редактировать и вы.",
+            "Ученик может начать упражнение из первого файла, проверить его и сохранить результат, но не может редактировать или копировать его.",
+            "Редактирование запрещает симулятор, но файл – обычный текст. Его или сохранённый результат можно изменить в текстовом редакторе."
+          ]
+        }
+      },
+      {
+        "id": "guid",
+        "question": {
+          "en": "What is the GUID of an exercise?",
+          "uk": "Що таке GUID вправи?",
+          "ru": "Что такое GUID упражнения?"
+        },
+        "answer": {
+          "en": [
+            "It is a number that no other exercise has. It stays the same when you edit the exercise, so a teacher can match results with their exercise. A copy gets a new one."
+          ],
+          "uk": [
+            "Це номер, якого немає в жодної іншої вправи. Він не змінюється, коли ви редагуєте вправу, тому викладач може зіставити результати з їхньою вправою. Копія отримує новий номер."
+          ],
+          "ru": [
+            "Это номер, которого нет ни у одного другого упражнения. Он не меняется, когда вы редактируете упражнение, поэтому преподаватель может сопоставить результаты с их упражнением. Копия получает новый номер."
+          ]
+        }
+      },
+      {
+        "id": "own-lab",
+        "question": {
+          "en": "What happens to my own lab during an exercise?",
+          "uk": "Що відбувається з моєю лабораторією під час вправи?",
+          "ru": "Что происходит с моей лабораторией во время упражнения?"
+        },
+        "answer": {
+          "en": [
+            "It waits and comes back when you end the exercise. The lab runs one exercise at a time."
+          ],
+          "uk": [
+            "Вона чекає та повертається, коли ви завершуєте вправу. У лабораторії виконується одна вправа за раз."
+          ],
+          "ru": [
+            "Она ждёт и возвращается, когда вы завершаете упражнение. В лаборатории выполняется одно упражнение за раз."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "saving",
+    "title": {
+      "en": "Saving and offline use",
+      "uk": "Збереження та робота без інтернету",
+      "ru": "Сохранение и работа без интернета"
+    },
+    "questions": [
+      {
+        "id": "where-saved",
+        "question": {
+          "en": "Where is my work saved?",
+          "uk": "Де зберігається моя робота?",
+          "ru": "Где сохраняется моя работа?"
+        },
+        "answer": {
+          "en": [
+            "In this browser on this device, after every change. It isn’t sent to a server, so another browser or device doesn’t have it. If you clear the data of the browser, your work is deleted.",
+            "To keep a copy, to move your work or to send it, use “{text:SaveLab}”."
+          ],
+          "uk": [
+            "У цьому браузері на цьому пристрої, після кожної зміни. Вона не надсилається на сервер, тому в іншому браузері чи на іншому пристрої її немає. Якщо очистити дані браузера, вашу роботу буде видалено.",
+            "Щоб мати копію, перенести роботу або надіслати її, скористайтеся кнопкою «{text:SaveLab}»."
+          ],
+          "ru": [
+            "В этом браузере на этом устройстве, после каждого изменения. Она не отправляется на сервер, поэтому в другом браузере или на другом устройстве её нет. Если очистить данные браузера, ваша работа будет удалена.",
+            "Чтобы иметь копию, перенести работу или отправить её, используйте кнопку «{text:SaveLab}»."
+          ]
+        }
+      },
+      {
+        "id": "offline",
+        "question": {
+          "en": "Does it work without internet?",
+          "uk": "Чи працює він без інтернету?",
+          "ru": "Работает ли он без интернета?"
+        },
+        "answer": {
+          "en": [
+            "Yes, after the first visit, when the start page says that the app is ready. A new version is downloaded in the background, and you choose when to switch to it with “{text:UpdateNow}”."
+          ],
+          "uk": [
+            "Так, після першого відвідування, коли на головній сторінці написано, що застосунок готовий. Нова версія завантажується у фоні, а ви вирішуєте, коли перейти на неї, кнопкою «{text:UpdateNow}»."
+          ],
+          "ru": [
+            "Да, после первого посещения, когда на главной странице написано, что приложение готово. Новая версия загружается в фоне, а вы решаете, когда перейти на неё, кнопкой «{text:UpdateNow}»."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "real",
+    "title": {
+      "en": "Simulator and real radios",
+      "uk": "Симулятор і справжні радіостанції",
+      "ru": "Симулятор и настоящие радиостанции"
+    },
+    "questions": [
+      {
+        "id": "real-radio",
+        "question": {
+          "en": "Is it the same as a real radio?",
+          "uk": "Чи це те саме, що справжня радіостанція?",
+          "ru": "Это то же самое, что настоящая радиостанция?"
+        },
+        "answer": {
+          "en": [
+            "No. The buttons, menus and signals follow the makers’ published user guides, but the software of the real radios isn’t inside. Where a guide gives no answer, we made our own choice, for example for the sounds and some times.",
+            "If you see a difference, tell us on the page “{text:About}”."
+          ],
+          "uk": [
+            "Ні. Кнопки, меню та сигнали відповідають опублікованим посібникам виробників, але програмного забезпечення справжніх радіостанцій тут немає. Там, де посібник не дає відповіді, ми вирішили самі, наприклад щодо звуків і деяких інтервалів часу.",
+            "Якщо ви помітили відмінність, повідомте нас на сторінці «{text:About}»."
+          ],
+          "ru": [
+            "Нет. Кнопки, меню и сигналы соответствуют опубликованным руководствам производителей, но программного обеспечения настоящих радиостанций здесь нет. Там, где руководство не даёт ответа, мы решили сами, например насчёт звуков и некоторых интервалов времени.",
+            "Если вы заметили отличие, сообщите нам на странице «{text:About}»."
+          ]
+        }
+      },
+      {
+        "id": "real-files",
+        "question": {
+          "en": "Can I load settings from CPS into the simulator, or the other way round?",
+          "uk": "Чи можна завантажити налаштування з CPS у симулятор або навпаки?",
+          "ru": "Можно ли загрузить настройки из CPS в симулятор или наоборот?"
+        },
+        "answer": {
+          "en": [
+            "No. The simulator has its own file format. On the page “{text:Programming}” you enter the settings by hand. The names of the fields follow CPS 2.0, and for Hytera the user manuals."
+          ],
+          "uk": [
+            "Ні. Симулятор має власний формат файлів. На сторінці «{text:Programming}» ви вводите налаштування вручну. Назви полів відповідають CPS 2.0, а для Hytera – посібникам користувача."
+          ],
+          "ru": [
+            "Нет. У симулятора собственный формат файлов. На странице «{text:Programming}» вы вводите настройки вручную. Названия полей соответствуют CPS 2.0, а для Hytera – руководствам пользователя."
+          ]
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,48 @@
+@page "/faq"
+@using RadioSimulator.Ui.Faq
+@inject NavigationManager Navigation
+
+<PageTitle>@Texts["Faq"]</PageTitle>
+
+<h1>@Texts["Faq"]</h1>
+<div class="faq">
+    <p>@Texts["FaqIntro"]</p>
+    <ul class="faq-contents">
+        @foreach (var part in FaqTexts.Sections)
+        {
+            <li><a href="@($"faq#{part.Id}")">@part.Title[Language]</a></li>
+        }
+    </ul>
+    @foreach (var part in FaqTexts.Sections)
+    {
+        <section id="@part.Id">
+            <h2>@part.Title[Language]</h2>
+            @foreach (var question in part.Questions)
+            {
+                <details id="@question.Id">
+                    <summary>@Fill(question.Question[Language])</summary>
+                    @foreach (var paragraph in question.Answer[Language])
+                    {
+                        <p>@Fill(paragraph)</p>
+                    }
+                </details>
+            }
+        </section>
+    }
+    <p>@Texts["FaqNoAnswer"] <a href="about">@Texts["AboutHelp"]</a></p>
+</div>
+
+@code {
+    /// <summary>Coming from another page, Blazor looks for the part of the address before this page exists. So it gets the address again.</summary>
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && new Uri(Navigation.Uri).Fragment.Length > 0)
+        {
+            Navigation.NavigateTo(Navigation.Uri, replace: true);
+        }
+    }
+
+    private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    private string Fill(string text) => FaqTexts.Fill(text, key => Texts[key]);
+}
