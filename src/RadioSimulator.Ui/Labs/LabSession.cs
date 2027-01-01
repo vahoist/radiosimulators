@@ -105,10 +105,11 @@ public sealed class LabSession
     }
 
     /// <summary>A file name that every system accepts.</summary>
-    public static string FileNameOf(string title)
+    /// <param name="ending">Stays at the end of the name, also when the title is too long.</param>
+    public static string FileNameOf(string title, string ending = "")
     {
         var name = string.Concat(title.Select(sign => char.IsControl(sign) || "<>:\"/\\|?*".Contains(sign) ? '-' : sign)).Trim(' ', '.');
-        return (name.Length > 80 ? name[..80] : name) + LabFile.Extension;
+        return (name.Length > 80 ? name[..80] : name) + ending + LabFile.Extension;
     }
 
     /// <summary>The lab of a new exercise: three radios with default settings.</summary>

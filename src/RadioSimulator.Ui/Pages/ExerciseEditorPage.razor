@@ -19,6 +19,11 @@
     <p>@Texts["ExerciseNotFound"]</p>
     return;
 }
+@if (draft.IsReadOnly)
+{
+    <p class="message">@Texts["ExerciseIsReadOnly", ExerciseView.In(draft.ToExercise().Title)]</p>
+    return;
+}
 
 @{
     var problems = draft.Problems;
@@ -28,6 +33,13 @@
     <button type="button" class="quiet-button" @onclick="() => CopyIdAsync(draft)">@(_isCopied ? Texts["GuidCopied"] : Texts["CopyGuid"])</button>
 </p>
 <p class="hint">@(Library.IsSaved ? Texts["EditExerciseHint"] : Texts["LabNotSaved"])</p>
+<div class="forbid-editing">
+    <label>
+        <input type="checkbox" checked="@draft.ForbidsEditing" aria-describedby="forbid-editing-hint" @onchange="change => Change(() => draft.ForbidsEditing = change.Value is true)" />
+        @Texts["ForbidEditing"]
+    </label>
+    <p class="hint" id="forbid-editing-hint">@Texts["ForbidEditingHint"]</p>
+</div>
 <div class="editor-actions">
     <button type="button" class="main-button" disabled="@(problems.Count > 0)" @onclick="() => SaveAsync(draft)">@Texts["SaveLab"]</button>
     <button type="button" class="second-button" disabled="@(problems.Count > 0)" @onclick="() => Try(draft)">@Texts["TryInLab"]</button>
@@ -145,6 +157,10 @@
     </aside>
 </div>
 
+@if (_isSavingTwo)
+{
+    <SaveTwoFilesDialog Draft="draft" OnClose="() => _isSavingTwo = false" />
+}
 @if (_newLab is { } newLab)
 {
     <Dialog Title="@Texts["ReplaceStartQuestion"]" OnClose="() => _newLab = null">
@@ -163,6 +179,7 @@
 @code {
     private bool _isLoaded;
     private bool _isCopied;
+    private bool _isSavingTwo;
     private string _language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     private string _fileName = "";
     private IReadOnlyList<ConfigurationProblem> _labProblems = [];
@@ -250,8 +267,17 @@
         _newLab = file;
     }
 
-    private Task SaveAsync(ExerciseDraft draft) =>
-        Files.DownloadAsync(LabSession.FileNameOf(draft.Title.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)), draft.ToFile()!.ToJson());
+    private async Task SaveAsync(ExerciseDraft draft)
+    {
+        if (draft.ForbidsEditing)
+        {
+            _isSavingTwo = true;
+        }
+        else
+        {
+            await Files.DownloadAsync(LabSession.FileNameOf(draft.Title.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)), draft.ToFile()!.ToJson());
+        }
+    }
 
     private void Try(ExerciseDraft draft)
     {

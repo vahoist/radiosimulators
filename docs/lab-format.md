@@ -68,6 +68,7 @@ The [exercises of the simulator](../src/RadioSimulator.Engine/Labs/Exercises) ar
 | `steps` | List of texts, optional |
 | `checks` | List of checks, at least one |
 | `id` | A GUID, such as `3f6c1a52-8b0e-4d17-9c44-e2a75d0b61f8`, optional. The page "Exercises" makes it, and it stays the same after a change. A copy gets a new one. A file without a GUID gets one when it is opened for editing. In older files, an exercise of the simulator has a name here, such as `private-call` |
+| `editingForbidden` | `true`: the page "Exercises" doesn't let anybody edit or copy the exercise. It can still be started, and its result can be saved. The default is `false`. The author saves two files, one with this field and one without it. It doesn't protect the file against changes by hand |
 | `stepsDone` | Written by the simulator: the numbers of the steps that the student has ticked, starting at 1. The lab doesn't check them |
 | `completedAt` | Written by the simulator when every check is met for the first time |
 

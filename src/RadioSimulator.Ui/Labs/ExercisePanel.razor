@@ -31,12 +31,13 @@
         </div>
         <ExerciseView Lab="Session.Lab" Exercise="Exercise" />
         <p class="situations guide-actions">
-            <button type="button" class="main-button" @onclick="SaveAsync">@Texts["SaveResult"]</button>
+            <button type="button" class="main-button" @onclick="() => _isChecking = true">@Texts["CheckExercise"]</button>
+            <button type="button" class="second-button" @onclick="SaveAsync">@Texts["SaveResult"]</button>
             @if (Session.CanStartAgain)
             {
                 <button type="button" class="quiet-button" @onclick="() => _question = Question.StartAgain">@Texts["StartAgain"]</button>
             }
-            @if (Library.Find(Exercise.Id) is { } draft)
+            @if (Library.Find(Exercise.Id) is { IsReadOnly: false } draft)
             {
                 <a class="quiet-button" href="@($"exercises/{draft.Id}")">@Texts["EditExercise"]</a>
             }
@@ -45,6 +46,10 @@
         <p class="hint">@(Session.KeepsOwnLab ? Texts["OwnLabWaits"] : "")</p>
     </div>
 </aside>
+@if (_isChecking)
+{
+    <ExerciseResultDialog Exercise="Exercise" OnSave="SaveAsync" OnClose="() => _isChecking = false" />
+}
 @if (_question is { } question)
 {
     <Dialog Title="@(question == Question.End ? Texts["EndExerciseQuestion"] : Texts["StartAgainQuestion"])" OnClose="() => _question = null">
@@ -63,6 +68,7 @@
     /// <summary>Only for a narrow screen.</summary>
     private bool _isOpen;
     private Question? _question;
+    private bool _isChecking;
 
     [Parameter, EditorRequired]
     public required LabSession Session { get; set; }

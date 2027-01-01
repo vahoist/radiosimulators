@@ -49,6 +49,26 @@ public class ExerciseDraftTests
     }
 
     [Fact]
+    public void An_exercise_that_forbids_editing_has_a_file_for_students_and_one_for_its_author()
+    {
+        var draft = ExerciseDraft.From(SampleExercises.Read("repeater"), keepsId: true);
+        draft.ForbidsEditing = true;
+
+        var student = ExerciseDraft.From(LabFile.Read(draft.ToFile()!.ToJson()).File!, keepsId: true);
+        var author = ExerciseDraft.From(LabFile.Read(draft.ToEditableFile()!.ToJson()).File!, keepsId: true);
+
+        Assert.False(draft.IsReadOnly);
+        Assert.Equal((true, draft.Id), (student.IsReadOnly, student.Id));
+        Assert.Equal((false, draft.Id), (author.IsReadOnly, author.Id));
+        Assert.Null(student.ToEditableFile());
+        // The browser keeps it, and neither a saved file nor a copy takes the ban away.
+        var kept = ExerciseDraft.Read(JsonNode.Parse(student.ToJson().ToJsonString()))!;
+        Assert.True(kept.IsReadOnly);
+        Assert.Equal(draft.ToFile()!.ToJson(), kept.ToFile()!.ToJson());
+        Assert.True(kept.Copy("{0}").IsReadOnly);
+    }
+
+    [Fact]
     public void An_incomplete_exercise_is_kept_as_it_is()
     {
         var draft = ExerciseDraft.Create(OwnLab());

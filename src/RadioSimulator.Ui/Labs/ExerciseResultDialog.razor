@@ -1,0 +1,34 @@
+@* Says whether the student has passed the exercise, and what is still to do. *@
+<Dialog Title="@(Exercise.CompletedAt is null ? Texts["ExerciseNotPassed"] : Texts["ExercisePassed"])" OnClose="OnClose">
+    @if (Exercise.CompletedAt is { } completedAt)
+    {
+        <p class="guide-completed">@Texts["ExerciseCompleted", ExerciseView.Time(completedAt)]</p>
+    }
+    else
+    {
+        <div class="result-not-passed">
+            <p>@Texts["ChecksLeft", Exercise.Checks.Count(check => check.IsMet), Exercise.Checks.Count]</p>
+            <ul>
+                @foreach (var check in Exercise.Checks.Where(check => !check.IsMet))
+                {
+                    <li>@ExerciseView.In(check.Text)</li>
+                }
+            </ul>
+        </div>
+    }
+    <p class="situations">
+        <button type="button" @onclick="OnClose">@Texts["Close"]</button>
+        <button type="button" @onclick="OnSave">@Texts["SaveResult"]</button>
+    </p>
+</Dialog>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Exercise Exercise { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+}

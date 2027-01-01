@@ -45,7 +45,7 @@
             var file = draft.ToFile();
             var title = TitleOf(draft);
             <li @key="draft">
-                @Row(title, draft.Task.In(Language), draft.Id, draft.Lab, draft.ToExercise(), file is null)
+                @Row(title, draft.Task.In(Language), draft.Id, draft.Lab, draft.ToExercise(), file is null, draft.IsReadOnly)
                 <div class="situations">
                     @if (file is null)
                     {
@@ -54,10 +54,16 @@
                     else
                     {
                         @StartButton(draft.Id, title, () => draft.ToFile()!)
-                        <a class="second-button" href="@Editor(draft)" aria-label="@($"{Texts["EditExercise"]}: {title}")">@Texts["EditExercise"]</a>
-                        <button type="button" class="second-button" aria-label="@($"{Texts["SaveLab"]}: {title}")" @onclick="() => Files.DownloadAsync(LabSession.FileNameOf(title), file.ToJson())">@Texts["SaveLab"]</button>
+                        @if (!draft.IsReadOnly)
+                        {
+                            <a class="second-button" href="@Editor(draft)" aria-label="@($"{Texts["EditExercise"]}: {title}")">@Texts["EditExercise"]</a>
+                        }
+                        <button type="button" class="second-button" aria-label="@($"{Texts["SaveLab"]}: {title}")" @onclick="() => SaveAsync(draft, file)">@Texts["SaveLab"]</button>
                     }
-                    <button type="button" class="quiet-button" aria-label="@($"{Texts["Copy"]}: {title}")" @onclick="() => Copy(draft)">@Texts["Copy"]</button>
+                    @if (!draft.IsReadOnly)
+                    {
+                        <button type="button" class="quiet-button" aria-label="@($"{Texts["Copy"]}: {title}")" @onclick="() => Copy(draft)">@Texts["Copy"]</button>
+                    }
                     <button type="button" class="quiet-button danger-button" aria-label="@($"{Texts["Delete"]}: {title}")" @onclick="() => _deleted = draft">@Texts["Delete"]</button>
                 </div>
             </li>
@@ -72,7 +78,7 @@
             var exercise = sample.Exercise!;
             var title = ExerciseView.In(exercise.Title);
             <li @key="exercise.Id">
-                @Row(title, ExerciseView.In(exercise.Task), exercise.Id!, sample, exercise, false)
+                @Row(title, ExerciseView.In(exercise.Task), exercise.Id!, sample, exercise)
                 <div class="situations">
                     @StartButton(exercise.Id!, title, () => SampleExercises.Find(exercise.Id)!)
                     <button type="button" class="second-button" aria-label="@($"{Texts["CopyAndEdit"]}: {title}")" @onclick="() => CopyAndEdit(sample)">@Texts["CopyAndEdit"]</button>
@@ -85,6 +91,10 @@
 @if (_waiting is { } waiting && Session.Lab.Exercise is not null)
 {
     <StartExerciseDialog Session="Session" File="waiting" OnStart="() => Start(waiting)" OnClose="() => _waiting = null" />
+}
+@if (_saved is { } saved)
+{
+    <SaveTwoFilesDialog Draft="saved" OnClose="() => _saved = null" />
 }
 @if (_deleted is { } deleted)
 {
@@ -109,6 +119,9 @@
 
     private ExerciseDraft? _deleted;
 
+    /// <summary>The exercise that is saved as two files now.</summary>
+    private ExerciseDraft? _saved;
+
     private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
     protected override async Task OnInitializedAsync()
@@ -121,7 +134,7 @@
 
     private string TitleOf(ExerciseDraft draft) => draft.Title.In(Language) is { Length: > 0 } title ? title : Texts["ExerciseWithoutTitle"];
 
-    private RenderFragment Row(string title, string task, string id, LabFile lab, Exercise exercise, bool isDraft)
+    private RenderFragment Row(string title, string task, string id, LabFile lab, Exercise exercise, bool isDraft = false, bool isReadOnly = false)
     {
         LocalizedText[] texts = [exercise.Title, exercise.Task, .. exercise.Steps, .. exercise.Checks.Select(check => check.Text)];
         var languages = InterfaceLanguages.All.Where(language => texts.Any(text => text.Texts.ContainsKey(language.TwoLetterISOLanguageName)));
@@ -129,6 +142,7 @@
         [
             Texts["DeviceCount", lab.Devices.Count], Texts["StepCount", exercise.Steps.Count], Texts["CheckCount", exercise.Checks.Count],
             .. languages.Select(InterfaceLanguages.NameOf),
+            .. exercise.IsEditingForbidden && !isReadOnly ? [Texts["StudentsCannotEdit"]] : Array.Empty<string>(),
         ];
         return
             @<div class="exercise-text">
@@ -138,6 +152,10 @@
                     @if (isDraft)
                     {
                         <strong>@Texts["Draft"]</strong>@(" · ")
+                    }
+                    @if (isReadOnly)
+                    {
+                        <strong>@Texts["EditingIsForbidden"]</strong>@(" · ")
                     }
                     @string.Join(" · ", parts)
                 </p>
@@ -181,6 +199,18 @@
         _message = Texts["CopyMade", TitleOf(draft)];
     }
 
+    private async Task SaveAsync(ExerciseDraft draft, LabFile file)
+    {
+        if (draft is { ForbidsEditing: true, IsReadOnly: false })
+        {
+            _saved = draft;
+        }
+        else
+        {
+            await Files.DownloadAsync(LabSession.FileNameOf(TitleOf(draft)), file.ToJson());
+        }
+    }
+
     private void Edit(ExerciseDraft draft)
     {
         Library.Add(draft);
@@ -195,6 +225,8 @@
         {
             return;
         }
+        // Nobody has changed a read-only exercise here, so a newer file can take its place.
+        var own = Library.Find(file.Exercise?.Id) is { IsReadOnly: false } found ? found : null;
         if (file.Exercise is not { } exercise)
         {
             _message = Texts["FileWithoutExercise", opened.Name];
@@ -204,7 +236,11 @@
             // The devices of a result are those of the student, not the start of the exercise.
             _message = Texts["FileWithResult", opened.Name];
         }
-        else if (Library.Find(exercise.Id) is not null || SampleExercises.Find(exercise.Id) is not null)
+        else if (own is not null && exercise.IsEditingForbidden)
+        {
+            _message = Texts["ExerciseAlreadyEditable", ExerciseView.In(exercise.Title)];
+        }
+        else if (own is not null || SampleExercises.Find(exercise.Id) is not null)
         {
             Library.Add(ExerciseDraft.From(file, keepsId: false).Copy(Texts["CopyTitle"]));
             _message = Texts["ExerciseOpenedAsCopy", ExerciseView.In(exercise.Title)];
@@ -212,7 +248,9 @@
         else
         {
             Library.Add(ExerciseDraft.From(file, keepsId: true));
-            _message = Texts["ExerciseOpened", ExerciseView.In(exercise.Title)];
+            _message = exercise.IsEditingForbidden
+                ? Texts["ExerciseOpenedReadOnly", ExerciseView.In(exercise.Title)]
+                : Texts["ExerciseOpened", ExerciseView.In(exercise.Title)];
         }
     }
 

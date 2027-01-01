@@ -1795,7 +1795,7 @@
     <value>Новое упражнение</value>
   </data>
   <data name="OpenExerciseFile" xml:space="preserve">
-    <value>Открыть файл упражнения, чтобы изменить его</value>
+    <value>Открыть файл упражнения</value>
   </data>
   <data name="FinishEditing" xml:space="preserve">
     <value>Закончить редактирование</value>
@@ -2222,5 +2222,62 @@
   </data>
   <data name="WriteNeedsSourceRepeater" xml:space="preserve">
     <value>Write работает только с устройством, с которого считаны настройки. Чтобы изменить ретранслятор в лаборатории, сначала считайте его.</value>
+  </data>
+  <data name="CheckExercise" xml:space="preserve">
+    <value>Проверить упражнение</value>
+  </data>
+  <data name="ExercisePassed" xml:space="preserve">
+    <value>Упражнение зачтено</value>
+  </data>
+  <data name="ExerciseNotPassed" xml:space="preserve">
+    <value>Упражнение ещё не зачтено</value>
+  </data>
+  <data name="ChecksLeft" xml:space="preserve">
+    <value>Выполнено проверок: {0} из {1}. Осталось:</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="ForbidEditing" xml:space="preserve">
+    <value>Запретить ученикам редактировать это упражнение</value>
+  </data>
+  <data name="ForbidEditingHint" xml:space="preserve">
+    <value>Тогда «Сохранить в файл» создаёт два файла: один для учеников, который нельзя редактировать, и один для вас, который можно. Редактирование запрещает симулятор, но сам файл текстовый, и его можно изменить в текстовом редакторе.</value>
+  </data>
+  <data name="EditingIsForbidden" xml:space="preserve">
+    <value>Редактирование запрещено</value>
+  </data>
+  <data name="StudentsCannotEdit" xml:space="preserve">
+    <value>Ученики не могут редактировать</value>
+  </data>
+  <data name="ExerciseIsReadOnly" xml:space="preserve">
+    <value>Автор упражнения «{0}» запретил редактирование. Вы можете начать упражнение и сохранить свой результат.</value>
+  </data>
+  <data name="ExerciseOpenedReadOnly" xml:space="preserve">
+    <value>Упражнение «{0}» теперь среди ваших упражнений. Его автор запретил редактирование, но вы можете начать его и сохранить свой результат.</value>
+  </data>
+  <data name="ExerciseAlreadyEditable" xml:space="preserve">
+    <value>Упражнение «{0}» у вас уже есть, и вы можете его редактировать, поэтому файл с запретом редактирования не добавлен.</value>
+  </data>
+  <data name="TwoFilesTitle" xml:space="preserve">
+    <value>Упражнение сохраняется в два файла</value>
+  </data>
+  <data name="TwoFilesIntro" xml:space="preserve">
+    <value>Вы запретили редактирование, поэтому для вас есть отдельный файл.</value>
+  </data>
+  <data name="FileForStudents" xml:space="preserve">
+    <value>Для учеников, нельзя редактировать</value>
+  </data>
+  <data name="FileForAuthor" xml:space="preserve">
+    <value>Для вас, можно редактировать. Не отправляйте его ученикам.</value>
+  </data>
+  <data name="TwoFilesHint" xml:space="preserve">
+    <value>Браузер может спросить, разрешить ли сайту скачать несколько файлов. Если какого-то файла нет, сохраните его здесь ещё раз.</value>
+  </data>
+  <data name="SaveAgain" xml:space="preserve">
+    <value>Сохранить ещё раз</value>
+  </data>
+  <data name="EditableFile" xml:space="preserve">
+    <value>для редактирования</value>
   </data>
 </root>

@@ -86,6 +86,20 @@ public class ExerciseTests
     }
 
     [Fact]
+    public void The_result_of_an_exercise_that_forbids_editing_still_forbids_it()
+    {
+        Lab.Open(LabFile.Read(JsonEditor.Change(FileOf("color-code"), "exercise.editingForbidden", "true")).File!);
+        _lab.Clock.Advance(Radio.StartUpTime);
+        Program(Device("wrong"), "zones[0].channels[0].colorCode", "1");
+        Call(Device("caller"));
+
+        var result = LabFile.Read(LabFile.Of(Lab).ToJson()).File!.Exercise!;
+
+        Assert.True(result.IsEditingForbidden);
+        Assert.NotNull(result.CompletedAt);
+    }
+
+    [Fact]
     public void A_setting_follows_the_radio_but_a_heard_call_and_the_completion_stay()
     {
         Start("color-code");

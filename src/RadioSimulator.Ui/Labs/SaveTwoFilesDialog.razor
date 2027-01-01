@@ -1,0 +1,51 @@
+@* Saves an exercise that forbids editing: one file for students and one for its author. Explains which is which. *@
+@inject FileStore Files
+<Dialog Title="@Texts["TwoFilesTitle"]" OnClose="OnClose">
+    <p>@Texts["TwoFilesIntro"]</p>
+    <ul class="two-files">
+        <li>
+            <strong>@Texts["FileForStudents"]</strong>
+            <code>@StudentName</code>
+            <button type="button" class="quiet-button" aria-label="@($"{Texts["SaveAgain"]}: {StudentName}")" @onclick="SaveForStudentsAsync">@Texts["SaveAgain"]</button>
+        </li>
+        <li>
+            <strong>@Texts["FileForAuthor"]</strong>
+            <code>@AuthorName</code>
+            <button type="button" class="quiet-button" aria-label="@($"{Texts["SaveAgain"]}: {AuthorName}")" @onclick="SaveForAuthorAsync">@Texts["SaveAgain"]</button>
+        </li>
+    </ul>
+    <p class="hint">@Texts["TwoFilesHint"]</p>
+    <p class="situations"><button type="button" @onclick="OnClose">@Texts["Close"]</button></p>
+</Dialog>
+
+@code {
+    /// <summary>A browser can lose the first of two downloads that start at the same moment.</summary>
+    private static readonly TimeSpan Pause = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>A complete exercise that forbids editing.</summary>
+    [Parameter, EditorRequired]
+    public required ExerciseDraft Draft { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private string Title => Draft.Title.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+
+    private string StudentName => LabSession.FileNameOf(Title);
+
+    private string AuthorName => LabSession.FileNameOf(Title, $" ({Texts["EditableFile"]})");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await SaveForStudentsAsync();
+            await Task.Delay(Pause);
+            await SaveForAuthorAsync();
+        }
+    }
+
+    private Task SaveForStudentsAsync() => Files.DownloadAsync(StudentName, Draft.ToFile()!.ToJson());
+
+    private Task SaveForAuthorAsync() => Files.DownloadAsync(AuthorName, Draft.ToEditableFile()!.ToJson());
+}

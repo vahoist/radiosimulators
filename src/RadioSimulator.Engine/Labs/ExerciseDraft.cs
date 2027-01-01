@@ -20,6 +20,12 @@ public sealed class ExerciseDraft(string id, LabFile lab)
 
     public List<DraftCheck> Checks { get; private init; } = [];
 
+    /// <summary>The author doesn't want others to edit the exercise, so the file for students says it.</summary>
+    public bool ForbidsEditing { get; set; }
+
+    /// <summary>It comes from a file that forbids editing. It can only be started and saved as it is.</summary>
+    public bool IsReadOnly { get; private init; }
+
     /// <summary>The lab at the start of the exercise. Every device has a key.</summary>
     public LabFile Lab
     {
@@ -27,8 +33,8 @@ public sealed class ExerciseDraft(string id, LabFile lab)
         set => field = value.With(null).WithKeys(field);
     } = lab.With(null).WithKeys(null);
 
-    /// <summary>What is missing before the exercise can be started or saved to a file.</summary>
-    public IReadOnlyList<DraftProblem> Problems =>
+    /// <summary>What is missing before the exercise can be started or saved to a file. Nobody can correct a read-only one, so it has none.</summary>
+    public IReadOnlyList<DraftProblem> Problems => IsReadOnly ? [] :
     [
         .. Title.IsEmpty ? [new DraftProblem(DraftProblemKind.NoTitle)] : Array.Empty<DraftProblem>(),
         .. Task.IsEmpty ? [new DraftProblem(DraftProblemKind.NoTask)] : Array.Empty<DraftProblem>(),
@@ -45,6 +51,8 @@ public sealed class ExerciseDraft(string id, LabFile lab)
         var exercise = file.Exercise ?? throw new ArgumentException("The lab has no exercise.", nameof(file));
         var draft = new ExerciseDraft(keepsId && Guid.TryParse(exercise.Id, out var id) ? id.ToString() : NewId(), file)
         {
+            ForbidsEditing = exercise.IsEditingForbidden,
+            IsReadOnly = exercise.IsEditingForbidden,
             Title = new(exercise.Title),
             Task = new(exercise.Task),
             Steps = [.. exercise.Steps.Select(step => new DraftText(step))],
@@ -69,15 +77,22 @@ public sealed class ExerciseDraft(string id, LabFile lab)
     public Exercise ToExercise() => new(
         Id, Title.ToText(), Task.ToText(),
         [.. Steps.Where(step => !step.IsEmpty).Select(step => step.ToText())],
-        [.. Checks.Select(check => check.ToCheck())]);
+        [.. Checks.Select(check => check.ToCheck())])
+    { IsEditingForbidden = ForbidsEditing };
 
     /// <summary>The file for students, or null while something is missing.</summary>
     public LabFile? ToFile() => Problems.Count == 0 ? Lab.With(ToExercise()) : null;
+
+    /// <summary>The file with which the author can go on editing, or null while something is missing or for a read-only exercise.</summary>
+    public LabFile? ToEditableFile() =>
+        IsReadOnly || Problems.Count > 0 ? null : Lab.With(ToExercise() with { IsEditingForbidden = false });
 
     /// <summary>The text that keeps the draft, with everything that is still incomplete.</summary>
     public JsonObject ToJson() => new()
     {
         ["id"] = Id,
+        ["forbidsEditing"] = ForbidsEditing,
+        ["isReadOnly"] = IsReadOnly,
         ["title"] = Title.ToJson(),
         ["task"] = Task.ToJson(),
         ["steps"] = new JsonArray([.. Steps.Select(step => step.ToJson())]),
@@ -92,6 +107,8 @@ public sealed class ExerciseDraft(string id, LabFile lab)
         json?["lab"] is { } lab && LabFile.Read(lab.ToJsonString()).File is { } file
             ? new(id, file)
             {
+                ForbidsEditing = (bool?)json["forbidsEditing"] ?? false,
+                IsReadOnly = (bool?)json["isReadOnly"] ?? false,
                 Title = new(json["title"]),
                 Task = new(json["task"]),
                 Steps = [.. ListOf(json["steps"]).Select(step => new DraftText(step))],

@@ -28,7 +28,7 @@ A configuration file holds the settings of one radio. See [the format](docs/conf
 
 ## Exercises
 
-The page "Exercises" has ready-made exercises and an editor for own ones. An exercise is a lab file with a task, steps and checks. Each one has a GUID. The lab runs one exercise at a time, and the user’s own lab comes back after it. See [the format](docs/lab-format.md#exercise).
+The page "Exercises" has ready-made exercises and an editor for own ones. An exercise is a lab file with a task, steps and checks. Each one has a GUID. The lab runs one exercise at a time, and the user’s own lab comes back after it. The button “Check the exercise” says whether the student has passed. An author can forbid editing: then the exercise is saved as two files, one for students and one that can still be edited. See [the format](docs/lab-format.md#exercise).
 
 ## Programming window
 
